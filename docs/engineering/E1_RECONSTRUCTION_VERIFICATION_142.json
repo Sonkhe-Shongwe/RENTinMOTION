@@ -1,0 +1,46 @@
+{
+  "checkpoint": 142,
+  "source": "19572347ff8dde1182ec4245e8a7c996ebd7a046",
+  "run_id": 49009438907,
+  "status": "completed_success",
+  "jobs": [
+    {
+      "id": 150744748073,
+      "os": "Linux",
+      "passed": 154,
+      "failed": 0,
+      "seconds": 237.69,
+      "compact_photo_test_seconds": 9
+    },
+    {
+      "id": 150744748361,
+      "os": "Windows",
+      "passed": 154,
+      "failed": 0,
+      "seconds": 264.72,
+      "compact_photo_test_seconds": 9.32
+    }
+  ],
+  "artifact": {
+    "id": 16631892706,
+    "bytes": 10651531,
+    "sha256": "de0c9edd9858e8360eb3f6dd1dd8c18c1a4a1a0ecda9fd529b66d4f946f649db",
+    "crc": "pass",
+    "entries": 57
+  },
+  "reviewed": [
+    "catalogue-qt-fleet-all-1500x860.png",
+    "pa-fleet-003-gallery-1280x720.png"
+  ],
+  "findings": [
+    "Dark graphite inspector renders in selected/unselected states; original brand visible",
+    "Compact photo height regression test passed on both OS, actual compact gallery shows complete reference labels and selected car details",
+    "Remaining generic photo action buttons, matte/framing and lower-row viewport clipping/scroll polish require review"
+  ],
+  "limitations": [
+    "Hosted screenshot evidence, not physical acceptance",
+    "Primary SQLite integrated capture remains outstanding",
+    "No owner visual approval inferred"
+  ],
+  "integrated_draft": "04ac109ce48d1394b6f5053cbcec83359c770f20"
+}

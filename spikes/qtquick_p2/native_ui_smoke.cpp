@@ -5492,6 +5492,17 @@ int runNativeUiSmoke(
                 qCritical()<<"Sidebar shortcut did not open real safe booking flow";
                 app.exit(1005);return;
             }
+            auto *form=get("bookingFormPanel");
+            auto *quoteCard=get("bookingQuotePanel");
+            auto *quoteSummary=get("bookingQuoteSummary");
+            if(!form || !quoteCard || !quoteSummary ||
+               quoteCard->property("color").value<QColor>()!=QColor("#111318") ||
+               sceneRect(form).right()>sceneRect(quoteCard).left()+2 ||
+               !sceneRect(quoteCard).adjusted(-2,-2,2,2).contains(sceneRect(quoteSummary)) ||
+               !QRectF(0,0,window->width(),window->height()).contains(sceneRect(quoteCard))) {
+                qCritical()<<"Cobalt booking form/quote composition missing or clipped";
+                app.exit(1006);return;
+            }
             if(!capture("real-booking-dialog")) {
                 qCritical()<<"Precision Automotive booking capture failed";
                 app.exit(1006);return;

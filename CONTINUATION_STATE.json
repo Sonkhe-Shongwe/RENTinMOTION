@@ -4,22 +4,22 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e1-fleet-compact-media-regression-correction-142",
-  "last_verified_parent": "f50ebcf550ea1df7a04c0bb4f35953f1814de20f",
+  "checkpoint": "e1-integrated-booking-operations-reconstruction-143",
+  "last_verified_parent": "19572347ff8dde1182ec4245e8a7c996ebd7a046",
   "updated": "2026-12-12",
   "next_task": {
-    "id": "E1-03",
-    "action": "Reconcile automatic CI for 142. Verify compact photo geometry and native Fleet captures. If green, integrate independently saved booking/operations draft (04ac109ce48d1394b6f5053cbcec83359c770f20) onto current main preserving the Fleet correction and live records, then verify native CI.",
+    "id": "E1-04",
+    "action": "Reconcile automatic CI for 143; inspect actual booking and primary SQLite reservation/report/operations captures at desktop sizes. Correct clipping, styling and command regressions; review integrated primary SQLite shell, Overview, Vehicles and Rentals before owner visual gate.",
     "owner_action_required": false
   },
   "subsequent_task": {
-    "id": "E1-04",
-    "action": "Integrate and verify booking/operations draft, primary SQLite workspace captures and owner visual review.",
+    "id": "E1-05",
+    "action": "Complete integrated native visual reconciliation, polish remaining photo actions and capture primary SQLite full workspace journey; request owner visual review only when evidence supports it.",
     "owner_action_required": false
   },
   "blockers": [
-    "140 failed same compact Fleet photo test on both OS; targeted source correction at 142 needs native verification. Saved booking/operations draft remains separate until Fleet verified.",
-    "Physical and final visual/brand/product/release gates remain."
+    "142 compact photo regression resolved on both OS. 143 booking and operational dialog integration requires new native regression and visual verification.",
+    "Physical E0-03/E4-01/E4-02 deferred, not waived; final brand/product/release gates separate."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -27,7 +27,7 @@
     "phase_percentage_points": 0,
     "accepted_checks": []
   },
-  "latest_application_evidence": "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_140.json",
+  "latest_application_evidence": "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_142.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
     "decision_id": "DEC-030",
@@ -61,7 +61,8 @@
       "spikes/qtquick_p2/native_ui_smoke.cpp",
       "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_138.json",
       "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_139.json",
-      "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_140.json"
+      "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_140.json",
+      "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_142.json"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
