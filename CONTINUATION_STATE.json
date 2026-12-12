@@ -4,12 +4,12 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e1-reconstructed-windows-qa-kit-authorized-149",
-  "last_verified_parent": "e815d41838b2f8a275fb4aebab3cbe2bc7de5f8a",
+  "checkpoint": "e1-windows-qa-kit-retry-preflight-150",
+  "last_verified_parent": "b0156f964f9d337e24cedffe269cf541c76cd11f",
   "updated": "2026-12-12",
   "next_task": {
     "id": "E1-05",
-    "action": "Reconcile automatic 149 CI and earlier documentation-only 148 CI; verify actual reconstructed Windows QA artifact, ZIP digest/CRC, source revision, required files and executable hash against job log. Deliver ZIP and review instructions.",
+    "action": "Reconcile the authorized 150 automatic retry; verify early baseline preflight, both native suites, relocation, one-time staging/upload and actual artifact digest/CRC/source/executable hash. Deliver verified ZIP; no additional retry without new authorization.",
     "owner_action_required": false
   },
   "subsequent_task": {
@@ -18,8 +18,8 @@
     "owner_action_required": true
   },
   "blockers": [
-    "One-time current Windows kit authorized; automatic build and upload pending. Old 136 kit superseded.",
-    "Owner visual acceptance pending; physical E0-03/E4-01/E4-02 deferred, not waived. All other gates unchanged."
+    "149 native checks passed 154/154 each OS and 8/8 relocated Windows checks; staging failed because baseline absent in depth-one checkout. 150 uses depth four and preflight; retry artifact unverified.",
+    "Owner visual acceptance and physical E0-03/E4-01/E4-02 remain outstanding; all other gates unchanged."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -30,7 +30,7 @@
   "latest_application_evidence": "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_147.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-031",
+    "decision_id": "DEC-032",
     "contract": "docs/engineering/E1_OWNER_VISUAL_REVIEW_148.md"
   },
   "governance": "AGENTS.md",
@@ -70,7 +70,8 @@
       "docs/engineering/E1_PHOTO_ACTIONS_DRAFT_146.md",
       "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_147.json",
       "docs/engineering/E1_OWNER_VISUAL_REVIEW_148.md",
-      ".github/workflows/native.yml"
+      ".github/workflows/native.yml",
+      "docs/engineering/E1_QA_KIT_FAILURE_149.json"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -95,8 +96,8 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_127.md"
   },
   "open_continuity_items": [
-    "CI artifact bytes temporary; reproducible source and hashes archived.",
-    "DEC-031 one parent-gated automatic kit, three-day retention. Verify actual artifact before delivery; no recurring upload or manual dispatch."
+    "CI artifacts temporary; reproducible source and hashes archived.",
+    "DEC-031 consumed by failed run 116. DEC-032 authorizes one automatic retry at parent 149, three-day retention. No recurring upload/manual dispatch."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",

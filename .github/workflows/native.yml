@@ -38,10 +38,28 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          # The authorized retry compares the exact application baseline three first-parent links back.
+          # Ordinary runs retain the original shallow checkout.
+          fetch-depth: ${{ runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'b0156f964f9d337e24cedffe269cf541c76cd11f' && 4 || 1 }}
           persist-credentials: false
       - name: Record tested source
         shell: bash
         run: git rev-parse HEAD
+      - name: Verify authorized QA kit application baseline before build
+        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'b0156f964f9d337e24cedffe269cf541c76cd11f'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          git cat-file -e "a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1^{commit}"
+          if ($LASTEXITCODE -ne 0) { throw "Reviewed application baseline missing from checkout" }
+          git merge-base --is-ancestor "a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1" HEAD
+          if ($LASTEXITCODE -ne 0) { throw "Reviewed application baseline is not an ancestor" }
+          $changed = @(git diff --name-only a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1 HEAD)
+          if ($LASTEXITCODE -ne 0) { throw "Cannot compare application baseline" }
+          $allowed = @(".github/workflows/native.yml", "CONTINUATION_STATE.json", "docs/engineering/CHECKPOINT_HISTORY.md", "docs/engineering/DECISION_REGISTER.md", "docs/engineering/E1_OWNER_VISUAL_REVIEW_148.md", "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_147.json", "docs/engineering/E1_QA_KIT_FAILURE_149.json")
+          $unexpected = @($changed | Where-Object { $_ -notin $allowed })
+          if ($unexpected.Count -ne 0) { throw "Application source differs from reviewed checkpoint: $unexpected" }
+          Write-Host "QA kit application baseline verified before compilation: a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1"
       - name: Install Linux prerequisites
         if: runner.os == 'Linux'
         shell: bash
@@ -191,18 +209,13 @@ jobs:
       # One-time owner-local QA handoff, not a release or recurring package job.
       # The already relocated/tested executable is reused; no second build.
       - name: Stage one-time E1 reconstructed Windows QA kit
-        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'e815d41838b2f8a275fb4aebab3cbe2bc7de5f8a'
+        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'b0156f964f9d337e24cedffe269cf541c76cd11f'
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
           $kit = Join-Path $env:RUNNER_TEMP "rental-studio-fictional-qa"
           $stage = Join-Path $env:RUNNER_TEMP "e1-reconstructed-windows-qa-kit"
           New-Item -ItemType Directory -Path $stage | Out-Null
-          $changed = @(git diff --name-only a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1 HEAD)
-          if ($LASTEXITCODE -ne 0) { throw "Cannot compare application baseline" }
-          $allowed = @(".github/workflows/native.yml", "CONTINUATION_STATE.json", "docs/engineering/CHECKPOINT_HISTORY.md", "docs/engineering/DECISION_REGISTER.md", "docs/engineering/E1_OWNER_VISUAL_REVIEW_148.md", "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_147.json")
-          $unexpected = @($changed | Where-Object { $_ -notin $allowed })
-          if ($unexpected.Count -ne 0) { throw "Application source differs from reviewed checkpoint: $unexpected" }
           Get-ChildItem -LiteralPath $kit | Where-Object {
             $_.Name -notlike 'functional-check-evidence-*'
           } | ForEach-Object {
@@ -233,7 +246,7 @@ jobs:
           if ($originalHash -ne $stagedHash) { throw "QA staging changed the tested executable" }
           Write-Host "QA executable SHA-256: $stagedHash"
       - name: Upload one-time reconstructed Windows QA kit
-        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'e815d41838b2f8a275fb4aebab3cbe2bc7de5f8a'
+        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'b0156f964f9d337e24cedffe269cf541c76cd11f'
         uses: actions/upload-artifact@v4
         with:
           name: rental-studio-e1-reconstructed-windows-qa-kit

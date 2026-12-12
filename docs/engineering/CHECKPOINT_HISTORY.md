@@ -478,3 +478,7 @@ Parent `a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1`. [147 verification](E1_RECONST
 ## 149 | One-time reconstructed Windows QA kit (2026-12-12)
 
 Parent `e815d41838b2f8a275fb4aebab3cbe2bc7de5f8a`. [DEC-031](DECISION_REGISTER.md) authorizes one exact-parent automatic Windows upload using previously verified relocation/staging, new artifact name and three-day retention. Reviewed application source unchanged; workflow checks baseline diff. Earlier documentation-only 148 run 49019231383 in progress at inspection. 66/100; E1 0/18, E4 0/10. Kit availability unverified; no manual dispatch, release or showcase change. Targeted validation only.
+
+## 150 | Correct shallow checkout and retry one-time QA kit (2026-12-12)
+
+Parent `b0156f964f9d337e24cedffe269cf541c76cd11f`. [149 failure](E1_QA_KIT_FAILURE_149.json): 154/154 native checks each OS and 8/8 relocated Windows checks passed; staging failed because depth-one checkout lacked the reviewed application commit. No ZIP uploaded. DEC-032 authorizes one retry; conditional depth four for that exact Windows push and baseline object/ancestry/allowlisted diff preflight before build. Synthetic local Git reproduction confirmed depth four resolves three-parent baseline. Ordinary shallow CI, staging/hash checks, three-day retention and application source preserved. Targeted validation only; retry outcome pending. 66/100, E1 0/18, E4 0/10; no new acceptance, cost, manual dispatch or showcase change.

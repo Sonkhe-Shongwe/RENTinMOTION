@@ -92,3 +92,11 @@ Owner explicit approval, 2026-12-12:
 > I authorize a new one-time Windows QA kit for the current reconstructed RENTinMOTION application, using automatic GitHub CI, preserving R0 and all existing approval boundaries. Proceed.
 
 One automatic Windows QA kit on main push with before SHA `e815d41838b2f8a275fb4aebab3cbe2bc7de5f8a`, application baseline `a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1`, already relocated/tested executable, three-day retention. Grant consumed by publication attempt, not proof of upload. No recurring package, manual dispatch, paid tools, installer or release. Independently verify archive/source/executable before delivery. All other acceptance and DEC-030 boundaries unchanged. [Review instructions](E1_OWNER_VISUAL_REVIEW_148.md).
+
+## DEC-032 | One automatic Windows QA kit retry (checkpoint 150)
+
+Owner explicit approval, 2026-12-12:
+
+> Fix the packaging workflow and authorize one automatic Windows QA kit retry under the existing R0 constraints.
+
+DEC-031 consumed by failed staging in run 116; [failure evidence](E1_QA_KIT_FAILURE_149.json). Authorize one corrected automatic Windows QA kit on main push with before SHA `b0156f964f9d337e24cedffe269cf541c76cd11f`, reviewed application baseline `a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1`, three-day retention. No source changes, manual dispatch, recurring upload, paid resources, installer or release. Preserve baseline identity, functional checks and all existing approval boundaries. Grant consumed by publication attempt; independent archive and executable verification still required.

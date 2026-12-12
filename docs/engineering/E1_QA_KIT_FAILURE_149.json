@@ -1,0 +1,38 @@
+{
+  "checkpoint": 149,
+  "source": "b0156f964f9d337e24cedffe269cf541c76cd11f",
+  "application_baseline": "a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1",
+  "run_id": 49019880680,
+  "run_number": 116,
+  "status": "completed_failure",
+  "failed_step": "Stage one-time E1 reconstructed Windows QA kit",
+  "jobs": [
+    {
+      "id": 150778697292,
+      "os": "Windows",
+      "native_passed": 154,
+      "native_failed": 0,
+      "seconds": 286.83,
+      "relocated_checks_passed": 8,
+      "staging": "failed",
+      "upload": "skipped"
+    },
+    {
+      "id": 150778697112,
+      "os": "Linux",
+      "native_passed": 154,
+      "native_failed": 0,
+      "seconds": 243.83
+    }
+  ],
+  "error": "fatal: bad object a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1\nCannot compare application baseline\nProcess completed with exit code 1.",
+  "cause": "Checkout log confirmed fetch-depth: 1; reviewed baseline commit not present in runner Git object database. Application compile, native CTests, screenshots, walkthrough and relocated checks succeeded. No kit uploaded.",
+  "prior_documentation_only_run": {
+    "id": 49019231383,
+    "windows": "success",
+    "linux": "success"
+  },
+  "correction": "Conditional depth four for exact authorized Windows main push, baseline object/ancestry and allowlisted diff preflight before installing Qt/building; normal depth one unchanged.",
+  "local_synthetic_test": "Depth-one clone reproduced missing baseline; depth-four clone of three-parent history resolved object, ancestor and diff successfully. This is not actual Windows CI verification.",
+  "accepted_delta": 0
+}
