@@ -530,6 +530,23 @@ inline int nativeRestartStage(const QString &stage,QQuickWindow &window,
                              !placeholder("maintenanceReason","Select maintenance reason")||
                              !placeholder("maintenancePicker","Select maintenance record"))return false;
                 }
+                // The rendered 145 captures exposed elided command labels.
+                // Require the full text to fit, including disabled commands.
+                const QStringList commands=dialogName=="reservationDialog" ?
+                    QStringList{"reservationRefresh","reservationPreview","reservationConfirm","reservationCancel","reservationConvert","reservationClose"} :
+                    dialogName=="operationsDialog" ?
+                    QStringList{"operationsRefresh","extensionPreview","extensionConfirm","maintenanceSchedule","maintenanceCancel","maintenanceComplete","operationsClose"} :
+                    QStringList{"reportRefresh","reportExport","reportClose","reportSavePreferences"};
+                for(const QString &name:commands){
+                    auto *button=control(name);
+                    auto *label=button?qobject_cast<QQuickItem*>(button->property("contentItem").value<QObject*>()):nullptr;
+                    if(!button||!label||button->width()+1<button->property("requiredCommandWidth").toReal()||
+                       label->property("truncated").toBool()){
+                        qCritical()<<"E1 operational command label clipped"<<dialogName<<name
+                                   <<(button?button->width():0);
+                        return false;
+                    }
+                }
                 if(!capturePrimary(dialogName))return false;
                 if(dialogName!="reportDialog"){
                     const bool isReservation=dialogName=="reservationDialog";

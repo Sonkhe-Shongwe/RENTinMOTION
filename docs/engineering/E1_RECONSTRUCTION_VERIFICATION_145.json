@@ -1,0 +1,61 @@
+{
+  "checkpoint": 145,
+  "source": "60f77cc3f1bdbe2677f2754fed1e77349293363c",
+  "run_id": 49015983251,
+  "status": "completed_success",
+  "jobs": [
+    {
+      "id": 150766092303,
+      "os": "Windows",
+      "passed": 154,
+      "failed": 0,
+      "seconds": 290.02,
+      "primary_restart_seconds": 38.44
+    },
+    {
+      "id": 150766092603,
+      "os": "Linux",
+      "passed": 154,
+      "failed": 0,
+      "seconds": 246.03,
+      "primary_restart_seconds": 31.09
+    }
+  ],
+  "artifact": {
+    "id": 16634982304,
+    "bytes": 12260065,
+    "sha256": "c4b7e7d5caf756a76c77a3ec4cae569030489bf0dcab87437759eb1139d8fe41",
+    "crc": "pass",
+    "entries": 65
+  },
+  "linux_artifact": {
+    "id": 16634632482,
+    "bytes": 13694273,
+    "reported_sha256": "c82b76859302892df14b1647acd6910098dd8a08bd9435bbefdabedb546347cb",
+    "bytes_reviewed": false
+  },
+  "reviewed": [
+    "e4-primary-fleet-compact.png",
+    "e4-primary-fleet-wide.png",
+    "e4-primary-operationsDialog-records.png",
+    "e4-primary-operationsDialog.png",
+    "e4-primary-overview-wide.png",
+    "e4-primary-overview-compact.png",
+    "e4-primary-rentals-compact.png",
+    "e4-primary-rentals-wide.png",
+    "e4-primary-report-empty.png",
+    "e4-primary-report-reviewed.png",
+    "e4-primary-reportDialog.png",
+    "e4-primary-reservationDialog-records.png",
+    "e4-primary-reservationDialog.png"
+  ],
+  "findings": [
+    "Six primary workspace captures at exact 1500x860 and 1280x720; native brand, SQLite mode, 131 fleet records, 130 available and one active commitment visible. Fleet and Rentals captures are unselected states; compact Rentals lower content requires existing scroll.",
+    "Reservation and operations capture pairs show persistent scrollbar/footer and focus-revealed record selectors; actual tests passed. Lower actions remain available via scrolling.",
+    "Operational command labels visibly elided in reservation, maintenance and report captures, including review and preferences actions. 147 introduces independent full-label metrics and native fit assertions.",
+    "Report reviewed and empty states visible, booked commitments distinguished from payments."
+  ],
+  "limitations": [
+    "Windows screenshot samples reviewed; Linux artifact metadata only. No physical or owner visual acceptance. 147 changes require fresh native verification."
+  ]
+}

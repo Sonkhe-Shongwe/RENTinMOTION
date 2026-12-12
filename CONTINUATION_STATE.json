@@ -4,12 +4,12 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e1-primary-workspace-captures-and-modal-scroll-145",
-  "last_verified_parent": "3d1d9d24d98010fdd020fb762a7540fd35453276",
+  "checkpoint": "e1-photo-polish-and-operational-command-sizing-147",
+  "last_verified_parent": "60f77cc3f1bdbe2677f2754fed1e77349293363c",
   "updated": "2026-12-12",
   "next_task": {
     "id": "E1-04",
-    "action": "Reconcile automatic CI for 145; inspect primary SQLite wide/compact Overview, Fleet, Rentals and lower reservation/operations captures. Correct any remaining visible and interaction defects before integrated owner visual gate.",
+    "action": "Reconcile automatic CI for 147, inspect actual photo controls and operation dialog text, then close remaining visual defects and prepare integrated owner visual review of primary SQLite and temporary native workflows.",
     "owner_action_required": false
   },
   "subsequent_task": {
@@ -18,7 +18,7 @@
     "owner_action_required": false
   },
   "blockers": [
-    "144 native regression passed 154/154 per OS. 145 explicit modal scroll/focus reveal and expanded primary captures require native verification; owner visual acceptance remains open.",
+    "145 passed both OS and primary SQLite wide/compact captures reviewed. 147 integrates saved photo draft and fixes observed operational command truncation; new native verification and owner visual acceptance outstanding.",
     "Physical E0-03/E4-01/E4-02 deferred, not waived; final brand/product/release gates separate."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -27,7 +27,7 @@
     "phase_percentage_points": 0,
     "accepted_checks": []
   },
-  "latest_application_evidence": "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_144.json",
+  "latest_application_evidence": "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_145.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
     "decision_id": "DEC-030",
@@ -65,7 +65,9 @@
       "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_142.json",
       "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_143.json",
       "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_144.json",
-      "spikes/qtquick_p2/e2_native_restart.h"
+      "spikes/qtquick_p2/e2_native_restart.h",
+      "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_145.json",
+      "docs/engineering/E1_PHOTO_ACTIONS_DRAFT_146.md"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
