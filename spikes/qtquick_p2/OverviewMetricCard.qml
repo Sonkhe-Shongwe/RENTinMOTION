@@ -20,9 +20,10 @@ Rectangle {
     DesignTokens { id: colors }
     Layout.fillWidth: true
     Layout.minimumWidth: 170
-    radius: 0
+    radius: 8
     color: colors.surface
-    border.width: 0
+    border.width: 1
+    border.color: colors.cobaltBorder
     Accessible.role: Accessible.StaticText
     Accessible.name: metricLabel + ": " + value + ". " + note
     ColumnLayout {
@@ -32,20 +33,31 @@ Rectangle {
         anchors.topMargin: 5
         anchors.bottomMargin: 5
         spacing: 1
-        Label {
-            text: card.metricLabel.toUpperCase()
-            color: colors.secondaryText
-            font.family: colors.shellFontFamily
-            font.pixelSize: card.compact ? 11 : 13
-            font.weight: Font.DemiBold
-            font.letterSpacing: 0.2
+        RowLayout {
             Layout.fillWidth: true
-            elide: Text.ElideRight
+            spacing: 6
+            Label {
+                text: card.metricLabel.toUpperCase()
+                color: colors.secondaryText
+                font.family: colors.shellFontFamily
+                font.pixelSize: 11
+                font.weight: Font.DemiBold
+                font.letterSpacing: 0.45
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+            }
+            R2LucideIcon {
+                visible: card.width >= 200 && card.metricIcon !== ""
+                iconName: card.metricIcon
+                tone: "emerald"
+                Layout.preferredWidth: 16
+                Layout.preferredHeight: 16
+            }
         }
         Label {
             objectName: "overviewMetricValue"
             text: card.displayValue
-            color: colors.pageHeading
+            color: card.accent
             font.family: colors.shellFontFamily
             font.pixelSize: card.value === "Unavailable" ? 14 : (card.displayValue.length > 10 ? (card.compact ? 24 : 28) : (card.compact ? 28 : 32))
             font.weight: Font.DemiBold

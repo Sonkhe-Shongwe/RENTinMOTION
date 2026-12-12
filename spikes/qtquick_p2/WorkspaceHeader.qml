@@ -37,7 +37,7 @@ RowLayout {
             Accessible.name: text
             font.pixelSize: workspaceHeader.sqlLab
                 ? workspaceHeader.tokens.pageHeadingSizeCompact
-                : (workspaceHeader.viewportHeight < 800 ? 32 : 42)
+                : (workspaceHeader.viewportHeight < 800 ? 28 : 34)
             font.weight: Font.DemiBold
             font.family: workspaceHeader.tokens.shellFontFamily
             color: workspaceHeader.tokens.pageHeading
@@ -55,7 +55,7 @@ RowLayout {
                 : "Isolated database workspace"
             color: workspaceHeader.tokens.secondaryText
             font.family: workspaceHeader.tokens.shellFontFamily
-            font.pixelSize: workspaceHeader.tokens.pageSubtitleSize
+            font.pixelSize: 13
             elide: Text.ElideRight
             Layout.fillWidth: true
         }

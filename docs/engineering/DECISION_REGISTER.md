@@ -102,3 +102,7 @@ Owner explicit approval, 2026-12-12:
 DEC-031 consumed by failed staging in run 116; [failure evidence](E1_QA_KIT_FAILURE_149.json). Authorize one corrected automatic Windows QA kit on main push with before SHA `b0156f964f9d337e24cedffe269cf541c76cd11f`, reviewed application baseline `a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1`, three-day retention. No source changes, manual dispatch, recurring upload, paid resources, installer or release. Preserve baseline identity, functional checks and all existing approval boundaries. Grant consumed by publication attempt; independent archive and executable verification still required.
 
 Outcome at checkpoint 151: DEC-032 consumed by successful automatic run 117; verified archive and executable evidence in [151 record](E1_QA_KIT_VERIFICATION_151.json). No further upload or retry granted. Owner visual acceptance remains separate.
+
+## DEC-033 | Owner-directed integrated workspace polish (checkpoint 152)
+
+Owner reviewed actual checkpoint 151 temporary native app; directed KPI-first Overview, vehicle image left, redesigned fleet readiness, catalogue-first Vehicles, improved typography, section division and density across Vehicles/Rentals; confirmed consolidated redesign with "okay lets do it". Implement refinements within adopted Cobalt direction and retain original brand artwork and all domain operations. No final aesthetic acceptance, new kit authorization, scope/weights, paid resources, manual dispatch or release. [Implementation brief](E1_OWNER_REFINEMENT_152.md).

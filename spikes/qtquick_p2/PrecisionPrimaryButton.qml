@@ -10,10 +10,10 @@ Button {
     // Visual progress is separate from the immediate accessible button state.
     property real compactProgress: compact ? 1 : 0
     text: "New rental"
-    implicitHeight: 48
+    implicitHeight: 44
     Layout.fillWidth: true
-    Layout.minimumHeight: 48
-    Layout.preferredHeight: 48
+    Layout.minimumHeight: 44
+    Layout.preferredHeight: 44
     activeFocusOnTab: true
     hoverEnabled: true
     readonly property int hoverFeedbackMs: motionPolicy.reducedMotion ? 0 : colors.hoverFeedbackMs

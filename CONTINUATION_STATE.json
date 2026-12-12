@@ -4,17 +4,17 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e1-verified-windows-qa-kit-151",
-  "last_verified_parent": "96b3b0e24b601d3e8f83aa19c53b9474a38e195c",
+  "checkpoint": "e1-owner-integrated-polish-152",
+  "last_verified_parent": "83736fe408500315cfa5c8dd7f68ed375817181e",
   "updated": "2026-12-12",
   "next_task": {
     "id": "E1-05",
-    "action": "Owner reviews actual current native application in both fictional modes; reconcile explicit E1 feedback. E4-03 and physical gates remain separate.",
-    "owner_action_required": true
+    "action": "Reconcile automatic native CI for checkpoint 152; verify both 154-test suites, screenshots, new layout and both fictional modes. Correct regressions, then owner review using source-pinned build or separately authorized kit.",
+    "owner_action_required": false
   },
   "blockers": [
-    "Owner native review of both fictional modes required for E1; E4-03 and physical E0-03/E4-01/E4-02 remain separate.",
-    "Temporary verified kit expires 2026-12-15T20:29:04Z; no further upload authorized."
+    "New owner-directed Overview, Vehicles and Rentals visual source pending native CI and visual review. No new kit upload authorized.",
+    "Owner native acceptance, E4-03 and physical E0-03/E4-01/E4-02 remain outstanding."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -25,8 +25,8 @@
   "latest_application_evidence": "docs/engineering/E1_QA_KIT_VERIFICATION_151.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-032",
-    "contract": "docs/engineering/E1_OWNER_VISUAL_REVIEW_148.md"
+    "decision_id": "DEC-033",
+    "contract": "docs/engineering/E1_OWNER_REFINEMENT_152.md"
   },
   "governance": "AGENTS.md",
   "execution_directive": "docs/engineering/RAPID_DIRECTIVE.md",
@@ -37,11 +37,14 @@
       "docs/engineering/RAPID_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/engineering/E1_OWNER_REFINEMENT_152.md",
       "docs/engineering/E1_VISUAL_RECONSTRUCTION.md",
-      "docs/engineering/E1_OWNER_VISUAL_REVIEW_148.md",
-      "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_147.json",
       "docs/engineering/E1_QA_KIT_VERIFICATION_151.json",
-      "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md"
+      "spikes/qtquick_p2/Main.qml",
+      "spikes/qtquick_p2/OverviewMetricCard.qml",
+      "spikes/qtquick_p2/OverviewAvailabilityPanel.qml",
+      "spikes/qtquick_p2/native_ui_smoke.cpp",
+      "docs/engineering/E1_OWNER_VISUAL_REVIEW_148.md"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -66,8 +69,8 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_127.md"
   },
   "open_continuity_items": [
-    "Verified temporary QA kit and reproducible source hashes recorded in latest application evidence; owner should download before expiry.",
-    "DEC-032 consumed by successful run 117; no recurring upload, manual dispatch or additional retry."
+    "151 verified QA kit is historical for the new source; DEC-032 consumed. No further upload or retry authorized.",
+    "Automatic CI 118 at 151 completed successfully; new source CI pending."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",

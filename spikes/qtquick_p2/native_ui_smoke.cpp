@@ -4452,7 +4452,7 @@ int runNativeUiSmoke(
                 app.exit(1064);return;
             }
             // Verify dark C++-selected identity, truthful booking gating and
-            // the Cobalt 66/34 gallery-to-inspector split at both desktop sizes.
+            // the owner-directed catalogue-first split, retaining a 320px inspector minimum.
             // Native evidence: a local licensed SVG replaces the old
             // Unicode close glyph, with the real C++ credit still legible.
             if(!closeButton || !closeIcon || !photoCredit ||
@@ -4483,7 +4483,8 @@ int runNativeUiSmoke(
             QTest::qWait(80);
             const qreal inspectorShare=inspector->width()/
                 (gallery->width()+inspector->width());
-            if(qAbs(inspectorShare-0.34)>0.045 ||
+            const qreal expectedInspectorShare=std::max<qreal>(320,0.28*(gallery->width()+inspector->width()))/(gallery->width()+inspector->width());
+            if(qAbs(inspectorShare-expectedInspectorShare)>0.025 ||
                inspector->property("color").value<QColor>()!=QColor("#111318") ||
                rate->property("color").value<QColor>()!=QColor("#F1F5F9") ||
                hero->width()<inspector->width()-45 ||
@@ -5120,8 +5121,8 @@ int runNativeUiSmoke(
             const auto heroTopLeft=hero->mapToScene(QPointF(0,0));
             const auto metricsTopLeft=metrics->mapToScene(QPointF(0,0));
             const auto availableTopLeft=availableCard->mapToScene(QPointF(0,0));
-            // Cobalt reconstruction: editorial hero precedes the unified metric strip.
-            if(metrics->width()<800 || heroTopLeft.y()+hero->height()>metricsTopLeft.y()+2 ||
+            // Owner review: metrics must precede the editorial hero.
+            if(metrics->width()<800 || metricsTopLeft.y()+metrics->height()>heroTopLeft.y()+2 ||
                availableTopLeft.y()<metricsTopLeft.y()-2 ||
                availableCard->width()<170 ||
                availableTopLeft.x()+availableCard->width()>window->width()-5 ||
@@ -5138,6 +5139,7 @@ int runNativeUiSmoke(
             const QRectF heroBounds=hero->mapRectToScene(
                 QRectF(0,0,hero->width(),hero->height()));
             if(qAbs(heroShare-0.51)>0.06 ||
+               heroPhotoBounds.center().x()>=heroBounds.center().x() ||
                !heroBounds.contains(heroPhotoBounds) ||
                heroPhotoBox->width()<(compact?350:450) ||
                !readyChevron->property("assetReady").toBool() ||
@@ -5165,7 +5167,7 @@ int runNativeUiSmoke(
             if(donut->width()<290||recent->width()<440||
                hero->width()<430||ready->width()<290||
                heroTopLeft.x()<0||heroTopLeft.y()<0||
-               availabilityTopLeft.y()<metricsTopLeft.y()+metrics->height()-2||
+               availabilityTopLeft.y()<heroTopLeft.y()+hero->height()-2||
                qAbs(availabilityTopLeft.x()-heroTopLeft.x())>4||
                recentTopLeft.x()<0||recentTopLeft.y()<availabilityTopLeft.y()+donut->height()-2||
                readyTopLeft.x()<recentTopLeft.x()+recent->width()-2||

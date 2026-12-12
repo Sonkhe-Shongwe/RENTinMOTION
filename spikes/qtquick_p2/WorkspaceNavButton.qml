@@ -15,8 +15,8 @@ Button {
     property var workspaceItems: null
     signal enterContent()
     Layout.fillWidth: true
-    Layout.minimumHeight: 48
-    implicitHeight: 48
+    Layout.minimumHeight: 44
+    implicitHeight: 44
     objectName: "workspaceNav" + modelData
     // Keep stable Fleet object names and icon mapping for source-backed navigation.
     text: modelData === "Fleet" ? "Vehicles" : modelData

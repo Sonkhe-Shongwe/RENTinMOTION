@@ -486,3 +486,7 @@ Parent `b0156f964f9d337e24cedffe269cf541c76cd11f`. [149 failure](E1_QA_KIT_FAILU
 ## 151 | Verified reconstructed Windows QA kit (2026-12-12)
 
 Parent `96b3b0e24b601d3e8f83aa19c53b9474a38e195c`. [151 evidence](E1_QA_KIT_VERIFICATION_151.json): run 117 successful, 154/154 each OS, 8/8 relocated checks, baseline preflight, staging/upload passed. Downloaded ZIP verified size, SHA-256, CRC of 1394 members, exact SOURCE_COMMIT.txt, required files and executable SHA-256. DEC-032 consumed; owner native review next. 66/100, E1 0/18, E4 0/10; no earned change. Targeted remote documentation checks only; full validator unavailable due GitHub DNS. No source, scope, cost, manual dispatch or showcase change.
+
+## 152 | Owner-directed integrated workspace polish (2026-12-12)
+
+Parent `83736fe408500315cfa5c8dd7f68ed375817181e`; prior documentation-only CI 118 completed success. Actual owner feedback on all three workspaces recorded in DEC-033. [Refinement](E1_OWNER_REFINEMENT_152.md): KPI-first Overview, left photo, improved readiness, catalogue-first layout, cleaner matte, bounded rental filters and compact shared typography/spacing. Existing acceptance assertions updated only for superseded visual ordering/ratio. Native source/visual verification pending; 66/100, E1 0/18, E4 0/10; no added credit, new kit, scope, release or cost. Targeted source/reference validation only.

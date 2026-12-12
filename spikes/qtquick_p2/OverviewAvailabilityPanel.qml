@@ -36,16 +36,16 @@ Rectangle {
     DesignTokens { id: colors }
     GridLayout {
         anchors.fill: parent
-        anchors.margins: 10
+        anchors.margins: 12
         columns: panel.width < 900 ? 1 : 2
         rowSpacing: 4
-        columnSpacing: 20
+        columnSpacing: 24
         RowLayout {
             Layout.fillWidth: true
             spacing: 12
             Item {
-                Layout.preferredHeight: 50
-                Layout.preferredWidth: 58
+                Layout.preferredHeight: 56
+                Layout.preferredWidth: 62
                 Canvas {
                     id: availabilityRing
                     objectName: "overviewAvailabilityRing"
@@ -57,7 +57,8 @@ Rectangle {
                         const ctx = getContext("2d")
                         ctx.clearRect(0, 0, width, height)
                         const radius = Math.min(width, height) / 2 - 6
-                        ctx.lineWidth = 6
+                        ctx.lineWidth = 5
+                        ctx.lineCap = "round"
                         ctx.strokeStyle = "#DCE0E5"
                         ctx.beginPath()
                         ctx.arc(width/2, height/2, radius, 0, 2 * Math.PI)
@@ -75,7 +76,8 @@ Rectangle {
                     objectName: "overviewAvailablePercent"
                     anchors.centerIn: parent
                     text: panel.fleetSnapshotAvailable ? panel.availablePercent + "%" : "—"
-                    font.pixelSize: 16
+                    font.pixelSize: 17
+                    font.family: colors.shellFontFamily
                     font.weight: Font.DemiBold
                     color: colors.cobaltSuccess
                     Accessible.name: panel.fleetSnapshotAvailable ? text + " of the fleet available" : "Fleet availability unavailable"
@@ -85,22 +87,24 @@ Rectangle {
                 Layout.fillWidth: true
                 spacing: 3
                 Label {
-                    text: "FLEET READINESS"
-                    color: colors.cobaltMuted
-                    font.pixelSize: 10
-                    font.letterSpacing: 1
+                    text: "Fleet readiness"
+                    color: colors.cobaltInk
+                    font.family: colors.shellFontFamily
+                    font.pixelSize: 14
+                    font.letterSpacing: 0
                     font.weight: Font.DemiBold
                 }
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 5
-                    radius: 2
-                    color: colors.quietSurface
-                    Rectangle {
-                        width: parent.width * panel.availableShare
-                        height: parent.height
-                        radius: 2
-                        color: colors.cobaltSuccess
+                    Layout.preferredHeight: 8
+                    radius: 4
+                    color: "#DCE3EA"
+                    clip: true
+                    Row {
+                        anchors.fill: parent
+                        Rectangle { width: parent.width * panel.availableShare; height: parent.height; color: colors.cobaltSuccess }
+                        Rectangle { width: panel.fleetSnapshotAvailable && panel.total > 0 ? parent.width * panel.rented / panel.total : 0; height: parent.height; color: colors.cobaltAccent }
+                        Rectangle { width: panel.fleetSnapshotAvailable && panel.total > 0 ? parent.width * panel.maintenance / panel.total : 0; height: parent.height; color: colors.cobaltWarning }
                     }
                 }
                 Label {
@@ -119,6 +123,13 @@ Rectangle {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 3
+            Label {
+                text: "Operational snapshot"
+                color: colors.cobaltMuted
+                font.pixelSize: 10
+                font.weight: Font.DemiBold
+                font.letterSpacing: 0.5
+            }
             Label {
                 text: panel.fleetSnapshotAvailable
                     ? panel.carCount + " cars · " + panel.motorcycleCount + " motorcycles · " + panel.total + " total"

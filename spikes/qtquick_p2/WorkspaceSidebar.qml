@@ -50,7 +50,7 @@ Rectangle {
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: appSidebar.shellCollapsed ? 12 : 14
-        spacing: 12
+        spacing: 8
         // Original archived car/three-stripe artwork, provisional identity.
         Item {
             id: brandViewport
