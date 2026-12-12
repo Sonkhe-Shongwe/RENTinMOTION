@@ -100,3 +100,5 @@ Owner explicit approval, 2026-12-12:
 > Fix the packaging workflow and authorize one automatic Windows QA kit retry under the existing R0 constraints.
 
 DEC-031 consumed by failed staging in run 116; [failure evidence](E1_QA_KIT_FAILURE_149.json). Authorize one corrected automatic Windows QA kit on main push with before SHA `b0156f964f9d337e24cedffe269cf541c76cd11f`, reviewed application baseline `a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1`, three-day retention. No source changes, manual dispatch, recurring upload, paid resources, installer or release. Preserve baseline identity, functional checks and all existing approval boundaries. Grant consumed by publication attempt; independent archive and executable verification still required.
+
+Outcome at checkpoint 151: DEC-032 consumed by successful automatic run 117; verified archive and executable evidence in [151 record](E1_QA_KIT_VERIFICATION_151.json). No further upload or retry granted. Owner visual acceptance remains separate.

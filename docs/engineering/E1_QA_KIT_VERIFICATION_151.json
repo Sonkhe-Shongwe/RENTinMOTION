@@ -1,0 +1,50 @@
+{
+  "checkpoint": 151,
+  "source": "96b3b0e24b601d3e8f83aa19c53b9474a38e195c",
+  "application_baseline": "a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1",
+  "run_id": 49021394205,
+  "run_number": 117,
+  "status": "completed_success",
+  "jobs": [
+    {
+      "id": 150783621668,
+      "os": "Windows",
+      "native_passed": 154,
+      "native_failed": 0,
+      "seconds": 282.14,
+      "checkout_depth": 4,
+      "baseline_preflight": "passed",
+      "relocated_checks_passed": 8,
+      "staging": "passed",
+      "upload": "passed"
+    },
+    {
+      "id": 150783621786,
+      "os": "Linux",
+      "native_passed": 154,
+      "native_failed": 0,
+      "seconds": 244.19
+    }
+  ],
+  "artifact": {
+    "id": 16636424458,
+    "name": "rental-studio-e1-reconstructed-windows-qa-kit",
+    "url": "https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49021394205/artifacts/16636424458",
+    "size_bytes": 50902158,
+    "expires_at": "2026-12-15T20:29:04Z",
+    "sha256": "57bb164f2f5b5ce58246ceeab10f2f348dd8b0b7aeb877c3b7729d41f76bf9ae",
+    "executable_sha256": "1e4517d36ea2f5bc5a2d7ba9d9b44d2d71edd640273799cbb8e6c46197c1e143",
+    "archive_members": 1394,
+    "crc": "all members passed",
+    "source_commit_txt": "96b3b0e24b601d3e8f83aa19c53b9474a38e195c",
+    "required_files": "all present",
+    "verification": "Downloaded exact ZIP using GitHub connector, Python zipfile.testzip and hashlib on container bytes; archive size and SHA-256 match GitHub metadata; executable SHA-256 matches runner staged/relocated executable log; SOURCE_COMMIT.txt and START_HERE_QA.txt checked."
+  },
+  "baseline_compare": "Remote comparison 147 to 150: 3 commits ahead, 0 behind; seven paths, workflow and records only; application source unchanged.",
+  "limitations": [
+    "No owner visual acceptance or physical Windows verification in this session.",
+    "Full local documentation validator unavailable: GitHub DNS resolution failed; targeted remote checks performed.",
+    "Compatible x64 Visual C++ runtime required; not installer or release."
+  ],
+  "accepted_delta": 0
+}

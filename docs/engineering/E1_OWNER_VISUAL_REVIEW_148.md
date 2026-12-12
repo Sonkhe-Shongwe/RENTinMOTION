@@ -51,3 +51,7 @@ Start-Process -FilePath $exe -ArgumentList "--persistent-sqlite-demo" -WorkingDi
 ```
 
 Compatible x64 Visual C++ runtime required; no installer or final release. Preserve bundled DLLs and fictional fixtures. The original source build instructions remain fallback. Do not reuse the older kit as current evidence.
+
+## Checkpoint 151: verified current kit
+
+[Download the verified Windows QA ZIP](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49021394205/artifacts/16636424458) before 2026-12-15 20:29:04 UTC. [Exact verification](E1_QA_KIT_VERIFICATION_151.json). Run the checklist above in both fictional modes; archive SHA-256 `57bb164f2f5b5ce58246ceeab10f2f348dd8b0b7aeb877c3b7729d41f76bf9ae`, executable SHA-256 `1e4517d36ea2f5bc5a2d7ba9d9b44d2d71edd640273799cbb8e6c46197c1e143`. No installer or release; retain all bundled files. DEC-032 consumed. Native owner review is the active gate.

@@ -482,3 +482,7 @@ Parent `e815d41838b2f8a275fb4aebab3cbe2bc7de5f8a`. [DEC-031](DECISION_REGISTER.m
 ## 150 | Correct shallow checkout and retry one-time QA kit (2026-12-12)
 
 Parent `b0156f964f9d337e24cedffe269cf541c76cd11f`. [149 failure](E1_QA_KIT_FAILURE_149.json): 154/154 native checks each OS and 8/8 relocated Windows checks passed; staging failed because depth-one checkout lacked the reviewed application commit. No ZIP uploaded. DEC-032 authorizes one retry; conditional depth four for that exact Windows push and baseline object/ancestry/allowlisted diff preflight before build. Synthetic local Git reproduction confirmed depth four resolves three-parent baseline. Ordinary shallow CI, staging/hash checks, three-day retention and application source preserved. Targeted validation only; retry outcome pending. 66/100, E1 0/18, E4 0/10; no new acceptance, cost, manual dispatch or showcase change.
+
+## 151 | Verified reconstructed Windows QA kit (2026-12-12)
+
+Parent `96b3b0e24b601d3e8f83aa19c53b9474a38e195c`. [151 evidence](E1_QA_KIT_VERIFICATION_151.json): run 117 successful, 154/154 each OS, 8/8 relocated checks, baseline preflight, staging/upload passed. Downloaded ZIP verified size, SHA-256, CRC of 1394 members, exact SOURCE_COMMIT.txt, required files and executable SHA-256. DEC-032 consumed; owner native review next. 66/100, E1 0/18, E4 0/10; no earned change. Targeted remote documentation checks only; full validator unavailable due GitHub DNS. No source, scope, cost, manual dispatch or showcase change.
