@@ -4,17 +4,17 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e1-owner-integrated-polish-152",
-  "last_verified_parent": "83736fe408500315cfa5c8dd7f68ed375817181e",
+  "checkpoint": "documentation-health-audit-153",
+  "last_verified_parent": "191bee8a6731b6ab92cd09a9f565084f327d8ca7",
   "updated": "2026-12-12",
   "next_task": {
     "id": "E1-05",
-    "action": "Reconcile automatic native CI for checkpoint 152; verify both 154-test suites, screenshots, new layout and both fictional modes. Correct regressions, then owner review using source-pinned build or separately authorized kit.",
+    "action": "Correct obsolete Inter trial KPI/hero ordering assertion from run 119 without weakening clipping, font or layout checks; verify native CI and actual captures across both modes, then owner review.",
     "owner_action_required": false
   },
   "blockers": [
-    "New owner-directed Overview, Vehicles and Rentals visual source pending native CI and visual review. No new kit upload authorized.",
-    "Owner native acceptance, E4-03 and physical E0-03/E4-01/E4-02 remain outstanding."
+    "Checkpoint 152 native regression: both Inter trial layout tests failed on each OS; current visual output and relocation unverified.",
+    "Owner native acceptance, E4-03 and physical E0-03/E4-01/E4-02 remain outstanding. No new kit authorized."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -22,7 +22,7 @@
     "phase_percentage_points": 0,
     "accepted_checks": []
   },
-  "latest_application_evidence": "docs/engineering/E1_QA_KIT_VERIFICATION_151.json",
+  "latest_application_evidence": "docs/engineering/E1_REFINEMENT_FAILURE_152.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
     "decision_id": "DEC-033",
@@ -38,13 +38,11 @@
     ],
     "current_task": [
       "docs/engineering/E1_OWNER_REFINEMENT_152.md",
-      "docs/engineering/E1_VISUAL_RECONSTRUCTION.md",
-      "docs/engineering/E1_QA_KIT_VERIFICATION_151.json",
-      "spikes/qtquick_p2/Main.qml",
-      "spikes/qtquick_p2/OverviewMetricCard.qml",
-      "spikes/qtquick_p2/OverviewAvailabilityPanel.qml",
+      "docs/engineering/E1_REFINEMENT_FAILURE_152.json",
       "spikes/qtquick_p2/native_ui_smoke.cpp",
-      "docs/engineering/E1_OWNER_VISUAL_REVIEW_148.md"
+      "spikes/qtquick_p2/Main.qml",
+      "docs/engineering/E1_OWNER_VISUAL_REVIEW_148.md",
+      "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -66,11 +64,11 @@
   "documentation": {
     "map": "docs/engineering/DOCUMENTATION_MAP.md",
     "validator": "docs/engineering/validate_documentation.py",
-    "latest_audit": "docs/engineering/DOCUMENT_AUDIT_127.md"
+    "latest_audit": "docs/engineering/DOCUMENT_AUDIT_153.md"
   },
   "open_continuity_items": [
-    "151 verified QA kit is historical for the new source; DEC-032 consumed. No further upload or retry authorized.",
-    "Automatic CI 118 at 151 completed successfully; new source CI pending."
+    "151 QA kit is historical; DEC-032 consumed. No new upload or retry authorized.",
+    "Checkpoint 152 run 119 is failed; documentation-only CI must not be treated as new application acceptance."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",

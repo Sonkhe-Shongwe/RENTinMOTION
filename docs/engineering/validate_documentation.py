@@ -4,6 +4,7 @@ import json
 import posixpath
 import re
 import subprocess
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -58,11 +59,13 @@ def validate(ref=None, write_progress=False):
     if ref:
         names = set(git("ls-tree", "-r", "--name-only", "-z", ref).decode().split("\0")) - {""}
 
+        @lru_cache(maxsize=None)
         def read(name):
             return git("show", f"{ref}:{name}")
     else:
         names = set(git("ls-files", "-z").decode().split("\0")) - {""}
 
+        @lru_cache(maxsize=None)
         def read(name):
             return (ROOT / name).read_bytes()
 
@@ -112,15 +115,26 @@ def validate(ref=None, write_progress=False):
         *state["documentation"].values(),
     ]
     check(set(pointers) <= names, f"Missing live pointers: {sorted(set(pointers)-names)}")
+    check(type(state["next_task"].get("owner_action_required")) is bool,
+          "Next task must explicitly declare owner action requirement")
+    check(bool(state["next_task"].get("action", "").strip()), "Next task action is empty")
+    if errors:
+        raise SystemExit("\n".join(errors))
     approval = state["approval_reference"]
-    check(approval["decision_id"] in text(approval["path"]), "Applicable decision ID absent")
+    check(bool(re.search(r"(?<![\w-])" + re.escape(approval["decision_id"]) + r"(?![\w-])",
+                         text(approval["path"]))), "Applicable decision ID absent")
     ev = obj(state["latest_application_evidence"])
-    check(bool(ev.get("source")) and bool(ev.get("run_id", ev.get("run"))),
+    check(bool(re.fullmatch(r"[0-9a-fA-F]{40}", str(ev.get("source", "")))) and
+          bool(ev.get("run_id", ev.get("run"))),
           "Evidence missing source or run")
     progress = obj(state["progress_register"])
     checks = [c for phase in progress["phases"] for c in phase["checks"]]
     check(len({c["id"] for c in checks}) == len(checks), "Duplicate check IDs")
     check(all(c["weight"] > 0 for c in checks), "Non-positive weight")
+    check(len({phase["id"] for phase in progress["phases"]}) == len(progress["phases"]),
+          "Duplicate phase IDs")
+    check(all(c.get("evidence") for c in checks if c["status"] == "accepted"),
+          "Accepted check lacks evidence")
     total = sum(c["weight"] for c in checks)
     earned = sum(c["weight"] for c in checks if c["status"] == "accepted")
     check(total == progress["weights_total"] and earned == progress["earned_points"],

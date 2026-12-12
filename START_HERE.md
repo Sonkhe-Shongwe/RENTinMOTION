@@ -16,7 +16,7 @@
 | Requirements | [Product charter](docs/product/MASTER_SPECIFICATION.md) |
 | Phase order | [Roadmap](docs/engineering/MASTER_ROADMAP.md) |
 | Verification discipline | [QA register](docs/qa/ACCEPTANCE_REGISTER.md) |
-| Documentation ownership | [Documentation map](docs/engineering/DOCUMENTATION_MAP.md) |
+| Documentation ownership and audit | [Documentation map](docs/engineering/DOCUMENTATION_MAP.md) · [Audit navigation](docs/engineering/CONTINUATION_HEALTH_AUDIT.md) |
 | History and launch prompt | [History](docs/engineering/CHECKPOINT_HISTORY.md) · [Master continuation](docs/engineering/MASTER_CONTINUATION_PROMPT.md) |
 
 This is a navigation page, not another status register. Current percentages, CI results, approval grants and phase status are read from their owners. Historical evidence is retrieved only when relevant.

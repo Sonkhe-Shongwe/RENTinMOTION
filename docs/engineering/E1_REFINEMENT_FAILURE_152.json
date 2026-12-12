@@ -1,0 +1,32 @@
+{
+  "checkpoint": 152,
+  "source": "191bee8a6731b6ab92cd09a9f565084f327d8ca7",
+  "run_id": 49024800130,
+  "run_number": 119,
+  "status": "completed_failure",
+  "jobs": [
+    {
+      "id": 150794693556,
+      "os": "Linux",
+      "native_passed": 152,
+      "native_failed": 2,
+      "seconds": 249.36
+    },
+    {
+      "id": 150794693936,
+      "os": "Windows",
+      "native_passed": 152,
+      "native_failed": 2,
+      "seconds": 287.77
+    }
+  ],
+  "failed_tests": [
+    "rental_studio_r2_inter_font_wide",
+    "rental_studio_r2_inter_font_compact"
+  ],
+  "linux_error": "R2 Inter lost the approved KPI/hero layout",
+  "windows_error_detail": "same two named failures; exact diagnostic not present in inspected Windows output",
+  "source_diagnosis": "native_ui_smoke.cpp Inter trial still asserts hero bottom <= metric top, opposite of DEC-033 KPI-first layout. Other 152 tests passed on each OS. Correct the obsolete ordering assertion, retain actual Inter resolution, viewport containment, readiness ordering and width checks; rerun native verification. No native visual acceptance.",
+  "artifact_boundary": "Workflow failed at native CTests; screenshot upload/relocation not proven for 152. Prior 151 ZIP is superseded and not approved for new source.",
+  "accepted_delta": 0
+}

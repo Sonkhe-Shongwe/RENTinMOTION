@@ -17,7 +17,8 @@
 | QA verification discipline | [QA register](../qa/ACCEPTANCE_REGISTER.md) | Link |
 | Phase sequence/dependencies | [Roadmap](MASTER_ROADMAP.md) | No live phase status or percentages |
 | Technical/visual defect inventory | [Obligation index](KNOWN_ISSUES.md) routes to original finding records | Current blockers in state |
-| Chronology | [History](CHECKPOINT_HISTORY.md) | Dated facts are historical, not live status |
+| Chronology | [Recent history](CHECKPOINT_HISTORY.md) · [Archive through 127](CHECKPOINT_HISTORY_THROUGH_127.md) | Dated facts are historical, not live status |
+| Documentation health | [Audit navigation](CONTINUATION_HEALTH_AUDIT.md) | Latest audit pointer in state; immutable audit records |
 | Historical recovery inventory | [Reference manifest](REFERENCE_MANIFEST.json) | Retrieve only as needed |
 
 The state schema v3 intentionally excludes weighted totals, copied approval narratives, copied CI counts and repeated policy text. It retains pointers and operational decisions (such as whether the next task requires owner action). Prior exact states and source revisions are linked from state. The archived design/asset provenance and all historical facts remain accessible.
@@ -29,4 +30,4 @@ The state schema v3 intentionally excludes weighted totals, copied approval narr
 3. Run `python docs/engineering/validate_documentation.py` from a complete checkout. Optional `--ref <commit>` validates an immutable Git revision. The validator rejects drift in the complete generated report, missing paths, invalid acceptance totals, invalid current task, archive changes and reintroduced duplicate state fields.
 4. Publish one coherent checkpoint. Keep the state small and record chronology once. Reconcile current remote CI separately; local validation cannot prove remote freshness.
 
-Static routing pages do not need changes merely because the percentage, phase or CI run changes. Policy, requirements and acceptance gates are unchanged; no new owner approval or product criterion introduced. The validator uses Python standard library and Git only; no new workflow or cost. External links/anchors, natural-language contradictions and independent fresh-chat isolation require separate evidence.
+Keep the recent history bounded by archiving closed checkpoint ranges in the same directory (preserves relative links); retain the exact original Git revision and do not rewrite historical evidence. Historical owner runbooks must identify superseded binaries and route the operator to live state before execution. Static routing pages do not need changes merely because the percentage, phase or CI run changes. Policy, requirements and acceptance gates are unchanged; no new owner approval or product criterion introduced. The validator uses Python standard library and Git only; no new workflow or cost. External links/anchors, natural-language contradictions and independent fresh-chat isolation require separate evidence.

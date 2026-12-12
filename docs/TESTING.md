@@ -4,7 +4,7 @@
 
 Read the latest application evidence pointer in [continuation state](../CONTINUATION_STATE.json). The [QA register](qa/ACCEPTANCE_REGISTER.md) defines verification discipline; hosted Windows does not establish physical offline acceptance.
 
-Documentation validation (complete Git checkout): `python docs/engineering/validate_documentation.py`. No Qt build or network needed.
+Documentation validation (complete Git checkout): `python docs/engineering/validate_documentation.py`. For an immutable revision, use `python docs/engineering/validate_documentation.py --ref <commit>`. No Qt build or network needed. Read [audit navigation](engineering/CONTINUATION_HEALTH_AUDIT.md) for the latest health record. Documentation-only CI does not supersede application-source evidence.
 
 ## Historical upstream CI results
 

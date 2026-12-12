@@ -1,4 +1,6 @@
-# E1 integrated owner review | checkpoint 148
+# E1 integrated owner review | checkpoint 148 (historical)
+
+**Historical handoff, not a current executable recommendation.** The verified checkpoint 151 kit and its source were superseded by owner-directed refinement in [checkpoint 152](E1_OWNER_REFINEMENT_152.md). Resolve [live state](../../CONTINUATION_STATE.json) before building or reviewing. The functional checklist remains useful; re-pin all commands to a verified current application source. No new kit grant is implied.
 
 Application source: `a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1` (checkpoint 147). [Native run](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49017493571) · [verified evidence](E1_RECONSTRUCTION_VERIFICATION_147.json) · [live state](../../CONTINUATION_STATE.json). This handoff requests actual native appearance/interaction feedback; it is not a release, final brand approval or physical acceptance.
 

@@ -1,4 +1,6 @@
-# E1 | Cobalt production implementation
+# E1 | Cobalt production implementation (historical checkpoints 79–89)
+
+These are historical engineering records; E1 acceptance was reopened at DEC-030. See [visual reconstruction](E1_VISUAL_RECONSTRUCTION.md) and [live state](../../CONTINUATION_STATE.json) for current work and verification. No historical acceptance or source claim is silently carried forward.
 
 ## Authority and acceptance
 

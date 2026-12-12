@@ -14,7 +14,7 @@ Separate actual implementation, test verification, visual quality, motion/physic
 |---|---|
 | Baseline and native regression | [Baseline inventory](BASELINE_TEST_INVENTORY.md), [reconciliation](../engineering/RECONCILIATION_ACCEPTANCE.md) |
 | Design | [Selected direction](../design/concepts/d1-cobalt-photo-v18/DESIGN_REVIEW.md), [D2 contract](../design/system/d2-native-v01/D2_SYSTEM_REVIEW.md) |
-| E1 | [Engineering implementation](../engineering/E1_COBALT_IMPLEMENTATION.md) |
+| E1 | [Historical implementation](../engineering/E1_COBALT_IMPLEMENTATION.md) · [Visual reconstruction](../engineering/E1_VISUAL_RECONSTRUCTION.md) · [Live task/evidence](../../CONTINUATION_STATE.json) |
 | E2 | [Approved contract](../engineering/E2_PRIMARY_PERSISTENCE_PROPOSAL.md); evidence pointer in state |
 | Historical verification | [Checkpoint history](../engineering/CHECKPOINT_HISTORY.md), [prior exact QA register](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/83037f9709dea6660df429a4a934c0485deb84a0/docs/qa/ACCEPTANCE_REGISTER.md) |
 
