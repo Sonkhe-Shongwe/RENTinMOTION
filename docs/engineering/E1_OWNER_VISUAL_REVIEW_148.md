@@ -1,0 +1,40 @@
+# E1 integrated owner review | checkpoint 148
+
+Application source: `a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1` (checkpoint 147). [Native run](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49017493571) · [verified evidence](E1_RECONSTRUCTION_VERIFICATION_147.json) · [live state](../../CONTINUATION_STATE.json). This handoff requests actual native appearance/interaction feedback; it is not a release, final brand approval or physical acceptance.
+
+## Review actual evidence
+
+- [Windows native captures](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49017493571/artifacts/16635587966) and [Linux native captures](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49017493571/artifacts/16635776433): 65 PNGs each, independently verified archive digests and CRC.
+- [Windows temporary lifecycle frames](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49017493571/artifacts/16636045779): 54 frames, nine representative states reviewed. Artifacts expire 2027-03-12T19:39:57Z. Exact source reproduces the captures via ordinary CI. See evidence record for limitations and SHA-256.
+- The earlier checkpoint 136 Windows QA kit predates reconstruction and must not be treated as this build. No new executable kit is present in run 114. Existing kit authorization was one-time and consumed. A new temporary kit requires explicit owner authorization; no manual dispatch or recurring upload implied.
+
+## Run the current native application
+
+Use the existing Qt 6.8.3 MSVC x64 / Visual Studio 2022 kit and CMake. Preserve any existing local changes by cloning into a fresh directory (commands assume this destination does not already exist). If the required tools are unavailable, request a separately approved one-time current kit rather than install paid tools or reuse the old executable.
+
+```powershell
+git clone https://github.com/Sonkhe-Shongwe/RentalStudio-Development.git RentalStudio-review-147
+cd RentalStudio-review-147
+git checkout --detach a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1
+git rev-parse HEAD
+cmake -S . -B build/ci -G "Visual Studio 17 2022" -A x64 "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR" -DBUILD_TESTING=ON -DBUILD_QTQUICK_P2_SPIKE=ON -DBUILD_P7_SQLITE_SANDBOX=ON -DBUILD_R2_INTER_FONT_TRIAL=ON
+cmake --build build/ci --config Release --parallel 2
+$exe = (Resolve-Path .\build\ci\spikes\qtquick_p2\Release\rental_studio_qtquick_spike.exe).Path
+$work = Join-Path $env:TEMP ("rental-review-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $work | Out-Null
+Start-Process -FilePath $exe -WorkingDirectory $work
+# Close the first instance before launching the primary mode.
+Start-Process -FilePath $exe -ArgumentList "--persistent-sqlite-demo" -WorkingDirectory $work
+```
+
+Stop on any failed command; launch from Qt Creator with the same kit and target if dependencies are not available on PATH. The explicit SQLite mode writes local fictional data; use only a new disposable directory. These are source-pinned CI-equivalent instructions, not locally executed in this session.
+
+## Review checklist
+
+1. Original car/three-green-stripe mark, rail, editorial Overview, priority image and actual metrics. Compare the two desktop sizes and expanded/collapsed navigation.
+2. Vehicles: search C001, gallery/table, select, inspect reference/credit, view full, add/change/restore only with fictional test photo if desired. Check keyboard focus and action reachability.
+3. Rentals: select R001 and review details. Book C001 for three days from a fresh fixture, preview R1350, use fictional customer if enabled and choose checkout condition if required, confirm, then return and check history and restored availability. Check cancel and stale/refusal feedback. No real data.
+4. Primary SQLite: reservations, rental operations and reports; scroll to lower selectors and actions, inspect full button labels, open and close with keyboard, verify reviewed report and fictional boundary. Check persistence on reopening disposable directory.
+5. Report accepted or rejected workspaces and concrete defects. This request concerns E1-01..05 only; E4-03 visual consistency, E0-03/E4-01/E4-02 physical, E4-04 final acceptance, final brand and release remain separate.
+
+No new formal acceptance points until evidence and explicit owner review are reconciled. Existing [physical protocol](E4_PHYSICAL_OWNER_RUNBOOK.md) remains binding; its old baseline commands are historical for the pre-reconstruction build and must be re-pinned before physical work.

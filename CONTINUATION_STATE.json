@@ -4,22 +4,22 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e1-photo-polish-and-operational-command-sizing-147",
-  "last_verified_parent": "60f77cc3f1bdbe2677f2754fed1e77349293363c",
+  "checkpoint": "e1-integrated-owner-visual-review-handoff-148",
+  "last_verified_parent": "a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1",
   "updated": "2026-12-12",
   "next_task": {
-    "id": "E1-04",
-    "action": "Reconcile automatic CI for 147, inspect actual photo controls and operation dialog text, then close remaining visual defects and prepare integrated owner visual review of primary SQLite and temporary native workflows.",
-    "owner_action_required": false
+    "id": "E1-05",
+    "action": "Owner reviews exact reconstructed native application source a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1 in temporary and primary fictional SQLite modes; use pinned build route or obtain explicit approval for a new one-time Windows QA kit if required. Reconcile explicit owner feedback and only award fully evidenced acceptance checks.",
+    "owner_action_required": true
   },
   "subsequent_task": {
-    "id": "E1-05",
-    "action": "Complete integrated native visual reconciliation, polish remaining photo actions and capture primary SQLite full workspace journey; request owner visual review only when evidence supports it.",
-    "owner_action_required": false
+    "id": "E4-03",
+    "action": "After satisfactory E1 owner review, record earned acceptance only; obtain separate E4-03 approval and resume outstanding physical E0-03/E4-01/E4-02 under existing protocol.",
+    "owner_action_required": true
   },
   "blockers": [
-    "145 passed both OS and primary SQLite wide/compact captures reviewed. 147 integrates saved photo draft and fixes observed operational command truncation; new native verification and owner visual acceptance outstanding.",
-    "Physical E0-03/E4-01/E4-02 deferred, not waived; final brand/product/release gates separate."
+    "147 native tests and sampled visual review passed; actual reconstructed application owner review remains outstanding. Old 136 QA kit is superseded and must not be used as current build evidence. No new kit upload grant.",
+    "Physical E0-03/E4-01/E4-02 deferred, not waived; E4-03/E4-04 and final brand/product/release gates separate."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -27,7 +27,7 @@
     "phase_percentage_points": 0,
     "accepted_checks": []
   },
-  "latest_application_evidence": "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_145.json",
+  "latest_application_evidence": "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_147.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
     "decision_id": "DEC-030",
@@ -67,7 +67,9 @@
       "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_144.json",
       "spikes/qtquick_p2/e2_native_restart.h",
       "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_145.json",
-      "docs/engineering/E1_PHOTO_ACTIONS_DRAFT_146.md"
+      "docs/engineering/E1_PHOTO_ACTIONS_DRAFT_146.md",
+      "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_147.json",
+      "docs/engineering/E1_OWNER_VISUAL_REVIEW_148.md"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",

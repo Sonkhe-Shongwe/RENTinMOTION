@@ -1,0 +1,97 @@
+{
+  "checkpoint": 147,
+  "source": "a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1",
+  "run_id": 49017493571,
+  "status": "completed_success",
+  "environment": "GitHub-hosted Qt 6.8.3 Release Windows MSVC and Linux GCC; not physical acceptance",
+  "commands": [
+    "python tests/verify_ctest_inventory.py build/ci --config Release",
+    "ctest --test-dir build/ci -C Release --output-on-failure"
+  ],
+  "jobs": [
+    {
+      "id": 150770976949,
+      "os": "Windows",
+      "passed": 154,
+      "failed": 0,
+      "seconds": 285.92,
+      "primary_restart_seconds": 37.07
+    },
+    {
+      "id": 150770977273,
+      "os": "Linux",
+      "passed": 154,
+      "failed": 0,
+      "seconds": 252.75,
+      "primary_restart_seconds": 31.88
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16635587966,
+      "os": "Windows",
+      "bytes": 12345428,
+      "sha256": "49a05193e3fc019357da427993c50ced593d100f5634d5d9ced008860423b6a9",
+      "entries": 65,
+      "crc": "pass"
+    },
+    {
+      "id": 16635776433,
+      "os": "Linux",
+      "bytes": 13752472,
+      "sha256": "e57e86d8b4e1daf91ae5e0b37b689816015be97f16dd465314fe6c7933137f2f",
+      "entries": 65,
+      "crc": "pass"
+    },
+    {
+      "id": 16636045779,
+      "os": "Windows walkthrough",
+      "bytes": 8288330,
+      "sha256": "fdb5b6c7416c442a7dd883ba615e689adaeda4d313ebd9bcbf6a5352ced846c6",
+      "entries": 54,
+      "crc": "pass"
+    }
+  ],
+  "reviewed_per_os": [
+    "e4-primary-fleet-compact.png",
+    "e4-primary-fleet-wide.png",
+    "e4-primary-operationsDialog-records.png",
+    "e4-primary-operationsDialog.png",
+    "e4-primary-overview-compact.png",
+    "e4-primary-overview-wide.png",
+    "e4-primary-rentals-compact.png",
+    "e4-primary-rentals-wide.png",
+    "e4-primary-report-empty.png",
+    "e4-primary-report-reviewed.png",
+    "e4-primary-reportDialog.png",
+    "e4-primary-reservationDialog-records.png",
+    "e4-primary-reservationDialog.png",
+    "catalogue-qt-C091-1280x720.png",
+    "pa-shell-001-real-booking-dialog-1500x860.png",
+    "pa-shell-001-real-booking-dialog-1280x720.png"
+  ],
+  "reviewed_walkthrough": [
+    "01-overview-5.jpg",
+    "02-vehicles-5.jpg",
+    "03-available-5.jpg",
+    "04-quote-5.jpg",
+    "05-booked-5.jpg",
+    "06-return-5.jpg",
+    "07-returned-5.jpg",
+    "08-history-5.jpg",
+    "09-available-again-5.jpg"
+  ],
+  "findings": [
+    "Both OS 13 primary captures reviewed plus selected vehicle and two temporary booking states. Six primary workspace frames per OS at 1500x860 and 1280x720; Linux operational dialog captures at 1024x788, Windows at 1500x860.",
+    "Previously truncated review/save/preferences labels fit in sampled visible controls, and full-label assertions pass. Lower operational controls still require scrolling; focus-reveal and persistent footer tests pass.",
+    "Photo overlays now graphite and readable in C091 and temporary C001 journey. Overlays retained, not visually reviewed for every custom or restore/full-photo dialog state.",
+    "Temporary walkthrough reviewed quote R1350 for C001, receipt R003, return confirmation, returned state/history, available again. No fabricated claims.",
+    "Exact inventory, production reference test (131/131 records, 70/70 families in Linux log), screenshots, hosted diagnostic and relocated Windows checks passed."
+  ],
+  "limitations": [
+    "No current downloadable executable staged in run 114; old kit 136 is not current.",
+    "No physical performance/scaling/screen-reader acceptance, full rendered accessibility audit, or final rubric score; actual owner native review required.",
+    "Sampled screenshots not exhaustive visual review; partial scroll clipping at viewport boundary intentionally scrollable. No owner acceptance inferred."
+  ],
+  "accepted_delta": 0
+}
