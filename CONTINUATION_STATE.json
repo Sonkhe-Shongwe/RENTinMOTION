@@ -4,17 +4,17 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "documentation-health-audit-153",
-  "last_verified_parent": "191bee8a6731b6ab92cd09a9f565084f327d8ca7",
+  "checkpoint": "e1-inter-ordering-correction-154",
+  "last_verified_parent": "651604c2672bd0a34d83659077750d2f54383285",
   "updated": "2026-12-12",
   "next_task": {
     "id": "E1-05",
-    "action": "Correct obsolete Inter trial KPI/hero ordering assertion from run 119 without weakening clipping, font or layout checks; verify native CI and actual captures across both modes, then owner review.",
+    "action": "Verify automatic native CI for the corrected Inter trial at checkpoint 154; require exact 154-test suites on both OS, inspect actual screenshots in both fictional modes against owner feedback, then reconcile visual acceptance or refine further.",
     "owner_action_required": false
   },
   "blockers": [
-    "Checkpoint 152 native regression: both Inter trial layout tests failed on each OS; current visual output and relocation unverified.",
-    "Owner native acceptance, E4-03 and physical E0-03/E4-01/E4-02 remain outstanding. No new kit authorized."
+    "Checkpoint 154 test correction published; new native verification and visual review pending. Prior run 119 failed the superseded ordering check.",
+    "E1 owner acceptance, E4-03 and physical E0-03/E4-01/E4-02 outstanding. No new QA kit authorized."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -67,8 +67,8 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_153.md"
   },
   "open_continuity_items": [
-    "151 QA kit is historical; DEC-032 consumed. No new upload or retry authorized.",
-    "Checkpoint 152 run 119 is failed; documentation-only CI must not be treated as new application acceptance."
+    "Run 120 is documentation-only relative to failed application/test source 152; in progress at inspection. Do not substitute it for checkpoint 154 verification.",
+    "151 QA kit superseded; DEC-032 consumed. No new upload or retry grant."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",

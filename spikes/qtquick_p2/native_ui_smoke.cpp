@@ -4994,10 +4994,13 @@ int runNativeUiSmoke(
                     app.exit(1057);return;
                 }
             }
-            if(rect(hero).bottom()>rect(metrics).top()+2 ||
-               rect(metrics).bottom()>rect(readiness).top()+2 ||
+            // DEC-033: KPI-first layout also applies to the Inter trial.
+            // Retain ordered, non-overlapping regions and the width invariant.
+            if(rect(metrics).bottom()>rect(hero).top()+2 ||
+               rect(hero).bottom()>rect(readiness).top()+2 ||
                qAbs(rect(hero).width()-rect(metrics).width())>4) {
-                qCritical()<<"R2 Inter lost the approved KPI/hero layout";
+                qCritical()<<"R2 Inter lost the approved KPI-first layout"
+                           <<rect(metrics)<<rect(hero)<<rect(readiness);
                 app.exit(1058);return;
             }
             const QString dimensions=QString::number(size.width())+"x"+

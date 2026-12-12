@@ -107,3 +107,7 @@ Parent `83736fe408500315cfa5c8dd7f68ed375817181e`; prior documentation-only CI 1
 ## 153 | Documentation health and recovery audit (2026-12-12)
 
 Parent `191bee8a6731b6ab92cd09a9f565084f327d8ca7`. [Audit](DOCUMENT_AUDIT_153.md): complete tracked Markdown relative-path and engineering JSON audit, preserved historical ledger through 127, updated stale review/physical instructions and hardened documentation validation. [Run 119 failure](E1_REFINEMENT_FAILURE_152.json) records 152/154 on both OS; stale Inter trial ordering assertion identified. Next: correct exact assertion and verify actual native output. 66/100, E1 0/18, E4 0/10; no acceptance, product source, scope, release, manual dispatch or cost change.
+
+## 154 | Correct Inter trial KPI-first layout assertion (2026-12-12)
+
+Parent `651604c2672bd0a34d83659077750d2f54383285`. [Run 119 failure](E1_REFINEMENT_FAILURE_152.json) and DEC-033: update the remaining obsolete hero-first predicate in the Inter wide/compact tests to require metrics before hero and hero before readiness, retaining width tolerance, actual font resolution, visibility/clipping, screenshot and protected fixture checks. Add rectangle diagnostic on failure. Six synthetic predicate cases pass; not native execution. Run 120 at documentation checkpoint 153 in progress at inspection, not new application evidence. Automatic native verification of this correction pending. No QML, product behavior, test inventory, weights, kit authorization, release or cost change. 66/100, E1 0/18, E4 0/10. Targeted repository validation only.
