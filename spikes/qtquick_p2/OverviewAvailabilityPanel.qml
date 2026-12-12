@@ -36,16 +36,16 @@ Rectangle {
     DesignTokens { id: colors }
     GridLayout {
         anchors.fill: parent
-        anchors.margins: 12
+        anchors.margins: 10
         columns: panel.width < 900 ? 1 : 2
-        rowSpacing: 4
-        columnSpacing: 24
+        rowSpacing: 5
+        columnSpacing: 14
         RowLayout {
             Layout.fillWidth: true
-            spacing: 12
+            spacing: 10
             Item {
-                Layout.preferredHeight: 56
-                Layout.preferredWidth: 62
+                Layout.preferredHeight: 66
+                Layout.preferredWidth: 70
                 Canvas {
                     id: availabilityRing
                     objectName: "overviewAvailabilityRing"
@@ -57,7 +57,7 @@ Rectangle {
                         const ctx = getContext("2d")
                         ctx.clearRect(0, 0, width, height)
                         const radius = Math.min(width, height) / 2 - 6
-                        ctx.lineWidth = 5
+                        ctx.lineWidth = 6
                         ctx.lineCap = "round"
                         ctx.strokeStyle = "#DCE0E5"
                         ctx.beginPath()
@@ -76,7 +76,7 @@ Rectangle {
                     objectName: "overviewAvailablePercent"
                     anchors.centerIn: parent
                     text: panel.fleetSnapshotAvailable ? panel.availablePercent + "%" : "—"
-                    font.pixelSize: 17
+                    font.pixelSize: 19
                     font.family: colors.shellFontFamily
                     font.weight: Font.DemiBold
                     color: colors.cobaltSuccess
@@ -90,14 +90,14 @@ Rectangle {
                     text: "Fleet readiness"
                     color: colors.cobaltInk
                     font.family: colors.shellFontFamily
-                    font.pixelSize: 14
+                    font.pixelSize: 16
                     font.letterSpacing: 0
                     font.weight: Font.DemiBold
                 }
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 8
-                    radius: 4
+                    Layout.preferredHeight: 10
+                    radius: 5
                     color: "#DCE3EA"
                     clip: true
                     Row {
@@ -113,22 +113,31 @@ Rectangle {
                           (panel.retired > 0 ? " · " + panel.retired + " retired" : "") +
                           (panel.maintenance > 0 ? " · " + panel.maintenance + " maintenance" : "")
                         : "Fleet records unavailable"
-                    font.pixelSize: 11
+                    font.pixelSize: 12
                     color: colors.cobaltInk
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                 }
             }
         }
-        ColumnLayout {
+        Rectangle {
+            objectName: "overviewOperationalSnapshot"
             Layout.fillWidth: true
-            spacing: 3
+            Layout.preferredHeight: snapshotContent.implicitHeight + 12
+            radius: 7
+            color: "#F0F4F7"
+            border.color: colors.cobaltBorder
+            ColumnLayout {
+                id: snapshotContent
+                anchors.fill: parent
+                anchors.margins: 6
+                spacing: 2
             Label {
                 text: "Operational snapshot"
                 color: colors.cobaltMuted
-                font.pixelSize: 10
+                font.pixelSize: 11
                 font.weight: Font.DemiBold
-                font.letterSpacing: 0.5
+                font.letterSpacing: 0.3
             }
             Label {
                 text: panel.fleetSnapshotAvailable
@@ -144,14 +153,16 @@ Rectangle {
                 Label {
                     objectName: "overviewDueTodayText"
                     text: panel.rentalSnapshotAvailable ? "Due today: " + panel.dueToday : "Due data unavailable"
-                    color: colors.cobaltMuted
-                    font.pixelSize: 10
+                    color: colors.cobaltInk
+                    font.pixelSize: 11
+                    font.weight: Font.DemiBold
                 }
                 Label {
                     objectName: "overviewHistoryText"
                     text: panel.rentalSnapshotAvailable ? "Returned or archived: " + panel.history : ""
-                    color: colors.cobaltMuted
-                    font.pixelSize: 10
+                    color: colors.cobaltInk
+                    font.pixelSize: 11
+                    font.weight: Font.DemiBold
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                 }
@@ -167,6 +178,7 @@ Rectangle {
                 Layout.fillWidth: true
                 elide: Text.ElideRight
                 Accessible.name: text
+            }
             }
         }
     }

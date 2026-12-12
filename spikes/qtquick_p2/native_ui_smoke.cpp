@@ -5141,7 +5141,7 @@ int runNativeUiSmoke(
                 QRectF(0,0,heroPhotoBox->width(),heroPhotoBox->height()));
             const QRectF heroBounds=hero->mapRectToScene(
                 QRectF(0,0,hero->width(),hero->height()));
-            if(qAbs(heroShare-0.51)>0.06 ||
+            if(qAbs(heroShare-0.42)>0.06 ||
                heroPhotoBounds.center().x()>=heroBounds.center().x() ||
                !heroBounds.contains(heroPhotoBounds) ||
                heroPhotoBox->width()<(compact?350:450) ||

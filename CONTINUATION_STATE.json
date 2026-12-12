@@ -4,17 +4,17 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e1-inter-ordering-correction-154",
-  "last_verified_parent": "651604c2672bd0a34d83659077750d2f54383285",
+  "checkpoint": "e1-readiness-and-hero-polish-155",
+  "last_verified_parent": "a9eb1c5241d452059870edd0dd17f6920c16dab6",
   "updated": "2026-12-12",
   "next_task": {
     "id": "E1-05",
-    "action": "Verify automatic native CI for the corrected Inter trial at checkpoint 154; require exact 154-test suites on both OS, inspect actual screenshots in both fictional modes against owner feedback, then reconcile visual acceptance or refine further.",
+    "action": "Verify automatic CI for checkpoint 155 readiness and hero refinements; inspect actual wide/compact captures, compare against verified 154 and owner brief, then prepare current native visual review without replaying kit grants.",
     "owner_action_required": false
   },
   "blockers": [
-    "Checkpoint 154 test correction published; new native verification and visual review pending. Prior run 119 failed the superseded ordering check.",
-    "E1 owner acceptance, E4-03 and physical E0-03/E4-01/E4-02 outstanding. No new QA kit authorized."
+    "Checkpoint 155 presentation source awaits native verification; checkpoint 154 passed both OS.",
+    "E1 owner acceptance, E4-03 and physical E0-03/E4-01/E4-02 outstanding. No new kit authorized."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -22,7 +22,7 @@
     "phase_percentage_points": 0,
     "accepted_checks": []
   },
-  "latest_application_evidence": "docs/engineering/E1_REFINEMENT_FAILURE_152.json",
+  "latest_application_evidence": "docs/engineering/E1_REFINEMENT_VERIFICATION_154.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
     "decision_id": "DEC-033",
@@ -38,9 +38,10 @@
     ],
     "current_task": [
       "docs/engineering/E1_OWNER_REFINEMENT_152.md",
-      "docs/engineering/E1_REFINEMENT_FAILURE_152.json",
-      "spikes/qtquick_p2/native_ui_smoke.cpp",
+      "docs/engineering/E1_REFINEMENT_VERIFICATION_154.json",
       "spikes/qtquick_p2/Main.qml",
+      "spikes/qtquick_p2/OverviewAvailabilityPanel.qml",
+      "spikes/qtquick_p2/native_ui_smoke.cpp",
       "docs/engineering/E1_OWNER_VISUAL_REVIEW_148.md",
       "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md"
     ],
@@ -67,8 +68,8 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_153.md"
   },
   "open_continuity_items": [
-    "Run 120 is documentation-only relative to failed application/test source 152; in progress at inspection. Do not substitute it for checkpoint 154 verification.",
-    "151 QA kit superseded; DEC-032 consumed. No new upload or retry grant."
+    "Checkpoint 154 verified: run 121 native evidence. New presentation changes not yet verified.",
+    "151 kit superseded; DEC-032 consumed. No new upload or retry grant."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",

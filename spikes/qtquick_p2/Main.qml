@@ -1451,7 +1451,7 @@ ApplicationWindow {
                             Item {
                                 id: overviewHeroPhotoBox
                                 objectName: "overviewHeroPhotoBox"
-                                Layout.preferredWidth: Math.max(250, editorialOverviewHero.width * (overviewScroll.narrowOverview ? 0.40 : 0.51))
+                                Layout.preferredWidth: Math.max(250, editorialOverviewHero.width * (overviewScroll.narrowOverview ? 0.40 : 0.42))
                                 Layout.minimumWidth: 180
                                 Layout.fillHeight: true
                                 Rectangle {
@@ -1507,7 +1507,7 @@ ApplicationWindow {
                             objectName: "overviewAvailabilityPanel"
                             Layout.fillWidth: true
                             Layout.minimumWidth: 290
-                            Layout.preferredHeight: overviewScroll.narrowOverview ? 126 : 82
+                            Layout.preferredHeight: overviewScroll.narrowOverview ? 148 : (window.height < 800 ? 96 : 104)
                             total: fleet.totalCount
                             available: fleet.availableCount
                             rented: fleet.rentedCount

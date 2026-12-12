@@ -1,0 +1,66 @@
+{
+  "checkpoint": 154,
+  "source": "a9eb1c5241d452059870edd0dd17f6920c16dab6",
+  "run_id": 49026958088,
+  "run_number": 121,
+  "status": "completed_success",
+  "jobs": [
+    {
+      "id": 150801638905,
+      "os": "Linux",
+      "native_passed": 154,
+      "native_failed": 0,
+      "seconds": 243.47
+    },
+    {
+      "id": 150801639245,
+      "os": "Windows",
+      "native_passed": 154,
+      "native_failed": 0,
+      "seconds": 288.25,
+      "relocated_checks_passed": 8
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16639871446,
+      "os": "Windows",
+      "sha256": "716560daf710aa4fe328d45ba06777b17dbd0ea89a0ce4c045c96310d41dc44e",
+      "pngs": 65
+    },
+    {
+      "id": 16639686826,
+      "os": "Linux",
+      "sha256": "7c39fa5bce004a50cbf6cdb818d11cb54643b1336e7489a2fbc54368f311789a",
+      "pngs": 65
+    }
+  ],
+  "archive_verification": "Both downloaded archive digests match GitHub; CRC pass; all 130 PNGs decoded.",
+  "visual_review": {
+    "windows_reviewed": [
+      "catalogue-qt-overview-1500x860.png",
+      "catalogue-qt-overview-1280x720.png",
+      "catalogue-qt-C091-1500x860.png",
+      "catalogue-qt-C091-1280x720.png",
+      "catalogue-qt-rentals-1500x860.png",
+      "catalogue-qt-rentals-1280x720.png",
+      "catalogue-qt-fleet-all-1500x860.png",
+      "e4-primary-overview-wide.png",
+      "e4-primary-overview-compact.png",
+      "e4-primary-fleet-wide.png",
+      "e4-primary-fleet-compact.png",
+      "e4-primary-rentals-wide.png",
+      "e4-primary-rentals-compact.png"
+    ],
+    "findings": [
+      "KPI cards first and hero photo left in both modes and sizes.",
+      "Wide catalogue three columns; compact two; selected inspector smaller. Rentals filters and records more clearly separated.",
+      "Overview readiness still visually small/flat; hero photo matte unnecessarily wide. Focused refinement warranted before owner acceptance."
+    ]
+  },
+  "limitations": [
+    "Hosted screenshots only; no new physical or owner acceptance.",
+    "Linux images decoded but not visually reviewed. No new kit authorized."
+  ],
+  "accepted_delta": 0
+}
