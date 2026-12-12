@@ -5106,6 +5106,36 @@ int runNativeUiSmoke(
                            <<percent->property("text")<<donut->property("rented");
                 app.exit(1022);return;
             }
+            // Guard the actual inner snapshot, not merely the outer panel.
+            // Run 122 passed while the snapshot was reduced to a sliver.
+            const auto readinessGeometryOk=[&](bool stacked) {
+                auto *readinessContent=get("overviewReadinessContent");
+                auto *snapshot=get("overviewOperationalSnapshot");
+                auto *snapshotHeading=get("overviewSnapshotHeading");
+                auto *fleetCount=get("overviewSnapshotFleetCount");
+                auto *overdue=get("overviewOldestOverdueText");
+                if(!readinessContent||!snapshot||!snapshotHeading||!fleetCount||!overdue)
+                    return false;
+                const auto bounds=[](QQuickItem *item) {
+                    return item->mapRectToScene(QRectF(0,0,item->width(),item->height()));
+                };
+                const QRectF outer=bounds(donut), left=bounds(readinessContent), right=bounds(snapshot);
+                if(snapshot->width()<300 || !outer.adjusted(-1,-1,1,1).contains(left) ||
+                   !outer.adjusted(-1,-1,1,1).contains(right) ||
+                   (stacked ? left.bottom()>right.top()+1 : left.right()>right.left()+1))
+                    return false;
+                for(auto *label:{snapshotHeading,fleetCount,due,history,overdue}) {
+                    if(!label->isVisible() ||
+                       !right.adjusted(-1,-1,1,1).contains(bounds(label)) ||
+                       label->width()+1<label->implicitWidth())
+                        return false;
+                }
+                return true;
+            };
+            if(!readinessGeometryOk(false)) {
+                qCritical()<<"Overview operational snapshot clipped or unreadable";
+                app.exit(1024);return;
+            }
             // The actual 1280 and 1500 desktop compositions must preserve
             // both side-by-side rows and the source-backed vehicle teaser.
             auto *hero=get("editorialOverviewHero");
@@ -5322,6 +5352,7 @@ int runNativeUiSmoke(
                 auto *heroGrid=get("overviewHeroGrid");
                 auto *insightGrid=get("overviewInsightGrid");
                 if(!scroll || !heroGrid || !insightGrid ||
+                   !readinessGeometryOk(true) ||
                    metrics->property("columns").toInt()!=2 ||
                    heroGrid->property("columns").toInt()!=1 ||
                    insightGrid->property("columns").toInt()!=1 ||

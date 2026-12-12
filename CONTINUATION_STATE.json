@@ -4,16 +4,16 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e1-readiness-and-hero-polish-155",
-  "last_verified_parent": "a9eb1c5241d452059870edd0dd17f6920c16dab6",
+  "checkpoint": "e1-snapshot-geometry-correction-156",
+  "last_verified_parent": "3e74a3946cf26ed504b1d09041dab8ae6b65758c",
   "updated": "2026-12-12",
   "next_task": {
     "id": "E1-05",
-    "action": "Verify automatic CI for checkpoint 155 readiness and hero refinements; inspect actual wide/compact captures, compare against verified 154 and owner brief, then prepare current native visual review without replaying kit grants.",
+    "action": "Verify automatic CI for checkpoint 156, including new readiness inner geometry assertions; inspect actual wide/compact/minimum captures in both modes before preparing owner visual review. Do not replay kit grants.",
     "owner_action_required": false
   },
   "blockers": [
-    "Checkpoint 155 presentation source awaits native verification; checkpoint 154 passed both OS.",
+    "Run 122 passed all native checks but visual review found collapsed operational snapshot; correction awaits native verification.",
     "E1 owner acceptance, E4-03 and physical E0-03/E4-01/E4-02 outstanding. No new kit authorized."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -22,7 +22,7 @@
     "phase_percentage_points": 0,
     "accepted_checks": []
   },
-  "latest_application_evidence": "docs/engineering/E1_REFINEMENT_VERIFICATION_154.json",
+  "latest_application_evidence": "docs/engineering/E1_REFINEMENT_VERIFICATION_155.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
     "decision_id": "DEC-033",
@@ -38,7 +38,7 @@
     ],
     "current_task": [
       "docs/engineering/E1_OWNER_REFINEMENT_152.md",
-      "docs/engineering/E1_REFINEMENT_VERIFICATION_154.json",
+      "docs/engineering/E1_REFINEMENT_VERIFICATION_155.json",
       "spikes/qtquick_p2/Main.qml",
       "spikes/qtquick_p2/OverviewAvailabilityPanel.qml",
       "spikes/qtquick_p2/native_ui_smoke.cpp",
@@ -68,7 +68,7 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_153.md"
   },
   "open_continuity_items": [
-    "Checkpoint 154 verified: run 121 native evidence. New presentation changes not yet verified.",
+    "Checkpoint 155 run 122 passed native checks; visual regression captured in evidence. New geometry guard pending.",
     "151 kit superseded; DEC-032 consumed. No new upload or retry grant."
   ],
   "governance_advisories": [

@@ -1,0 +1,69 @@
+{
+  "checkpoint": 155,
+  "source": "3e74a3946cf26ed504b1d09041dab8ae6b65758c",
+  "run_id": 49030522783,
+  "run_number": 122,
+  "status": "completed_success_with_visual_defect",
+  "jobs": [
+    {
+      "id": 150813160176,
+      "os": "Linux",
+      "native_passed": 154,
+      "native_failed": 0,
+      "seconds": 253.75
+    },
+    {
+      "id": 150813160393,
+      "os": "Windows",
+      "native_passed": 154,
+      "native_failed": 0,
+      "seconds": 272.06,
+      "relocated_checks_passed": 8
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16641450626,
+      "os": "Windows",
+      "sha256": "a1825a131393112b92556cfb0e86a800b9442ced77cf4a02c7c5300ff06f8881",
+      "pngs": 65
+    },
+    {
+      "id": 16640413541,
+      "os": "Linux",
+      "sha256": "6bfc7bb8fdcbba884141c2c9d5ee847b13ee27705707c7722972d27213ab9461",
+      "pngs": 65
+    }
+  ],
+  "archive_verification": "Both SHA-256 match, CRC clean, all 130 PNGs decoded.",
+  "visual_review": {
+    "windows_reviewed": [
+      "catalogue-qt-overview-1500x860.png",
+      "catalogue-qt-overview-1280x720.png",
+      "catalogue-qt-fleet-all-1500x860.png",
+      "catalogue-qt-fleet-all-1280x720.png",
+      "catalogue-qt-rentals-1500x860.png",
+      "catalogue-qt-rentals-1280x720.png",
+      "e4-primary-overview-wide.png",
+      "e4-primary-overview-compact.png",
+      "e4-primary-fleet-wide.png",
+      "e4-primary-fleet-compact.png",
+      "e4-primary-rentals-wide.png",
+      "e4-primary-rentals-compact.png",
+      "e1-overview-minimum-1500x860.png"
+    ],
+    "findings": [
+      "Narrower hero matte, larger readiness ring and bar confirmed.",
+      "Operational snapshot collapsed to a sliver beyond the readiness bar in both modes at 1500x860 and 1280x720. Existing native tests checked the outer panel but missed its inner geometry.",
+      "Minimum capture stacks the snapshot but needs sufficient vertical allocation; lower content requires scrolling.",
+      "Fleet and Rentals maintain the previous integrated layout."
+    ],
+    "root_cause": "New snapshot Rectangle has no implicit width; both filling grid children competed for space. Fix explicit bounded 60/40 width budgets, stacked full width and adequate minimum height; add inner label and card geometry guard."
+  },
+  "limitations": [
+    "Hosted captures only, no owner/physical acceptance.",
+    "Linux PNGs decoded, not visually inspected.",
+    "No new QA kit authorization."
+  ],
+  "accepted_delta": 0
+}

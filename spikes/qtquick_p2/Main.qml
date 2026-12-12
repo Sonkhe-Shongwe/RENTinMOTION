@@ -1507,7 +1507,7 @@ ApplicationWindow {
                             objectName: "overviewAvailabilityPanel"
                             Layout.fillWidth: true
                             Layout.minimumWidth: 290
-                            Layout.preferredHeight: overviewScroll.narrowOverview ? 148 : (window.height < 800 ? 96 : 104)
+                            Layout.preferredHeight: overviewScroll.narrowOverview ? 174 : (window.height < 800 ? 96 : 104)
                             total: fleet.totalCount
                             available: fleet.availableCount
                             rented: fleet.rentedCount

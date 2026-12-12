@@ -35,13 +35,22 @@ Rectangle {
         available + " available, " + rented + " rented of " + total + (retired > 0 ? ", " + retired + " retired" : "") + (maintenance > 0 ? ", " + maintenance + " maintenance" : "")
     DesignTokens { id: colors }
     GridLayout {
+        id: readinessGrid
         anchors.fill: parent
         anchors.margins: 10
         columns: panel.width < 900 ? 1 : 2
         rowSpacing: 5
         columnSpacing: 14
+        // Explicit budgets avoid a Rectangle's zero implicit width
+        // collapsing the operational snapshot beside a filling RowLayout.
+        readonly property real usableWidth: Math.max(0, width - (columns === 2 ? columnSpacing : 0))
+        readonly property real snapshotWidth: columns === 2 ? Math.round(usableWidth * 0.40) : usableWidth
+        readonly property real readinessWidth: columns === 2 ? usableWidth - snapshotWidth : usableWidth
         RowLayout {
-            Layout.fillWidth: true
+            objectName: "overviewReadinessContent"
+            Layout.minimumWidth: readinessGrid.readinessWidth
+            Layout.preferredWidth: readinessGrid.readinessWidth
+            Layout.maximumWidth: readinessGrid.readinessWidth
             spacing: 10
             Item {
                 Layout.preferredHeight: 66
@@ -122,7 +131,10 @@ Rectangle {
         }
         Rectangle {
             objectName: "overviewOperationalSnapshot"
-            Layout.fillWidth: true
+            Layout.minimumWidth: readinessGrid.snapshotWidth
+            Layout.preferredWidth: readinessGrid.snapshotWidth
+            Layout.maximumWidth: readinessGrid.snapshotWidth
+            Layout.minimumHeight: snapshotContent.implicitHeight + 12
             Layout.preferredHeight: snapshotContent.implicitHeight + 12
             radius: 7
             color: "#F0F4F7"
@@ -133,6 +145,7 @@ Rectangle {
                 anchors.margins: 6
                 spacing: 2
             Label {
+                objectName: "overviewSnapshotHeading"
                 text: "Operational snapshot"
                 color: colors.cobaltMuted
                 font.pixelSize: 11
@@ -140,6 +153,7 @@ Rectangle {
                 font.letterSpacing: 0.3
             }
             Label {
+                objectName: "overviewSnapshotFleetCount"
                 text: panel.fleetSnapshotAvailable
                     ? panel.carCount + " cars · " + panel.motorcycleCount + " motorcycles · " + panel.total + " total"
                     : "Fleet snapshot unavailable"
