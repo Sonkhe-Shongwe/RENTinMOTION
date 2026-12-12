@@ -4283,7 +4283,7 @@ ApplicationWindow {
                             // the still-open dialog, not behind its modal shade.
                             DomainMessage {
                                 objectName: "bookingDialogFeedback"
-                                visible: text !== ""
+                                // Keep the feedback control discoverable before any quote exists.
                                 text: bookingActions.lastMessage
                             }
                             Label {

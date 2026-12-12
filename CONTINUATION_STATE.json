@@ -4,12 +4,12 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e1-integrated-booking-operations-reconstruction-143",
-  "last_verified_parent": "19572347ff8dde1182ec4245e8a7c996ebd7a046",
+  "checkpoint": "e1-booking-feedback-regression-correction-144",
+  "last_verified_parent": "4e6727892a0e86b01028bacb7ee2ae061381deb1",
   "updated": "2026-12-12",
   "next_task": {
     "id": "E1-04",
-    "action": "Reconcile automatic CI for 143; inspect actual booking and primary SQLite reservation/report/operations captures at desktop sizes. Correct clipping, styling and command regressions; review integrated primary SQLite shell, Overview, Vehicles and Rentals before owner visual gate.",
+    "action": "Reconcile automatic CI for 144; verify all 154 native tests per OS, then inspect actual booking and primary SQLite reservation/report/operations captures at desktop sizes. Correct any remaining clipping, styling and command regressions before owner visual gate.",
     "owner_action_required": false
   },
   "subsequent_task": {
@@ -18,7 +18,7 @@
     "owner_action_required": false
   },
   "blockers": [
-    "142 compact photo regression resolved on both OS. 143 booking and operational dialog integration requires new native regression and visual verification.",
+    "143 failed five native booking checks per OS and skipped dependent session reopen; targeted feedback visibility correction at 144 awaits native verification. Booking/operations visual captures unavailable from failed run.",
     "Physical E0-03/E4-01/E4-02 deferred, not waived; final brand/product/release gates separate."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -27,7 +27,7 @@
     "phase_percentage_points": 0,
     "accepted_checks": []
   },
-  "latest_application_evidence": "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_142.json",
+  "latest_application_evidence": "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_143.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
     "decision_id": "DEC-030",
@@ -62,7 +62,8 @@
       "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_138.json",
       "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_139.json",
       "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_140.json",
-      "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_142.json"
+      "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_142.json",
+      "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_143.json"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",

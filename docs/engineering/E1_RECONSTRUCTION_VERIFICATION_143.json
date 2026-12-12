@@ -1,0 +1,59 @@
+{
+  "checkpoint": 143,
+  "source": "4e6727892a0e86b01028bacb7ee2ae061381deb1",
+  "run_id": 49010784086,
+  "status": "completed_failure",
+  "jobs": [
+    {
+      "id": 150749239682,
+      "os": "Linux",
+      "passed": 148,
+      "failed": 5,
+      "not_run": 1,
+      "seconds": 243.2
+    },
+    {
+      "id": 150749240027,
+      "os": "Windows",
+      "passed": 148,
+      "failed": 5,
+      "not_run": 1,
+      "seconds": 280.28
+    }
+  ],
+  "failed_tests": [
+    "rental_studio_p5_ui_session_seed",
+    "rental_studio_p5_ui_write_failure_wide",
+    "rental_studio_p5_ui_write_failure_compact",
+    "rental_studio_p5_stale_quote_wide",
+    "rental_studio_p5_stale_quote_compact"
+  ],
+  "not_run": [
+    "rental_studio_p5_ui_session_reopen"
+  ],
+  "diagnosis": {
+    "linux_log_messages": [
+      "P5 guided native QML rental controls missing",
+      "P5 native booking modal missing"
+    ],
+    "source": "Main.qml bookingDialogFeedback introduced visible: text !== \"\"; native_ui_smoke.cpp visible-item lookup expects the feedback control before quote preview. Parent 19572347ff8dde1182ec4245e8a7c996ebd7a046 had unconditional visibility.",
+    "correction": "Restore unconditional visibility and retain authoritative lastMessage, unchanged quote/confirmation/domain behavior and tests. Source diagnosis only; correction not yet run."
+  },
+  "artifacts": [
+    {
+      "id": 16633350399,
+      "name": "rental-studio-windows-ctest-failure",
+      "bytes": 7517
+    },
+    {
+      "id": 16633340151,
+      "name": "rental-studio-linux-ctest-failure",
+      "bytes": 11282
+    }
+  ],
+  "limitations": [
+    "Failure artifacts only; no native booking/operations visual capture reviewed.",
+    "No local native build: Qt tools absent; direct Git access failed DNS. Full local documentation validator unavailable. No manual CI dispatch."
+  ],
+  "acceptance_delta": 0
+}
