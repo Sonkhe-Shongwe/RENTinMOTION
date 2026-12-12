@@ -45,6 +45,33 @@ ApplicationWindow {
         }
     }
 
+    component StudioPhotoButton: Button {
+        id: photoCommand
+        readonly property color commandSurface: photoCommand.down ? designTokens.shellSelectedPressed :
+                    photoCommand.hovered ? designTokens.shellSelected : designTokens.shell
+        implicitHeight: 30
+        implicitWidth: Math.max(62, photoCommandText.implicitWidth + 16)
+        hoverEnabled: true
+        activeFocusOnTab: true
+        padding: 5
+        background: Rectangle {
+            radius: 5
+            color: photoCommand.commandSurface
+            border.color: photoCommand.activeFocus ? designTokens.shellFocus : designTokens.shellSelectedBorder
+            border.width: photoCommand.activeFocus ? designTokens.focusWidth : 1
+        }
+        contentItem: Text {
+            id: photoCommandText
+            text: photoCommand.text
+            color: photoCommand.enabled ? designTokens.shellText : designTokens.shellMuted
+            font.pixelSize: 11
+            font.weight: Font.DemiBold
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+        }
+    }
+
     component StudioOperationHeader: Rectangle {
         id: studioHeader
         property string heading: ""
@@ -308,6 +335,16 @@ ApplicationWindow {
         id: fleetRestorePhotoDialog
         objectName: "fleetRestorePhotoDialog"
         title: "Restore default image?"
+        padding: 14
+        background: Rectangle {
+            color: designTokens.surface
+            radius: 10
+            border.color: designTokens.cobaltBorder
+        }
+        header: StudioOperationHeader {
+            heading: fleetRestorePhotoDialog.title
+            eyebrow: "RENTINMOTION  /  VEHICLE IMAGERY"
+        }
         modal: true
         focus: true
         width: Math.min(420, parent ? parent.width - 48 : 400)
@@ -344,15 +381,16 @@ ApplicationWindow {
             }
             RowLayout {
                 Layout.fillWidth: true
-                Button {
+                StudioOperationButton {
                     objectName: "fleetRestoreDefaultCancel"
                     text: "Keep photo"
                     activeFocusOnTab: true
                     onClicked: fleetRestorePhotoDialog.reject()
                 }
                 Item { Layout.fillWidth: true }
-                Button {
+                StudioOperationButton {
                     objectName: "fleetRestoreDefaultConfirm"
+                    primaryCommand: true
                     text: "Restore default"
                     activeFocusOnTab: true
                     Accessible.name: "Confirm removing the custom vehicle photo"
@@ -368,6 +406,16 @@ ApplicationWindow {
         id: fleetFullPhotoDialog
         objectName: "fleetFullPhotoDialog"
         title: "Full reference image"
+        padding: 14
+        background: Rectangle {
+            color: designTokens.surface
+            radius: 10
+            border.color: designTokens.cobaltBorder
+        }
+        header: StudioOperationHeader {
+            heading: fleetFullPhotoDialog.title
+            eyebrow: "RENTINMOTION  /  VEHICLE IMAGERY"
+        }
         modal: true
         focus: true
         standardButtons: Dialog.NoButton
@@ -403,7 +451,7 @@ ApplicationWindow {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                color: window.ice
+                color: designTokens.cobaltMatte
                 radius: 10
                 clip: true
                 Image {
@@ -461,7 +509,7 @@ ApplicationWindow {
             RowLayout {
                 Layout.fillWidth: true
                 Item { Layout.fillWidth: true }
-                Button {
+                StudioOperationButton {
                     objectName: "fleetFullPhotoClose"
                     text: "Close"
                     activeFocusOnTab: true
@@ -2815,21 +2863,21 @@ ApplicationWindow {
                                     text: inspectorPhoto.visible ? "Reference image" :
                                           inspectorPhoto.status === Image.Loading ? "Loading image" :
                                           inspectorPhoto.photoAvailable && inspectorPhoto.status === Image.Error ? "Image unavailable" : "Illustration"
-                                    color: designTokens.cobaltInk
+                                    color: designTokens.shellText
                                     visible: fleet.selectedId !== ""
                                     Accessible.name: text
                                     Accessible.description: inspectorPhoto.visible
                                         ? "Reference picture only, not the actual rental vehicle"
                                         : "Generic vehicle artwork; no photograph is displayed"
                                     background: Rectangle {
-                                        color: "#EFFFFFFF"
+                                        color: designTokens.shell
                                         radius: 4
                                     }
                                 }
                                 // Optional full-size, uncropped inspection of
                                 // already decoded media. Does not modify source
                                 // images or imply this is the stock unit.
-                                Button {
+                                StudioPhotoButton {
                                     id: fleetViewFullPhotoButton
                                     objectName: "fleetViewFullPhotoButton"
                                     text: "View full"
@@ -2840,8 +2888,6 @@ ApplicationWindow {
                                     anchors.bottom: parent.bottom
                                     anchors.margins: 6
                                     height: window.height < 800 ? 27 : 30
-                                    padding: 4
-                                    font.pixelSize: 11
                                     z: 2
                                     visible: inspectorPhoto.visible
                                     activeFocusOnTab: true
@@ -2851,12 +2897,10 @@ ApplicationWindow {
                                 }
                                 // Overlay, not an extra layout row. Preserve
                                 // the Book action's room at compact desktop sizes.
-                                Button {
+                                StudioPhotoButton {
                                     id: fleetReplacePhotoButton
                                     objectName: "fleetReplacePhotoButton"
                                     text: window.height < 800 ? "Change" : "Change photo"
-                                    font.pixelSize: 11
-                                    padding: 4
                                     anchors.top: parent.top
                                     anchors.right: parent.right
                                     anchors.margins: 6
@@ -2872,12 +2916,10 @@ ApplicationWindow {
                                         selectedFleetPhotoDialog.open()
                                     }
                                 }
-                                Button {
+                                StudioPhotoButton {
                                     id: fleetRestoreDefaultPhotoButton
                                     objectName: "fleetRestoreDefaultPhotoButton"
                                     text: window.height < 800 ? "Reset" : "Restore default"
-                                    font.pixelSize: 11
-                                    padding: 4
                                     anchors.bottom: parent.bottom
                                     anchors.right: parent.right
                                     anchors.margins: 6

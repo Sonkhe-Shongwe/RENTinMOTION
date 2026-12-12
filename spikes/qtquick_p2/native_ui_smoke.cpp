@@ -668,6 +668,16 @@ int runNativeUiSmoke(
                 return item->mapRectToScene(
                     QRectF(0,0,item->width(),item->height()));
             };
+            const auto photoCommandStyled=[](QQuickItem *item) {
+                const QColor color=item->property("commandSurface").value<QColor>();
+                return item->property("hoverEnabled").toBool() &&
+                       (color==QColor("#101114") || color==QColor("#25334A") ||
+                        color==QColor("#303F58"));
+            };
+            if(!photoCommandStyled(changePhoto)||!photoCommandStyled(creditView)) {
+                qCritical()<<"E1 Fleet photo action styling not Cobalt";
+                app.exit(727);return;
+            }
             const QRectF creditRect=mediaRect(creditBadge);
             const QRectF inspectorRect=mediaRect(inspectorPanel);
             if(!inspectorRect.contains(creditRect) ||
