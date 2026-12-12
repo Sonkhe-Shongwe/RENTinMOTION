@@ -1,0 +1,33 @@
+# E1 | Current native owner review (checkpoint 158)
+
+Verified application source: `134f81a62e3fb83f601001f19168617a12d48972` (checkpoint 157), [run 124](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49034934532), [native evidence](E1_REFINEMENT_VERIFICATION_157.json). The [owner's redesign brief](E1_OWNER_REFINEMENT_152.md) governs this review. Prior checkpoint 151 ZIP is superseded, not a current review candidate.
+
+## Review the real hosted captures
+
+- [Windows screenshots](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49034934532/artifacts/16642473036) and [Linux screenshots](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49034934532/artifacts/16642723490): 65 PNGs each, verified digests and CRC; expiry 2027-03-12T22:32:54Z.
+- Start with catalogue-qt-overview-1500x860.png, catalogue-qt-fleet-all-1500x860.png and catalogue-qt-rentals-1500x860.png; compare 1280x720 variants and e4-primary-* equivalents. The unavailable/multiple-overdue screenshots establish exceptional-state rendering, not owner acceptance.
+
+## Obtain the exact native build
+
+If Qt 6.8.3 MSVC x64/Visual Studio 2022 is already installed, build from a fresh checkout. In a configured PowerShell session with QT_ROOT_DIR and runtime dependencies available:
+
+```powershell
+git clone https://github.com/Sonkhe-Shongwe/RentalStudio-Development.git RentalStudio-review-157
+cd RentalStudio-review-157
+git checkout --detach 134f81a62e3fb83f601001f19168617a12d48972
+git rev-parse HEAD
+cmake -S . -B build/ci -G "Visual Studio 17 2022" -A x64 "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR" -DBUILD_TESTING=ON -DBUILD_QTQUICK_P2_SPIKE=ON -DBUILD_P7_SQLITE_SANDBOX=ON -DBUILD_R2_INTER_FONT_TRIAL=ON
+cmake --build build/ci --config Release --parallel 2
+$exe = (Resolve-Path .\build\ci\spikes\qtquick_p2\Release\rental_studio_qtquick_spike.exe).Path
+$work = Join-Path $env:TEMP ("rental-review-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $work | Out-Null
+Start-Process -FilePath $exe -WorkingDirectory $work
+# Close temporary mode before launching primary fictional SQLite mode.
+Start-Process -FilePath $exe -ArgumentList "--persistent-sqlite-demo" -WorkingDirectory $work
+```
+
+Stop if a command fails; use the same Qt Creator kit/target if dependencies are not on PATH. These are source-pinned instructions, not a locally executed build. Use fictional data only. If local tools are unavailable, request separate explicit permission for one new temporary QA kit through ordinary automatic CI with R0, short retention, source identity and relocated-functional verification. DEC-032 was consumed; no new authorization, recurring upload, manual dispatch or release is implied.
+
+## Owner review
+
+Review Overview KPI order, left photo, readiness and density; Vehicles catalogue dominance, search, gallery/table and selected inspector; Rentals separation, details, booking and return; primary mode operations/reservations/reports and persistence. Follow the functional checklist in [historical review instructions](E1_OWNER_VISUAL_REVIEW_148.md#review-checklist), but use only the new source above. Check expanded/collapsed navigation, resizing and keyboard reachability. Report what is accepted or needs correction for E1-01..05. E4-03 approval, physical E0-03/E4-01/E4-02, E4-04, brand and release are separate. No points awarded merely because CI or hosted review passed.

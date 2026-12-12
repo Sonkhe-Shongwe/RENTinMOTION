@@ -1,0 +1,68 @@
+{
+  "checkpoint": 157,
+  "source": "134f81a62e3fb83f601001f19168617a12d48972",
+  "run_id": 49034934532,
+  "run_number": 124,
+  "status": "completed_success_owner_review_candidate",
+  "jobs": [
+    {
+      "id": 150827412363,
+      "os": "Linux",
+      "native_passed": 154,
+      "native_failed": 0,
+      "seconds": 248.73
+    },
+    {
+      "id": 150827412679,
+      "os": "Windows",
+      "native_passed": 154,
+      "native_failed": 0,
+      "seconds": 292.04,
+      "relocated_checks_passed": 8
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16642473036,
+      "os": "Windows",
+      "sha256": "4b348305d9b5f3f3d7622ad7055e5f4bab29a18e018544db40590cffbbab7cf4",
+      "pngs": 65
+    },
+    {
+      "id": 16642723490,
+      "os": "Linux",
+      "sha256": "da473a81405693d94f620d92c4fde0363a26816261af61fb5a284c2c630b0391",
+      "pngs": 65
+    }
+  ],
+  "archive_verification": "Downloaded both ZIPs; SHA-256 equals GitHub digest, CRC clean, all 130 PNGs decoded via PIL.",
+  "visual_review": {
+    "windows_reviewed": [
+      "catalogue-qt-overview-1500x860.png",
+      "catalogue-qt-overview-1280x720.png",
+      "catalogue-qt-overview-unavailable-1500x860.png",
+      "catalogue-qt-overview-unavailable-1280x720.png",
+      "catalogue-qt-overview-multiple-overdue-1500x860.png",
+      "catalogue-qt-overview-multiple-overdue-1280x720.png",
+      "e1-overview-minimum-1500x860.png",
+      "e4-primary-overview-compact.png",
+      "e4-primary-overview-wide.png",
+      "catalogue-qt-fleet-all-1500x860.png",
+      "e4-primary-fleet-wide.png",
+      "catalogue-qt-rentals-1500x860.png",
+      "e4-primary-rentals-wide.png"
+    ],
+    "findings": [
+      "Unavailable-state headline and Browse fleet button contained at both desktop sizes; Linux logs explicitly confirm hero actions fit and fail-closed behavior.",
+      "Normal KPI-first/left-photo Overview, operational snapshot and multi-overdue state retain geometry; stacked minimum screenshot requires vertical scrolling.",
+      "Wide three-column catalogue and denser contract register retained in reset and primary mode. Empty inspectors are intentional, selection-specific behavior covered by regression suite.",
+      "No blocking defect found in sampled captures; stop speculative styling changes and request actual owner interaction/aesthetic review."
+    ]
+  },
+  "limitations": [
+    "Sampled hosted visual review, not exhaustive; Linux images decoded but not visually reviewed.",
+    "Minimum capture uses five-record reset fixture; physical DPI, motion, assistive and primary minimum acceptance not established.",
+    "No new downloadable QA kit present or authorized. Owner review remains pending."
+  ],
+  "accepted_delta": 0
+}

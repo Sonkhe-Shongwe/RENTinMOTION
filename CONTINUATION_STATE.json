@@ -4,17 +4,17 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e1-fallback-hero-containment-157",
-  "last_verified_parent": "ffec7b328608c57dfc2b077025f0da339357010d",
+  "checkpoint": "e1-native-owner-review-handoff-158",
+  "last_verified_parent": "134f81a62e3fb83f601001f19168617a12d48972",
   "updated": "2026-12-13",
   "next_task": {
     "id": "E1-05",
-    "action": "Verify checkpoint 157 native CI and exception-state screenshot containment; if clean, hand off source-pinned owner visual review across both fictional modes or obtain separate explicit kit authorization.",
-    "owner_action_required": false
+    "action": "Owner reviews checkpoint 157 native application in both fictional modes using the current handoff; use exact-source local build or explicitly authorize one temporary Windows QA kit. Reconcile specific owner feedback/acceptance before further aesthetic work.",
+    "owner_action_required": true
   },
   "blockers": [
-    "Checkpoint 156 passed native regression and readiness visual correction, but unavailable-state Browse fleet button clipping found; 157 correction pending native verification.",
-    "E1 owner acceptance, E4-03 and physical E0-03/E4-01/E4-02 outstanding. No new kit authorized."
+    "Native candidate verified; hands-on owner E1-01..05 review pending. No current QA kit; previous authorization consumed.",
+    "E4-03 and physical E0-03/E4-01/E4-02, final integrated acceptance and release remain separate."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -22,7 +22,7 @@
     "phase_percentage_points": 0,
     "accepted_checks": []
   },
-  "latest_application_evidence": "docs/engineering/E1_REFINEMENT_VERIFICATION_156.json",
+  "latest_application_evidence": "docs/engineering/E1_REFINEMENT_VERIFICATION_157.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
     "decision_id": "DEC-033",
@@ -37,11 +37,9 @@
       "docs/engineering/RAPID_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/engineering/E1_OWNER_VISUAL_REVIEW_158.md",
+      "docs/engineering/E1_REFINEMENT_VERIFICATION_157.json",
       "docs/engineering/E1_OWNER_REFINEMENT_152.md",
-      "docs/engineering/E1_REFINEMENT_VERIFICATION_156.json",
-      "spikes/qtquick_p2/Main.qml",
-      "spikes/qtquick_p2/native_ui_smoke.cpp",
-      "docs/engineering/E1_OWNER_VISUAL_REVIEW_148.md",
       "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md"
     ],
     "acceptance": [
@@ -67,7 +65,7 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_153.md"
   },
   "open_continuity_items": [
-    "Run 123 verified readiness geometry; remaining fallback hero clipping documented.",
+    "Run 124 source 157 is current verified application; checkpoint 158 changes evidence/docs only.",
     "151 kit superseded; DEC-032 consumed. No new upload or retry grant."
   ],
   "governance_advisories": [
