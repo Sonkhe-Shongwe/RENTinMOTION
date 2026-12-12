@@ -38,28 +38,28 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          # The authorized retry compares the exact application baseline three first-parent links back.
+          # DEC-034: the one authorized upload compares the reviewed source two first-parent links back.
           # Ordinary runs retain the original shallow checkout.
-          fetch-depth: ${{ runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'b0156f964f9d337e24cedffe269cf541c76cd11f' && 4 || 1 }}
+          fetch-depth: ${{ runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'fbdf95a49486ccec933f5535066674557d87e328' && github.run_attempt == 1 && 4 || 1 }}
           persist-credentials: false
       - name: Record tested source
         shell: bash
         run: git rev-parse HEAD
       - name: Verify authorized QA kit application baseline before build
-        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'b0156f964f9d337e24cedffe269cf541c76cd11f'
+        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'fbdf95a49486ccec933f5535066674557d87e328' && github.run_attempt == 1
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          git cat-file -e "a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1^{commit}"
+          git cat-file -e "134f81a62e3fb83f601001f19168617a12d48972^{commit}"
           if ($LASTEXITCODE -ne 0) { throw "Reviewed application baseline missing from checkout" }
-          git merge-base --is-ancestor "a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1" HEAD
+          git merge-base --is-ancestor "134f81a62e3fb83f601001f19168617a12d48972" HEAD
           if ($LASTEXITCODE -ne 0) { throw "Reviewed application baseline is not an ancestor" }
-          $changed = @(git diff --name-only a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1 HEAD)
+          $changed = @(git diff --name-only 134f81a62e3fb83f601001f19168617a12d48972 HEAD)
           if ($LASTEXITCODE -ne 0) { throw "Cannot compare application baseline" }
-          $allowed = @(".github/workflows/native.yml", "CONTINUATION_STATE.json", "docs/engineering/CHECKPOINT_HISTORY.md", "docs/engineering/DECISION_REGISTER.md", "docs/engineering/E1_OWNER_VISUAL_REVIEW_148.md", "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_147.json", "docs/engineering/E1_QA_KIT_FAILURE_149.json")
+          $allowed = @(".github/workflows/native.yml", "CONTINUATION_STATE.json", "docs/engineering/CHECKPOINT_HISTORY.md", "docs/engineering/DECISION_REGISTER.md", "docs/engineering/E1_OWNER_VISUAL_REVIEW_158.md", "docs/engineering/E1_REFINEMENT_VERIFICATION_157.json")
           $unexpected = @($changed | Where-Object { $_ -notin $allowed })
           if ($unexpected.Count -ne 0) { throw "Application source differs from reviewed checkpoint: $unexpected" }
-          Write-Host "QA kit application baseline verified before compilation: a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1"
+          Write-Host "QA kit application baseline verified before compilation: 134f81a62e3fb83f601001f19168617a12d48972"
       - name: Install Linux prerequisites
         if: runner.os == 'Linux'
         shell: bash
@@ -209,12 +209,12 @@ jobs:
       # One-time owner-local QA handoff, not a release or recurring package job.
       # The already relocated/tested executable is reused; no second build.
       - name: Stage one-time E1 reconstructed Windows QA kit
-        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'b0156f964f9d337e24cedffe269cf541c76cd11f'
+        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'fbdf95a49486ccec933f5535066674557d87e328' && github.run_attempt == 1
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
           $kit = Join-Path $env:RUNNER_TEMP "rental-studio-fictional-qa"
-          $stage = Join-Path $env:RUNNER_TEMP "e1-reconstructed-windows-qa-kit"
+          $stage = Join-Path $env:RUNNER_TEMP "e1-checkpoint-157-windows-qa-kit"
           New-Item -ItemType Directory -Path $stage | Out-Null
           Get-ChildItem -LiteralPath $kit | Where-Object {
             $_.Name -notlike 'functional-check-evidence-*'
@@ -227,7 +227,7 @@ jobs:
           @'
           Development QA only: fictional records; not an installer, final release or clean/offline acceptance.
           SOURCE_COMMIT.txt records this build's exact Git revision.
-          Application source unchanged from reconstructed checkpoint 147: a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1
+          Application source unchanged from verified checkpoint 157: 134f81a62e3fb83f601001f19168617a12d48972
           Source and asset references: https://github.com/Sonkhe-Shongwe/RentalStudio-Development
           Qt 6.8.3 dynamically linked; upstream Qt source: https://code.qt.io/cgit/qt/
           Requires existing compatible x64 Microsoft Visual C++ runtime; no runtime installer bundled.
@@ -235,7 +235,7 @@ jobs:
           Open Launch-Rental-Studio.cmd for the temporary fictional demo; Check-Rental-Studio.cmd runs eight functional checks.
           For primary SQLite use the explicit --persistent-sqlite-demo flag only from a new disposable working directory.
           For current review and primary SQLite launch instructions see:
-          https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/main/docs/engineering/E1_OWNER_VISUAL_REVIEW_148.md
+          https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/main/docs/engineering/E1_OWNER_VISUAL_REVIEW_158.md
           Qt diagnostic samples do not prove physical frame presentation or screen-reader acceptance.
           '@ | Set-Content -LiteralPath "$stage/START_HERE_QA.txt" -Encoding UTF8
           foreach ($name in @('RentalStudioP2Review.exe','SOURCE_COMMIT.txt','Launch-Rental-Studio.cmd','Check-Rental-Studio.cmd','run_e0_baseline.py','demo/vehicles.txt','demo/rentals.txt','platforms/qwindows.dll','Qt6Core.dll')) {
@@ -246,10 +246,10 @@ jobs:
           if ($originalHash -ne $stagedHash) { throw "QA staging changed the tested executable" }
           Write-Host "QA executable SHA-256: $stagedHash"
       - name: Upload one-time reconstructed Windows QA kit
-        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'b0156f964f9d337e24cedffe269cf541c76cd11f'
+        if: runner.os == 'Windows' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'fbdf95a49486ccec933f5535066674557d87e328' && github.run_attempt == 1
         uses: actions/upload-artifact@v4
         with:
-          name: rental-studio-e1-reconstructed-windows-qa-kit
-          path: ${{ runner.temp }}/e1-reconstructed-windows-qa-kit/
+          name: rental-studio-e1-checkpoint-157-windows-qa-kit
+          path: ${{ runner.temp }}/e1-checkpoint-157-windows-qa-kit/
           if-no-files-found: error
           retention-days: 3

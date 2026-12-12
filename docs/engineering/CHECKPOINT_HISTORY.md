@@ -127,3 +127,7 @@ Parent `ffec7b328608c57dfc2b077025f0da339357010d`. [156 evidence](E1_REFINEMENT_
 ## 158 | Verified native owner-review handoff (2026-12-13)
 
 Parent `134f81a62e3fb83f601001f19168617a12d48972`. [157 evidence](E1_REFINEMENT_VERIFICATION_157.json): run 124 both native suites 154/154, relocated Windows 8/8, both screenshot ZIP hashes and CRC verified, 130 PNGs decoded; 13 Windows captures visually reviewed, exceptional-state title/action containment corrected and normal layout retained. [Current owner review](E1_OWNER_VISUAL_REVIEW_158.md) pins exact source and provides review route. No further speculative cosmetic changes before owner feedback. No new executable kit grant; no application source, weights, release or cost change. 66/100, E1 0/18, E4 0/10; owner review pending. Targeted documentation validation only.
+
+## 159 | One-time current Windows QA kit authorization (2026-12-13)
+
+Parent `fbdf95a49486ccec933f5535066674557d87e328`; baseline `134f81a62e3fb83f601001f19168617a12d48972` (157, run 124 passed). Owner granted DEC-034 for one automatic Windows kit, three-day retention. Prior 158 documentation CI 125 succeeded. Rebind exact push parent, first attempt only, conditional depth four, ancestry and exact changed-path allowlist; reuse relocated/tested executable and update kit instructions. No application changes. Packaging and independent archive verification pending; 66/100, E1 0/18, E4 0/10, no new retry, release or cost. Targeted documentation validation only.

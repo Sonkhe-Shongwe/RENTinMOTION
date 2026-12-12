@@ -4,17 +4,17 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e1-native-owner-review-handoff-158",
-  "last_verified_parent": "134f81a62e3fb83f601001f19168617a12d48972",
+  "checkpoint": "e1-one-time-qa-kit-159",
+  "last_verified_parent": "fbdf95a49486ccec933f5535066674557d87e328",
   "updated": "2026-12-13",
   "next_task": {
     "id": "E1-05",
-    "action": "Owner reviews checkpoint 157 native application in both fictional modes using the current handoff; use exact-source local build or explicitly authorize one temporary Windows QA kit. Reconcile specific owner feedback/acceptance before further aesthetic work.",
-    "owner_action_required": true
+    "action": "Verify the one-time automatic Windows QA kit from checkpoint 159: successful both-OS native tests, relocation, baseline preflight, artifact SHA-256/CRC, source marker, executable hash and bundled files; deliver only verified archive, then owner review.",
+    "owner_action_required": false
   },
   "blockers": [
-    "Native candidate verified; hands-on owner E1-01..05 review pending. No current QA kit; previous authorization consumed.",
-    "E4-03 and physical E0-03/E4-01/E4-02, final integrated acceptance and release remain separate."
+    "Authorized one-time Windows QA kit packaging/independent verification pending; do not reuse 151 kit.",
+    "E1 owner review, E4-03, physical E0-03/E4-01/E4-02, final acceptance and release separate."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -25,8 +25,8 @@
   "latest_application_evidence": "docs/engineering/E1_REFINEMENT_VERIFICATION_157.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-033",
-    "contract": "docs/engineering/E1_OWNER_REFINEMENT_152.md"
+    "decision_id": "DEC-034",
+    "contract": "docs/engineering/E1_OWNER_VISUAL_REVIEW_158.md"
   },
   "governance": "AGENTS.md",
   "execution_directive": "docs/engineering/RAPID_DIRECTIVE.md",
@@ -39,8 +39,8 @@
     "current_task": [
       "docs/engineering/E1_OWNER_VISUAL_REVIEW_158.md",
       "docs/engineering/E1_REFINEMENT_VERIFICATION_157.json",
-      "docs/engineering/E1_OWNER_REFINEMENT_152.md",
-      "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md"
+      ".github/workflows/native.yml",
+      "docs/engineering/E1_OWNER_REFINEMENT_152.md"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -65,8 +65,8 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_153.md"
   },
   "open_continuity_items": [
-    "Run 124 source 157 is current verified application; checkpoint 158 changes evidence/docs only.",
-    "151 kit superseded; DEC-032 consumed. No new upload or retry grant."
+    "Run 125 at documentation checkpoint 158 completed successfully; application source remains verified 157.",
+    "DEC-034 consumed by one automatic publication attempt; no retry or manual rerun authorized. Verify exact artifact before delivery."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",

@@ -106,3 +106,11 @@ Outcome at checkpoint 151: DEC-032 consumed by successful automatic run 117; ver
 ## DEC-033 | Owner-directed integrated workspace polish (checkpoint 152)
 
 Owner reviewed actual checkpoint 151 temporary native app; directed KPI-first Overview, vehicle image left, redesigned fleet readiness, catalogue-first Vehicles, improved typography, section division and density across Vehicles/Rentals; confirmed consolidated redesign with "okay lets do it". Implement refinements within adopted Cobalt direction and retain original brand artwork and all domain operations. No final aesthetic acceptance, new kit authorization, scope/weights, paid resources, manual dispatch or release. [Implementation brief](E1_OWNER_REFINEMENT_152.md).
+
+## DEC-034 | One temporary Windows QA kit for verified checkpoint 157 (checkpoint 159)
+
+Owner explicit approval, 2026-12-13:
+
+> I authorize one new temporary Windows QA kit for the verified checkpoint 157 application through automatic GitHub CI, preserving R0, short retention and all existing approval boundaries. Proceed.
+
+Authorize one automatic Windows main push with before SHA `fbdf95a49486ccec933f5535066674557d87e328`, first run attempt only, verified baseline `134f81a62e3fb83f601001f19168617a12d48972`, three-day retention. Reuse relocated/functional-tested executable and existing fictional fixtures/notice/launcher bundle. Conditional checkout depth four retains the two-link baseline; ordinary runs unchanged. Preflight checks ancestry and exact allowed documentation/workflow-only difference. Grant consumed by publication attempt; no manual dispatch, rerun, recurring upload, additional cost, release or installer. Independently verify archive/source/executable before delivery. No application source, weights or owner acceptance change. [Current review](E1_OWNER_VISUAL_REVIEW_158.md).

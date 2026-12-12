@@ -31,3 +31,16 @@ Stop if a command fails; use the same Qt Creator kit/target if dependencies are 
 ## Owner review
 
 Review Overview KPI order, left photo, readiness and density; Vehicles catalogue dominance, search, gallery/table and selected inspector; Rentals separation, details, booking and return; primary mode operations/reservations/reports and persistence. Follow the functional checklist in [historical review instructions](E1_OWNER_VISUAL_REVIEW_148.md#review-checklist), but use only the new source above. Check expanded/collapsed navigation, resizing and keyboard reachability. Report what is accepted or needs correction for E1-01..05. E4-03 approval, physical E0-03/E4-01/E4-02, E4-04, brand and release are separate. No points awarded merely because CI or hosted review passed.
+
+## Checkpoint 159: authorized temporary QA kit
+
+[DEC-034](DECISION_REGISTER.md) authorizes one new automatic Windows kit for the exact reviewed application above, three-day retention. Its availability and verified digest are not established by authorization. Follow [live state](../../CONTINUATION_STATE.json) for the result. Once independently verified, extract the full ZIP and run `Launch-Rental-Studio.cmd` or `Check-Rental-Studio.cmd`. Compatible x64 Visual C++ runtime required. For primary fictional SQLite, open PowerShell in the extracted folder:
+
+```powershell
+$exe = (Resolve-Path .\RentalStudioP2Review.exe).Path
+$work = Join-Path $env:TEMP ("rental-review-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $work | Out-Null
+Start-Process -FilePath $exe -ArgumentList "--persistent-sqlite-demo" -WorkingDirectory $work
+```
+
+No new retry, recurring package or manual dispatch. Review both modes; final acceptance remains separate.
