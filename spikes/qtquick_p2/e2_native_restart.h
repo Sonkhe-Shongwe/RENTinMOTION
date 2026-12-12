@@ -152,11 +152,14 @@ inline int nativeRestartParent() {
        !freshRows||freshRows->vehicles.size()!=131||freshRows->rentals.size()!=2||
        !freshRows->extensions.isEmpty()||!freshRows->inspections.isEmpty()||
        freshRows->maintenance.size()!=1||freshRows->maintenance.first().status!="COMPLETED")return 865;
-    // Export only the five explicitly named synthetic UI captures from the
+    // Export only the explicitly named synthetic UI captures from the
     // independently verified disposable root into the existing CTest output
     // directory. The ledger and other temporary files never leave the root.
     for(const QString &name:{QString("reservationDialog"),QString("operationsDialog"),
-                             QString("reportDialog"),QString("report-reviewed"),QString("report-empty")}){
+                             QString("reportDialog"),QString("report-reviewed"),QString("report-empty"),
+                             QString("reservationDialog-records"),QString("operationsDialog-records"),
+                             QString("overview-wide"),QString("fleet-wide"),QString("rentals-wide"),
+                             QString("overview-compact"),QString("fleet-compact"),QString("rentals-compact")}){
         const QString filename="e4-primary-"+name+".png";
         const QImage image(fresh.filePath(filename));
         if(image.isNull()||image.width()<1024||image.height()<660||!image.save(QDir::current().filePath(filename),"PNG")){
@@ -472,6 +475,21 @@ inline int nativeRestartStage(const QString &stage,QQuickWindow &window,
         workspace(2);
         const auto today=QDate::fromString(operations.todayText(),Qt::ISODate);
         if(stage=="fresh-v3"){
+            // Capture the real primary SQLite shell before any fixture mutations,
+            // at both established desktop sizes, then restore the original size.
+            const QSize originalSize=window.size();
+            for(const auto &viewport:{qMakePair(QSize(1500,860),QString("wide")),
+                                      qMakePair(QSize(1280,720),QString("compact"))}){
+                window.resize(viewport.first);
+                QTest::qWait(200);
+                for(int page=0;page<3;++page){
+                    workspace(page);
+                    const QString pageName=QStringList{"overview","fleet","rentals"}.at(page);
+                    if(!capturePrimary(pageName+"-"+viewport.second))return 897;
+                }
+            }
+            window.resize(originalSize);
+            workspace(2);
             // Exercise actual keyboard opening and Escape for all three
             // operational modals before the normal durable workflows.
             const auto focusRoundTrip=[&](const QString &openerName,const QString &dialogName,
@@ -513,6 +531,20 @@ inline int nativeRestartStage(const QString &stage,QQuickWindow &window,
                              !placeholder("maintenancePicker","Select maintenance record"))return false;
                 }
                 if(!capturePrimary(dialogName))return false;
+                if(dialogName!="reportDialog"){
+                    const bool isReservation=dialogName=="reservationDialog";
+                    auto *scroll=control(isReservation?"reservationFormScroll":"operationsFormScroll");
+                    auto *record=control(isReservation?"reservationPicker":"maintenancePicker");
+                    if(!scroll||!record)return false;
+                    record->forceActiveFocus(Qt::TabFocusReason);
+                    QTest::qWait(150);
+                    const qreal top=record->mapToItem(scroll,QPointF(0,0)).y();
+                    if(!record->hasActiveFocus()||top< -1||top+record->height()>scroll->height()+1){
+                        qCritical()<<"E1 lower operational record not revealed on keyboard focus"<<dialogName<<top<<record->height()<<scroll->height();
+                        return false;
+                    }
+                    if(!capturePrimary(dialogName+"-records"))return false;
+                }
                 QTest::keyClick(initial->window(),Qt::Key_Escape);
                 for(int attempt=0;attempt<40;++attempt){
                     if(!dialog->property("visible").toBool()&&opener->hasActiveFocus())return true;

@@ -3588,6 +3588,7 @@ ApplicationWindow {
                             return ({})
                         }
                         onOpened: {
+                            reservationFormScroll.contentY = 0
                             reservationActions.refresh()
                             reservationPicker.currentIndex = -1
                             pendingAction = ""
@@ -3602,9 +3603,17 @@ ApplicationWindow {
                             reservationActions.discardReview()
                             Qt.callLater(function(){if(reservationOpen.visible)reservationOpen.forceActiveFocus(Qt.TabFocusReason)})
                         }
-                        // Keep cancellation reachable while the form scrolls.
+                        // Keep cancellation reachable while the form scrolls; advertise overflow.
                         footer: Item {
                             implicitHeight: 52
+                            Label {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: designTokens.cobaltMuted
+                                text: "Scroll for more records and actions"
+                                visible: reservationFormScroll.contentHeight > reservationFormScroll.height + 1
+                            }
                             StudioOperationButton {
                                 objectName: "reservationClose"
                                 text: "Close"
@@ -3616,11 +3625,39 @@ ApplicationWindow {
                                 onClicked: reservationDialog.close()
                             }
                         }
-                        contentItem: ScrollView {
+                        contentItem: Flickable {
+                            id: reservationFormScroll
+                            objectName: "reservationFormScroll"
                             clip: true
-                            contentWidth: availableWidth
+                            boundsBehavior: Flickable.StopAtBounds
+                            contentWidth: width
+                            contentHeight: Math.max(height, reservationFormContent.implicitHeight + 8)
+                            ScrollBar.vertical: ScrollBar {
+                                policy: reservationFormScroll.contentHeight > reservationFormScroll.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+                            }
+                            onContentHeightChanged: contentY = Math.max(0, Math.min(contentY, contentHeight - height))
+                            Connections {
+                                target: window
+                                function onActiveFocusItemChanged() {
+                                    if (!reservationDialog.visible) return
+                                    const focused = window.activeFocusItem
+                                    let ancestor = focused
+                                    while (ancestor && ancestor !== reservationFormContent)
+                                        ancestor = ancestor.parent
+                                    if (!focused || !ancestor) return
+                                    const top = focused.mapToItem(reservationFormScroll.contentItem, 0, 0).y
+                                    const bottom = top + focused.height
+                                    if (top < reservationFormScroll.contentY)
+                                        reservationFormScroll.contentY = Math.max(0, top - 8)
+                                    else if (bottom > reservationFormScroll.contentY + reservationFormScroll.height)
+                                        reservationFormScroll.contentY = Math.min(reservationFormScroll.contentHeight - reservationFormScroll.height,
+                                            bottom - reservationFormScroll.height + 8)
+                                }
+                            }
                             ColumnLayout {
-                                width: parent.width
+                                id: reservationFormContent
+                                width: Math.max(0, reservationFormScroll.width - 16)
+                                height: implicitHeight
                                 spacing: 9
                                 Label {
                                     Layout.fillWidth: true
@@ -3942,6 +3979,7 @@ ApplicationWindow {
                         }
                         onSelectedIdChanged: pending=""
                         onOpened: {
+                            operationsFormScroll.contentY = 0
                             operationsActions.refresh()
                             extensionRental.currentIndex=-1
                             extensionEnd.clear()
@@ -3957,9 +3995,17 @@ ApplicationWindow {
                             operationsActions.discardReview()
                             Qt.callLater(function(){if(operationsOpen.visible)operationsOpen.forceActiveFocus(Qt.TabFocusReason)})
                         }
-                        // Keep cancellation reachable while the form scrolls.
+                        // Keep cancellation reachable while the form scrolls; advertise overflow.
                         footer: Item {
                             implicitHeight: 52
+                            Label {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: designTokens.cobaltMuted
+                                text: "Scroll for more records and actions"
+                                visible: operationsFormScroll.contentHeight > operationsFormScroll.height + 1
+                            }
                             StudioOperationButton {
                                 objectName: "operationsClose"
                                 text: "Close"
@@ -3971,11 +4017,39 @@ ApplicationWindow {
                                 onClicked: operationsDialog.close()
                             }
                         }
-                        contentItem: ScrollView {
+                        contentItem: Flickable {
+                            id: operationsFormScroll
+                            objectName: "operationsFormScroll"
                             clip: true
-                            contentWidth: availableWidth
+                            boundsBehavior: Flickable.StopAtBounds
+                            contentWidth: width
+                            contentHeight: Math.max(height, operationsFormContent.implicitHeight + 8)
+                            ScrollBar.vertical: ScrollBar {
+                                policy: operationsFormScroll.contentHeight > operationsFormScroll.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+                            }
+                            onContentHeightChanged: contentY = Math.max(0, Math.min(contentY, contentHeight - height))
+                            Connections {
+                                target: window
+                                function onActiveFocusItemChanged() {
+                                    if (!operationsDialog.visible) return
+                                    const focused = window.activeFocusItem
+                                    let ancestor = focused
+                                    while (ancestor && ancestor !== operationsFormContent)
+                                        ancestor = ancestor.parent
+                                    if (!focused || !ancestor) return
+                                    const top = focused.mapToItem(operationsFormScroll.contentItem, 0, 0).y
+                                    const bottom = top + focused.height
+                                    if (top < operationsFormScroll.contentY)
+                                        operationsFormScroll.contentY = Math.max(0, top - 8)
+                                    else if (bottom > operationsFormScroll.contentY + operationsFormScroll.height)
+                                        operationsFormScroll.contentY = Math.min(operationsFormScroll.contentHeight - operationsFormScroll.height,
+                                            bottom - operationsFormScroll.height + 8)
+                                }
+                            }
                             ColumnLayout {
-                                width: parent.width
+                                id: operationsFormContent
+                                width: Math.max(0, operationsFormScroll.width - 16)
+                                height: implicitHeight
                                 spacing: 9
                                 Label { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: designTokens.cobaltMuted; text: "Fictional operations only. Charges are booked commitments, not payments. Maintenance dates include the start and exclude the end." }
                                 StudioOperationButton {

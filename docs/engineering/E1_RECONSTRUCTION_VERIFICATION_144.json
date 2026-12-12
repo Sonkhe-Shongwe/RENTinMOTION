@@ -1,0 +1,52 @@
+{
+  "checkpoint": 144,
+  "source": "3d1d9d24d98010fdd020fb762a7540fd35453276",
+  "run_id": 49014192237,
+  "status": "completed_success",
+  "jobs": [
+    {
+      "id": 150760314996,
+      "os": "Windows",
+      "passed": 154,
+      "failed": 0,
+      "seconds": 285.03,
+      "primary_restart_seconds": 32.15
+    },
+    {
+      "id": 150760315330,
+      "os": "Linux",
+      "passed": 154,
+      "failed": 0,
+      "seconds": 240.25,
+      "primary_restart_seconds": 27.07
+    }
+  ],
+  "regression": "All six previously unsuccessful P5 checks passed on each OS, including dependent session reopen. Exact inventory step passed. Windows walkthrough, relocation and hosted diagnostics steps passed.",
+  "artifact": {
+    "id": 16633832638,
+    "bytes": 10612919,
+    "sha256": "60b289862ef722470d8429f334cb051672105601d6acf612377f506883a9683c",
+    "crc": "pass",
+    "entries": 57
+  },
+  "reviewed": [
+    "catalogue-qt-fleet-all-1500x860.png",
+    "catalogue-qt-overview-1500x860.png",
+    "catalogue-qt-rentals-1500x860.png",
+    "e4-primary-operationsDialog.png",
+    "e4-primary-report-empty.png",
+    "e4-primary-report-reviewed.png",
+    "e4-primary-reportDialog.png",
+    "e4-primary-reservationDialog.png",
+    "pa-shell-001-real-booking-dialog-1280x720.png",
+    "pa-shell-001-real-booking-dialog-1500x860.png"
+  ],
+  "findings": [
+    "Booking two-column form and graphite quote panel visible at both sizes, initial no-selection state, no obvious overflow in sampled booking frames.",
+    "Primary reservation/operations top captures at 1500x860 have reachable Close footer, but lower controls beyond viewport are not clearly advertised. Explicit scroll indicator and focus reveal proposed in 145.",
+    "Report reviewed and empty states visible; wide catalogue shell shows rebuilt Overview, Fleet and Rentals. Catalogue captures are not primary SQLite full-workspace captures."
+  ],
+  "limitations": [
+    "Windows archive only visually sampled; Linux artifact metadata available but pixels not reviewed. No physical acceptance or owner visual acceptance. 145 source/test changes pending CI."
+  ]
+}
