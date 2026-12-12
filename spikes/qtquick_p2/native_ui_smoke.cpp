@@ -418,8 +418,25 @@ int runNativeUiSmoke(
             auto *priorityTitle=findVisibleItem(findVisibleItem,startupWindow->contentItem(),"overviewPriorityTitle");
             auto *emptyRecent=findVisibleItem(findVisibleItem,startupWindow->contentItem(),"overviewRecentEmpty");
             auto *overdueAction=findVisibleItem(findVisibleItem,startupWindow->contentItem(),"overviewReviewOverdue");
+            auto *overviewHero=findVisibleItem(findVisibleItem,startupWindow->contentItem(),"editorialOverviewHero");
+            auto *overviewBrowse=findVisibleItem(findVisibleItem,startupWindow->contentItem(),"overviewOpenFleet");
+            const auto heroActionsFit=[&]() {
+                if(!overviewHero || !overviewBrowse || !overviewBrowse->isVisible() ||
+                   !overviewBrowse->isEnabled() || overviewBrowse->height()<44)
+                    return false;
+                const auto bounds=[](QQuickItem *item) {
+                    return item->mapRectToScene(QRectF(0,0,item->width(),item->height()));
+                };
+                const QRectF heroBounds=bounds(overviewHero);
+                if(!heroBounds.contains(bounds(overviewBrowse)) ||
+                   !priorityTitle || !heroBounds.contains(bounds(priorityTitle)))
+                    return false;
+                return !overdueAction || !overdueAction->isVisible() ||
+                       heroBounds.contains(bounds(overdueAction));
+            };
             const bool multiOk=reviewModel.overdueCount()==2 && priorityTitle &&
                 priorityTitle->property("text").toString().startsWith("2 rentals need") &&
+                heroActionsFit() &&
                 savePortfolioShot(QStringLiteral("overview-multiple-overdue"));
             refuseRead=true;
             reviewModel.refresh();
@@ -438,6 +455,7 @@ int runNativeUiSmoke(
                 !recentRow &&
                 overdueAction && !overdueAction->isEnabled() && !overdueAction->isVisible() &&
                 activeAction && !activeAction->isEnabled() &&
+                heroActionsFit() &&
                 savePortfolioShot(QStringLiteral("overview-unavailable"));
             qInfo()<<"E1 OVERVIEW UNAVAILABLE"
                    <<"snapshot"<<reviewModel.snapshotAvailable()
@@ -450,6 +468,7 @@ int runNativeUiSmoke(
                    <<"overdue enabled"<<(overdueAction&&overdueAction->isEnabled())
                    <<"overdue visible"<<(overdueAction&&overdueAction->isVisible())
                    <<"active enabled"<<(activeAction&&activeAction->isEnabled())
+                   <<"hero actions fit"<<heroActionsFit()
                    <<"pass"<<unavailableOk;
             // Same snapshot provider must recover both data and actions, rather
             // than masking a failed binding by replacing the entire model.
@@ -461,6 +480,7 @@ int runNativeUiSmoke(
                 textOf(portfolioActive,"value")=="2" &&
                 overdueAction && overdueAction->isEnabled() && overdueAction->isVisible() &&
                 activeAction && activeAction->isEnabled() &&
+                heroActionsFit() &&
                 emptyRecent && !emptyRecent->isVisible() &&
                 findVisibleItem(findVisibleItem,startupWindow->contentItem(),"overviewRecentRow0");
             qInfo()<<"E1 OVERVIEW RECOVERY"<<recoveryOk;

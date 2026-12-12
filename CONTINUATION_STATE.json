@@ -4,16 +4,16 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e1-snapshot-geometry-correction-156",
-  "last_verified_parent": "3e74a3946cf26ed504b1d09041dab8ae6b65758c",
-  "updated": "2026-12-12",
+  "checkpoint": "e1-fallback-hero-containment-157",
+  "last_verified_parent": "ffec7b328608c57dfc2b077025f0da339357010d",
+  "updated": "2026-12-13",
   "next_task": {
     "id": "E1-05",
-    "action": "Verify automatic CI for checkpoint 156, including new readiness inner geometry assertions; inspect actual wide/compact/minimum captures in both modes before preparing owner visual review. Do not replay kit grants.",
+    "action": "Verify checkpoint 157 native CI and exception-state screenshot containment; if clean, hand off source-pinned owner visual review across both fictional modes or obtain separate explicit kit authorization.",
     "owner_action_required": false
   },
   "blockers": [
-    "Run 122 passed all native checks but visual review found collapsed operational snapshot; correction awaits native verification.",
+    "Checkpoint 156 passed native regression and readiness visual correction, but unavailable-state Browse fleet button clipping found; 157 correction pending native verification.",
     "E1 owner acceptance, E4-03 and physical E0-03/E4-01/E4-02 outstanding. No new kit authorized."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -22,7 +22,7 @@
     "phase_percentage_points": 0,
     "accepted_checks": []
   },
-  "latest_application_evidence": "docs/engineering/E1_REFINEMENT_VERIFICATION_155.json",
+  "latest_application_evidence": "docs/engineering/E1_REFINEMENT_VERIFICATION_156.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
     "decision_id": "DEC-033",
@@ -38,9 +38,8 @@
     ],
     "current_task": [
       "docs/engineering/E1_OWNER_REFINEMENT_152.md",
-      "docs/engineering/E1_REFINEMENT_VERIFICATION_155.json",
+      "docs/engineering/E1_REFINEMENT_VERIFICATION_156.json",
       "spikes/qtquick_p2/Main.qml",
-      "spikes/qtquick_p2/OverviewAvailabilityPanel.qml",
       "spikes/qtquick_p2/native_ui_smoke.cpp",
       "docs/engineering/E1_OWNER_VISUAL_REVIEW_148.md",
       "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md"
@@ -68,7 +67,7 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_153.md"
   },
   "open_continuity_items": [
-    "Checkpoint 155 run 122 passed native checks; visual regression captured in evidence. New geometry guard pending.",
+    "Run 123 verified readiness geometry; remaining fallback hero clipping documented.",
     "151 kit superseded; DEC-032 consumed. No new upload or retry grant."
   ],
   "governance_advisories": [

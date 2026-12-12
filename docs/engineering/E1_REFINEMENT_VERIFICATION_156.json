@@ -1,0 +1,66 @@
+{
+  "checkpoint": 156,
+  "source": "ffec7b328608c57dfc2b077025f0da339357010d",
+  "run_id": 49033177583,
+  "run_number": 123,
+  "status": "completed_success_with_exception_state_visual_defect",
+  "jobs": [
+    {
+      "id": 150821754708,
+      "os": "Linux",
+      "native_passed": 154,
+      "native_failed": 0,
+      "seconds": 253.75
+    },
+    {
+      "id": 150821754421,
+      "os": "Windows",
+      "native_passed": 154,
+      "native_failed": 0,
+      "seconds": 291.36,
+      "relocated_checks_passed": 8
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16642735033,
+      "os": "Windows",
+      "sha256": "f5db654fcbf6d6439c9d83596894319c08b75bf8b080cf6879c4c9ecf10c6f95",
+      "pngs": 65
+    },
+    {
+      "id": 16642116581,
+      "os": "Linux",
+      "sha256": "9cc4d117626dfccf9a77b1a4939a809ad4b5c20c22df495480d7b34f95dd0ffa",
+      "pngs": 65
+    }
+  ],
+  "archive_verification": "Both downloaded SHA-256 match, CRC clean, all 130 PNGs decoded.",
+  "visual_review": {
+    "windows_reviewed": [
+      "catalogue-qt-overview-1500x860.png",
+      "catalogue-qt-overview-1280x720.png",
+      "e4-primary-overview-wide.png",
+      "e4-primary-overview-compact.png",
+      "e1-overview-minimum-1500x860.png",
+      "catalogue-qt-overview-unavailable-1500x860.png",
+      "catalogue-qt-overview-unavailable-1280x720.png",
+      "catalogue-qt-fleet-all-1500x860.png",
+      "catalogue-qt-rentals-1500x860.png",
+      "e4-primary-fleet-wide.png",
+      "e4-primary-rentals-wide.png"
+    ],
+    "findings": [
+      "Explicit readiness widths corrected the collapsed operational snapshot at both desktop sizes and in both modes. Minimum fixture stacks correctly; lower content scrolls.",
+      "Normal Overview, wide catalogue and rental register reflect owner brief; owner approval still required.",
+      "Unavailable-rental-records hero has forced two-line headline and clips the enabled Browse fleet button at both desktop sizes. Preserve read-refusal semantics; remove forced newline and reduce fallback headline sizing, add actual title/button containment to existing portfolio tests."
+    ]
+  },
+  "limitations": [
+    "Hosted Windows visual review, not owner acceptance or physical verification.",
+    "Linux PNGs decoded, not visually inspected.",
+    "Minimum capture uses five-record fixture; not primary mode minimum proof.",
+    "No current executable kit authorization."
+  ],
+  "accepted_delta": 0
+}

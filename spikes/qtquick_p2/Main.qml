@@ -1316,11 +1316,13 @@ ApplicationWindow {
                                 Label {
                                     objectName: "overviewPriorityTitle"
                                     text: !rentalsModel.snapshotAvailable
-                                        ? "Rental records cannot\nbe verified."
+                                        ? "Rental records cannot be verified."
                                         : editorialOverviewHero.needsAttention
                                         ? (rentalsModel.overdueCount === 1 ? "1 overdue rental." : rentalsModel.overdueCount + " rentals need attention.")
-                                        : "Fleet status\nat a glance."
-                                    font.pixelSize: overviewScroll.narrowOverview ? 27 : (window.height < 800 ? 30 : 36)
+                                        : "Fleet status at a glance."
+                                    font.pixelSize: !editorialOverviewHero.needsAttention
+                                        ? (overviewScroll.narrowOverview ? 21 : (window.height < 800 ? 24 : 27))
+                                        : (overviewScroll.narrowOverview ? 27 : (window.height < 800 ? 30 : 36))
                                     lineHeight: 1.0
                                     font.weight: Font.DemiBold
                                     color: "#FFFFFF"
