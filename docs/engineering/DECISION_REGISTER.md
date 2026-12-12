@@ -84,3 +84,11 @@ Reviewed application source `696957b6e6e05fc79b869334f03bd0b3e8f7d71f`; [checkpo
 ## DEC-030 | Owner-directed visual reconstruction (2026-12-12)
 
 Owner reviewed the checkpoint 136 local native app in both modes, rejected actual Overview/Rentals appearance and requested original integrated logo and proper frontend reconstruction; follow-up "yeah please d othat" and "okay next" authorize existing-direction reconstruction, not final brand, expanded scope or release. DEC-029 remains historical for 133, no longer current acceptance. E1 and E4-03 reopened; original weights unchanged, physical tests deferred not waived. [Reconstruction](E1_VISUAL_RECONSTRUCTION.md).
+
+## DEC-031 | One-time reconstructed Windows QA kit (checkpoint 149)
+
+Owner explicit approval, 2026-12-12:
+
+> I authorize a new one-time Windows QA kit for the current reconstructed RENTinMOTION application, using automatic GitHub CI, preserving R0 and all existing approval boundaries. Proceed.
+
+One automatic Windows QA kit on main push with before SHA `e815d41838b2f8a275fb4aebab3cbe2bc7de5f8a`, application baseline `a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1`, already relocated/tested executable, three-day retention. Grant consumed by publication attempt, not proof of upload. No recurring package, manual dispatch, paid tools, installer or release. Independently verify archive/source/executable before delivery. All other acceptance and DEC-030 boundaries unchanged. [Review instructions](E1_OWNER_VISUAL_REVIEW_148.md).

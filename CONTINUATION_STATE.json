@@ -4,22 +4,22 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e1-integrated-owner-visual-review-handoff-148",
-  "last_verified_parent": "a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1",
+  "checkpoint": "e1-reconstructed-windows-qa-kit-authorized-149",
+  "last_verified_parent": "e815d41838b2f8a275fb4aebab3cbe2bc7de5f8a",
   "updated": "2026-12-12",
   "next_task": {
     "id": "E1-05",
-    "action": "Owner reviews exact reconstructed native application source a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1 in temporary and primary fictional SQLite modes; use pinned build route or obtain explicit approval for a new one-time Windows QA kit if required. Reconcile explicit owner feedback and only award fully evidenced acceptance checks.",
-    "owner_action_required": true
+    "action": "Reconcile automatic 149 CI and earlier documentation-only 148 CI; verify actual reconstructed Windows QA artifact, ZIP digest/CRC, source revision, required files and executable hash against job log. Deliver ZIP and review instructions.",
+    "owner_action_required": false
   },
   "subsequent_task": {
-    "id": "E4-03",
-    "action": "After satisfactory E1 owner review, record earned acceptance only; obtain separate E4-03 approval and resume outstanding physical E0-03/E4-01/E4-02 under existing protocol.",
+    "id": "E1-05",
+    "action": "Owner reviews actual current native application in both fictional modes; reconcile explicit E1 feedback. E4-03 and physical gates remain separate.",
     "owner_action_required": true
   },
   "blockers": [
-    "147 native tests and sampled visual review passed; actual reconstructed application owner review remains outstanding. Old 136 QA kit is superseded and must not be used as current build evidence. No new kit upload grant.",
-    "Physical E0-03/E4-01/E4-02 deferred, not waived; E4-03/E4-04 and final brand/product/release gates separate."
+    "One-time current Windows kit authorized; automatic build and upload pending. Old 136 kit superseded.",
+    "Owner visual acceptance pending; physical E0-03/E4-01/E4-02 deferred, not waived. All other gates unchanged."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -30,8 +30,8 @@
   "latest_application_evidence": "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_147.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-030",
-    "contract": "docs/engineering/E1_VISUAL_RECONSTRUCTION.md"
+    "decision_id": "DEC-031",
+    "contract": "docs/engineering/E1_OWNER_VISUAL_REVIEW_148.md"
   },
   "governance": "AGENTS.md",
   "execution_directive": "docs/engineering/RAPID_DIRECTIVE.md",
@@ -69,7 +69,8 @@
       "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_145.json",
       "docs/engineering/E1_PHOTO_ACTIONS_DRAFT_146.md",
       "docs/engineering/E1_RECONSTRUCTION_VERIFICATION_147.json",
-      "docs/engineering/E1_OWNER_VISUAL_REVIEW_148.md"
+      "docs/engineering/E1_OWNER_VISUAL_REVIEW_148.md",
+      ".github/workflows/native.yml"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -94,8 +95,8 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_127.md"
   },
   "open_continuity_items": [
-    "CI artifact bytes are temporary; reproducible source and exact hashes archived, do not claim permanent PNG storage.",
-    "Verified one-time QA kit artifact 16628555775 expires 2026-12-15T17:02:14Z; fallback pinned-source build route remains available. No recurring upload or manual dispatch authorized."
+    "CI artifact bytes temporary; reproducible source and hashes archived.",
+    "DEC-031 one parent-gated automatic kit, three-day retention. Verify actual artifact before delivery; no recurring upload or manual dispatch."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",

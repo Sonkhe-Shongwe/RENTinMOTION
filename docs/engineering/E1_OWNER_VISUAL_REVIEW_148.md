@@ -38,3 +38,16 @@ Stop on any failed command; launch from Qt Creator with the same kit and target 
 5. Report accepted or rejected workspaces and concrete defects. This request concerns E1-01..05 only; E4-03 visual consistency, E0-03/E4-01/E4-02 physical, E4-04 final acceptance, final brand and release remain separate.
 
 No new formal acceptance points until evidence and explicit owner review are reconciled. Existing [physical protocol](E4_PHYSICAL_OWNER_RUNBOOK.md) remains binding; its old baseline commands are historical for the pre-reconstruction build and must be re-pinned before physical work.
+
+## Checkpoint 149: new kit authorized
+
+[DEC-031](DECISION_REGISTER.md) grants a new temporary one-time kit. Availability and exact verification are in the [live state](../../CONTINUATION_STATE.json). Once verified, extract the entire ZIP and use Launch-Rental-Studio.cmd (temporary fictional demo) or Check-Rental-Studio.cmd (eight functional checks). For the primary fictional SQLite mode, run in PowerShell from the extracted folder:
+
+```powershell
+$exe = (Resolve-Path .\RentalStudioP2Review.exe).Path
+$work = Join-Path $env:TEMP ("rental-review-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $work | Out-Null
+Start-Process -FilePath $exe -ArgumentList "--persistent-sqlite-demo" -WorkingDirectory $work
+```
+
+Compatible x64 Visual C++ runtime required; no installer or final release. Preserve bundled DLLs and fictional fixtures. The original source build instructions remain fallback. Do not reuse the older kit as current evidence.

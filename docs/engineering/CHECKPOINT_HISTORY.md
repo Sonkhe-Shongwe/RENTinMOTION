@@ -474,3 +474,7 @@ Parent `60f77cc3f1bdbe2677f2754fed1e77349293363c`; saved draft `8558e400c96a8681
 ## 148 | Reconstructed native owner review handoff (2026-12-12)
 
 Parent `a1d0a91275a36d1bb5a6d1aea4d0e5e79b770fc1`. [147 verification](E1_RECONSTRUCTION_VERIFICATION_147.json): both native jobs exact 154/154, both screenshot archives and walkthrough digest/CRC verified; 16 PNGs per OS plus nine lifecycle frames reviewed. Corrected label sizing and graphite photo actions observed, lower records remain scrollable. [Owner review](E1_OWNER_VISUAL_REVIEW_148.md) provides exact-source build and review route. Actual native owner gate now pending; prior QA kit superseded, no current binary upload grant. No source change, no acceptance credit, 66/100, E1 0/18, E4 0/10; targeted documentation validation only. No manual dispatch, cost or showcase change.
+
+## 149 | One-time reconstructed Windows QA kit (2026-12-12)
+
+Parent `e815d41838b2f8a275fb4aebab3cbe2bc7de5f8a`. [DEC-031](DECISION_REGISTER.md) authorizes one exact-parent automatic Windows upload using previously verified relocation/staging, new artifact name and three-day retention. Reviewed application source unchanged; workflow checks baseline diff. Earlier documentation-only 148 run 49019231383 in progress at inspection. 66/100; E1 0/18, E4 0/10. Kit availability unverified; no manual dispatch, release or showcase change. Targeted validation only.
