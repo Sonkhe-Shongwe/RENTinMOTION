@@ -61,3 +61,7 @@ Parent `657f4d0efd75492203fddc3b19e3f4b3f7fa2781`. [Audit](DOCUMENT_AUDIT_167.md
 ## 168 | LDW native preview foundation (2026-12-13)
 
 Parent `a0523b0b8d4f2e2e269899758bae91656102e445`. [Implementation and bootstrap](LDW_IMPLEMENTATION_168.md): explicit native external QML mode, pinned source/backend launcher, compatible QML snapshots, refresh/rollback and new native A/B/A regression. Run 133 success; 134 pending at inspection. Existing verified application evidence unchanged until new CI settles. No native execution in this environment; owner-local proof and physical gates pending. 84/100, E0 7/10, E4 0/10; delta zero. DEC-038 only, no new kit, dispatch, scope or release.
+
+## 169 | LDW hosted native verified; owner bootstrap (2026-12-13)
+
+Parent `d0760a453f838d4c20539b6ba141def11fc8050b`. [Run 135 evidence](LDW_NATIVE_VERIFICATION_169.json): 155/155 per OS, LDW external title A/B/A test passed (Linux 3.24 s, Windows 5.10 s), exact inventory, screenshots and Windows relocation succeeded. No new QA kit; run 134 also succeeded. [Owner bootstrap](LDW_OWNER_BOOTSTRAP_169.md) starts with a read-only prerequisite check and preserves the distinction between hosted native proof and full local workflow. No application source change or accepted delta: 84/100, E0 7/10, E4 0/10. Full validator unavailable; targeted tree/pointer, ledger and changed-link checks only.

@@ -4,17 +4,17 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "ldw-native-preview-foundation-168",
-  "last_verified_parent": "a0523b0b8d4f2e2e269899758bae91656102e445",
+  "checkpoint": "ldw-hosted-native-verified-owner-bootstrap-169",
+  "last_verified_parent": "d0760a453f838d4c20539b6ba141def11fc8050b",
   "updated": "2026-12-13",
   "next_task": {
     "id": "E4-01",
-    "action": "Reconcile automatic native CI for checkpoint 168 (155 expected CTests per OS, including LDW native external A/B/A smoke). Correct any failures before owner-local bootstrap. Demonstrate launcher compatibility, real domain interaction, two aesthetic-only deltas and rollback on the persistent owner-local review workspace; then resume deferred physical acceptance. No new kit grant.",
-    "owner_action_required": false
+    "action": "Owner-local LDW bootstrap: establish existing Qt/MSVC/CMake/Git/Python prerequisites without installation or spending; build once in a separate clean review checkout using tools/ldw.py, launch LIVE, mark a reviewed revision, demonstrate native booking/return and two compatible visual source deltas with the same executable and rollback. Preserve the normal embedded QA path and then resume deferred physical verification. No new kit grant.",
+    "owner_action_required": true
   },
   "blockers": [
-    "LDW source foundation staged for normal automatic native verification; no native or owner-local execution yet.",
-    "Owner-local bootstrap requires existing compatible Qt/CMake/C++ tooling; existing QA kit predates LDW. No new package or installation grant.",
+    "Native external-QML A/B/A title-load regression and normal regression passed on hosted Qt 6.8.3 Windows/Linux; full owner-local LDW workflow, real domain interaction in LIVE and physical review not yet demonstrated.",
+    "Existing owner-local Qt/MSVC/CMake installation and paths not confirmed; previous QA kit predates LDW. Owner must supply prerequisite evidence or separately authorize a bootstrap route. No new kit/installation grant.",
     "Physical E0-03/E4-01/E4-02, E4-03/E4-04 and REL remain separate; DEC-037 consumed."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -23,7 +23,7 @@
     "phase_percentage_points": 0,
     "accepted_checks": []
   },
-  "latest_application_evidence": "docs/engineering/E4_QA_KIT_VERIFICATION_166.json",
+  "latest_application_evidence": "docs/engineering/LDW_NATIVE_VERIFICATION_169.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
     "decision_id": "DEC-038",
@@ -41,14 +41,12 @@
     "current_task": [
       "docs/engineering/LDW_DIRECTIVE.md",
       "docs/engineering/LDW_IMPLEMENTATION_168.md",
+      "docs/engineering/LDW_NATIVE_VERIFICATION_169.json",
+      "docs/engineering/LDW_OWNER_BOOTSTRAP_169.md",
       "tools/ldw.py",
       "tests/ldw_native_preview.py",
-      "spikes/qtquick_p2/main.cpp",
-      "spikes/qtquick_p2/launch_options.cpp",
-      "spikes/qtquick_p2/NativeTests.cmake",
-      "tests/verify_ctest_inventory.py",
-      "docs/engineering/E4_QA_KIT_VERIFICATION_166.json",
-      "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md"
+      "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md",
+      "docs/engineering/E4_QA_KIT_VERIFICATION_166.json"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -73,8 +71,8 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_167.md"
   },
   "open_continuity_items": [
-    "Run 133 completed success; run 134 in progress at inspection, both before LDW source edits.",
-    "Checkpoint 166 artifact expires 2026-12-16T09:42:31Z; preserve extracted historical kit. DEC-037 consumed, no new upload/retry."
+    "Automatic runs 133 and 134 completed success; run 135 native evidence recorded. Prior launcher-only synthetic check summary from chat has no retained raw logs; not credited as durable owner-local proof.",
+    "Checkpoint 166 historical kit artifact expires 2026-12-16T09:42:31Z; preserve extracted copy. DEC-037 consumed, no new upload/retry."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",

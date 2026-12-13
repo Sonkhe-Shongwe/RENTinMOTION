@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "checkpoint": 169,
+  "source": "d0760a453f838d4c20539b6ba141def11fc8050b",
+  "run_id": 49096668603,
+  "run_number": 135,
+  "status": "completed_success_hosted_native_ldw_verified_owner_local_pending",
+  "environment": "Qt 6.8.3, hosted Linux GCC and Windows MSVC",
+  "command": "ctest --test-dir build/ci -C Release --output-on-failure",
+  "jobs": [
+    {
+      "id": 151025168315,
+      "platform": "Linux GCC",
+      "native_passed": 155,
+      "native_failed": 0,
+      "total_seconds": 247.64,
+      "ldw_native_preview_seconds": 3.24,
+      "exact_inventory": true,
+      "screenshot_verification": "success"
+    },
+    {
+      "id": 151025168591,
+      "platform": "Windows MSVC",
+      "native_passed": 155,
+      "native_failed": 0,
+      "total_seconds": 293.44,
+      "ldw_native_preview_seconds": 5.1,
+      "exact_inventory": true,
+      "screenshot_verification": "success",
+      "relocated_verification": "success",
+      "hosted_diagnostic": "success",
+      "walkthrough": "success",
+      "qa_kit": "skipped"
+    }
+  ],
+  "test_contract": {
+    "name": "rental_studio_ldw_native_preview",
+    "source": "tests/ldw_native_preview.py",
+    "proof": "External QML A/B/A title changes in temporary snapshot with same executable hash; real portfolio counts and original fixture bytes checked by native smoke; missing and invalid QML and conflicting persistent switch rejected. Existing 154 tests preserved.",
+    "limits": "Title-only visual load test; does not exercise full launcher Git synchronization in hosted CI, owner-local use, or native LIVE booking/return."
+  },
+  "artifact_metadata_only": [
+    {
+      "id": 16669815088,
+      "name": "rental-studio-portfolio-journey-frames",
+      "bytes": 8239206
+    },
+    {
+      "id": 16669263096,
+      "name": "rental-studio-e0-hosted-diagnostic",
+      "bytes": 9784
+    },
+    {
+      "id": 16669083881,
+      "name": "rental-studio-windows-screenshots",
+      "bytes": 12083128
+    },
+    {
+      "id": 16668583758,
+      "name": "rental-studio-linux-screenshots",
+      "bytes": 13414467
+    }
+  ],
+  "prior_runs": [
+    {
+      "run_number": 133,
+      "run_id": 49095088609,
+      "status": "success"
+    },
+    {
+      "run_number": 134,
+      "run_id": 49096203709,
+      "status": "success"
+    }
+  ],
+  "limitations": [
+    "Artifact metadata and job steps inspected, artifact bytes not downloaded or independently reviewed.",
+    "Hosted native verification is not physical hardware, owner-local bootstrap, full LDW closure, E4 approval or release evidence.",
+    "Owner-local prerequisites not established. Local clone attempt in current execution environment failed DNS resolution; full documentation validator unavailable.",
+    "No new packaging, dispatch, installation, or release authority."
+  ],
+  "accepted_delta": 0
+}
