@@ -65,3 +65,7 @@ Parent `a0523b0b8d4f2e2e269899758bae91656102e445`. [Implementation and bootstrap
 ## 169 | LDW hosted native verified; owner bootstrap (2026-12-13)
 
 Parent `d0760a453f838d4c20539b6ba141def11fc8050b`. [Run 135 evidence](LDW_NATIVE_VERIFICATION_169.json): 155/155 per OS, LDW external title A/B/A test passed (Linux 3.24 s, Windows 5.10 s), exact inventory, screenshots and Windows relocation succeeded. No new QA kit; run 134 also succeeded. [Owner bootstrap](LDW_OWNER_BOOTSTRAP_169.md) starts with a read-only prerequisite check and preserves the distinction between hosted native proof and full local workflow. No application source change or accepted delta: 84/100, E0 7/10, E4 0/10. Full validator unavailable; targeted tree/pointer, ledger and changed-link checks only.
+
+## 170 | Owner-local LIVE launch and visual delta A (2026-12-13)
+
+Parent `49ed6963b63bc90e1e2f31c1efffe8df634616e0`. [Owner launch record](LDW_OWNER_LAUNCH_170.md): corrected workspace in owner project directory, Qt 6.10.2/MinGW native build completed and actual LIVE Overview screenshot observed; exact binary/revision proof pending. QML-only blue LIVE badge staged as reversible first visual delta; normal mode unchanged in source. Owner refresh, second delta, rollback and booking/return still due. Run 136 succeeded; new source CI pending. No new scope, grant or accepted points (84/100, E0 7/10, E4 0/10). Targeted documentation checks only.

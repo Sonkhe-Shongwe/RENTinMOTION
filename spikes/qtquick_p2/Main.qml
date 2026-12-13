@@ -1139,6 +1139,8 @@ ApplicationWindow {
             spacing: window.height < 800 ? 9 : 12
 
             WorkspaceHeader {
+                // LDW review marker follows the native opt-in window title; normal QA unchanged.
+                livePreview: window.title.endsWith(" | LIVE fictional preview")
                 tokens: designTokens
                 activeWorkspace: window.workspace
                 viewportHeight: window.height

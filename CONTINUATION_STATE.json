@@ -4,17 +4,17 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "ldw-hosted-native-verified-owner-bootstrap-169",
-  "last_verified_parent": "d0760a453f838d4c20539b6ba141def11fc8050b",
+  "checkpoint": "ldw-owner-launch-and-visual-delta-a-170",
+  "last_verified_parent": "49ed6963b63bc90e1e2f31c1efffe8df634616e0",
   "updated": "2026-12-13",
   "next_task": {
     "id": "E4-01",
-    "action": "Owner-local LDW bootstrap: establish existing Qt/MSVC/CMake/Git/Python prerequisites without installation or spending; build once in a separate clean review checkout using tools/ldw.py, launch LIVE, mark a reviewed revision, demonstrate native booking/return and two compatible visual source deltas with the same executable and rollback. Preserve the normal embedded QA path and then resume deferred physical verification. No new kit grant.",
+    "action": "Owner-local LIVE launch observed. Mark the baseline good, capture exact backend and active revision/hash, install the optional local-only menu launcher in the approved project folder, refresh to preview-only visual delta A (blue LIVE session badge), record screenshot and same executable hash; then implement a second distinct compatible visual delta, verify refresh/rollback, and exercise fictional booking/return. Reconcile normal automatic CI. No new kit.",
     "owner_action_required": true
   },
   "blockers": [
-    "Native external-QML A/B/A title-load regression and normal regression passed on hosted Qt 6.8.3 Windows/Linux; full owner-local LDW workflow, real domain interaction in LIVE and physical review not yet demonstrated.",
-    "Existing owner-local Qt/MSVC/CMake installation and paths not confirmed; previous QA kit predates LDW. Owner must supply prerequisite evidence or separately authorize a bootstrap route. No new kit/installation grant.",
+    "Owner-local Qt 6.10.2 MinGW 13.1.0/Ninja build and LIVE Overview observed; exact local revision/hash, actual launcher refresh/rollback and booking/return proof still due.",
+    "Visual delta A source only; native CI and owner visual confirmation pending. Temporary preview-mode visual marker, no final design change.",
     "Physical E0-03/E4-01/E4-02, E4-03/E4-04 and REL remain separate; DEC-037 consumed."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -40,13 +40,13 @@
     ],
     "current_task": [
       "docs/engineering/LDW_DIRECTIVE.md",
-      "docs/engineering/LDW_IMPLEMENTATION_168.md",
       "docs/engineering/LDW_NATIVE_VERIFICATION_169.json",
       "docs/engineering/LDW_OWNER_BOOTSTRAP_169.md",
+      "docs/engineering/LDW_OWNER_LAUNCH_170.md",
       "tools/ldw.py",
-      "tests/ldw_native_preview.py",
-      "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md",
-      "docs/engineering/E4_QA_KIT_VERIFICATION_166.json"
+      "spikes/qtquick_p2/Main.qml",
+      "spikes/qtquick_p2/WorkspaceHeader.qml",
+      "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -71,8 +71,9 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_167.md"
   },
   "open_continuity_items": [
-    "Automatic runs 133 and 134 completed success; run 135 native evidence recorded. Prior launcher-only synthetic check summary from chat has no retained raw logs; not credited as durable owner-local proof.",
-    "Checkpoint 166 historical kit artifact expires 2026-12-16T09:42:31Z; preserve extracted copy. DEC-037 consumed, no new upload/retry."
+    "Run 136 on 169 completed success; no application change from 168 in 169. Prior 135 exact native evidence remains current until new source verification.",
+    "Owner requires all local projects and associated workspaces under their existing Github Projects directory. Corrected LDW workspace nested in RIM-LDW; preserve older copies until separately verified and authorized for cleanup.",
+    "Checkpoint 166 historical kit artifact expires 2026-12-16T09:42:31Z; DEC-037 consumed."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",

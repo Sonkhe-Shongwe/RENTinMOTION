@@ -11,6 +11,7 @@ RowLayout {
     required property bool sqlLab
     required property bool showcaseMode
     property bool primarySqliteMode: false
+    property bool livePreview: false
     required property bool persistentMode
     required property int vehicleCount
     required property color inkColor
@@ -65,19 +66,20 @@ RowLayout {
         Layout.preferredHeight: 34
         Layout.preferredWidth: sessionModeNotice.implicitWidth + 22
         radius: 6
-        color: workspaceHeader.tokens.quietSurface
+        color: workspaceHeader.livePreview ? workspaceHeader.tokens.cobaltSelection : workspaceHeader.tokens.quietSurface
         border.width: 1
-        border.color: workspaceHeader.tokens.border
+        border.color: workspaceHeader.livePreview ? workspaceHeader.tokens.cobaltAccent : workspaceHeader.tokens.border
         Label {
             id: sessionModeNotice
             objectName: "sessionModeNotice"
             anchors.centerIn: parent
             text: workspaceHeader.sqlLab ? "SQLITE LAB · ISOLATED"
                   : workspaceHeader.primarySqliteMode ? "SQLITE · LOCAL RECORDS SAVED"
+                  : workspaceHeader.livePreview ? "LIVE · " + workspaceHeader.vehicleCount + " VEHICLES · RESETS ON EXIT"
                   : workspaceHeader.showcaseMode ? workspaceHeader.vehicleCount + " VEHICLES · RESETS ON EXIT"
                   : workspaceHeader.persistentMode ? "BOOKINGS SAVED"
                   : "RESETS ON EXIT"
-            color: workspaceHeader.inkColor
+            color: workspaceHeader.livePreview ? workspaceHeader.tokens.cobaltAccent : workspaceHeader.inkColor
             font.pixelSize: 11
             font.weight: Font.DemiBold
             Accessible.name: text
