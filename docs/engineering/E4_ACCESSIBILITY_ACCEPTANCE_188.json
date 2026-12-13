@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "checkpoint": 188,
+  "source": "bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1",
+  "run_id": 49114549671,
+  "decision": "DEC-042",
+  "date": "2026-12-13",
+  "owner_statement": "I approve the practical accessibility verification method for E4-02, replacing the outstanding numerical viewport and contrast measurement requirements with existing regression evidence and my completed native review. Accept E4-02 and proceed.",
+  "prior_review": "E4_ACCESSIBILITY_REVIEW_187.json",
+  "review_result": "7/7 owner-reported passes, including actual OS scaling, layout/resizing, keyboard/focus, Narrator, reduced motion, readability and state coverage; no reported defects.",
+  "supporting_records": [
+    "E4_INSPECTOR_CACHE_VERIFICATION_183.json",
+    "E4_PRACTICAL_ACCEPTANCE_186.json",
+    "E1_REFINEMENT_VERIFICATION_157.json",
+    "E4_VERIFICATION_133.json"
+  ],
+  "regression": {
+    "run": 149,
+    "tests_per_os": 155,
+    "windows": "success",
+    "linux": "success"
+  },
+  "method_revision": {
+    "old": "0.2-provisional",
+    "new": "0.3-provisional",
+    "replaced": "Exact numerical physical/logical viewport and available work-area measurements and numerical rendered contrast verification for E4-02",
+    "retained": "Practical real OS scaling at 100/125/150%, layout reachability, long text, keyboard/focus, real Narrator, reduced motion, readable text/control/focus and state coverage; design targets preserved, no new claim of measurement or WCAG certification",
+    "weights_before": 100,
+    "weights_after": 100
+  },
+  "acceptance": {
+    "id": "E4-02",
+    "status": "accepted",
+    "weight": 3,
+    "previous_earned": 90,
+    "earned": 93,
+    "phase_earned": 6,
+    "phase_weight": 10
+  },
+  "limitations": [
+    "Owner-reported review, no new screenshots or independent direct observation.",
+    "Numerical viewport/work-area and rendered contrast thresholds not independently measured; no formal accessibility compliance certification.",
+    "No visual or integrated approval or publication authorization inferred.",
+    "Documentation-only run 154 in progress at inspection; no application source change."
+  ]
+}

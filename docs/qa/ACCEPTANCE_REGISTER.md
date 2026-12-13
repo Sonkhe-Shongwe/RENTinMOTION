@@ -19,3 +19,5 @@ Separate actual implementation, test verification, visual quality, motion/physic
 | Historical verification | [Checkpoint history](../engineering/CHECKPOINT_HISTORY.md), [prior exact QA register](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/83037f9709dea6660df429a4a934c0485deb84a0/docs/qa/ACCEPTANCE_REGISTER.md) |
 
 Only update this page when QA discipline or stable evidence routing changes. Update acceptance status in the weighted register and append actual evidence to its own record.
+
+For E4-02, [DEC-042](../engineering/DECISION_REGISTER.md) approves the practical native review and existing regression evidence in place of exact numerical viewport/work-area and rendered contrast measurement. Preserve the original targets and disclose measurement limitations; no numerical compliance certification or separate final visual approval follows.

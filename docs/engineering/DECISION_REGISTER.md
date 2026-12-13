@@ -164,3 +164,11 @@ Owner explicit confirmation, 2026-12-13:
 > I completed all nine practical native acceptance checks successfully. Accept E4-01 and proceed.
 
 The nine checks cover launch, responsive workspace navigation, gallery scrolling, vehicle search/filter, selection/inspector, sidebar, successful booking, rejected booking and return. [Evidence](E4_PRACTICAL_ACCEPTANCE_186.json) records owner-reported passes on the existing QA review route plus prior verified build/runtime and native regression evidence. Accept E4-01 only under DEC-040, +3 points; overall 90/100, E4 3/10. No independent physical FPS/input latency measurement claimed. E4-02 actual Windows scaling/accessibility/reduced motion and state paths, E4-03 visual approval, E4-04 integrated approval, final brand and REL publication remain separate. No new costs, scope, weights, kit or installation authorized. Proceed to consolidated accessibility/layout and visual review; fix material defects only.
+
+## DEC-042 | Practical accessibility acceptance (checkpoint 188)
+
+Owner explicit approval, 2026-12-13:
+
+> I approve the practical accessibility verification method for E4-02, replacing the outstanding numerical viewport and contrast measurement requirements with existing regression evidence and my completed native review. Accept E4-02 and proceed.
+
+Replace only the outstanding numerical viewport/work-area and rendered contrast evidence requirements for E4-02 with the completed native practical review and existing regression evidence. Original viewport and contrast values remain design targets, not measured certification. Preserve the actual scaling, keyboard/focus, Narrator, reduced-motion, readability and state requirements and the seven owner-reported passes in [checkpoint 187](E4_ACCESSIBILITY_REVIEW_187.json). [Acceptance evidence](E4_ACCESSIBILITY_ACCEPTANCE_188.json). Versioned criteria revision 0.2-provisional to 0.3-provisional, denominator and weights unchanged (100 to 100), earned 90 to 93. E4-02 accepted +3; E4 6/10. No independent numerical measurement or accessibility compliance certification claimed. E4-03 visual and E4-04 integrated approvals, final identity and REL gates remain separate. No new cost, scope, kit, installation, manual CI or publication authorization. Proceed to final visual review on existing QA build.

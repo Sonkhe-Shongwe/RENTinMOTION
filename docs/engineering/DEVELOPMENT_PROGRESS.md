@@ -2,9 +2,9 @@
 
 <!-- GENERATED: DEVELOPMENT_PROGRESS.json; python docs/engineering/validate_documentation.py --write-progress -->
 
-Plan: 0.2-provisional. As of: 2026-12-13.
+Plan: 0.3-provisional. As of: 2026-12-13.
 
-**90/100 accepted points (90%).** [Authoritative JSON](DEVELOPMENT_PROGRESS.json) · [Current execution state](../../CONTINUATION_STATE.json).
+**93/100 accepted points (93%).** [Authoritative JSON](DEVELOPMENT_PROGRESS.json) · [Current execution state](../../CONTINUATION_STATE.json).
 
 | Phase | Package | Weight | Earned | Completion |
 |---|---|---:|---:|---:|
@@ -18,9 +18,9 @@ Plan: 0.2-provisional. As of: 2026-12-13.
 | E1 | Core workspace redesign | 18 | 18 | 100.0% |
 | E2 | Unified SQLite persistence | 12 | 12 | 100.0% |
 | E3 | Expanded operations (provisional) | 12 | 12 | 100.0% |
-| E4 | Visual refinement and performance | 10 | 3 | 30.0% |
+| E4 | Visual refinement and performance | 10 | 6 | 60.0% |
 | REL | Release | 3 | 0 | 0.0% |
-| Total | | 100 | 90 | 90.0% |
+| Total | | 100 | 93 | 93.0% |
 
 ## Rules
 
@@ -120,7 +120,7 @@ Overall = sum of weights of accepted checks / total weights × 100. Phase = acce
 | Check | Points | Acceptance criterion | Status | Evidence |
 |---|---:|---|---|---|
 | E4-01 | 3 | Native responsiveness and motion verified by quantitative diagnostics plus practical owner-local usability review (DEC-040 revised method) | accepted | DEC-040/041; E4_PRACTICAL_ACCEPTANCE_186.json records explicit owner confirmation of all nine native usability checks. E4_OWNER_RUNTIME_184.json: 240 successful diagnostic operations; inspector command p95 3.2509 ms, state p95 58.8635 ms; run 149 155 native tests per OS. Accepted revised method only; no physical latency/FPS certification. |
-| E4-02 | 3 | Accessibility, scaling, reduced motion and all state paths verified | pending | E4_ACCESSIBILITY_REVIEW_187.json: owner confirmed all seven practical review items; existing native regression evidence supports review. Actual viewport/work-area measurements and numeric rendered contrast evidence remain unverified under original criteria. No failures reported; no points yet. |
+| E4-02 | 3 | Accessibility, real scaling, reduced motion and state paths verified by practical native review and regression evidence (DEC-042 revised method) | accepted | DEC-042; E4_ACCESSIBILITY_ACCEPTANCE_188.json and E4_ACCESSIBILITY_REVIEW_187.json: seven owner-reported native checks passed; run 149 155 tests per OS and prior hosted layout/state evidence. Numerical viewport/work-area and contrast measurements replaced by approved practical method; no independent compliance certification. |
 | E4-03 | 2 | Visual consistency and regression captures approved | pending | Reopened after owner rejection of actual native UI, 2026-12-12. Historical evidence preserved at checkpoint 137 (228f697dbf8b780e39147100699c9bcc3ba9526a): DEC-029 explicit owner approval 2026-12-12, limited to checkpoint 133 696957b6e6e05fc79b869334f03bd0b3e8f7d71f, run 48997112804, 154/154 CTests per OS, 35 sampled native captures reviewed; E4_VERIFICATION_133.json. E0-03, E4-01, E4-02, E4-04 and release unchanged. |
 | E4-04 | 2 | Owner final visual/interaction quality acceptance and integrated regression | pending | Pending |
 

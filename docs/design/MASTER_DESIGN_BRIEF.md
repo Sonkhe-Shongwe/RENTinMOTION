@@ -97,3 +97,7 @@ The [vehicle image coverage addendum](VEHICLE_IMAGE_REQUIREMENT_2026-12-11.md) s
 ## Performance acceptance method clarification (DEC-040, 2026-12-13)
 
 Owner explicitly approved a proportionate portfolio-first method in [DEC-040](../engineering/DECISION_REGISTER.md). UX-01/UX-02 numerical targets remain design aspirations, not mandatory instrumented certification for E0-03/E4-01; use existing quantitative Qt diagnostics and practical native usability review under the [revised checklist](../engineering/E4_PHYSICAL_OWNER_RUNBOOK.md). No claim that physical input-to-visible, process-to-visible or presented-frame thresholds were measured or passed. Historical approved brief preserved; UX-03 through UX-08, aesthetic quality, accessibility, visual/integrated approvals and release boundaries unchanged.
+
+## Accessibility acceptance method clarification (DEC-042, 2026-12-13)
+
+The owner approved a practical evidence method for E4-02 in [DEC-042](../engineering/DECISION_REGISTER.md). UX-04 numerical viewport/work-area verification and UX-05 numerical rendered contrast verification are replaced for acceptance by the completed real native review and existing regression evidence. Original numerical values remain design targets; no numerical compliance certification is claimed. Actual OS scaling, accessible controls, keyboard/focus, screen reader, reduced motion, readability and state coverage remain required. Other criteria, final visual/integrated approvals and publication boundaries remain unchanged.

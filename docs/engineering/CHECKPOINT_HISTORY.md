@@ -45,3 +45,7 @@ Parent `d25f5030b3cfe0fe728f534f11a8a47d0fadda23`. DEC-041 explicit owner confir
 ## 187 | Practical accessibility review recorded (2026-12-13)
 
 Parent `ebd021a121a9d17c047fff84107de67fcb2b66b4`. [Owner evidence](E4_ACCESSIBILITY_REVIEW_187.json): all seven practical scaling, layout, keyboard, Narrator, reduced-motion, readability and state review items reported passed. No defects reported. Exact actual viewport/work-area and numeric rendered contrast evidence remain absent; original E4-02 criteria retained pending missing evidence or bounded explicit method revision. No repeat review, no invented measurements, no acceptance delta (90/100, E4 3/10). E4-03/04 and release separate. Targeted documentation checks only.
+
+## 188 | Practical accessibility accepted (2026-12-13)
+
+Parent `053f9d7420ad39f2c1d0a1b1f47a1d1f258c0ac3`. DEC-042 explicitly revises only numerical viewport/work-area and contrast measurement evidence for E4-02; completed seven owner-reported native checks and existing regression evidence accepted. [Evidence](E4_ACCESSIBILITY_ACCEPTANCE_188.json). Plan 0.3-provisional, unchanged weights; +3 points, 93/100, E4 6/10. No numerical compliance claim. E4-03/04 and REL gates separate. No source change, repeat tests, kit or cost. Documentation-only run 154 in progress at inspection; targeted checks and generated-report parity verified, full local validator unavailable.

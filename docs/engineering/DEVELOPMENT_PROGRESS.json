@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "plan_version": "0.2-provisional",
+  "plan_version": "0.3-provisional",
   "as_of": "2026-12-13",
   "measurement": "accepted weighted checks only; not application maturity or elapsed time",
   "weights_total": 100,
-  "earned_points": 90,
-  "overall_percent": 90,
+  "earned_points": 93,
+  "overall_percent": 93,
   "source_revision": "bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1",
   "phases": [
     {
@@ -341,9 +341,9 @@
         {
           "id": "E4-02",
           "weight": 3,
-          "criterion": "Accessibility, scaling, reduced motion and all state paths verified",
-          "status": "pending",
-          "evidence": "E4_ACCESSIBILITY_REVIEW_187.json: owner confirmed all seven practical review items; existing native regression evidence supports review. Actual viewport/work-area measurements and numeric rendered contrast evidence remain unverified under original criteria. No failures reported; no points yet."
+          "criterion": "Accessibility, real scaling, reduced motion and state paths verified by practical native review and regression evidence (DEC-042 revised method)",
+          "status": "accepted",
+          "evidence": "DEC-042; E4_ACCESSIBILITY_ACCEPTANCE_188.json and E4_ACCESSIBILITY_REVIEW_187.json: seven owner-reported native checks passed; run 149 155 tests per OS and prior hosted layout/state evidence. Numerical viewport/work-area and contrast measurements replaced by approved practical method; no independent compliance certification."
         },
         {
           "id": "E4-03",
