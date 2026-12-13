@@ -131,3 +131,7 @@ Parent `134f81a62e3fb83f601001f19168617a12d48972`. [157 evidence](E1_REFINEMENT_
 ## 159 | One-time current Windows QA kit authorization (2026-12-13)
 
 Parent `fbdf95a49486ccec933f5535066674557d87e328`; baseline `134f81a62e3fb83f601001f19168617a12d48972` (157, run 124 passed). Owner granted DEC-034 for one automatic Windows kit, three-day retention. Prior 158 documentation CI 125 succeeded. Rebind exact push parent, first attempt only, conditional depth four, ancestry and exact changed-path allowlist; reuse relocated/tested executable and update kit instructions. No application changes. Packaging and independent archive verification pending; 66/100, E1 0/18, E4 0/10, no new retry, release or cost. Targeted documentation validation only.
+
+## 160 | Verified current Windows QA kit handoff (2026-12-13)
+
+Parent `bee59dbba5d2cd4a5007ac7b9c863f9d608bfa44`. [Run 126 evidence](E1_QA_KIT_VERIFICATION_160.json): 154/154 each OS, 8/8 relocated Windows, baseline preflight and one-time upload passed. Independently verified archive bytes (50,909,094), SHA-256, CRC, 1,394 members, executable digest, source marker and 15 required files. Exact six-path docs/workflow-only diff from reviewed 157. DEC-034 consumed; owner review in both fictional modes pending. 66/100, E1 0/18, E4 0/10. No app changes, new grant, release or cost. Targeted documentation checks only.
