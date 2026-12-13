@@ -14,7 +14,7 @@ This roadmap owns phase ordering and dependencies, not live completion, points, 
 | E1 | Redesigned core workspaces | Implement against approved design |
 | E2 | Unified persistence | Bounded contract and verified migration/repository integration |
 | E3 | Expanded operations | Separate scope approval required |
-| E4 | Polish and performance | Include transferred E0-03 physical requirements per DEC-027; no waiver |
+| E4 | Polish and performance | Include transferred E0-03 baseline and E4 review under DEC-040/042 revised practical methods |
 | REL | Release | Separate explicit showcase authorization and release acceptance |
 
 Within E2, implement repository/controller parity before persistent workspace cutover; migration and recovery proof precede integrated persistent UI acceptance. Exact criteria are in the [E2 contract](E2_PRIMARY_PERSISTENCE_PROPOSAL.md) and weighted register. Phase-specific decisions may change sequencing only within their explicit authority.

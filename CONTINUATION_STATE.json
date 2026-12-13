@@ -4,32 +4,33 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e4-accessibility-accepted-188",
-  "last_verified_parent": "053f9d7420ad39f2c1d0a1b1f47a1d1f258c0ac3",
+  "checkpoint": "e4-final-accepted-release-prep-189",
+  "last_verified_parent": "f02ee07d9800678ee00e35ab741f5f05e42ab163",
   "updated": "2026-12-13",
   "next_task": {
-    "id": "E4-03",
-    "action": "Obtain explicit owner visual consistency approval on existing QA build and representative current native regression captures; reuse established visual/functional evidence. Resolve only material visual defects. Then separate E4-04 integrated approval and REL preparation. No rebuild, repeat accessibility checks or optional micro-refinement.",
+    "id": "REL-01",
+    "action": "Use existing pinned QA build and local release candidate staging recipe; run relocated packaged checks, establish clean offline evidence or explicitly record unavailable environment, and complete redistribution notices. Verify current run 149 media and release documentation in parallel. No new kit, cost or public showcase edits.",
     "owner_action_required": true
   },
   "blockers": [
-    "E4-03 current visual consistency approval and E4-04 integrated acceptance outstanding.",
-    "REL-01 reproducible Windows package/offline verification and REL-02 release notes/media/documentation outstanding.",
-    "REL-03 explicit publication approval outstanding; no new kit or spending authority."
+    "REL-01 actual portable package staging and clean offline acceptance not executed; final dependency/application/asset notices and rights review due.",
+    "REL-02 current media bytes and final showcase documentation verification due; draft and artifact pointers prepared.",
+    "REL-03 separate final identity and publication authorization; no public showcase changes."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
-    "overall_percentage_points": 3,
-    "phase_percentage_points": 30,
+    "overall_percentage_points": 4,
+    "phase_percentage_points": 40,
     "accepted_checks": [
-      "E4-02"
+      "E4-03",
+      "E4-04"
     ]
   },
-  "latest_application_evidence": "docs/engineering/E4_ACCESSIBILITY_ACCEPTANCE_188.json",
+  "latest_application_evidence": "docs/engineering/E4_FINAL_ACCEPTANCE_189.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-042",
-    "contract": "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md"
+    "decision_id": "DEC-043",
+    "contract": "docs/engineering/RELEASE_CANDIDATE_189.md"
   },
   "governance": "AGENTS.md",
   "execution_directive": "docs/engineering/RAPID_DIRECTIVE.md",
@@ -41,12 +42,11 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
-      "docs/engineering/E4_ACCESSIBILITY_ACCEPTANCE_188.json",
-      "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md",
-      "docs/engineering/E4_PRACTICAL_ACCEPTANCE_186.json",
-      "docs/design/MASTER_DESIGN_BRIEF.md",
-      "docs/engineering/E4_INSPECTOR_CACHE_VERIFICATION_183.json",
-      "docs/engineering/E1_REFINEMENT_VERIFICATION_157.json"
+      "docs/engineering/E4_FINAL_ACCEPTANCE_189.json",
+      "docs/engineering/RELEASE_CANDIDATE_189.md",
+      "tools/Prepare-RentalStudio-ReleaseCandidate.ps1",
+      "docs/ASSET_CREDITS.md",
+      "docs/engineering/E4_INSPECTOR_CACHE_VERIFICATION_183.json"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -71,7 +71,7 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_180.md"
   },
   "open_continuity_items": [
-    "DEC-042 accepts E4-02 revised method; completed seven practical checks retained. E4-03/04 separate approval next; preserve baseline for later optional micro-refinement.",
+    "E4 complete per DEC-043; accepted source frozen. Release preparation only; optional micro-refinement after roadmap completion.",
     "Owner requires all local projects and associated workspaces under their existing Github Projects directory. Corrected LDW workspace nested in RIM-LDW; preserve older copies until separately verified and authorized for cleanup.",
     "Checkpoint 166 historical kit artifact expires 2026-12-16T09:42:31Z; DEC-037 consumed."
   ],

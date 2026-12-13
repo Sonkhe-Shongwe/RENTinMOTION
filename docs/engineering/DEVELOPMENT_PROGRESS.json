@@ -4,8 +4,8 @@
   "as_of": "2026-12-13",
   "measurement": "accepted weighted checks only; not application maturity or elapsed time",
   "weights_total": 100,
-  "earned_points": 93,
-  "overall_percent": 93,
+  "earned_points": 97,
+  "overall_percent": 97,
   "source_revision": "bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1",
   "phases": [
     {
@@ -349,15 +349,15 @@
           "id": "E4-03",
           "weight": 2,
           "criterion": "Visual consistency and regression captures approved",
-          "status": "pending",
-          "evidence": "Reopened after owner rejection of actual native UI, 2026-12-12. Historical evidence preserved at checkpoint 137 (228f697dbf8b780e39147100699c9bcc3ba9526a): DEC-029 explicit owner approval 2026-12-12, limited to checkpoint 133 696957b6e6e05fc79b869334f03bd0b3e8f7d71f, run 48997112804, 154/154 CTests per OS, 35 sampled native captures reviewed; E4_VERIFICATION_133.json. E0-03, E4-01, E4-02, E4-04 and release unchanged."
+          "status": "accepted",
+          "evidence": "DEC-043; E4_FINAL_ACCEPTANCE_189.json: explicit owner visual approval, supported by sampled current-direction E1_REFINEMENT_VERIFICATION_157.json and run 149 successful screenshot verification/artifact metadata. Historical DEC-029/030 retained; no fresh independent capture review."
         },
         {
           "id": "E4-04",
           "weight": 2,
           "criterion": "Owner final visual/interaction quality acceptance and integrated regression",
-          "status": "pending",
-          "evidence": null
+          "status": "accepted",
+          "evidence": "DEC-043; E4_FINAL_ACCEPTANCE_189.json: explicit integrated baseline approval; run 149 155 tests per OS, relocation passed; owner practical performance/accessibility reviews in 186/188. Revised method limitations remain; release separate."
         }
       ]
     },
@@ -370,14 +370,14 @@
           "weight": 1,
           "criterion": "Reproducible Windows package, asset/license and clean offline acceptance",
           "status": "pending",
-          "evidence": null
+          "evidence": "RELEASE_CANDIDATE_189.md and tools/Prepare-RentalStudio-ReleaseCandidate.ps1: local staging recipe prepared, catalogue credit metadata/path inventory complete. Actual package, clean offline verification and redistribution notices/rights review pending."
         },
         {
           "id": "REL-02",
           "weight": 1,
           "criterion": "Release notes, showcase media and documentation verified",
           "status": "pending",
-          "evidence": null
+          "evidence": "RELEASE_CANDIDATE_189.md: draft release notes, run 149 screenshot and 54-frame walkthrough artifact pointers. Media byte inspection and final showcase documentation verification pending."
         },
         {
           "id": "REL-03",

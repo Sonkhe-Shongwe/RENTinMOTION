@@ -4,7 +4,7 @@
 
 Plan: 0.3-provisional. As of: 2026-12-13.
 
-**93/100 accepted points (93%).** [Authoritative JSON](DEVELOPMENT_PROGRESS.json) · [Current execution state](../../CONTINUATION_STATE.json).
+**97/100 accepted points (97%).** [Authoritative JSON](DEVELOPMENT_PROGRESS.json) · [Current execution state](../../CONTINUATION_STATE.json).
 
 | Phase | Package | Weight | Earned | Completion |
 |---|---|---:|---:|---:|
@@ -18,9 +18,9 @@ Plan: 0.3-provisional. As of: 2026-12-13.
 | E1 | Core workspace redesign | 18 | 18 | 100.0% |
 | E2 | Unified SQLite persistence | 12 | 12 | 100.0% |
 | E3 | Expanded operations (provisional) | 12 | 12 | 100.0% |
-| E4 | Visual refinement and performance | 10 | 6 | 60.0% |
+| E4 | Visual refinement and performance | 10 | 10 | 100.0% |
 | REL | Release | 3 | 0 | 0.0% |
-| Total | | 100 | 93 | 93.0% |
+| Total | | 100 | 97 | 97.0% |
 
 ## Rules
 
@@ -121,14 +121,14 @@ Overall = sum of weights of accepted checks / total weights × 100. Phase = acce
 |---|---:|---|---|---|
 | E4-01 | 3 | Native responsiveness and motion verified by quantitative diagnostics plus practical owner-local usability review (DEC-040 revised method) | accepted | DEC-040/041; E4_PRACTICAL_ACCEPTANCE_186.json records explicit owner confirmation of all nine native usability checks. E4_OWNER_RUNTIME_184.json: 240 successful diagnostic operations; inspector command p95 3.2509 ms, state p95 58.8635 ms; run 149 155 native tests per OS. Accepted revised method only; no physical latency/FPS certification. |
 | E4-02 | 3 | Accessibility, real scaling, reduced motion and state paths verified by practical native review and regression evidence (DEC-042 revised method) | accepted | DEC-042; E4_ACCESSIBILITY_ACCEPTANCE_188.json and E4_ACCESSIBILITY_REVIEW_187.json: seven owner-reported native checks passed; run 149 155 tests per OS and prior hosted layout/state evidence. Numerical viewport/work-area and contrast measurements replaced by approved practical method; no independent compliance certification. |
-| E4-03 | 2 | Visual consistency and regression captures approved | pending | Reopened after owner rejection of actual native UI, 2026-12-12. Historical evidence preserved at checkpoint 137 (228f697dbf8b780e39147100699c9bcc3ba9526a): DEC-029 explicit owner approval 2026-12-12, limited to checkpoint 133 696957b6e6e05fc79b869334f03bd0b3e8f7d71f, run 48997112804, 154/154 CTests per OS, 35 sampled native captures reviewed; E4_VERIFICATION_133.json. E0-03, E4-01, E4-02, E4-04 and release unchanged. |
-| E4-04 | 2 | Owner final visual/interaction quality acceptance and integrated regression | pending | Pending |
+| E4-03 | 2 | Visual consistency and regression captures approved | accepted | DEC-043; E4_FINAL_ACCEPTANCE_189.json: explicit owner visual approval, supported by sampled current-direction E1_REFINEMENT_VERIFICATION_157.json and run 149 successful screenshot verification/artifact metadata. Historical DEC-029/030 retained; no fresh independent capture review. |
+| E4-04 | 2 | Owner final visual/interaction quality acceptance and integrated regression | accepted | DEC-043; E4_FINAL_ACCEPTANCE_189.json: explicit integrated baseline approval; run 149 155 tests per OS, relocation passed; owner practical performance/accessibility reviews in 186/188. Revised method limitations remain; release separate. |
 
 ### REL | Release
 
 | Check | Points | Acceptance criterion | Status | Evidence |
 |---|---:|---|---|---|
-| REL-01 | 1 | Reproducible Windows package, asset/license and clean offline acceptance | pending | Pending |
-| REL-02 | 1 | Release notes, showcase media and documentation verified | pending | Pending |
+| REL-01 | 1 | Reproducible Windows package, asset/license and clean offline acceptance | pending | RELEASE_CANDIDATE_189.md and tools/Prepare-RentalStudio-ReleaseCandidate.ps1: local staging recipe prepared, catalogue credit metadata/path inventory complete. Actual package, clean offline verification and redistribution notices/rights review pending. |
+| REL-02 | 1 | Release notes, showcase media and documentation verified | pending | RELEASE_CANDIDATE_189.md: draft release notes, run 149 screenshot and 54-frame walkthrough artifact pointers. Media byte inspection and final showcase documentation verification pending. |
 | REL-03 | 1 | Owner authorizes publication; curated release verified | pending | Pending |
 

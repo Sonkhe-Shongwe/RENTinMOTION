@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "checkpoint": 189,
+  "source": "bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1",
+  "run_id": 49114549671,
+  "decision": "DEC-043",
+  "date": "2026-12-13",
+  "owner_statement": "I approve the current native application's visual consistency and integrated functionality as the completed development baseline. Accept E4-03 and E4-04 and proceed to release preparation. Optional micro-level refinements will follow roadmap completion.",
+  "acceptance": {
+    "accepted": [
+      "E4-03",
+      "E4-04"
+    ],
+    "weight": 4,
+    "previous_earned": 93,
+    "earned": 97,
+    "phase_earned": 10,
+    "phase_weight": 10
+  },
+  "supporting_records": [
+    "E4_PRACTICAL_ACCEPTANCE_186.json",
+    "E4_ACCESSIBILITY_ACCEPTANCE_188.json",
+    "E4_INSPECTOR_CACHE_VERIFICATION_183.json",
+    "E1_REFINEMENT_VERIFICATION_157.json"
+  ],
+  "regression": {
+    "run": 149,
+    "windows_job": 151081748779,
+    "linux_job": 151081748529,
+    "tests_per_os": 155,
+    "windows": "success",
+    "linux": "success",
+    "relocation": "success",
+    "windows_screenshot_artifact": {
+      "id": 16675959599,
+      "sha256": "9822fcb492d85fca0ab42906b2d891ff0afb99fdf35fc2ae98ab09ede70ca0cd"
+    },
+    "journey_frames_artifact": {
+      "id": 16675924874,
+      "sha256": "a4161aec66388cbd4dba56b7b2eeaeaa973be9c46a9c5b3daa8c4c983cec8629",
+      "frames": 54
+    },
+    "artifact_method": "GitHub metadata and successful Windows job log inspected; bytes not independently retrieved/rehashed in this turn. Prior 157 representative visual captures reviewed, current owner visual approval explicit."
+  },
+  "release_preparation": {
+    "draft": "docs/engineering/RELEASE_CANDIDATE_189.md",
+    "package_recipe": "tools/Prepare-RentalStudio-ReleaseCandidate.ps1",
+    "catalogue": {
+      "rows": 131,
+      "unique_ids": 131,
+      "distinct_asset_paths": 70,
+      "declared_licences": {
+        "CC0": 36,
+        "CC BY-SA 4.0": 25,
+        "CC BY 2.0": 3,
+        "CC BY 3.0": 2,
+        "CC BY-SA 3.0": 1,
+        "CC BY 4.0": 3
+      },
+      "missing_provenance_fields_or_paths": 0,
+      "method": "Pinned catalogue JSON and full Git tree inspected; metadata/path completeness only, no fresh file digest or external rights verification."
+    },
+    "outstanding": [
+      "Stage portable Windows candidate using existing QA toolchain and packaged functional checks; establish clean offline acceptance.",
+      "Complete dependency/application notices and asset release rights review.",
+      "Verify current showcase media bytes and release documentation.",
+      "Explicit final identity and publication approval."
+    ]
+  },
+  "limitations": [
+    "Owner-reported review, no independent current local UI observation; prior revised measurement limitations preserved.",
+    "Release package recipe unexecuted; no clean offline or publication claim.",
+    "Run 155 documentation follow-up in progress at inspection; no accepted application source change."
+  ]
+}
