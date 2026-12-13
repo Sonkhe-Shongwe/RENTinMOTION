@@ -1,4 +1,6 @@
-# E1 | Current native owner review (checkpoint 158)
+# E1 | Historical native owner review (checkpoint 158)
+
+**Historical handoff.** The E1 review concluded at checkpoints 161–162. Source 157 and kit 160 are superseded for current QA by source 163 and kit 166. Follow [live state](../../CONTINUATION_STATE.json) and [LDW](LDW_DIRECTIVE.md) for current iteration. The pinned instructions below preserve historical evidence, not a current download recommendation.
 
 Verified application source: `134f81a62e3fb83f601001f19168617a12d48972` (checkpoint 157), [run 124](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49034934532), [native evidence](E1_REFINEMENT_VERIFICATION_157.json). The [owner's redesign brief](E1_OWNER_REFINEMENT_152.md) governs this review. Prior checkpoint 151 ZIP is superseded, not a current review candidate.
 

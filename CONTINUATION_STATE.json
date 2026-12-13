@@ -4,17 +4,17 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e4-inspector-verified-qa-kit-handoff-166",
-  "last_verified_parent": "4e566158afbe7992135308861e97f406bb646925",
+  "checkpoint": "documentation-audit-ldw-adopted-167",
+  "last_verified_parent": "657f4d0efd75492203fddc3b19e3f4b3f7fa2781",
   "updated": "2026-12-13",
   "next_task": {
     "id": "E4-01",
-    "action": "Owner extracts verified checkpoint 163 QA kit into a fresh directory; verifies source marker and executable SHA-256, runs one same-hardware runtime diagnostic without forced rendering/scaling overrides, returns summary/raw/log. Compare with historical source 157 owner diagnostics; do not repeat completed old-kit fresh-boot diagnostic series. Actual physical presentation/input/startup, E4-02 and separate visual/final gates remain.",
-    "owner_action_required": true
+    "action": "Implement LDW v1.0 as an unweighted enabling workstream before further owner-local performance retesting: inspect exact-source Qt launch/module/resource contracts, build opt-in compatible local QML preview and persistent launcher/sync/refresh/rollback, verify embedded mode unchanged and demonstrate successive visual-only updates without full packages. Resume deferred physical E0-03/E4-01/E4-02 and separate approvals after workspace verification; no new kit grant.",
+    "owner_action_required": false
   },
   "blockers": [
-    "Current checkpoint 163 verified kit available; same-device diagnostic comparison and actual physical process-to-visible/input/presentation evidence pending.",
-    "E4-02 real scaling/accessibility and E4-03/E4-04 explicit acceptance and REL separate. DEC-037 consumed, no new kit grant."
+    "Repeated package-based iteration is replaced by the adopted LDW workflow; persistent workspace and QML preview not yet implemented or owner-locally verified.",
+    "Source 163 QA kit verified; same-device comparison and actual physical input/presentation/startup/accessibility remain deferred, not waived. E4-03/E4-04 and REL separate; DEC-037 consumed."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -25,8 +25,8 @@
   "latest_application_evidence": "docs/engineering/E4_QA_KIT_VERIFICATION_166.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-037",
-    "contract": "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md"
+    "decision_id": "DEC-038",
+    "contract": "docs/engineering/LDW_DIRECTIVE.md"
   },
   "governance": "AGENTS.md",
   "execution_directive": "docs/engineering/RAPID_DIRECTIVE.md",
@@ -34,15 +34,19 @@
     "entry": [
       "START_HERE.md",
       "AGENTS.md",
-      "docs/engineering/RAPID_DIRECTIVE.md"
+      "docs/engineering/RAPID_DIRECTIVE.md",
+      "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/engineering/LDW_DIRECTIVE.md",
       "docs/engineering/E4_QA_KIT_VERIFICATION_166.json",
       "docs/engineering/E4_VERIFICATION_163.json",
       "docs/engineering/E4_OWNER_DIAGNOSTICS_163.json",
       "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md",
-      "docs/engineering/E0_RUNTIME_PROBE.md",
-      "docs/engineering/E0_FOUNDATION.md"
+      "spikes/qtquick_p2/main.cpp",
+      "spikes/qtquick_p2/launch_options.cpp",
+      "spikes/qtquick_p2/CMakeLists.txt",
+      "spikes/qtquick_p2/workspace_bindings.cpp"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -64,11 +68,11 @@
   "documentation": {
     "map": "docs/engineering/DOCUMENTATION_MAP.md",
     "validator": "docs/engineering/validate_documentation.py",
-    "latest_audit": "docs/engineering/DOCUMENT_AUDIT_153.md"
+    "latest_audit": "docs/engineering/DOCUMENT_AUDIT_167.md"
   },
   "open_continuity_items": [
-    "DEC-037 consumed successfully; verified artifact expiry 2026-12-16T09:42:31Z; no new upload or retry.",
-    "Prior run 131: 49092325633 completed/success; run 132 verified. Old source 157 diagnostics historical, no repeated old-kit restarts."
+    "Checkpoint 166 artifact expiry 2026-12-16T09:42:31Z; DEC-037 consumed, no new upload/retry. Preserve extracted kit for historical comparison.",
+    "Run 133 at checkpoint 166 in progress at inspection. Native source 163 verified; no application changes in audit. No repeat of old-kit startup diagnostics."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",

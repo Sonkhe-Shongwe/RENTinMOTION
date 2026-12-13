@@ -1,0 +1,36 @@
+# LDW v1.0 | Live Development Workspace
+
+Adopted under DEC-038. This is the development collaboration contract for RENTinMOTION, subordinate to [AGENTS](../../AGENTS.md) and complementary to [RAPID](RAPID_DIRECTIVE.md). It changes execution workflow, not the product scope, stack, acceptance weights or approval boundaries. Implementation and owner-local operation are not yet verified.
+
+## Objective
+
+Keep a persistent, runnable native application available to the owner, with a low-friction cycle: review actual interface, describe change, implement, synchronize, refresh, review. Avoid requiring a fresh application archive for each aesthetic iteration. Use the real C++17/Qt Quick/QML application and fictional records, not a disconnected web mockup or a second product.
+
+## Three modes
+
+| Mode | Purpose | Evidence and boundary |
+|---|---|---|
+| LIVE | Rapid visual and interaction iteration | Explicitly marked development preview; tentative changes do not earn formal acceptance. |
+| QA | Source-pinned integrated functionality, visual, performance and accessibility checks | Normal embedded build, applicable regression suite and actual physical evidence; no preview substitutions. |
+| RELEASE | Reproducible clean/offline distribution and curated showcase | Existing separate owner approval; no new publication authority. |
+
+## Persistent workspace design
+
+Use a single owner-local workspace with a separate source checkout, installed runtime/Qt dependencies, isolated fictional working directories and a last-known-good review revision. Provide a simple launcher with Launch, Synchronize, Refresh, Rebuild when available, Rollback and Diagnostics. Show current backend build and active interface revision, mode and synchronization/launch failures. Keep the existing normal launch and bundled QML path unchanged.
+
+Prefer an explicitly selected local QML preview path loaded by a compatible native backend, using the same QML files, context properties, registered types, resources and domain controllers as the embedded UI. Investigate local import/resource resolution first. QML, typography, spacing, layout and compatible visual changes can be synchronized as source deltas and refreshed without a new native build. A controlled application restart through the launcher is an acceptable first implementation; true in-process hot reload is optional and must not be claimed until demonstrated. Do not recreate the product in another stack or duplicate its business logic.
+
+Use a dedicated review checkout, pinned revision or clean fast-forward synchronization; preserve owner-local/unpublished work, never reset a dirty checkout. Preview compatible revisions only. Native changes, incompatible QML context/type changes, compiled resources, build flags or dependencies require a compatible incremental local build or separately authorized verified native handoff. Reject unsupported combinations rather than showing a misleading preview. No automatic execution of arbitrary downloaded scripts; user-triggered sync/launch, identified source and explicit preview mode. Preserve existing data policy, image provenance, domain safeguards and R0. Keep rollback to a known compatible revision without rewriting Git history or overwriting data. A workspace refresh must never launch against real/customer data.
+
+## Collaborative loop
+
+Owner feedback -> focused source edit -> targeted local/hosted checks -> publish a coherent Git checkpoint -> synchronize changed files -> refresh -> owner review. Ordinary automatic CI stays enabled; do not require manual full packaging or owner retesting for each visual tweak. Batch meaningful visual refinements before formal integrated acceptance. Source-only updates are distinct from backend or deployment changes. Keep the live state's task/evidence routing authoritative, and record owner acceptance explicitly.
+
+## Initial implementation sequence and exit criteria
+
+1. Inspect current engine/module, launch flags, resources, fixture isolation and local prerequisites. Choose the smallest reliable explicit preview mechanism; document compatible source/backend identification and failure behavior.
+2. Implement launcher and source synchronization, external QML preview (or justified equivalent), bounded refresh and rollback. Use the existing verified baseline as a reference; one-time bootstrap may require local tooling or a separately authorized QA kit. This directive does not authorize a new package, installation on owner's machine, paid tools or manual dispatch.
+3. Demonstrate two successive aesthetic-only changes in the same persistent workspace without downloading another full executable bundle or recompiling C++; verify correct native domain behavior, fallback/rollback and ordinary embedded launch unchanged. Use a targeted native regression test for the preview path and existing normal test inventory at milestone. Verify owner-local usability and report actual prerequisites/limitations. Until demonstrated, label LDW unimplemented or partially verified.
+4. Resume the deferred same-device comparison and original physical verification using the verified normal build. Existing E0-03, E4-01/02/03/04 and REL gates and original targets remain due; no repeated old-kit diagnostic series, no waivers, no points for infrastructure alone.
+
+**Development must be continuous. Packaging must be purposeful.**

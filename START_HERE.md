@@ -3,7 +3,7 @@
 ## Recovery order
 
 1. Verify live main HEAD.
-2. Read [current execution state](CONTINUATION_STATE.json), [engineering authority](AGENTS.md) and [RAPID](docs/engineering/RAPID_DIRECTIVE.md).
+2. Read [current execution state](CONTINUATION_STATE.json), [engineering authority](AGENTS.md) [RAPID](docs/engineering/RAPID_DIRECTIVE.md) and [LDW](docs/engineering/LDW_DIRECTIVE.md).
 3. Follow the state's active_context and approval reference; reconcile newer automatic CI and interrupted work before modifying anything.
 
 ## Authoritative sources
@@ -13,6 +13,7 @@
 | Current checkpoint, next task, blockers | [Continuation state](CONTINUATION_STATE.json) |
 | Accepted progress and check criteria | [Progress register](docs/engineering/DEVELOPMENT_PROGRESS.json) · [Generated readable report](docs/engineering/DEVELOPMENT_PROGRESS.md) |
 | Owner decisions | [Decision register](docs/engineering/DECISION_REGISTER.md) |
+| Live collaboration workflow | [LDW directive](docs/engineering/LDW_DIRECTIVE.md) |
 | Requirements | [Product charter](docs/product/MASTER_SPECIFICATION.md) |
 | Phase order | [Roadmap](docs/engineering/MASTER_ROADMAP.md) |
 | Verification discipline | [QA register](docs/qa/ACCEPTANCE_REGISTER.md) |

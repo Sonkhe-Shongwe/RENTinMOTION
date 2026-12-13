@@ -1,0 +1,19 @@
+# Documentation health audit | checkpoint 167
+
+Audited immutable source `657f4d0efd75492203fddc3b19e3f4b3f7fa2781` (166). Owner requested full documentation cleanup, update, new development narrative and verification. No application implementation or acceptance changes.
+
+## Audit scope and verified baseline
+
+- Complete non-truncated Git tree: 798 entries; 99 Markdown documents, 66 engineering JSON records, 123 JSON files total. Reconciled [checkpoint 153 full structural audit](DOCUMENT_AUDIT_153.md), which audited source 152, with the complete 14-commit comparison from 152 to 166. No deleted or renamed paths. The 85 unchanged Markdown documents inherit prior path verification; all 14 added/modified Markdown documents re-read and their relative targets checked (231 references; zero missing). All nine new engineering JSON records plus updated progress and root state parsed; 57 unchanged-or-previously-audited engineering records retained (including the updated register). This is an incremental full structural coverage audit, not a fresh re-read of every historical document or a parse of unrelated design/source JSON.
+- Historical manifest: 285 unique references all present, exact archived reference set matches. Both historical state archives equal their pinned revisions. Current generated progress report matches independently regenerated JSON byte-for-byte; 44 unique checks, 12 unique phases, 100 total weight, 84 accepted, every accepted check has evidence. No changes to progress bytes, criteria or weights. Four static navigation pages checked for prohibited manual progress summaries.
+- Actual mounted checkpoint 166 QA ZIP independently rechecked: 50,911,068 bytes, SHA-256 fa9b717a6fe1d017202183715c95251fce6787bdd294c41869571cb98eb28920, 1394 entries, CRC pass, executable SHA-256 6c8ecd0fc073010327b1213f802f31579cd5c501f822e6a72d4fb2527d783e0b, exact packaging source marker. Available owner diagnostic summary/raw hashes match [recorded evidence](E4_OWNER_DIAGNOSTICS_163.json). Run 133 at 166 in progress at inspection; run 132 verified, no new application change.
+
+## Maintenance delivered
+
+- [LDW directive](LDW_DIRECTIVE.md) adopted by DEC-038. Persistent real native review workspace, explicit compatible QML preview, source-delta synchronization, bounded refresh/restart, incremental native build where required, rollback, LIVE/QA/RELEASE separation and exit criteria. Implementation and local proof pending; no new packaging authorization.
+- Entry, engineering contract, RAPID, master continuation, documentation map, historical E1 review and physical runbook now route the live task correctly. Source 163 kit and deferred physical/visual obligations preserved. LDW is an unweighted enabling task within E4-01, not a new product phase.
+- Archived exact historical checkpoint entries 128 to 153 in [history archive](CHECKPOINT_HISTORY_128_TO_153.md); full pre-audit Git bytes pinned above. Recent history reduced from 36628 to 11655 characters including the new entry. No historical evidence removed. 28 live pointer occurrences checked; state 4059 characters. Final candidate contains 102 Markdown documents and 66 engineering JSON records, plus root state; all new/changed documents checked for relative file paths. No broken links found in checked scope.
+
+## Limitations
+
+GitHub DNS unavailable from local container; full Python validator on a complete checkout could not execute. Connector-based equivalent structural checks and the previous full audit cover relative file paths, historical references, JSON records, ledger arithmetic and current routing. External URLs/anchors, exhaustive historical natural-language claims, non-engineering JSON parsing, independent fresh-chat recovery and LDW functionality are not certified. No cost, native source, release, manual dispatch, kit grant or acceptance changes. Next: implement and verify LDW; resolve [live state](../../CONTINUATION_STATE.json).

@@ -7,6 +7,7 @@
 | Reusable launch text | [Master continuation prompt](MASTER_CONTINUATION_PROMPT.md) | Short entry instruction, not a duplicate policy |
 | Engineering constraints, standing policy | [AGENTS](../../AGENTS.md) | Link |
 | Execution procedure | [RAPID](RAPID_DIRECTIVE.md) | Link |
+| Persistent live development and review | [LDW](LDW_DIRECTIVE.md) | Link; live preview is not QA or release |
 | Current checkpoint, next action, blockers, latest evidence pointer | [State](../../CONTINUATION_STATE.json) | Link |
 | Weighted criteria, acceptance, numeric progress | [Progress JSON](DEVELOPMENT_PROGRESS.json) | [Markdown](DEVELOPMENT_PROGRESS.md) generated, never hand-edited |
 | Explicit grants and approval history | [Decisions](DECISION_REGISTER.md) | State points to applicable grant |
@@ -17,11 +18,11 @@
 | QA verification discipline | [QA register](../qa/ACCEPTANCE_REGISTER.md) | Link |
 | Phase sequence/dependencies | [Roadmap](MASTER_ROADMAP.md) | No live phase status or percentages |
 | Technical/visual defect inventory | [Obligation index](KNOWN_ISSUES.md) routes to original finding records | Current blockers in state |
-| Chronology | [Recent history](CHECKPOINT_HISTORY.md) · [Archive through 127](CHECKPOINT_HISTORY_THROUGH_127.md) | Dated facts are historical, not live status |
+| Chronology | [Recent history](CHECKPOINT_HISTORY.md) · [Archive through 127](CHECKPOINT_HISTORY_THROUGH_127.md) · [128 to 153](CHECKPOINT_HISTORY_128_TO_153.md) | Dated facts are historical, not live status |
 | Documentation health | [Audit navigation](CONTINUATION_HEALTH_AUDIT.md) | Latest audit pointer in state; immutable audit records |
 | Historical recovery inventory | [Reference manifest](REFERENCE_MANIFEST.json) | Retrieve only as needed |
 
-The state schema v3 intentionally excludes weighted totals, copied approval narratives, copied CI counts and repeated policy text. It retains pointers and operational decisions (such as whether the next task requires owner action). Prior exact states and source revisions are linked from state. The archived design/asset provenance and all historical facts remain accessible.
+The progress register's source_revision describes the recorded acceptance baseline, not necessarily the newest application build; current tested build identity is owned by the state's latest_application_evidence pointer. The state schema v3 intentionally excludes weighted totals, copied approval narratives, copied CI counts and repeated policy text. It retains pointers and operational decisions (such as whether the next task requires owner action). Prior exact states and source revisions are linked from state. The archived design/asset provenance and all historical facts remain accessible.
 
 ## Update workflow
 

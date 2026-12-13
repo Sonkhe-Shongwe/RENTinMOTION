@@ -10,6 +10,10 @@ Adopted 2026-12-11 from the owner's request to use the compact PilotODIN-style c
 5. Publish coherent interruption-safe checkpoints when meaningful work is complete, before a consequential owner gate, or when an actual interruption/blocker prevents further work. Save recoverable editable design artifacts/source plus visual evidence, provenance and hashes. Keep unapproved work explicitly provisional. If an external tool is blocked, seek a verified R0 alternative that preserves the approved output requirements, rather than merely report its unavailability. Do not incur charges or change account plans.
 6. Stop only at a genuine authority boundary, unavailable required execution capability, failed invariant, or meaningful handoff; disclose exact evidence, unfinished work and precise next action. Do not invent background work or future delivery. An ordinary "next" or master continuation invocation authorizes work inside existing standing authority only.
 
+## Live collaboration
+
+Follow [LDW v1.0](LDW_DIRECTIVE.md) for the persistent native preview, synchronized visual iteration and milestone-based QA workflow. LDW is the single owner of that procedure; no change to RAPID authority, CI or acceptance.
+
 ## Non-negotiable boundaries
 - R0 additional-cost target, synthetic fictional data only, no secret exposure, no destructive or force-push operations, preserve existing and unpublished work.
 - Separate public showcase unchanged unless explicitly authorised. No release or repository rename implied.
