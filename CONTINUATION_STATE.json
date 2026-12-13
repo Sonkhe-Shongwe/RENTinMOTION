@@ -4,18 +4,18 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "grand-tour-approved-integrated-source-206",
-  "last_verified_parent": "49d012f2adda6f45cb7457f69cd7b363b60a4f4a",
+  "checkpoint": "grand-tour-integrated-verified-owner-refinement-hold-207",
+  "last_verified_parent": "6ae61b6ae524875a6c87f8e50e0c9dfdbe2e7db7",
   "updated": "2026-12-13",
   "next_task": {
     "id": "REL-01",
-    "action": "First reconcile automatic integrated main CI and exact Grand Tour blob identity under DEC-050. Then synchronize existing local QA workspace, reconcile executable and stage a source-pinned portable package; verify clean offline and rights evidence. REL-02 media follows; REL-03 separate approval.",
+    "action": "Deferred at owner direction. Await specific improvement instructions on verified integrated Grand Tour; preserve current baseline, verify affected changes and reconcile source identity before resuming release preparation. No automatic packaging or publication.",
     "owner_action_required": true
   },
   "blockers": [
-    "Integrated Grand Tour main CI pending; candidate passed both hosted OS and owner approved. No package/media identity accepted until integration verification.",
-    "REL-01: source-pinned portable package, clean offline and redistribution/rights evidence outstanding.",
-    "REL-02: final candidate media and showcase documentation verification outstanding. REL-03 publication unauthorized."
+    "Owner-directed refinement hold: await specific improvement instructions; no autonomous redesign or release advancement.",
+    "REL-01: source-pinned local QA executable, adapted staging recipe, portable package, clean offline and redistribution/rights evidence outstanding.",
+    "REL-02: final candidate media and showcase documentation verification outstanding. Preliminary Grand Tour media is not final release evidence. REL-03 publication unauthorized."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -23,7 +23,7 @@
     "phase_percentage_points": 0,
     "accepted_checks": []
   },
-  "latest_application_evidence": "docs/engineering/GRAND_TOUR_REVIEW_205.json",
+  "latest_application_evidence": "docs/engineering/GRAND_TOUR_INTEGRATION_207.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
     "decision_id": "DEC-050",
@@ -39,17 +39,17 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/engineering/GRAND_TOUR_INTEGRATION_207.json",
       "docs/engineering/GRAND_TOUR_REVIEW_205.json",
-      "docs/design/concepts/grandtour-197/NATIVE_EXPERIMENT.md",
       "docs/engineering/RELEASE_CANDIDATE_189.md",
-      "tools/Prepare-RentalStudio-ReleaseCandidate.ps1"
+      "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
       "docs/qa/ACCEPTANCE_REGISTER.md",
       "docs/engineering/DECISION_REGISTER.md"
     ],
-    "retrieval_rule": "Verify live main HEAD and latest application evidence; reconcile integrated CI before weighted release task. Historical experiment record preserved; do not resume completed design iterations without material regression or owner instruction."
+    "retrieval_rule": "Verify live main HEAD and integrated evidence; await or execute only specific owner-directed improvements during hold. Reconcile affected verification before changing accepted source identity. Resume release task only on owner direction."
   },
   "reference_manifest": "docs/engineering/REFERENCE_MANIFEST.json",
   "historical_state": {
@@ -68,7 +68,8 @@
   },
   "open_continuity_items": [
     "Grand Tour owner approved; exact reviewed source f193ec2c414690b495eb270d8f0933621a201e46. Preserve Candidate D 1980d9320688e23c6deb9c42d940ba25c3ebbe77 and DEC-043 historical QA build; do not use their package/media as final Grand Tour evidence.",
-    "Preserve existing Github Projects/RIM-LDW layout, experiment branch and old copies until separately authorized cleanup."
+    "Preserve existing Github Projects/RIM-LDW layout, experiment branch and old copies until separately authorized cleanup.",
+    "Preliminary Grand Tour showcase montage from run 179 is draft only; integrated run 181 artifact pointers preserved in latest evidence. Historical packaging tool remains pinned to DEC-043; no final package generated."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",

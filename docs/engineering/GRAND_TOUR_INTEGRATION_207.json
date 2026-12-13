@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "checkpoint": 207,
+  "source": "6ae61b6ae524875a6c87f8e50e0c9dfdbe2e7db7",
+  "run_id": 49161353655,
+  "decision": "DEC-050",
+  "date": "2026-12-13",
+  "reviewed_source": "f193ec2c414690b495eb270d8f0933621a201e46",
+  "prior_accepted_source": "1980d9320688e23c6deb9c42d940ba25c3ebbe77",
+  "source_blobs": {
+    "spikes/qtquick_p2/DesignTokens.qml": "42c7f58b899cc69570feba84b81f71a26c51595a",
+    "spikes/qtquick_p2/Main.qml": "0dae7cb80b4b6a3999b24eee69c155eb0660dce0",
+    "spikes/qtquick_p2/WorkspaceHeader.qml": "35209d328cc3e28f58db71af8d1ee89819f44d4a",
+    "spikes/qtquick_p2/WorkspaceNavButton.qml": "d7dd70b761e764296f51c1a673143d469dfca3ab",
+    "spikes/qtquick_p2/WorkspaceSidebar.qml": "84d8b16d90b2797bc3b0573712504d20ac8d8ba9",
+    "spikes/qtquick_p2/native_ui_smoke.cpp": "b2b002afd26bf20b0f59b69f5822cd4f27d7e55c"
+  },
+  "regression": {
+    "linux": {
+      "job": 151230758830,
+      "result": "success",
+      "native_ctests": "155/155",
+      "inventory": "success",
+      "screenshots": "success"
+    },
+    "windows": {
+      "job": 151230759055,
+      "result": "success",
+      "native_ctests": "155/155",
+      "inventory": "success",
+      "screenshots": "success",
+      "walkthrough": "success",
+      "relocation": "success"
+    }
+  },
+  "artifacts": {
+    "windows_screenshots": {
+      "id": 16696675774,
+      "sha256": "fff629abcd7bcdfcbdd9123b75692bf7691f18aea395be2adc230d7b90525f82"
+    },
+    "linux_screenshots": {
+      "id": 16696198068,
+      "sha256": "179f025fd60ccfb0b78a1d3c7e7e2e13a1ce13e0bac1f57952ce83ac7c5882f6"
+    },
+    "journey_frames": {
+      "id": 16696044189,
+      "sha256": "f0176aed0e701bf2c1b08a3cd6fdd9f0204d70b2903d4281018c2b1bd24758a8"
+    },
+    "hosted_diagnostic": {
+      "id": 16695559092,
+      "sha256": "ac6f70f5f7abb57ce60688325219955c2875c46475736dddd5821c96c5d02f11"
+    }
+  },
+  "artifact_method": "Integrated run metadata, job steps and exact CTest summaries independently checked; integrated archive bytes not retrieved. Earlier exact reviewed candidate captures independently verified in checkpoint 205.",
+  "disposition": "Owner directed pause of release advancement and autonomous refinement; await specific improvement instructions. Preserve integrated Grand Tour and older fallback. No source, workflow, packaging, release or earned-point change.",
+  "limitations": [
+    "Existing local QA executable and packaging recipe remain pinned to older source.",
+    "No clean offline package, final rights acceptance or current final showcase media acceptance.",
+    "Owner-local unpublished state inaccessible; full local documentation validator unavailable."
+  ]
+}
