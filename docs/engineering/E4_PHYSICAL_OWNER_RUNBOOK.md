@@ -2,6 +2,26 @@
 
 This is an operator checklist implementing the existing [runtime probe protocol](E0_RUNTIME_PROBE.md), [E0 contract](E0_FOUNDATION.md) and approved [design brief](../design/MASTER_DESIGN_BRIEF.md), not a new acceptance contract. [DEC-029](DECISION_REGISTER.md) was historical visual consistency approval; DEC-030 reopened E4-03. No physical test results are recorded here. **Do not execute against a superseded build.** First resolve [live state](../../CONTINUATION_STATE.json), reconcile current source verification and owner visual review; physical tests remain deferred until a current representative build is identified.
 
+## Current verified physical-review candidate (checkpoint 157 application)
+
+The owner accepted E1 under DEC-035/036. Use the existing [checkpoint 160 verified kit](E1_QA_KIT_VERIFICATION_160.json) for source `134f81a62e3fb83f601001f19168617a12d48972` (packaging source `bee59dbba5d2cd4a5007ac7b9c863f9d608bfa44`). No application changes since that source. The [download](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49040693509/artifacts/16645043303) expires 2026-12-15 23:42:12 UTC; an already extracted verified copy remains usable. No new packaging grant. No physical acceptance inferred.
+
+### First local diagnostic step
+
+Close the running application. Open PowerShell in the extracted kit directory. Python 3 and existing compatible x64 Visual C++ runtime required. Verify source marker and executable before running. Use a fresh shell without forced software rendering or synthetic scale overrides. The following only reads the source marker/hash, removes overrides from this process, and runs the existing diagnostic harness in distinct local output directories:
+
+```powershell
+Get-Content .\SOURCE_COMMIT.txt
+(Get-FileHash .\RentalStudioP2Review.exe -Algorithm SHA256).Hash
+Remove-Item Env:QT_QUICK_BACKEND, Env:QT_SCALE_FACTOR -ErrorAction SilentlyContinue
+$tag = Get-Date -Format "yyyyMMdd-HHmmss"
+python .\run_e0_baseline.py --exe .\RentalStudioP2Review.exe --output ".\e4-runtime-$tag" --mode runtime
+if ($LASTEXITCODE -ne 0) { throw "Runtime diagnostic failed" }
+python .\run_e0_baseline.py --exe .\RentalStudioP2Review.exe --output ".\e4-warm-$tag" --mode startup --count 5 --condition warm
+```
+
+Expected source marker: `bee59dbba5d2cd4a5007ac7b9c863f9d608bfa44`; executable SHA-256 `07f1305c01312286b5bf4fa187a9dc2246922db5d8a90b173d5c28366135b50c`. Stop if either mismatches, or if commands fail. Return reviewed output JSON/logs from both folders (remove unrelated identifiers if present). Record actual Windows display resolution, scaling and refresh rate. These first diagnostic runs are not E0-03/E4-01 acceptance: actual process-to-visible cold/warm startup, presentation/input measurement and physical accessibility/scale evidence below remain required. No new paid tool or permanent environment change.
+
 ## Historical prebuilt development QA kit (checkpoint 136, superseded)
 
 The instructions in this subsection describe the old build only; its binary is not a current physical acceptance candidate. Use a separately authorized verified current kit or exact-source local build when the active task calls for physical verification.

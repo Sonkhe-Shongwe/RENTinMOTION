@@ -120,3 +120,11 @@ Outcome at checkpoint 160: DEC-034 consumed successfully by automatic run 126; [
 ## DEC-035 | Owner accepts Overview redesign (checkpoint 161)
 
 Owner supplied actual Windows reset-mode Overview screenshot on 2026-12-13 and stated "i approve". Screenshot shows KPI-first layout, left-side Ford Ranger image, original branding and 99% fleet readiness with the contained operational snapshot; visible fictional fixture: 131 vehicles, 130 available, one active rental, R1,400 booked value. Screenshot 1344 × 715, SHA-256 `d754780d282935bda2a769e800f3bb6fcc86d316356de4ef38b7bc3e175e6f55`; original retained in conversation, not published in public repository. Source-pinned [native evidence](E1_REFINEMENT_VERIFICATION_157.json) and [verified kit](E1_QA_KIT_VERIFICATION_160.json) support E1-02 behavior and visual criteria. Award E1-02 only (+4). The owner's message accompanies Overview only; do not infer approval of Vehicles, Rentals, adaptive navigation or integrated acceptance. No physical, final brand, E4-03 or release signoff, no new kit grant or cost.
+
+## DEC-036 | Owner accepts remaining E1 redesign areas (checkpoint 162)
+
+Owner explicit approval on 2026-12-13, in response to the remaining E1 checklist after Overview acceptance:
+
+> i approve all of the other next
+
+Interpret as acceptance of remaining E1-01/03/04/05 (shell/navigation/adaptive, Vehicles, Rentals/booking/return, integrated workspace states/keyboard/regression). Existing [native verification](E1_REFINEMENT_VERIFICATION_157.json) and [verified kit](E1_QA_KIT_VERIFICATION_160.json) substantiate implementation/behavior; no claim of individually observed owner trials or screenshots beyond supplied Overview. Award +14 points, E1 18/18, overall 84/100. E0-03/E4-01/E4-02 physical evidence remains due under DEC-027. E4-03 is a separate approval not listed in the E1 checklist, E4-04 final integrated acceptance and release remain separate. No final brand, new kit, scope/weight or spending authorization. Proceed to [physical verification](E4_PHYSICAL_OWNER_RUNBOOK.md) using already verified kit.

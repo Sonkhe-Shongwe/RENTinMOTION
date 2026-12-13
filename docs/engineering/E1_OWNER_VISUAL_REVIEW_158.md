@@ -48,3 +48,7 @@ No new retry, recurring package or manual dispatch. Review both modes; final acc
 ## Checkpoint 160: verified download
 
 [Windows QA ZIP](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49040693509/artifacts/16645043303) expires 2026-12-15 23:42:12 UTC (2026-12-16 01:42:12 SAST). [Independent verification](E1_QA_KIT_VERIFICATION_160.json). Archive SHA-256 `2f4a4bd5bf4778f43d945c5d2db4624caf78484b30d2fb8f34d1bcd2bc7beea9`; executable SHA-256 `07f1305c01312286b5bf4fa187a9dc2246922db5d8a90b173d5c28366135b50c`. Extract all files to a fresh folder. Launch temporary demo using Launch-Rental-Studio.cmd; use the primary mode instructions above in a separate disposable working directory. Do not reuse the superseded 151 kit. DEC-034 consumed successfully; no further upload or retry authorized. No owner or physical acceptance implied.
+
+## Checkpoints 161–162: E1 acceptance
+
+DEC-035 approves Overview; DEC-036 approves all remaining E1 areas. Source 157 accepted for E1 only, 18/18. Individual owner hands-on actions not independently witnessed beyond Overview screenshot. Continue with [physical verification](E4_PHYSICAL_OWNER_RUNBOOK.md); separate E4 and release approvals remain outstanding.

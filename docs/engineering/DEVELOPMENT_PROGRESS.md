@@ -4,7 +4,7 @@
 
 Plan: 0.1-provisional. As of: 2026-12-13.
 
-**70/100 accepted points (70%).** [Authoritative JSON](DEVELOPMENT_PROGRESS.json) · [Current execution state](../../CONTINUATION_STATE.json).
+**84/100 accepted points (84%).** [Authoritative JSON](DEVELOPMENT_PROGRESS.json) · [Current execution state](../../CONTINUATION_STATE.json).
 
 | Phase | Package | Weight | Earned | Completion |
 |---|---|---:|---:|---:|
@@ -15,12 +15,12 @@ Plan: 0.1-provisional. As of: 2026-12-13.
 | D1 | High-fidelity concepts | 10 | 10 | 100.0% |
 | D2 | Design system and motion | 10 | 10 | 100.0% |
 | E0 | Engineering foundation | 10 | 7 | 70.0% |
-| E1 | Core workspace redesign | 18 | 4 | 22.2% |
+| E1 | Core workspace redesign | 18 | 18 | 100.0% |
 | E2 | Unified SQLite persistence | 12 | 12 | 100.0% |
 | E3 | Expanded operations (provisional) | 12 | 12 | 100.0% |
 | E4 | Visual refinement and performance | 10 | 0 | 0.0% |
 | REL | Release | 3 | 0 | 0.0% |
-| Total | | 100 | 70 | 70.0% |
+| Total | | 100 | 84 | 84.0% |
 
 ## Rules
 
@@ -91,11 +91,11 @@ Overall = sum of weights of accepted checks / total weights × 100. Phase = acce
 
 | Check | Points | Acceptance criterion | Status | Evidence |
 |---|---:|---|---|---|
-| E1-01 | 4 | Approved native shell/navigation and adaptive layout implemented and accepted | pending | Reopened after owner rejection of actual native UI, 2026-12-12. Historical evidence preserved at checkpoint 137 (228f697dbf8b780e39147100699c9bcc3ba9526a): Checkpoint 80 dde1530de61a60c5a9d7b265059b140002f8919f, run 48890548490: exact 150/150 tests per OS; verified 40 PNGs and reviewed real wide/compact/minimum and collapsed shell captures. Cobalt graphite/navigation/motion/booking focus and adaptive shell verified; E1_VERIFICATION_80.json. E4 physical/final acceptance separate. |
+| E1-01 | 4 | Approved native shell/navigation and adaptive layout implemented and accepted | accepted | DEC-036, 2026-12-13: owner explicitly approved all remaining E1 areas in response to the E1 checklist ('i approve all of the other next'). Verified source 134f81a62e3fb83f601001f19168617a12d48972 (157), run 124 154/154 per OS, verified kit run 126 154/154 per OS and 8/8 relocated. Native shell/navigation, collapsed/expanded and adaptive regression coverage; original brand artwork retained. E1_REFINEMENT_VERIFICATION_157.json; E1_QA_KIT_VERIFICATION_160.json. Owner approval recorded, not an assertion that each individual hands-on action or primary-mode trial was observed. Physical/E4/release gates separate; prior evidence preserved at c756448214a5233503fd106ab2671131e38057e7. |
 | E1-02 | 4 | Overview redesign accepted against approved visual and behavior criteria | accepted | DEC-035, 2026-12-13: owner supplied actual reset-mode Overview screenshot and stated 'i approve'. Source 134f81a62e3fb83f601001f19168617a12d48972 (157), run 124 154/154 per OS with normal, unavailable/multiple-overdue/recovery and readiness geometry coverage, verified kit run 126 (154/154 per OS, 8/8 relocation). E1_REFINEMENT_VERIFICATION_157.json; E1_QA_KIT_VERIFICATION_160.json. Acceptance limited to Overview; other workspaces, integrated and physical gates remain separate. Historical reopened evidence retained in prior revision 91a59f88432d3efb7739129b6f667f09eceb2a2d. |
-| E1-03 | 4 | Fleet gallery/table/inspector redesign accepted | pending | Reopened after owner rejection of actual native UI, 2026-12-12. Historical evidence preserved at checkpoint 137 (228f697dbf8b780e39147100699c9bcc3ba9526a): Checkpoint 84 run 48926273739: 131/131 production identity/pixel/credit, 70/70 hashes, real gallery/table/inspector/compact focus and screenshots both OS; former gaps corrected. E1_VERIFICATION_84.json. |
-| E1-04 | 4 | Rentals, booking and return flow redesign accepted | pending | Reopened after owner rejection of actual native UI, 2026-12-12. Historical evidence preserved at checkpoint 137 (228f697dbf8b780e39147100699c9bcc3ba9526a): Checkpoint 88 6af3886 run 48941588618: 150/150 each OS; alignment, narrow focus, contract detail and return cancel focus, authoritative latest return outcome; actual Windows/Linux minimum captures and Windows lifecycle reviewed; E1_VERIFICATION_88.json. |
-| E1-05 | 2 | Integrated states, keyboard and regression acceptance across redesigned workspaces | pending | Reopened after owner rejection of actual native UI, 2026-12-12. Historical evidence preserved at checkpoint 137 (228f697dbf8b780e39147100699c9bcc3ba9526a): Checkpoint 88 exact accepted 150-name inventory on both OS, 150/150 each; Linux focus/modal/outcome and Overview recovery markers; Windows walkthrough/relocation, previous integrated shell/Fleet/Overview evidence preserved; E1_VERIFICATION_88.json. Physical and final assistive review remain E4. |
+| E1-03 | 4 | Fleet gallery/table/inspector redesign accepted | accepted | DEC-036, 2026-12-13: owner explicitly approved all remaining E1 areas in response to the E1 checklist ('i approve all of the other next'). Verified source 134f81a62e3fb83f601001f19168617a12d48972 (157), run 124 154/154 per OS, verified kit run 126 154/154 per OS and 8/8 relocated. Actual catalogue/gallery/table/inspector and credit/selection regression coverage, with wide catalogue and both fictional modes sampled. E1_REFINEMENT_VERIFICATION_157.json; E1_QA_KIT_VERIFICATION_160.json. Owner approval recorded, not an assertion that each individual hands-on action or primary-mode trial was observed. Physical/E4/release gates separate; prior evidence preserved at c756448214a5233503fd106ab2671131e38057e7. |
+| E1-04 | 4 | Rentals, booking and return flow redesign accepted | accepted | DEC-036, 2026-12-13: owner explicitly approved all remaining E1 areas in response to the E1 checklist ('i approve all of the other next'). Verified source 134f81a62e3fb83f601001f19168617a12d48972 (157), run 124 154/154 per OS, verified kit run 126 154/154 per OS and 8/8 relocated. Rental register, booking, return, refusal and persistence regression; hosted walkthrough and relocated functional journeys passed. E1_REFINEMENT_VERIFICATION_157.json; E1_QA_KIT_VERIFICATION_160.json. Owner approval recorded, not an assertion that each individual hands-on action or primary-mode trial was observed. Physical/E4/release gates separate; prior evidence preserved at c756448214a5233503fd106ab2671131e38057e7. |
+| E1-05 | 2 | Integrated states, keyboard and regression acceptance across redesigned workspaces | accepted | DEC-036, 2026-12-13: owner explicitly approved all remaining E1 areas in response to the E1 checklist ('i approve all of the other next'). Verified source 134f81a62e3fb83f601001f19168617a12d48972 (157), run 124 154/154 per OS, verified kit run 126 154/154 per OS and 8/8 relocated. Exact 154-name suites on both OS, integrated state/keyboard/geometry regressions including corrected exceptional-state actions, and 8 relocated Windows checks. E1_REFINEMENT_VERIFICATION_157.json; E1_QA_KIT_VERIFICATION_160.json. Owner approval recorded, not an assertion that each individual hands-on action or primary-mode trial was observed. Physical/E4/release gates separate; prior evidence preserved at c756448214a5233503fd106ab2671131e38057e7. |
 
 ### E2 | Unified SQLite persistence
 

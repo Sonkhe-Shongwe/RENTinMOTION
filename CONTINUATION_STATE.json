@@ -4,31 +4,34 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e1-owner-overview-acceptance-161",
-  "last_verified_parent": "91a59f88432d3efb7739129b6f667f09eceb2a2d",
+  "checkpoint": "e1-complete-physical-verification-handoff-162",
+  "last_verified_parent": "c756448214a5233503fd106ab2671131e38057e7",
   "updated": "2026-12-13",
   "next_task": {
-    "id": "E1-03",
-    "action": "Owner reviews Vehicles catalogue, gallery/table and inspector in verified checkpoint 157 kit; then Rentals, shell/adaptive and integrated E1 review in both fictional modes. Record explicit scope of each approval.",
+    "id": "E0-03",
+    "action": "Owner runs initial representative Windows diagnostics using already verified checkpoint 157 QA kit; collect hardware/renderer/display and warm/fresh-boot evidence, then actual presentation/input and scaling/accessibility evidence per physical runbook. Reconcile physical results without treating diagnostic signals as acceptance. E4-03 explicit visual consistency approval remains separate.",
     "owner_action_required": true
   },
   "blockers": [
-    "Overview accepted (E1-02); remaining E1-01/03/04/05 owner review pending.",
-    "E4-03, physical E0-03/E4-01/E4-02, final acceptance and release remain separate."
+    "E1 accepted in full. E0-03/E4-01/E4-02 require owner-local representative hardware and actual measured evidence; physical baseline limitations must be documented.",
+    "E4-03 visual consistency approval, E4-04 final integrated acceptance and REL-01..03 separate."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
-    "overall_percentage_points": 4,
-    "phase_percentage_points": 22.22222222222222,
+    "overall_percentage_points": 14,
+    "phase_percentage_points": 77.77777777777777,
     "accepted_checks": [
-      "E1-02"
+      "E1-01",
+      "E1-03",
+      "E1-04",
+      "E1-05"
     ]
   },
   "latest_application_evidence": "docs/engineering/E1_QA_KIT_VERIFICATION_160.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-035",
-    "contract": "docs/engineering/E1_OWNER_VISUAL_REVIEW_158.md"
+    "decision_id": "DEC-036",
+    "contract": "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md"
   },
   "governance": "AGENTS.md",
   "execution_directive": "docs/engineering/RAPID_DIRECTIVE.md",
@@ -39,11 +42,12 @@
       "docs/engineering/RAPID_DIRECTIVE.md"
     ],
     "current_task": [
-      "docs/engineering/E1_OWNER_VISUAL_REVIEW_158.md",
+      "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md",
+      "docs/engineering/E0_RUNTIME_PROBE.md",
+      "docs/engineering/E0_FOUNDATION.md",
       "docs/engineering/E1_QA_KIT_VERIFICATION_160.json",
       "docs/engineering/E1_REFINEMENT_VERIFICATION_157.json",
-      "docs/engineering/E1_OWNER_REFINEMENT_152.md",
-      "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md"
+      "tools/run_e0_baseline.py"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -68,8 +72,8 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_153.md"
   },
   "open_continuity_items": [
-    "DEC-034 consumed successfully; verified kit available until 2026-12-15T23:42:12Z. No new upload or retry granted.",
-    "Run 127 at documentation checkpoint 160 completed success; application remains verified 157. Owner approval limited to supplied Overview screenshot; no claim of primary-mode hands-on review."
+    "DEC-034 consumed; existing kit expiry 2026-12-15T23:42:12Z, no new upload or retry.",
+    "Run 128 at documentation checkpoint 161 in progress at inspection; source remains 157. Owner approved all E1 areas, but no claim that every hands-on test or primary-mode review was individually witnessed."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",

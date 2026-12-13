@@ -139,3 +139,7 @@ Parent `bee59dbba5d2cd4a5007ac7b9c863f9d608bfa44`. [Run 126 evidence](E1_QA_KIT_
 ## 161 | Owner Overview acceptance (2026-12-13)
 
 Parent `91a59f88432d3efb7739129b6f667f09eceb2a2d`. DEC-035 records explicit owner approval of actual reset-mode Overview screenshot using the current verified kit. E1-02 accepted (+4); overall 70/100, E1 4/18 (22.2%), E4 0/10. No inferred approval of other workspaces, physical or final gates. Prior documentation-only run 127 passed. Next owner review Vehicles, then Rentals and integrated shell. No application source change or cost; generated progress report regenerated using equivalent renderer and targeted documentation checks.
+
+## 162 | E1 complete; physical verification handoff (2026-12-13)
+
+Parent `c756448214a5233503fd106ab2671131e38057e7`. DEC-036 records owner's approval of all remaining E1 areas following DEC-035. Verified source 157 and runs 124/126 establish native behavior; E1-01/03/04/05 accepted (+14); E1 18/18, overall 84/100, E0 7/10, E4 0/10. No claim of individually observed hands-on trials. Updated [physical runbook](E4_PHYSICAL_OWNER_RUNBOOK.md) routes existing verified kit and first local diagnostics; E0-03/E4-01/E4-02 still require physical proof, E4-03 and final/release approval separate. Run 128 at documentation checkpoint 161 in progress at inspection. No application changes or new grant/cost. Generated report and targeted documentation checks reconciled.
