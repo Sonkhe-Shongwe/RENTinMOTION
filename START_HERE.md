@@ -4,7 +4,7 @@
 
 1. Verify live main HEAD.
 2. Read [current execution state](CONTINUATION_STATE.json), [engineering authority](AGENTS.md), [RAPID](docs/engineering/RAPID_DIRECTIVE.md) and [LDW](docs/engineering/LDW_DIRECTIVE.md).
-3. Follow the state's active_context and approval reference. If active_workstream exists, resolve its live branch/PR and branch-local record before choosing work; reconcile newer automatic CI and interrupted work before modifying anything. The main state remains authoritative for routing and the weighted next_task remains separate.
+3. Follow the state's active_context and approval reference. If active_workstream exists, read its main planning record or resolve its live experimental branch/PR and branch-local record before choosing work; reconcile newer automatic CI and interrupted work before modifying anything. The main state remains authoritative for routing and the weighted next_task remains separate.
 
 ## Authoritative sources
 

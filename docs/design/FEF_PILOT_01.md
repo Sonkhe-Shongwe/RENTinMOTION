@@ -50,3 +50,7 @@ Candidate C settled successfully in run 49138291634; integration of prepared D c
 ## Owner approval and controlled integration (2026-12-13)
 
 Owner reviewed actual D Windows catalogue, selected inspector, table and compact screenshots, then stated "okay i approve". DEC-046 records this aesthetic approval. Preserve exact verified application/test blobs (42fb66363aa198ec83a300ab29c049ed5d896a09 and 59cd229dbcb923ec98d70a64df8fa52a15638408), original branch history, earlier accepted QA baseline and all evidence. Integration uses current main as first parent and pilot record 16fbcd248161e1b7345944f472a23625a1b7ffa7 as second parent; only these two verified code files, pilot record and authoritative routing/decision/release/history documentation change. No claim of owner-local D interaction review, formal FEF adoption or final release. Main native integration verification and new packaging identity remain outstanding. See current main state, not older historical pending-review entries.
+
+## Pilot closure (checkpoint 195)
+
+Historical handoff and pending gates above are retained as dated evidence. Candidate D was merged in `1980d9320688e23c6deb9c42d940ba25c3ebbe77`; [integrated verification](../engineering/FEF_INTEGRATION_195.json) passed on both hosted OS. DEC-046 owner approval remains valid for D. Pilot is closed; DEC-047 directs a separate proposed [aesthetic excellence workstream](AESTHETIC_EXCELLENCE_PLAN.md). No final release or framework adoption. Use current main state for future action.

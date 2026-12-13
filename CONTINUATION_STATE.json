@@ -4,18 +4,18 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "fef-candidate-d-integration-194",
-  "last_verified_parent": "453a217ea6a30c612f796471a82e51a1ba72f508",
+  "checkpoint": "documentation-health-aesthetic-priority-195",
+  "last_verified_parent": "1980d9320688e23c6deb9c42d940ba25c3ebbe77",
   "updated": "2026-12-13",
   "next_task": {
     "id": "REL-01",
-    "action": "REL-01: reconcile approved Candidate D integrated source and local QA executable identity, complete local portable staging, clean offline and rights evidence; finalize candidate/media under REL-02 and seek separate REL-03 approval. See active_workstream for integration settlement.",
+    "action": "REL-01 remains the next weighted check, deferred during aesthetic concept exploration. After owner-selected design and affected verification, reconcile local QA executable, staging, offline and rights evidence; then REL-02 media and separate REL-03 publication.",
     "owner_action_required": true
   },
   "blockers": [
-    "REL-01 local portable packaging, clean offline verification and redistribution/rights evidence outstanding.",
-    "REL-02 archive bytes and draft verified; final candidate/media identity, durable binary placement and final showcase launch/documentation verification outstanding.",
-    "Owner approved Candidate D aesthetic; verify integrated main automatic CI and reconcile new candidate build/media before REL-01/02. Prior accepted QA source remains pinned; no final release or FEF adoption authorization."
+    "REL-01: final source-pinned portable package, clean offline and redistribution/rights evidence outstanding.",
+    "REL-02: historical media draft exists; final candidate media and showcase documentation verification outstanding.",
+    "Aesthetic excellence: no new concept selected; preserve Candidate D and obtain explicit direction approval before native redesign. REL-03 publication unauthorized."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -23,11 +23,11 @@
     "phase_percentage_points": 0,
     "accepted_checks": []
   },
-  "latest_application_evidence": "docs/engineering/E4_FINAL_ACCEPTANCE_189.json",
+  "latest_application_evidence": "docs/engineering/FEF_INTEGRATION_195.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-044",
-    "contract": "docs/engineering/RELEASE_CANDIDATE_189.md"
+    "decision_id": "DEC-047",
+    "contract": "docs/design/AESTHETIC_EXCELLENCE_PLAN.md"
   },
   "governance": "AGENTS.md",
   "execution_directive": "docs/engineering/RAPID_DIRECTIVE.md",
@@ -39,19 +39,18 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
-      "docs/engineering/FEF_PILOT_CONTINUITY_192.md",
+      "docs/design/AESTHETIC_EXCELLENCE_PLAN.md",
+      "docs/engineering/FEF_INTEGRATION_195.json",
+      "docs/design/FEF_PILOT_01.md",
       "docs/design/fef/FRAMEWORK.md",
-      "docs/design/fef/PILOT-RENTINMOTION.md",
-      "docs/design/fef/QUALITY-GATES.md",
-      "docs/design/fef/library-v0.1/skills/fef-orchestrator/SKILL.md",
-      "docs/engineering/RELEASE_CANDIDATE_189.md"
+      "docs/design/fef/QUALITY-GATES.md"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
       "docs/qa/ACCEPTANCE_REGISTER.md",
       "docs/engineering/DECISION_REGISTER.md"
     ],
-    "retrieval_rule": "Read governing docs at live main HEAD; follow active_workstream first when present. Resolve live PR/head, read branch_record at that verified revision, reconcile newer CI and owner-local work. Do not confuse experimental status with next_task (weighted track). Historical manifest is for recovery only."
+    "retrieval_rule": "Read live main governance; follow active_workstream. For main_planning read its record on main; for an isolated experiment resolve live branch/PR and branch_record. Reconcile newer CI and unpublished work. Weighted next_task is separate. Historical manifest is for recovery only."
   },
   "reference_manifest": "docs/engineering/REFERENCE_MANIFEST.json",
   "historical_state": {
@@ -66,10 +65,10 @@
   "documentation": {
     "map": "docs/engineering/DOCUMENTATION_MAP.md",
     "validator": "docs/engineering/validate_documentation.py",
-    "latest_audit": "docs/engineering/FEF_PILOT_CONTINUITY_192.md"
+    "latest_audit": "docs/engineering/DOCUMENT_AUDIT_195.md"
   },
   "open_continuity_items": [
-    "DEC-043 historical accepted source bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1 and QA executable remain preserved. DEC-046 approves Candidate D visual direction; reconcile integrated source/build/media before packaging or promotion as release baseline.",
+    "Integrated Candidate D source 1980d9320688e23c6deb9c42d940ba25c3ebbe77 verified; preserve DEC-043 historical QA build and Candidate D as fallback. Do not use old package or media as a final new candidate.",
     "Preserve existing Github Projects/RIM-LDW layout and old copies until separately authorized cleanup."
   ],
   "governance_advisories": [
@@ -77,17 +76,14 @@
     "Weighted plan v0.3 remains provisional; criteria revision only, weights unchanged."
   ],
   "active_workstream": {
-    "id": "FEF-PILOT-01",
-    "status": "owner_approved_integration_verification",
-    "priority": "Complete affected main integration verification, then return to REL-01.",
-    "branch": "experiment/fef-pilot-01-fleet",
-    "pull_request": 1,
-    "record": "docs/engineering/FEF_PILOT_CONTINUITY_192.md",
-    "branch_record": "docs/design/FEF_PILOT_01.md",
-    "approval": "DEC-046",
-    "framework": "docs/design/fef/FRAMEWORK.md",
-    "orchestrator": "docs/design/fef/library-v0.1/skills/fef-orchestrator/SKILL.md",
-    "action": "Verify live main integration of exact Candidate D QML/test blobs, settle ordinary automatic main CI, inspect failures only if present. Preserve previous accepted QA; establish new source-pinned candidate build and media for REL-01/02 without redundant physical retests unless materially affected. Final identity and REL-03 remain separate.",
+    "id": "AESTHETIC-EXCELLENCE",
+    "mode": "main_planning",
+    "status": "concept_exploration_next",
+    "priority": "Aesthetic quality before release packaging; unweighted.",
+    "branch": "main",
+    "record": "docs/design/AESTHETIC_EXCELLENCE_PLAN.md",
+    "approval": "DEC-047",
+    "action": "Begin Macro 1: review existing native baseline and archived concepts; prepare three materially distinct coherent visual directions and compare them against actual workflow/quality requirements. Present for owner selection before native implementation. No new production code or asset rights changes at this stage.",
     "owner_action_required": false
   }
 }

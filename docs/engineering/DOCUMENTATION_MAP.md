@@ -9,7 +9,7 @@
 | Execution procedure | [RAPID](RAPID_DIRECTIVE.md) | Link |
 | Persistent live development and review | [LDW](LDW_DIRECTIVE.md) | Link; live preview is not QA or release |
 | Current checkpoint, next action, blockers, latest evidence pointer | [State](../../CONTINUATION_STATE.json) | Link |
-| Active experimental priority and recovery route | [State active_workstream](../../CONTINUATION_STATE.json); live PR head and its branch-local pilot record own current candidate details | Dated [FEF pilot recovery](FEF_PILOT_CONTINUITY_192.md); never duplicate live CI status in navigation |
+| Active experimental priority and recovery route | [State active_workstream](../../CONTINUATION_STATE.json); main planning record or live PR head and branch-local record own current workstream details | Dated [FEF pilot recovery](FEF_PILOT_CONTINUITY_192.md); never duplicate live CI status in navigation |
 | Provisional FEF research and skill versions | [FEF package](../design/fef/README.md) · [Import manifest](../design/fef/IMPORT-MANIFEST.json) | DEC-045 limits authority; original proposal preserved |
 | Weighted criteria, acceptance, numeric progress | [Progress JSON](DEVELOPMENT_PROGRESS.json) | [Markdown](DEVELOPMENT_PROGRESS.md) generated, never hand-edited |
 | Explicit grants and approval history | [Decisions](DECISION_REGISTER.md) | State points to applicable grant |
@@ -26,7 +26,7 @@
 
 The progress register's source_revision describes the recorded acceptance baseline, not necessarily the newest application build; current tested build identity is owned by the state's latest_application_evidence pointer. The state schema v3 intentionally excludes weighted totals, copied approval narratives, copied CI counts and repeated policy text. It retains pointers and operational decisions (such as whether the next task requires owner action). Prior exact states and source revisions are linked from state. The archived design/asset provenance and all historical facts remain accessible.
 
-The optional active_workstream object routes unweighted experiments without changing next_task, progress or the accepted source pointer. Resolve live main governance before reading the branch-local record. Pinned experimental revisions in dated records are evidence, not live HEAD claims. Do not require a merge merely to synchronize documentation while an experimental run is active.
+The optional active_workstream object routes unweighted planning or experiments without changing the weighted next_task or earned criteria. In main_planning mode, record is a live main document and no PR is required. For branch experiments, resolve live main governance before reading the branch-local record. Pinned experimental revisions in dated records are evidence, not live HEAD claims. Do not require a merge merely to synchronize documentation while an experimental run is active.
 
 ## Update workflow
 

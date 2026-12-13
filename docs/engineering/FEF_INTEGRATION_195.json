@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "checkpoint": 195,
+  "source": "1980d9320688e23c6deb9c42d940ba25c3ebbe77",
+  "run_id": 49141937892,
+  "decision": "DEC-046",
+  "date": "2026-12-13",
+  "prior_accepted_source": "bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1",
+  "verified_pilot_source": "d039594cab5204ec348619108e4c4c9455357694",
+  "pull_request": {
+    "number": 1,
+    "state": "merged"
+  },
+  "source_blobs": {
+    "spikes/qtquick_p2/Main.qml": "42fb66363aa198ec83a300ab29c049ed5d896a09",
+    "spikes/qtquick_p2/native_ui_smoke.cpp": "59cd229dbcb923ec98d70a64df8fa52a15638408"
+  },
+  "regression": {
+    "linux": {
+      "job": 151168652031,
+      "result": "success",
+      "inventory": "success",
+      "native_ctests": "success",
+      "screenshots": "success"
+    },
+    "windows": {
+      "job": 151168652271,
+      "result": "success",
+      "inventory": "success",
+      "native_ctests": "success",
+      "screenshots": "success",
+      "walkthrough": "success",
+      "relocation": "success"
+    }
+  },
+  "artifacts": {
+    "windows_screenshots": {
+      "id": 16688745650,
+      "sha256": "aae36375432759abd143238ab76b98db39029a554820d497eb49a9334d3f99f9"
+    },
+    "linux_screenshots": {
+      "id": 16688197288,
+      "sha256": "7ea15a8c021dacb5028c7f18d19b34b50a234c4e21348f902eab4d88b796a5f8"
+    },
+    "journey_frames": {
+      "id": 16688013085,
+      "sha256": "d206d4cc832e6cbccbe16091bdda383cdcb1a8379a3c3b412e8dc755b2ca40ce"
+    }
+  },
+  "artifact_method": "Integrated run job status and artifact metadata verified via GitHub; integrated archive bytes not independently retrieved in this audit. Exact pilot source rendered and approved previously.",
+  "limitations": [
+    "Owner screenshot-based aesthetic approval of D only; no new owner-local practical test or performance measurement.",
+    "No additional weighted acceptance, final release approval or FEF adoption."
+  ]
+}
