@@ -1215,7 +1215,9 @@ ApplicationWindow {
                     ColumnLayout {
                         id: overviewContent
                         width: overviewScroll.width
-                        spacing: window.height < 800 ? 10 : 12
+                        // Top navigation consumes vertical space; reclaim it in
+                        // the page rhythm without shrinking action hit targets.
+                        spacing: appSidebar.horizontalNavigation ? 8 : window.height < 800 ? 10 : 12
                     GridLayout {
                         objectName: "overviewHeroGrid"
                         Layout.fillWidth: true
@@ -1237,7 +1239,8 @@ ApplicationWindow {
                                ? fleet.availableHighlights[0].vehicleId : "")
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
-                        Layout.preferredHeight: overviewScroll.narrowOverview ? 204 : (window.height < 800 ? 184 : 208)
+                        Layout.preferredHeight: overviewScroll.narrowOverview ? 204 :
+                            (appSidebar.horizontalNavigation || window.height < 800 ? 184 : 208)
                         color: designTokens.grandTourNavy
                         border.color: designTokens.grandTourNavy
                         border.width: 1
@@ -1253,8 +1256,8 @@ ApplicationWindow {
                             anchors.fill: parent
                             anchors.leftMargin: 12
                             anchors.rightMargin: 20
-                            anchors.topMargin: window.height < 800 ? 10 : 16
-                            anchors.bottomMargin: window.height < 800 ? 10 : 16
+                            anchors.topMargin: appSidebar.horizontalNavigation || window.height < 800 ? 10 : 16
+                            anchors.bottomMargin: appSidebar.horizontalNavigation || window.height < 800 ? 10 : 16
                             spacing: 20
                             // Grand Tour: editorial priority copy precedes reference media.
                             layoutDirection: Qt.LeftToRight
@@ -1488,7 +1491,7 @@ ApplicationWindow {
                             metricIcon: "car-front"
                             accent: designTokens.cobaltInk
                             compact: window.height < 800
-                            Layout.preferredHeight: window.height < 800 ? 80 : 91
+                            Layout.preferredHeight: appSidebar.horizontalNavigation || window.height < 800 ? 80 : 91
                         }
                         OverviewMetricCard {
                             objectName: "overviewAvailableCard"
@@ -1501,7 +1504,7 @@ ApplicationWindow {
                             metricIcon: "layers"
                             accent: designTokens.cobaltAccent
                             compact: window.height < 800
-                            Layout.preferredHeight: window.height < 800 ? 80 : 91
+                            Layout.preferredHeight: appSidebar.horizontalNavigation || window.height < 800 ? 80 : 91
                         }
                         OverviewMetricCard {
                             objectName: "overviewActiveCard"
@@ -1511,7 +1514,7 @@ ApplicationWindow {
                             metricIcon: "key-round"
                             accent: designTokens.cobaltInk
                             compact: window.height < 800
-                            Layout.preferredHeight: window.height < 800 ? 80 : 91
+                            Layout.preferredHeight: appSidebar.horizontalNavigation || window.height < 800 ? 80 : 91
                         }
                         OverviewMetricCard {
                             objectName: "overviewValueCard"
@@ -1521,7 +1524,7 @@ ApplicationWindow {
                             metricIcon: "database"
                             accent: designTokens.cobaltAccent
                             compact: window.height < 800
-                            Layout.preferredHeight: window.height < 800 ? 80 : 91
+                            Layout.preferredHeight: appSidebar.horizontalNavigation || window.height < 800 ? 80 : 91
                         }
                     }
                     }

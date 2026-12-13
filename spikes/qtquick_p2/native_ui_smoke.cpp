@@ -5395,6 +5395,21 @@ int runNativeUiSmoke(
                            <<ready->width();
                 app.exit(1026);return;
             }
+            // Grand Tour top navigation must not push a second actual ready
+            // vehicle off the 1500x860 first viewport. Keep the real preview
+            // clickable at full size, without hiding the other lower content.
+            if(!compact && fleet.availableHighlights().size()>=2) {
+                auto *readyVehicle2=get("overviewReadyVehicle1");
+                auto *overviewScroll=get("overviewScroll");
+                if(!readyVehicle2 || !overviewScroll || !readyVehicle2->isVisible() ||
+                   !overviewScroll->mapRectToScene(QRectF(0,0,overviewScroll->width(),
+                                                          overviewScroll->height()))
+                    .adjusted(-1,-1,1,1).contains(readyVehicle2->mapRectToScene(
+                        QRectF(0,0,readyVehicle2->width(),readyVehicle2->height())))) {
+                    qCritical()<<"Grand Tour second ready vehicle clipped at wide desktop";
+                    app.exit(1023);return;
+                }
+            }
             // Existing compact P5 tests require immediate visibility of these
             // controls rather than accidental placement below the fold.
             for(QQuickItem *item:{review,disclosure}) {
