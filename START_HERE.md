@@ -3,7 +3,7 @@
 ## Recovery order
 
 1. Verify live main HEAD.
-2. Read [current execution state](CONTINUATION_STATE.json), [engineering authority](AGENTS.md) [RAPID](docs/engineering/RAPID_DIRECTIVE.md) and [LDW](docs/engineering/LDW_DIRECTIVE.md).
+2. Read [current execution state](CONTINUATION_STATE.json), [engineering authority](AGENTS.md), [RAPID](docs/engineering/RAPID_DIRECTIVE.md) and [LDW](docs/engineering/LDW_DIRECTIVE.md).
 3. Follow the state's active_context and approval reference; reconcile newer automatic CI and interrupted work before modifying anything.
 
 ## Authoritative sources

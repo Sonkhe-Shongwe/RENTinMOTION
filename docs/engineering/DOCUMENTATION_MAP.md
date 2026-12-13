@@ -18,7 +18,7 @@
 | QA verification discipline | [QA register](../qa/ACCEPTANCE_REGISTER.md) | Link |
 | Phase sequence/dependencies | [Roadmap](MASTER_ROADMAP.md) | No live phase status or percentages |
 | Technical/visual defect inventory | [Obligation index](KNOWN_ISSUES.md) routes to original finding records | Current blockers in state |
-| Chronology | [Recent history](CHECKPOINT_HISTORY.md) · [Archive through 127](CHECKPOINT_HISTORY_THROUGH_127.md) · [128 to 153](CHECKPOINT_HISTORY_128_TO_153.md) | Dated facts are historical, not live status |
+| Chronology | [Recent history](CHECKPOINT_HISTORY.md) · [Archive through 127](CHECKPOINT_HISTORY_THROUGH_127.md) · [128 to 153](CHECKPOINT_HISTORY_128_TO_153.md) · [154 to 176](CHECKPOINT_HISTORY_154_TO_176.md) | Dated facts are historical, not live status |
 | Documentation health | [Audit navigation](CONTINUATION_HEALTH_AUDIT.md) | Latest audit pointer in state; immutable audit records |
 | Historical recovery inventory | [Reference manifest](REFERENCE_MANIFEST.json) | Retrieve only as needed |
 
@@ -28,7 +28,11 @@ The progress register's source_revision describes the recorded acceptance baseli
 
 1. Change only the owner of an affected fact. Keep dated evidence immutable; add a new evidence record rather than rewriting old test outcomes.
 2. If the progress register changes, run `python docs/engineering/validate_documentation.py --write-progress`. The generator calculates the readable report from JSON only. Never hand-edit that report.
-3. Run `python docs/engineering/validate_documentation.py` from a complete checkout. Optional `--ref <commit>` validates an immutable Git revision. The validator rejects drift in the complete generated report, missing paths, invalid acceptance totals, invalid current task, archive changes and reintroduced duplicate state fields.
+3. Run `python docs/engineering/validate_documentation.py` from a complete checkout. Optional `--ref <commit>` validates an immutable Git revision. The validator rejects drift in the complete generated report, missing paths, invalid acceptance totals, invalid current task, archive changes, malformed engineering JSON, repeated paths within active-context groups and reintroduced duplicate state fields. It checks checkpoint history for duplicate numbered headings across indexed history files. Existing historical gaps or out-of-order entries are preserved; a heading is not an acceptance claim.
 4. Publish one coherent checkpoint. Keep the state small and record chronology once. Reconcile current remote CI separately; local validation cannot prove remote freshness.
 
 Keep the recent history bounded by archiving closed checkpoint ranges in the same directory (preserves relative links); retain the exact original Git revision and do not rewrite historical evidence. Historical owner runbooks must identify superseded binaries and route the operator to live state before execution. Static routing pages do not need changes merely because the percentage, phase or CI run changes. Policy, requirements and acceptance gates are unchanged; no new owner approval or product criterion introduced. The validator uses Python standard library and Git only; no new workflow or cost. External links/anchors, natural-language contradictions and independent fresh-chat isolation require separate evidence.
+
+## Recovery efficiency
+
+Use active_context as a small immediate reading set, not an append-only evidence catalogue. Route completed investigations and demonstrations through their dated evidence and the history index. Separate a verified native application source from a newer pending source; inspect its automatic CI before changing application code. Historical runbooks are provenance, not active commands. Preserve exact pinned history when moving obsolete instructions out of the live runbook. A documentation audit is not a product acceptance or a remote CI result.

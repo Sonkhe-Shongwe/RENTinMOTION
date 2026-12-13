@@ -106,6 +106,13 @@ def validate(ref=None, write_progress=False):
     archive = obj(state["historical_state"]["path"])
     check(set(historical) == set(archive["references"]), "Historical manifest differs from archived state")
     active = state["active_context"]
+    for group in ("entry", "current_task", "acceptance"):
+        items = active[group]
+        check(len(items) == len(set(items)), f"Duplicate paths in active_context.{group}")
+        check(all(isinstance(item, str) and item.strip() for item in items),
+              f"Invalid path in active_context.{group}")
+    check(bool(re.fullmatch(r"[0-9a-fA-F]{40}", str(state.get("last_verified_parent", "")))),
+          "Invalid last_verified_parent identity")
     pointers = active["entry"] + active["current_task"] + active["acceptance"]
     pointers += [
         state["progress_register"], state["latest_application_evidence"],
@@ -164,6 +171,22 @@ def validate(ref=None, write_progress=False):
             dest = posixpath.normpath(posixpath.join(posixpath.dirname(name), unquote(target.path)))
             count += 1
             check(dest in names or dest in directories, f"Broken relative link: {name} -> {dest}")
+    # Parse all engineering JSON records, not only those selected by live state.
+    engineering_json = sorted(n for n in names if n.startswith("docs/engineering/") and n.endswith(".json"))
+    for name in engineering_json:
+        try:
+            obj(name)
+        except (ValueError, UnicodeError) as exc:
+            check(False, f"Invalid engineering JSON: {name}: {exc}")
+    # Preserve historical gaps/order; reject duplicate numbered entries across archives.
+    history_files = sorted(n for n in docs if re.fullmatch(
+        r"docs/engineering/CHECKPOINT_HISTORY(?:_THROUGH_\\d+|_\\d+_TO_\\d+)?\\.md", n))
+    checkpoint_owners = {}
+    for name in history_files:
+        for number in re.findall(r"^## (\\d+) \\|", text(name), re.M):
+            check(number not in checkpoint_owners,
+                  f"Duplicate checkpoint {number}: {name} and {checkpoint_owners.get(number)}")
+            checkpoint_owners[number] = name
     # Static routing pages must not revert to hand-maintained numeric progress/CI summaries.
     for name in ("START_HERE.md", "docs/engineering/MASTER_ROADMAP.md",
                  "docs/qa/ACCEPTANCE_REGISTER.md", "docs/engineering/KNOWN_ISSUES.md"):
@@ -173,7 +196,8 @@ def validate(ref=None, write_progress=False):
         raise SystemExit("\n".join(errors))
     print(f"Documentation PASS: {len(docs)} Markdown files, {count} relative paths; "
           f"{len(historical)} historical references, {len(set(pointers))} live pointers; "
-          f"{len(checks)} checks, {earned}/{total} accepted; {len(raw)} state characters. "
+          f"{len(checks)} checks, {earned}/{total} accepted; {len(raw)} state characters; "
+          f"{len(engineering_json)} engineering JSON records; {len(checkpoint_owners)} numbered history entries. "
           "External URLs, anchors and remote CI freshness are not checked.")
 
 
