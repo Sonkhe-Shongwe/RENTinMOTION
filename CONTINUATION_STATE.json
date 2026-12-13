@@ -4,16 +4,16 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "ldw-initial-demonstration-complete-176",
-  "last_verified_parent": "84d92038791de5aa31f4ea967eb2243c0c21152a",
+  "checkpoint": "e4-owner-normal-qa-build-177",
+  "last_verified_parent": "ea17a9062ffa44a6af1b63f08830baf20d21c673",
   "updated": "2026-12-13",
   "next_task": {
     "id": "E4-01",
-    "action": "Resume deferred physical E0-03/E4-01: prepare exact-source normal embedded Release QA using existing owner Git/Qt workspace, verify build identity and run one same-device current inspector diagnostic comparison against recorded historical baseline. Establish actual presentation/input measurement route and retain all original physical/accessibility criteria. No repeat LDW checks, old-kit diagnostic series, manual download or new kit.",
+    "action": "Run one same-device runtime diagnostic against the successful source-pinned QA build in RIM-LDW, verify executable SHA-256 and source first, collect raw JSON/log and summary. Compare historical inspector diagnostics with toolchain caveat; then establish physical measurement instrumentation. No repeat LDW, no new build/download/kit.",
     "owner_action_required": true
   },
   "blockers": [
-    "Physical E0-03/E4-01: current representative normal embedded build and same-device diagnostic comparison, actual presentation/input and startup evidence required.",
+    "Normal source-pinned QA build completed on owner Windows; runtime comparison and actual presentation/input/startup evidence still required.",
     "E4-02 physical Windows scaling/accessibility/reduced motion and E4-03 visual approval/E4-04 integrated approval remain due.",
     "REL separate; DEC-037 consumed. No additional kit or spending authority."
   ],
@@ -47,7 +47,8 @@
       "docs/engineering/E4_VERIFICATION_163.json",
       "docs/engineering/E0_RUNTIME_PROBE.md",
       "tools/run_e0_baseline.py",
-      "tools/ldw.py"
+      "tools/ldw.py",
+      "docs/engineering/E4_LOCAL_QA_BUILD_177.md"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -72,7 +73,7 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_167.md"
   },
   "open_continuity_items": [
-    "Run 140 completed success; 155 native tests each OS, normal embedded relocation and walkthrough succeeded. Initial LDW demonstration complete; runs 141/142 evidence-only pending at inspection.",
+    "Run 140 detailed native evidence; run 141 success, run 143 in progress at inspection. Owner normal QA build completed; runtime evidence pending.",
     "Owner requires all local projects and associated workspaces under their existing Github Projects directory. Corrected LDW workspace nested in RIM-LDW; preserve older copies until separately verified and authorized for cleanup.",
     "Checkpoint 166 historical kit artifact expires 2026-12-16T09:42:31Z; DEC-037 consumed."
   ],

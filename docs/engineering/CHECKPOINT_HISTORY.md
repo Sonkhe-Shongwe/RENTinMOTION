@@ -93,3 +93,7 @@ Parent `0e8d61d63ba6f3dd8a0431dfa4ad39e7f0e79b80`. [Rollback evidence](LDW_OWNER
 ## 176 | Initial LDW demonstration complete (2026-12-13)
 
 Parent `84d92038791de5aa31f4ea967eb2243c0c21152a`. [Owner transaction evidence](LDW_OWNER_ACCEPTANCE_176.md): R003 booking/return, active contracts 1→2→1, active booked value R1,400→R2,300→R1,400; actual screenshots hashed. [Run 140](LDW_NATIVE_VERIFICATION_176.json): 155/155 per OS, native LDW, normal regression and Windows relocation/walkthrough success. Initial LDW demonstration complete, not physical or formal visual acceptance. Resume E0-03/E4 via existing local normal embedded QA route; no manual downloads, new kit, source change or earned points (84/100, E4 0/10). Targeted validation only.
+
+## 177 | Owner normal QA build recovered and completed (2026-12-13)
+
+Parent `ea17a9062ffa44a6af1b63f08830baf20d21c673`. [Build evidence](E4_LOCAL_QA_BUILD_177.md): initial CMake PATH failure, recovered existing cached toolchain, owner link step 103/103 and executable digest observed. No source change or installation. Current same-device diagnostic next; no physical acceptance or earned delta (84/100, E4 0/10). Targeted checks only; full validator not run.
