@@ -16,7 +16,9 @@ Button {
     property var workspaceItems: null
     signal enterContent()
     Layout.fillWidth: !nav.horizontalNavigation
-    Layout.preferredWidth: nav.horizontalNavigation ? 132 - 80 * nav.collapseProgress : -1
+    // Linux's wider font metrics elided "Overview" at 132px.
+    // Keep the exact icon-only end width while giving labels room.
+    Layout.preferredWidth: nav.horizontalNavigation ? 156 - 104 * nav.collapseProgress : -1
     Layout.minimumHeight: 44
     implicitHeight: 44
     objectName: "workspaceNav" + modelData

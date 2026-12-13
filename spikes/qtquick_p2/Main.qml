@@ -1490,8 +1490,10 @@ ApplicationWindow {
                             note: fleet.snapshotAvailable ? fleet.carCount + " cars · " + fleet.motorcycleCount + " motorcycles" : "Fleet read unavailable"
                             metricIcon: "car-front"
                             accent: designTokens.cobaltInk
-                            compact: window.height < 800
-                            Layout.preferredHeight: appSidebar.horizontalNavigation || window.height < 800 ? 80 : 91
+                            // Match the proven compact typography to the tighter
+                            // horizontal-shell card; leave four pixels extra for desktop font metrics.
+                            compact: appSidebar.horizontalNavigation || window.height < 800
+                            Layout.preferredHeight: appSidebar.horizontalNavigation ? 84 : window.height < 800 ? 80 : 91
                         }
                         OverviewMetricCard {
                             objectName: "overviewAvailableCard"
@@ -1503,8 +1505,10 @@ ApplicationWindow {
                                 : "No fleet vehicles"
                             metricIcon: "layers"
                             accent: designTokens.cobaltAccent
-                            compact: window.height < 800
-                            Layout.preferredHeight: appSidebar.horizontalNavigation || window.height < 800 ? 80 : 91
+                            // Match the proven compact typography to the tighter
+                            // horizontal-shell card; leave four pixels extra for desktop font metrics.
+                            compact: appSidebar.horizontalNavigation || window.height < 800
+                            Layout.preferredHeight: appSidebar.horizontalNavigation ? 84 : window.height < 800 ? 80 : 91
                         }
                         OverviewMetricCard {
                             objectName: "overviewActiveCard"
@@ -1513,8 +1517,10 @@ ApplicationWindow {
                             note: "Confirmed contracts"
                             metricIcon: "key-round"
                             accent: designTokens.cobaltInk
-                            compact: window.height < 800
-                            Layout.preferredHeight: appSidebar.horizontalNavigation || window.height < 800 ? 80 : 91
+                            // Match the proven compact typography to the tighter
+                            // horizontal-shell card; leave four pixels extra for desktop font metrics.
+                            compact: appSidebar.horizontalNavigation || window.height < 800
+                            Layout.preferredHeight: appSidebar.horizontalNavigation ? 84 : window.height < 800 ? 80 : 91
                         }
                         OverviewMetricCard {
                             objectName: "overviewValueCard"
@@ -1523,8 +1529,10 @@ ApplicationWindow {
                             note: "Contract value, not payments"
                             metricIcon: "database"
                             accent: designTokens.cobaltAccent
-                            compact: window.height < 800
-                            Layout.preferredHeight: appSidebar.horizontalNavigation || window.height < 800 ? 80 : 91
+                            // Match the proven compact typography to the tighter
+                            // horizontal-shell card; leave four pixels extra for desktop font metrics.
+                            compact: appSidebar.horizontalNavigation || window.height < 800
+                            Layout.preferredHeight: appSidebar.horizontalNavigation ? 84 : window.height < 800 ? 80 : 91
                         }
                     }
                     }

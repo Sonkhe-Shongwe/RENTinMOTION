@@ -5406,7 +5406,11 @@ int runNativeUiSmoke(
                                                           overviewScroll->height()))
                     .adjusted(-1,-1,1,1).contains(readyVehicle2->mapRectToScene(
                         QRectF(0,0,readyVehicle2->width(),readyVehicle2->height())))) {
-                    qCritical()<<"Grand Tour second ready vehicle clipped at wide desktop";
+                    qCritical()<<"Grand Tour second ready vehicle clipped at wide desktop"
+                               <<"viewport"<<(overviewScroll ? overviewScroll->mapRectToScene(
+                                   QRectF(0,0,overviewScroll->width(),overviewScroll->height())) : QRectF())
+                               <<"preview"<<(readyVehicle2 ? readyVehicle2->mapRectToScene(
+                                   QRectF(0,0,readyVehicle2->width(),readyVehicle2->height())) : QRectF());
                     app.exit(1023);return;
                 }
             }
@@ -5428,7 +5432,10 @@ int runNativeUiSmoke(
                    !card->mapRectToScene(QRectF(0,0,card->width(),card->height()))
                        .adjusted(-1,-1,1,1).contains(note->mapRectToScene(
                            QRectF(0,0,note->width(),note->height())))) {
-                    qCritical()<<"Cobalt metric caption not contained"<<card->objectName();
+                    qCritical()<<"Cobalt metric caption not contained"<<card->objectName()
+                               <<"card"<<card->mapRectToScene(QRectF(0,0,card->width(),card->height()))
+                               <<"caption"<<(note ? note->mapRectToScene(
+                                   QRectF(0,0,note->width(),note->height())) : QRectF());
                     app.exit(1023);return;
                 }
             }
