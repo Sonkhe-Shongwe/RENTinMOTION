@@ -4,16 +4,16 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "documentation-health-audit-180",
-  "last_verified_parent": "9583f89080f41e8f3dd885db5d43edb359dd6c0a",
+  "checkpoint": "e4-inspector-partial-verification-181",
+  "last_verified_parent": "2559e52aff483a512e6066989d7ebd91cf81362a",
   "updated": "2026-12-13",
   "next_task": {
     "id": "E4-01",
-    "action": "Reconcile automatic run 146 for pending inspector profiling source 9583f89080f41e8f3dd885db5d43edb359dd6c0a; inspect hosted profile counts and timings before selecting an evidence-led bounded optimization or local test. Retain original physical acceptance obligations. No owner rerun/download now.",
+    "action": "Reconcile run 146 completion and actual Windows inspector profile counts/timings, including exact native test log and hosted diagnostic outcome; inspect newer run 147 as applicable. Choose evidence-led bounded optimization or controlled local test only after profile evidence. No owner rerun/download now.",
     "owner_action_required": false
   },
   "blockers": [
-    "Raw inspector trials and environment reconciled; targeted synchronous photo profiling staged, native compilation/hosted profile evidence pending. Actual presentation/input/startup evidence remains due.",
+    "Run 146 Linux 155/155 and Windows native CTest step passed; Windows hosted inspector profile still running at inspection. Actual presentation/input/startup evidence remains due.",
     "E4-02 physical Windows scaling/accessibility/reduced motion and E4-03 visual approval/E4-04 integrated approval remain due.",
     "REL separate; DEC-037 consumed. No additional kit or spending authority."
   ],
@@ -39,6 +39,7 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/engineering/E4_PROFILE_PARTIAL_VERIFICATION_181.json",
       "docs/engineering/E4_INSPECTOR_PROFILE_179.md",
       "docs/engineering/E4_OWNER_RUNTIME_178.json",
       "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md",
@@ -71,7 +72,7 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_180.md"
   },
   "open_continuity_items": [
-    "Run 146 (pending profiling source at 179) in progress at audit inspection; run 140 remains detailed verified application evidence. No new application source changes in 180.",
+    "Run 146 partial verification recorded at checkpoint 181; run 147 documentation-only CI also in progress. Run 140 remains last detailed completed application evidence; no new application changes.",
     "Owner requires all local projects and associated workspaces under their existing Github Projects directory. Corrected LDW workspace nested in RIM-LDW; preserve older copies until separately verified and authorized for cleanup.",
     "Checkpoint 166 historical kit artifact expires 2026-12-16T09:42:31Z; DEC-037 consumed."
   ],

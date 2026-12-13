@@ -17,3 +17,7 @@ Parent `67ee4780e55a066fd555172fc3985877a074ec6e`. [Evidence and implementation]
 ## 180 | Documentation health maintenance (2026-12-13)
 
 Parent `9583f89080f41e8f3dd885db5d43edb359dd6c0a`. [Audit](DOCUMENT_AUDIT_180.md): preserve completed history in exact archive 154–176, trim immediate context, remove stale historical kit instructions from live physical runbook, correct LDW operational command, extend validator. Current profiling work unchanged, run 146 pending at inspection. No application source, progress, scope, grant, cost or acceptance change (84/100, E4 0/10). Connector structural checks; full Python validator execution unavailable.
+
+## 181 | Partial native inspector verification (2026-12-13)
+
+Parent `2559e52aff483a512e6066989d7ebd91cf81362a`. [Partial evidence](E4_PROFILE_PARTIAL_VERIFICATION_181.json): run 146 Linux log 155/155, both native builds and inventories passed, Windows CTest step passed, hosted diagnostic still running. Nine synthetic Python summarizer checks passed; no hosted timing or physical improvement claim. Run 147 documentation-only verification in progress. No application source changes or new owner task; 84/100, E0 7/10, E4 0/10, delta zero. Targeted state/path/history/ledger checks only; full validator unavailable due local Git DNS failure. No new kit, dispatch, release or cost.

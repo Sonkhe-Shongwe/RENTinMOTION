@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "checkpoint": 181,
+  "source": "9583f89080f41e8f3dd885db5d43edb359dd6c0a",
+  "run_id": 49110173934,
+  "run_number": 146,
+  "inspection_date": "2026-12-13",
+  "status": "partial; hosted profile not yet available",
+  "jobs": [
+    {
+      "id": 151067865839,
+      "platform": "Qt 6.8.3 / Linux GCC",
+      "status": "completed",
+      "conclusion": "success",
+      "tests_passed": 155,
+      "tests_total": 155,
+      "ctest_seconds": 253.79,
+      "log_verified": true
+    },
+    {
+      "id": 151067866078,
+      "platform": "Qt 6.8.3 / Windows MSVC",
+      "status": "in_progress",
+      "build": "success",
+      "exact_inventory": "success",
+      "ctest_step": "success",
+      "runtime_diagnostic": "in_progress",
+      "test_log_verified": false
+    }
+  ],
+  "newer_run": {
+    "id": 49110541780,
+    "number": 147,
+    "source": "2559e52aff483a512e6066989d7ebd91cf81362a",
+    "status": "in_progress",
+    "build_and_inventory": "success on both OS",
+    "ctest": "in progress on both OS at inspection",
+    "scope": "documentation-only difference from 179; ten changed paths, no application source change"
+  },
+  "focused_python": {
+    "environment": "Linux container Python 3.13.5",
+    "method": "Executed transcription of retrieved stats/summarize functions from tools/run_e0_baseline.py; full source blob 46b54424c3934c196a1ee39d54deeab49ab6978f. Synthetic 240-trial fixture; not a native runtime or full checkout test.",
+    "passed": 9,
+    "total": 9,
+    "cases": [
+      "complete profile with exact counts and nearest-rank quantiles",
+      "historical absent-profile compatibility",
+      "reject partial profile",
+      "reject negative count",
+      "reject boolean count",
+      "reject non-finite duration",
+      "reject zero count with nonzero duration",
+      "reject negative duration",
+      "reject missing field"
+    ],
+    "limitations": "All profiles absent remains permitted for historical schema-1; require actual nonempty hosted profile evidence before interpreting. No asynchronous or physical presentation measurement."
+  },
+  "limits": [
+    "Local Git clone inaccessible (DNS failure); full documentation validator not run.",
+    "No native timing output yet, no optimization selected, no physical acceptance, no app source changes."
+  ],
+  "accepted_delta": 0
+}
