@@ -4,18 +4,18 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "fef-owner-review-193",
-  "last_verified_parent": "258ac1f0aa78f45ff69e71eddbe21bf913b6ef55",
+  "checkpoint": "fef-candidate-d-integration-194",
+  "last_verified_parent": "453a217ea6a30c612f796471a82e51a1ba72f508",
   "updated": "2026-12-13",
   "next_task": {
     "id": "REL-01",
-    "action": "Weighted release track (not the current development priority): preserve the pinned accepted QA build, complete local package/offline/rights evidence under REL-01; reconcile final frontend candidate and media identity before REL-02 and separate REL-03 publication approval. See active_workstream for the priority experimental work.",
+    "action": "REL-01: reconcile approved Candidate D integrated source and local QA executable identity, complete local portable staging, clean offline and rights evidence; finalize candidate/media under REL-02 and seek separate REL-03 approval. See active_workstream for integration settlement.",
     "owner_action_required": true
   },
   "blockers": [
     "REL-01 local portable packaging, clean offline verification and redistribution/rights evidence outstanding.",
     "REL-02 archive bytes and draft verified; final candidate/media identity, durable binary placement and final showcase launch/documentation verification outstanding.",
-    "FEF Candidate D native verification and rendered self-review complete; explicit owner aesthetic assessment outstanding. No promotion, formal adoption or REL-03 publication authorization."
+    "Owner approved Candidate D aesthetic; verify integrated main automatic CI and reconcile new candidate build/media before REL-01/02. Prior accepted QA source remains pinned; no final release or FEF adoption authorization."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -69,7 +69,7 @@
     "latest_audit": "docs/engineering/FEF_PILOT_CONTINUITY_192.md"
   },
   "open_continuity_items": [
-    "Accepted source bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1 remains pinned. Preserve QA and release candidate until authorized promotion; reconcile release identity after pilot.",
+    "DEC-043 historical accepted source bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1 and QA executable remain preserved. DEC-046 approves Candidate D visual direction; reconcile integrated source/build/media before packaging or promotion as release baseline.",
     "Preserve existing Github Projects/RIM-LDW layout and old copies until separately authorized cleanup."
   ],
   "governance_advisories": [
@@ -78,16 +78,16 @@
   ],
   "active_workstream": {
     "id": "FEF-PILOT-01",
-    "status": "awaiting_owner_aesthetic_review",
-    "priority": "Owner review of functionally verified Candidate D before any promotion; REL-01 remains the next weighted check.",
+    "status": "owner_approved_integration_verification",
+    "priority": "Complete affected main integration verification, then return to REL-01.",
     "branch": "experiment/fef-pilot-01-fleet",
     "pull_request": 1,
     "record": "docs/engineering/FEF_PILOT_CONTINUITY_192.md",
     "branch_record": "docs/design/FEF_PILOT_01.md",
-    "approval": "DEC-045",
+    "approval": "DEC-046",
     "framework": "docs/design/fef/FRAMEWORK.md",
     "orchestrator": "docs/design/fef/library-v0.1/skills/fef-orchestrator/SKILL.md",
-    "action": "Resolve live PR and branch record. Candidate D source d039594cab5204ec348619108e4c4c9455357694 passed run 49139825749 on both OS; review actual screenshots. Await explicit owner assessment or specific further direction; do not rerun settled verification or iterate speculative cosmetics. Reconcile main and acceptance before authorized promotion. Formal adoption and release remain separate.",
-    "owner_action_required": true
+    "action": "Verify live main integration of exact Candidate D QML/test blobs, settle ordinary automatic main CI, inspect failures only if present. Preserve previous accepted QA; establish new source-pinned candidate build and media for REL-01/02 without redundant physical retests unless materially affected. Final identity and REL-03 remain separate.",
+    "owner_action_required": false
   }
 }

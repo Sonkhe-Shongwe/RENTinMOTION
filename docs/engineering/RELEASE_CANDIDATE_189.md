@@ -1,5 +1,7 @@
 # RENTinMOTION | Release candidate preparation (unpublished)
 
+**Historical baseline recipe:** DEC-046 subsequently approves Candidate D for controlled integration. The source, executable digest, media and staging script below remain pinned to DEC-043; do not use them as evidence of the new candidate. Settle integrated main CI, obtain a source-pinned local QA build using existing tools, reconcile its executable digest and update the staging recipe/media before REL-01/02 acceptance. Preserve old build and evidence. No release publication authorized.
+
 Development baseline approved under [DEC-043](DECISION_REGISTER.md). Application source `bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1`, [native CI run 149](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49114549671). Draft in development repository, not a published release, installer or final brand authorization. Preserve the exact accepted source and existing QA build. No new downloads, paid tools or instrumentation.
 
 ## Draft release notes

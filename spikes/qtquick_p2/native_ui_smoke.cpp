@@ -4474,6 +4474,35 @@ int runNativeUiSmoke(
                 qCritical()<<"PA Fleet 003 protected source baseline mismatch";
                 app.exit(1062);return;
             }
+            // FEF composition: the actual card identifies the unit before media
+            // and presents the existing daily rate after it. Keep the photo region
+            // readable at both approved window sizes.
+            auto *firstCard=get("fleetGalleryCard");
+            auto *cardIdentity=find(find,firstCard,"fleetCardIdentity");
+            auto *cardMeta=find(find,firstCard,"fleetCardIdentityMeta");
+            auto *cardMedia=find(find,firstCard,"vehicleCardPhoto");
+            auto *cardStage=find(find,firstCard,"fleetCardMediaStage");
+            auto *cardDisclosure=find(find,firstCard,"fleetGalleryMediaStatus");
+            auto *cardPrice=find(find,firstCard,"fleetCardRate");
+            const auto topY=[](QQuickItem *item) {
+                return item->mapToScene(QPointF(0,0)).y();
+            };
+            const auto bottomY=[](QQuickItem *item) {
+                return item->mapToScene(QPointF(0,item->height())).y();
+            };
+            if(!firstCard || !cardIdentity || !cardMeta || !cardMedia ||
+               !cardStage || !cardDisclosure || !cardPrice || cardMedia->height()<108 ||
+               cardStage->property("color").value<QColor>()!=
+                   (cardMedia->isVisible()?QColor("#E8EDF2"):QColor("#F5F7FA")) ||
+               cardIdentity->property("text").toString().isEmpty() ||
+               cardMeta->property("text").toString().isEmpty() ||
+               bottomY(cardIdentity)>topY(cardMeta)+1 ||
+               bottomY(cardMeta)>topY(cardMedia)+1 ||
+               bottomY(cardDisclosure)>topY(cardPrice)+1 ||
+               bottomY(cardPrice)>bottomY(firstCard)+1) {
+                qCritical()<<"FEF catalogue identity/media/rate hierarchy clipped or out of order";
+                app.exit(1071);return;
+            }
             // Native proof that the unselected wide inspector is useful but
             // does not pretend any model has already been selected.
             auto *emptyGuide=get("fleetInspectorEmptyGuide");
@@ -4491,6 +4520,23 @@ int runNativeUiSmoke(
                emptyAvailable->property("text").toString()!=
                    QString::number(fleet.availableCount())) {
                 qCritical()<<"R2 Fleet empty inspector values or visibility wrong";
+                app.exit(1075);return;
+            }
+            auto *availabilityTrack=get("fleetAvailableTrack");
+            auto *availabilityFill=get("fleetAvailableFill");
+            auto *summaryInstruction=get("fleetSummaryInstruction");
+            if(!availabilityTrack || !availabilityFill || !summaryInstruction ||
+               (!compact && (!summaryInstruction->isVisible() ||
+                 summaryInstruction->property("text").toString()!=QStringLiteral("Select to view rental details.") ||
+                 summaryInstruction->property("truncated").toBool() ||
+                 bottomY(summaryInstruction)>bottomY(emptyGuide))) ||
+               (!compact && (!availabilityTrack->isVisible() ||
+                 availabilityTrack->width()<=0 ||
+                 qAbs(availabilityFill->width()/availabilityTrack->width()-
+                      qreal(fleet.availableCount())/fleet.totalCount())>0.01 ||
+                 bottomY(availabilityTrack)>bottomY(emptyGuide))) ||
+               (compact && availabilityTrack->isVisible())) {
+                qCritical()<<"FEF availability indicator misrepresents the actual fleet";
                 app.exit(1075);return;
             }
             fleet.selectById("C001");
@@ -4543,13 +4589,47 @@ int runNativeUiSmoke(
             const qreal inspectorShare=inspector->width()/
                 (gallery->width()+inspector->width());
             const qreal expectedInspectorShare=std::max<qreal>(320,0.28*(gallery->width()+inspector->width()))/(gallery->width()+inspector->width());
+            // Geometry is a stable operational contract, independent of palette.
             if(qAbs(inspectorShare-expectedInspectorShare)>0.025 ||
-               inspector->property("color").value<QColor>()!=QColor("#111318") ||
-               rate->property("color").value<QColor>()!=QColor("#F1F5F9") ||
                hero->width()<inspector->width()-45 ||
                !hero->isVisible() || !detailsHeading->isVisible()) {
-                qCritical()<<"Cobalt Fleet gallery-first geometry or graphite inspector missing"
+                qCritical()<<"Cobalt Fleet gallery-first geometry or selected details missing"
                            <<inspectorShare<<hero->width()<<inspector->width();
+                app.exit(1071);return;
+            }
+            // FEF Pilot 01 Editorial Cobalt visual contract, owner-authorized
+            // for this isolated experiment only. Main retains its graphite
+            // inspector (#111318) and light rate (#F1F5F9) assertions.
+            // Assert exact candidate colors, not either palette or self-derived
+            // expectations; retain the dark photo-stage assertion above.
+            const QColor inspectorSurface=inspector->property("color").value<QColor>();
+            const QColor rateInk=rate->property("color").value<QColor>();
+            const QColor rateSurface=rateBand->property("color").value<QColor>();
+            if(inspectorSurface!=QColor("#FFFFFF") ||
+               rateInk!=QColor("#111318") ||
+               rateSurface!=QColor("#EDF3FF")) {
+                qCritical()<<"FEF Pilot 01 Editorial Cobalt visual contract mismatch"
+                           <<inspectorSurface<<rateInk<<rateSurface;
+                app.exit(1071);return;
+            }
+            // FEF visual review found the subtitle crossed the fixed photo boundary.
+            // Assert actual laid-out geometry, not a particular header pixel constant.
+            auto *identityPhoto=get("fleetInspectorPhoto");
+            auto *identityStage=get("fleetInspectorMediaStage");
+            auto *identityDisclosure=get("fleetPhotoDisclaimer");
+            auto *identityChange=get("fleetReplacePhotoButton");
+            if(!identityPhoto || !identityStage || !identityDisclosure || !identityChange ||
+               identityStage->property("color").value<QColor>()!=QColor("#E6EAF0") ||
+               !identityPhoto->isVisible() || !identityDisclosure->isVisible() ||
+               heroIdentity->mapToScene(QPointF(0,heroIdentity->height())).y()+6 >
+                   identityPhoto->mapToScene(QPointF(0,0)).y() ||
+               identityPhoto->height() < (compact ? 122 : 140) ||
+               identityDisclosure->mapToScene(QPointF(0,0)).y() <
+                   identityPhoto->mapToScene(QPointF(0,0)).y()+5 ||
+               (identityChange->isVisible() &&
+                identityChange->mapToScene(QPointF(0,0)).y() <
+                    identityPhoto->mapToScene(QPointF(0,0)).y()+5)) {
+                qCritical()<<"FEF selected identity overlaps media or photo region shrank";
                 app.exit(1071);return;
             }
             // At the compact desktop target, two fully legible photo-led

@@ -2305,7 +2305,7 @@ ApplicationWindow {
                                     }
                                     background: FocusFrame {
                                         hovered: vehicleCard.hovered
-                                        cornerRadius: 10
+                                        cornerRadius: 6
                                         cobaltStyle: true
                                         objectName: "fleetGalleryFocus"
                                         keyboardFocused: galleryView.activeFocus &&
@@ -2315,14 +2315,34 @@ ApplicationWindow {
                                     contentItem: ColumnLayout {
                                         spacing: window.height < 800 ? 3 : 5
                                         anchors.margins: window.height < 800 ? 6 : 10
+                                        // Catalogue hierarchy: identify the unit before its reference media.
+                                        Label {
+                                            objectName: "fleetCardIdentity"
+                                            text: vehicleCard.displayName
+                                            font.pixelSize: window.width < 1430 ? 16 : 18
+                                            font.family: designTokens.shellFontFamily
+                                            font.weight: Font.DemiBold
+                                            color: designTokens.cobaltInk
+                                            elide: Text.ElideRight
+                                            Layout.fillWidth: true
+                                        }
+                                        Label {
+                                            objectName: "fleetCardIdentityMeta"
+                                            text: vehicleCard.vehicleId + "  ·  " + vehicleCard.vehicleType
+                                            color: designTokens.cobaltMuted
+                                            font.pixelSize: 11
+                                            Layout.fillWidth: true
+                                            elide: Text.ElideRight
+                                        }
                                         Rectangle {
                                             Layout.fillWidth: true
                                             // Reserve a 21px disclosure footer independently of the photo.
                                             // Compact photo height must remain >=108px.
                                             Layout.minimumHeight: 129
                                             Layout.preferredHeight: window.height < 800 ? 133 : 154
-                                            color: cardPhoto.visible ? "#EDF0F3" : designTokens.canvas
-                                            radius: 10
+                                            objectName: "fleetCardMediaStage"
+                                            color: cardPhoto.visible ? "#E8EDF2" : designTokens.canvas
+                                            radius: 5
                                             clip: true
                                             Image {
                                                 id: cardPhoto
@@ -2407,25 +2427,9 @@ ApplicationWindow {
                                                     ? "Illustrative reference only, not the actual rental vehicle"
                                                     : "Generic vehicle artwork; no photograph is displayed"
                                                 background: Rectangle {
-                                                    color: "#EDF0F3"
+                                                    color: "#E8EDF2"
                                                 }
                                             }
-                                        }
-                                        Label {
-                                            text: vehicleCard.displayName
-                                            font.pixelSize: 16
-                                            font.family: designTokens.shellFontFamily
-                                            font.weight: Font.DemiBold
-                                            color: designTokens.cobaltInk
-                                            elide: Text.ElideRight
-                                            Layout.fillWidth: true
-                                        }
-                                        Label {
-                                            text: vehicleCard.vehicleId + "  ·  " + vehicleCard.vehicleType
-                                            color: designTokens.cobaltMuted
-                                            font.pixelSize: 11
-                                            Layout.fillWidth: true
-                                            elide: Text.ElideRight
                                         }
                                         RowLayout {
                                             Layout.fillWidth: true
@@ -2436,9 +2440,8 @@ ApplicationWindow {
                                                 // C++ continues to own the daily rate.
                                                 text: window.exactMoney(vehicleCard.dailyRateText)
                                                 color: designTokens.cobaltInk
-                                                // Leave room for the status pill when
-                                                // model rates have four digits.
-                                                font.pixelSize: vehicleCard.dailyRate >= 1000 ? 15 : 17
+                                                // Consistent numerals support price comparison across cards.
+                                                font.pixelSize: 16
                                                 font.weight: Font.DemiBold
                                             }
                                             Label {
@@ -2649,15 +2652,15 @@ ApplicationWindow {
                         Layout.minimumWidth: 320
                         Layout.maximumWidth: Layout.preferredWidth
                         Layout.fillHeight: true
-                        color: "#111318"
-                        border.color: "#303846"
-                        radius: 10
+                        color: designTokens.surface
+                        border.color: designTokens.cobaltBorder
+                        radius: 8
                         Flickable {
                             id: fleetInspectorScroll
                             objectName: "fleetInspectorScroll"
                             anchors.fill: parent
                             clip: true
-                            readonly property int inset: 12
+                            readonly property int inset: 14
                             readonly property bool scrollEnabled: true
                             contentWidth: width
                             contentHeight: scrollEnabled ? Math.max(height, fleetInspectorContent.implicitHeight + 2 * inset) : height
@@ -2698,7 +2701,7 @@ ApplicationWindow {
                             RowLayout {
                                 Label {
                                     text: fleet.selectedId === "" ? "VEHICLE INSPECTOR" : "SELECTED VEHICLE"
-                                    color: "#A9C8FF"
+                                    color: designTokens.cobaltAccent
                                     font.pixelSize: 11
                                     font.letterSpacing: 1.1
                                     font.weight: Font.DemiBold
@@ -2744,11 +2747,34 @@ ApplicationWindow {
                                 visible: fleet.selectedId === ""
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 112
-                                color: "#252D39"
-                                radius: 8
-                                VehicleSilhouette {
-                                    anchors.centerIn: parent
-                                    vehicleType: "Car"
+                                color: designTokens.cobaltMatte
+                                radius: 6
+                                ColumnLayout {
+                                    anchors.fill: parent
+                                    anchors.margins: 13
+                                    spacing: 4
+                                    Label {
+                                        text: "RENTAL WORKFLOW"
+                                        color: designTokens.shellMuted
+                                        font.pixelSize: 10
+                                        font.letterSpacing: 1.0
+                                        font.weight: Font.DemiBold
+                                    }
+                                    Label {
+                                        text: "Choose with confidence"
+                                        color: "#FFFFFF"
+                                        font.pixelSize: window.height < 800 ? 19 : 21
+                                        font.weight: Font.DemiBold
+                                        Layout.fillWidth: true
+                                        wrapMode: Text.WordWrap
+                                    }
+                                    Label {
+                                        text: "Compare rates and availability before booking."
+                                        color: "#C3CAD5"
+                                        font.pixelSize: 12
+                                        Layout.fillWidth: true
+                                        wrapMode: Text.WordWrap
+                                    }
                                 }
                             }
                             Rectangle {
@@ -2756,10 +2782,12 @@ ApplicationWindow {
                                 objectName: "fleetInspectorSelectedArt"
                                 visible: fleet.selectedId !== ""
                                 Layout.fillWidth: true
-                                // Dark contextual selected-vehicle header remains
-                                // compact enough to preserve lifecycle controls.
-                                Layout.preferredHeight: window.height < 800 ? 166 : 192
-                                Layout.minimumHeight: window.height < 800 ? 166 : 184
+                                // Keep the full caption above the media at both window sizes.
+                                // Preserve the previous photo-region height rather than shrinking it.
+                                readonly property real captionHeight: Math.ceil(
+                                    fleetSelectedHeroCaption.y + fleetSelectedHeroCaption.implicitHeight + 8)
+                                Layout.preferredHeight: captionHeight + (window.height < 800 ? 123 : 149)
+                                Layout.minimumHeight: captionHeight + (window.height < 800 ? 123 : 141)
                                 color: designTokens.cobaltMatte
                                 radius: 10
                                 clip: true
@@ -2769,7 +2797,8 @@ ApplicationWindow {
                                                  (fleet.selectedRetired ? "retired" : fleet.selectedMaintenance ? "maintenance" : fleet.selectedAvailable ? "available" : "rented")
                                 Rectangle {
                                     anchors.fill: parent
-                                    anchors.topMargin: 43
+                                    anchors.topMargin: fleetInspectorHero.captionHeight
+                                    objectName: "fleetInspectorMediaStage"
                                     color: inspectorPhoto.visible ? "#E6EAF0" : designTokens.canvas
                                     radius: 10
                                     z: 0
@@ -2778,9 +2807,10 @@ ApplicationWindow {
                                     id: fleetSelectedHeroCaption
                                     objectName: "fleetSelectedHeroCaption"
                                     x: 14
-                                    y: 6
+                                    y: 8
                                     width: parent.width - 28
-                                    spacing: 1
+                                    height: implicitHeight
+                                    spacing: 2
                                     z: 4
                                     Label {
                                         objectName: "fleetSelectedHeroName"
@@ -2805,7 +2835,7 @@ ApplicationWindow {
                                     id: inspectorPhoto
                                     objectName: "fleetInspectorPhoto"
                                     anchors.fill: parent
-                                    anchors.topMargin: 43
+                                    anchors.topMargin: fleetInspectorHero.captionHeight
                                     // Resolve availability, credit and restore state together.
                                     readonly property var photoDetails:
                                         fleetPhotos.revision >= 0 && fleet.selectedId !== ""
@@ -2833,7 +2863,7 @@ ApplicationWindow {
                                 }
                                 VehicleSilhouette {
                                     objectName: "fleetInspectorFallbackArt"
-                                    anchors.centerIn: parent
+                                    anchors.centerIn: inspectorPhoto
                                     anchors.verticalCenterOffset:
                                         fleet.selectedType === "Motorcycle" ? -10 : 0
                                     visible: !inspectorPhoto.visible
@@ -2871,7 +2901,7 @@ ApplicationWindow {
                                     anchors.top: parent.top
                                     anchors.left: parent.left
                                     anchors.margins: 6
-                                    anchors.topMargin: 50
+                                    anchors.topMargin: fleetInspectorHero.captionHeight + 7
                                     font.pixelSize: 10
                                     text: inspectorPhoto.visible ? "Reference image" :
                                           inspectorPhoto.status === Image.Loading ? "Loading image" :
@@ -2917,7 +2947,7 @@ ApplicationWindow {
                                     anchors.top: parent.top
                                     anchors.right: parent.right
                                     anchors.margins: 6
-                                    anchors.topMargin: 50
+                                    anchors.topMargin: fleetInspectorHero.captionHeight + 7
                                     z: 2
                                     visible: (!persistentFictionalDemo || primarySqliteWorkspace)
                                     activeFocusOnTab: true
@@ -2960,7 +2990,7 @@ ApplicationWindow {
                                     : record.creator
                                       ? "PHOTO CREDIT · " + record.creator + " · " + record.licence
                                       : "PHOTO CREDIT · Source details unavailable"
-                                color: "#C3CAD5"
+                                color: designTokens.cobaltMuted
                                 font.pixelSize: 11
                                 font.weight: Font.Medium
                                 Layout.fillWidth: true
@@ -2973,7 +3003,7 @@ ApplicationWindow {
                             Label {
                                 visible: fleet.selectedId === ""
                                 text: "Select a vehicle"
-                                color: "#FFFFFF"
+                                color: designTokens.cobaltInk
                                 font.pixelSize: window.height < 800 ? 23 : 28
                                 font.weight: Font.DemiBold
                                 Layout.fillWidth: true
@@ -2985,7 +3015,7 @@ ApplicationWindow {
                                 // compact inspector where the guide is hidden.
                                 visible: fleet.selectedId === "" && window.height < 800
                                 text: "Choose a Gallery card or Table row to see verified vehicle details."
-                                color: "#C3CAD5"
+                                color: designTokens.cobaltMuted
                                 Layout.fillWidth: true
                                 wrapMode: Text.WordWrap
                             }
@@ -2997,8 +3027,8 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 120
                                 radius: 8
-                                color: "#1D2530"
-                                border.color: "#3B4656"
+                                color: "#F1F4F8"
+                                border.color: designTokens.cobaltBorder
                                 border.width: 1
                                 Accessible.role: Accessible.Grouping
                                 Accessible.name: "Fleet summary, " +
@@ -3007,10 +3037,10 @@ ApplicationWindow {
                                 ColumnLayout {
                                     anchors.fill: parent
                                     anchors.margins: 12
-                                    spacing: 7
+                                    spacing: 5
                                     Label {
                                         text: "FLEET SUMMARY"
-                                        color: "#C3CAD5"
+                                        color: designTokens.cobaltMuted
                                         font.pixelSize: 10
                                         font.weight: Font.DemiBold
                                         font.letterSpacing: 0.6
@@ -3024,20 +3054,20 @@ ApplicationWindow {
                                             Label {
                                                 objectName: "fleetInspectorEmptyTotal"
                                                 text: String(fleet.totalCount)
-                                                color: "#F1F5F9"
+                                                color: designTokens.cobaltInk
                                                 font.pixelSize: 22
                                                 font.weight: Font.DemiBold
                                             }
                                             Label {
                                                 text: "Vehicles in fleet"
-                                                color: "#C3CAD5"
+                                                color: designTokens.cobaltMuted
                                                 font.pixelSize: 11
                                             }
                                         }
                                         Rectangle {
                                             Layout.preferredWidth: 1
                                             Layout.fillHeight: true
-                                            color: "#3B4656"
+                                            color: designTokens.cobaltBorder
                                         }
                                         ColumnLayout {
                                             Layout.fillWidth: true
@@ -3045,20 +3075,39 @@ ApplicationWindow {
                                             Label {
                                                 objectName: "fleetInspectorEmptyAvailable"
                                                 text: String(fleet.availableCount)
-                                                color: "#8CE0B8"
+                                                color: designTokens.cobaltSuccess
                                                 font.pixelSize: 22
                                                 font.weight: Font.DemiBold
                                             }
                                             Label {
                                                 text: "Available to rent"
-                                                color: "#C3CAD5"
+                                                color: designTokens.cobaltMuted
                                                 font.pixelSize: 11
                                             }
                                         }
                                     }
+                                    Rectangle {
+                                        id: fleetAvailableTrack
+                                        objectName: "fleetAvailableTrack"
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: 6
+                                        radius: 3
+                                        color: designTokens.cobaltBorder
+                                        visible: fleet.totalCount > 0
+                                        Accessible.role: Accessible.Indicator
+                                        Accessible.name: fleet.availableCount + " of " + fleet.totalCount + " vehicles available"
+                                        Rectangle {
+                                            objectName: "fleetAvailableFill"
+                                            height: parent.height
+                                            width: parent.width * (fleet.totalCount > 0 ? Math.max(0, Math.min(1, fleet.availableCount / fleet.totalCount)) : 0)
+                                            radius: parent.radius
+                                            color: designTokens.cobaltSuccess
+                                        }
+                                    }
                                     Label {
-                                        text: "Select a vehicle to check its rate, status and rental history."
-                                        color: "#C3CAD5"
+                                        objectName: "fleetSummaryInstruction"
+                                        text: "Select to view rental details."
+                                        color: designTokens.cobaltMuted
                                         font.pixelSize: 11
                                         Layout.fillWidth: true
                                         elide: Text.ElideRight
@@ -3069,7 +3118,7 @@ ApplicationWindow {
                                 objectName: "fleetInspectorDetailsHeading"
                                 visible: fleet.selectedId !== ""
                                 text: "VEHICLE DETAILS"
-                                color: "#C3CAD5"
+                                color: designTokens.cobaltMuted
                                 font.pixelSize: window.height < 800 ? 11 : 12
                                 font.weight: Font.DemiBold
                                 font.letterSpacing: 0.6
@@ -3088,7 +3137,7 @@ ApplicationWindow {
                                     Label {
                                         objectName: "fleetInspectorIdentityId"
                                         text: fleet.selectedId
-                                        color: "#F1F5F9"; font.pixelSize: 13; font.weight: Font.DemiBold
+                                        color: designTokens.cobaltInk; font.pixelSize: 13; font.weight: Font.DemiBold
                                     }
                                 }
                                 ColumnLayout {
@@ -3098,14 +3147,14 @@ ApplicationWindow {
                                     Label {
                                         objectName: "fleetInspectorIdentityType"
                                         text: fleet.selectedType
-                                        color: "#F1F5F9"; font.pixelSize: 13; font.weight: Font.DemiBold
+                                        color: designTokens.cobaltInk; font.pixelSize: 13; font.weight: Font.DemiBold
                                     }
                                 }
                             }
                             Rectangle { Layout.fillWidth: true; height: 1; color: designTokens.cobaltBorder }
                             Label {
                                 text: fleet.selectedId === "" ? "" : fleet.selectedDetails
-                                color: "#C3CAD5"; wrapMode: Text.WordWrap
+                                color: designTokens.cobaltMuted; wrapMode: Text.WordWrap
                             }
                             Rectangle {
                                 objectName: "fleetInspectorRateBand"
@@ -3113,8 +3162,8 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: window.height < 800 ? 60 : 72
                                 radius: 8
-                                color: "#202833"
-                                border.color: "#3B4656"
+                                color: "#EDF3FF"
+                                border.color: "#C6D5ED"
                                 RowLayout {
                                     anchors.fill: parent
                                     anchors.margins: 11
@@ -3124,14 +3173,14 @@ ApplicationWindow {
                                         spacing: 1
                                         Label {
                                             text: "DAILY RENTAL RATE"
-                                            color: "#C3CAD5"
+                                            color: designTokens.cobaltMuted
                                             font.pixelSize: 10
                                             font.weight: Font.DemiBold
                                         }
                                         Label {
                                             objectName: "fleetInspectorRateValue"
                                             text: window.exactMoney(fleet.selectedRate)
-                                            color: "#F1F5F9"
+                                            color: designTokens.cobaltInk
                                             font.pixelSize: window.height < 800 ? 23 : 30
                                             font.weight: Font.DemiBold
                                             // Keep the established spoken rate stable,
@@ -3163,7 +3212,7 @@ ApplicationWindow {
                                       : fleet.selectedRetired ? "Retired. Reactivate before booking." : fleet.selectedMaintenance ? "Scheduled maintenance. Review operations before booking." : fleet.selectedAvailable
                                         ? "Available to book."
                                         : "Already rented. Return the active rental before booking this vehicle again."
-                                color: "#C3CAD5"; Layout.fillWidth: true; wrapMode: Text.WordWrap
+                                color: designTokens.cobaltMuted; Layout.fillWidth: true; wrapMode: Text.WordWrap
                                 font.pixelSize: window.height < 800 ? 12 : 13
                             }
                             Button {
@@ -3175,16 +3224,16 @@ ApplicationWindow {
                                 hoverEnabled: true
                                 background: Rectangle {
                                     radius: 6
-                                    color: !bookSelectedFleetButton.enabled ? "#303846" :
+                                    color: !bookSelectedFleetButton.enabled ? "#E0E3E9" :
                                            bookSelectedFleetButton.down ? designTokens.cobaltPressed :
                                            bookSelectedFleetButton.hovered ? designTokens.cobaltHover : designTokens.cobaltAccent
                                     border.width: bookSelectedFleetButton.activeFocus ? 3 : 0
-                                    border.color: "#A9C8FF"
+                                    border.color: designTokens.cobaltInk
                                 }
                                 contentItem: Text {
                                     text: bookSelectedFleetButton.text
                                     font.bold: true
-                                    color: bookSelectedFleetButton.enabled ? "#FFFFFF" : "#C3CAD5"
+                                    color: bookSelectedFleetButton.enabled ? "#FFFFFF" : designTokens.cobaltMuted
                                     horizontalAlignment: Text.AlignHCenter
                                     verticalAlignment: Text.AlignVCenter
                                 }
@@ -3210,13 +3259,13 @@ ApplicationWindow {
                                 hoverEnabled: true
                                 background: Rectangle {
                                     radius: 6
-                                    color: fleetEditButton.hovered && fleetEditButton.enabled ? "#34445B" : "#232B36"
-                                    border.color: fleetEditButton.activeFocus ? "#A9C8FF" : "#66758A"
+                                    color: fleetEditButton.hovered && fleetEditButton.enabled ? "#E4ECFA" : "#F1F4F8"
+                                    border.color: fleetEditButton.activeFocus ? designTokens.cobaltInk : designTokens.inputBorder
                                     border.width: fleetEditButton.activeFocus ? 3 : 1
                                 }
                                 contentItem: Text {
                                     text: fleetEditButton.text
-                                    color: fleetEditButton.enabled ? "#FFFFFF" : "#C3CAD5"
+                                    color: fleetEditButton.enabled ? designTokens.cobaltInk : designTokens.cobaltMuted
                                     horizontalAlignment: Text.AlignHCenter
                                     verticalAlignment: Text.AlignVCenter
                                 }
@@ -3229,7 +3278,7 @@ ApplicationWindow {
                                 }
                             }
                             DomainMessage {
-                                color: "#F1F5F9"
+                                color: designTokens.cobaltInk
                                 visible: primarySqliteWorkspace && fleet.editMessage !== ""
                                 text: fleet.editMessage
                             }
@@ -3265,7 +3314,7 @@ ApplicationWindow {
                                          fleet.selectedAvailable &&
                                          fleetRemove.hasRentalHistory(fleet.selectedId)
                                 text: "Removal blocked: rental history still references this vehicle."
-                                color: "#C3CAD5"
+                                color: designTokens.cobaltMuted
                                 wrapMode: Text.WordWrap
                                 font.pixelSize: 12
                                 Layout.fillWidth: true
@@ -3273,7 +3322,7 @@ ApplicationWindow {
                             }
                             DomainMessage {
                                 objectName: "fleetRemoveMessage"
-                                color: "#F1F5F9"
+                                color: designTokens.cobaltInk
                                 text: fleetRemove.lastMessage
                             }
                             }
