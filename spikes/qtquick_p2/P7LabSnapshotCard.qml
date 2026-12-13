@@ -16,20 +16,19 @@ Rectangle {
 
     DesignTokens { id: palette }
     Layout.fillWidth: true
-    Layout.preferredHeight: 115
-    radius: 12
-    color: palette.surface
-    border.color: palette.border
+    Layout.preferredHeight: snapshotAvailable ? 72 : 114
+    color: "transparent"
+    Rectangle { width: parent.width; height: 1; color: palette.overviewRule }
 
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 15
-        spacing: 8
+        spacing: 5
         Label {
             Layout.fillWidth: true
             text: card.heading
-            color: palette.teal
-            font.bold: true
+            color: palette.overviewMuted
+            font.weight: Font.DemiBold
             Accessible.name: text
         }
         Label {
@@ -42,7 +41,7 @@ Rectangle {
             wrapMode: Text.WordWrap
             Accessible.name: text
         }
-        Button {
+        StudioButton {
             objectName: card.retryObjectName
             text: card.retryLabel
             visible: !card.snapshotAvailable

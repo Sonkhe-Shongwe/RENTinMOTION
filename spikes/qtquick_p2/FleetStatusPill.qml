@@ -13,10 +13,8 @@ Rectangle {
     implicitHeight: 24
     Layout.preferredWidth: implicitWidth
     Layout.preferredHeight: implicitHeight
-    radius: 9
-    color: retired || maintenance ? tokens.quietSurface : available ? tokens.cobaltSuccessSoft : tokens.cobaltSelection
-    border.color: available ? "#C3E8DC" : tokens.cobaltBorder
-    border.width: 1
+    radius: 3
+    color: maintenance ? tokens.warningSurface : available && !retired ? tokens.cobaltSuccessSoft : tokens.quietSurface
     Accessible.role: Accessible.StaticText
     Accessible.name: statusText + " vehicle"
     Label {

@@ -6,6 +6,7 @@ import QtQuick.Layouts
 Flickable {
     id: lab
     objectName: "p7AppSqlLab"
+    DesignTokens { id: colors }
     clip: true
     contentWidth: width
     contentHeight: contents.implicitHeight
@@ -14,23 +15,22 @@ Flickable {
 
     ColumnLayout {
     id: contents
-    width: lab.width
-    spacing: 16
+    width: lab.width - 8
+    spacing: 12
 
     Rectangle {
         Layout.fillWidth: true
         Layout.preferredHeight: 120
-        radius: 12
-        color: "#E8F5F0"
-        border.color: "#0F766E"
+        radius: 0
+        color: colors.overviewGraphite
         ColumnLayout {
             anchors.fill: parent
             anchors.margins: 16
             spacing: 7
             Label {
-                text: "SQLITE LAB · ISOLATED TEST DATA"
-                color: "#0F766E"
-                font.pixelSize: 15
+                text: "Isolated sample database"
+                color: "#F5F4EF"
+                font.pixelSize: 23
                 font.bold: true
                 Accessible.name: text
             }
@@ -38,7 +38,7 @@ Flickable {
                 Layout.fillWidth: true
                 text: "The lab uses a separate sample database that resets when you close the app."
                 wrapMode: Text.WordWrap
-                color: "#17324D"
+                color: "#D6D4CA"
                 font.pixelSize: 12
                 Accessible.name: text
             }
@@ -62,12 +62,52 @@ Flickable {
                       p7SqlController.stage === "RETIRED" ?
                       "COMPLETE · Archived history retained; test data resets on exit" :
                       "LAB UNAVAILABLE · No further action available"
-                color: "#0F766E"
+                color: "#C6D5B7"
                 font.pixelSize: 12
                 font.bold: true
                 elide: Text.ElideRight
                 Accessible.name: text
             }
+        }
+    }
+
+    Flow {
+        Layout.fillWidth: true
+        spacing: 10
+        StudioButton {
+            objectName: "p7AppPreview"
+            text: "Preview 3 days"
+            enabled: p7SqlController.canPreview
+            primaryCommand: enabled
+            onClicked: p7SqlController.previewQuote()
+        }
+        StudioButton {
+            objectName: "p7AppConfirm"
+            text: "Confirm booking"
+            enabled: p7SqlController.canConfirm
+            primaryCommand: enabled
+            onClicked: p7SqlController.confirmBooking()
+        }
+        StudioButton {
+            objectName: "p7AppReturn"
+            text: "Return rental"
+            enabled: p7SqlController.canReturn
+            primaryCommand: enabled
+            onClicked: p7SqlController.returnBooking()
+        }
+        StudioButton {
+            objectName: "p7AppArchive"
+            text: "Archive rental"
+            enabled: p7SqlController.canArchive
+            primaryCommand: enabled
+            onClicked: p7SqlController.archiveBooking()
+        }
+        StudioButton {
+            objectName: "p7AppRetire"
+            text: "Retire vehicle"
+            enabled: p7SqlController.canRetire
+            primaryCommand: enabled
+            onClicked: p7SqlController.retireAsset()
         }
     }
 
@@ -102,141 +142,116 @@ Flickable {
         }
     }
 
-    Rectangle {
+    GridLayout {
         Layout.fillWidth: true
-        Layout.preferredHeight: 175
-        radius: 12
-        color: "white"
-        border.color: "#D6E0E7"
-        ColumnLayout {
-            anchors.fill: parent
-            anchors.margins: 16
-            spacing: 10
-            Label {
-                text: "C001 · TOYOTA COROLLA"
-                color: "#17324D"
-                font.pixelSize: 18
-                font.bold: true
-            }
-            Label {
-                objectName: "p7AppAsset"
-                Layout.fillWidth: true
-                text: p7SqlFleet.snapshotAvailable && p7SqlFleet.vehicles.length > 0 ?
-                      p7SqlFleet.vehicles[0].displayName +
-                      "  ·  R " + Number(p7SqlFleet.vehicles[0].dailyRate).toFixed(2) + "/day" +
-                      "  ·  " + (p7SqlFleet.vehicles[0].available ? "Available" : "Not available") :
-                      "Verified vehicle details unavailable"
-                color: "#17324D"
-                Accessible.name: text
-            }
-            Label {
-                objectName: "p7AppReceipt"
-                text: p7SqlController.rentalId === "" ?
-                      "Rental ID: not issued" :
-                      "Rental ID: " + p7SqlController.rentalId
-                color: "#17324D"
-                font.bold: true
-                Accessible.name: text
-            }
-            Label {
-                objectName: "p7AppQuote"
-                text: p7SqlController.quoteLabel + " · NOT A PAYMENT"
-                color: "#0F766E"
-                font.bold: true
-                Accessible.name: text
+        columns: width < 710 ? 1 : 2
+        columnSpacing: 16
+        rowSpacing: 10
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            Layout.alignment: Qt.AlignTop
+            Layout.preferredHeight: 166
+            radius: 3
+            color: "#FBFAF6"
+            border.color: "#D4D1C8"
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 16
+                spacing: 10
+                Label {
+                    text: "Vehicle and quote"
+                    color: "#222622"
+                    font.pixelSize: 18
+                    font.bold: true
+                }
+                Label {
+                    objectName: "p7AppAsset"
+                    Layout.fillWidth: true
+                    text: p7SqlFleet.snapshotAvailable && p7SqlFleet.vehicles.length > 0 ?
+                          p7SqlFleet.vehicles[0].displayName +
+                          "  ·  R " + Number(p7SqlFleet.vehicles[0].dailyRate).toFixed(2) + "/day" +
+                          "  ·  " + (p7SqlFleet.vehicles[0].available ? "Available" : "Not available") :
+                          "Verified vehicle details unavailable"
+                    color: "#222622"
+                    Accessible.name: text
+                }
+                Label {
+                    objectName: "p7AppReceipt"
+                    text: p7SqlController.rentalId === "" ?
+                          "Rental ID: not issued" :
+                          "Rental ID: " + p7SqlController.rentalId
+                    color: "#222622"
+                    font.bold: true
+                    Accessible.name: text
+                }
+                Label {
+                    objectName: "p7AppQuote"
+                    text: p7SqlController.quoteLabel + " · NOT A PAYMENT"
+                    color: "#3E5646"
+                    font.bold: true
+                    Accessible.name: text
+                }
             }
         }
-    }
 
-    Flow {
-        Layout.fillWidth: true
-        spacing: 10
-        Button {
-            objectName: "p7AppPreview"
-            text: "Preview 3 days"
-            enabled: p7SqlController.canPreview
-            onClicked: p7SqlController.previewQuote()
-        }
-        Button {
-            objectName: "p7AppConfirm"
-            text: "Confirm booking"
-            enabled: p7SqlController.canConfirm
-            onClicked: p7SqlController.confirmBooking()
-        }
-        Button {
-            objectName: "p7AppReturn"
-            text: "Return rental"
-            enabled: p7SqlController.canReturn
-            onClicked: p7SqlController.returnBooking()
-        }
-        Button {
-            objectName: "p7AppArchive"
-            text: "Archive rental"
-            enabled: p7SqlController.canArchive
-            onClicked: p7SqlController.archiveBooking()
-        }
-        Button {
-            objectName: "p7AppRetire"
-            text: "Retire vehicle"
-            enabled: p7SqlController.canRetire
-            onClicked: p7SqlController.retireAsset()
-        }
-    }
 
-    // Keep compact-height booking and return actions above the optional
-    // read-only Overview panel so operators do not lose the action row.
-    Rectangle {
-        Layout.fillWidth: true
-        Layout.preferredHeight: 145
-        radius: 12
-        color: "white"
-        border.color: "#D6E0E7"
-        ColumnLayout {
-            anchors.fill: parent
-            anchors.margins: 15
-            spacing: 5
-            Label {
-                text: "SUMMARY"
-                color: "#0F766E"
-                font.bold: true
-                Accessible.name: text
-            }
-            Label {
-                objectName: "p7AppOverviewFleet"
-                Layout.fillWidth: true
-                text: p7SqlOverview.snapshotAvailable ?
-                      "Fleet: " + p7SqlOverview.totalVehicles + " total · " +
-                      p7SqlOverview.availableVehicles + " available" :
-                      "Overview unavailable. Fleet counts hidden."
-                color: "#17324D"
-                Accessible.name: text
-            }
-            Label {
-                objectName: "p7AppOverviewRentals"
-                Layout.fillWidth: true
-                text: p7SqlOverview.snapshotAvailable ?
-                      "Contracts: " + p7SqlOverview.activeRentals + " active · " +
-                      p7SqlOverview.historyRentals + " returned or archived" :
-                      "Overview unavailable. Contract counts hidden."
-                color: "#17324D"
-                Accessible.name: text
-            }
-            Label {
-                objectName: "p7AppOverviewValue"
-                Layout.fillWidth: true
-                text: p7SqlOverview.snapshotAvailable ?
-                      "Active booked value: " + p7SqlOverview.activeBookedLabel +
-                      " · NOT collected revenue or payment" :
-                      "Overview unavailable. Booked value hidden."
-                color: "#17324D"
-                Accessible.name: text
-            }
-            Button {
-                objectName: "p7AppRetryOverview"
-                text: "Retry Overview read"
-                visible: !p7SqlOverview.snapshotAvailable
-                onClicked: p7SqlOverview.refresh()
-                Accessible.name: text
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
+            Layout.alignment: Qt.AlignTop
+            Layout.preferredHeight: p7SqlOverview.snapshotAvailable ? 166 : 187
+            radius: 3
+            color: "#FBFAF6"
+            border.color: "#D4D1C8"
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: 15
+                spacing: 5
+                Label {
+                    text: "Workspace summary"
+                    color: colors.overviewInk
+                    font.pixelSize: 18
+                    font.weight: Font.DemiBold
+                    Accessible.name: text
+                }
+                Label {
+                    objectName: "p7AppOverviewFleet"
+                    Layout.fillWidth: true
+                    text: p7SqlOverview.snapshotAvailable ?
+                          "Fleet: " + p7SqlOverview.totalVehicles + " total · " +
+                          p7SqlOverview.availableVehicles + " available" :
+                          "Overview unavailable. Fleet counts hidden."
+                    color: "#222622"
+                    Accessible.name: text
+                }
+                Label {
+                    objectName: "p7AppOverviewRentals"
+                    Layout.fillWidth: true
+                    text: p7SqlOverview.snapshotAvailable ?
+                          "Contracts: " + p7SqlOverview.activeRentals + " active · " +
+                          p7SqlOverview.historyRentals + " returned or archived" :
+                          "Overview unavailable. Contract counts hidden."
+                    color: "#222622"
+                    Accessible.name: text
+                }
+                Label {
+                    objectName: "p7AppOverviewValue"
+                    Layout.fillWidth: true
+                    text: p7SqlOverview.snapshotAvailable ?
+                          "Active booked value: " + p7SqlOverview.activeBookedLabel +
+                          " · NOT collected revenue or payment" :
+                          "Overview unavailable. Booked value hidden."
+                    color: "#222622"
+                    Accessible.name: text
+                }
+                StudioButton {
+                    objectName: "p7AppRetryOverview"
+                    text: "Retry Overview read"
+                    visible: !p7SqlOverview.snapshotAvailable
+                    onClicked: p7SqlOverview.refresh()
+                    Accessible.name: text
+                }
             }
         }
     }
@@ -246,9 +261,9 @@ Flickable {
     Rectangle {
         Layout.fillWidth: true
         Layout.preferredHeight: 338
-        radius: 12
-        color: "white"
-        border.color: "#D6E0E7"
+        radius: 3
+        color: "#FBFAF6"
+        border.color: "#D4D1C8"
         RowLayout {
             anchors.fill: parent
             anchors.margins: 15
@@ -260,7 +275,7 @@ Flickable {
                 spacing: 7
                 Label {
                     text: "FLEET RECORD EXPLORER · READ ONLY"
-                    color: "#0F766E"
+                    color: "#3E5646"
                     font.bold: true
                     Accessible.name: text
                 }
@@ -304,7 +319,7 @@ Flickable {
                     Layout.fillWidth: true
                     visible: p7SqlFleet.snapshotAvailable && p7SqlFleet.visibleCount === 0
                     text: "No matching vehicles. Change the search or availability filter."
-                    color: "#556576"
+                    color: "#5A5954"
                     wrapMode: Text.WordWrap
                     Accessible.name: text
                 }
@@ -318,7 +333,7 @@ Flickable {
                           p7SqlFleet.selectedVehicle.id + " · " +
                           p7SqlFleet.selectedVehicle.details +
                           " · R " + Number(p7SqlFleet.selectedVehicle.dailyRate).toFixed(2) + "/day"
-                    color: "#17324D"
+                    color: "#222622"
                     wrapMode: Text.WordWrap
                     Accessible.name: text
                 }
@@ -327,14 +342,14 @@ Flickable {
                     text: p7SqlFleet.snapshotAvailable ?
                           p7SqlFleet.visibleCount + " matching vehicle(s)" :
                           "Unverified"
-                    color: "#556576"
+                    color: "#5A5954"
                     Accessible.name: text
                 }
             }
             Rectangle {
                 Layout.fillHeight: true
                 Layout.preferredWidth: 1
-                color: "#D6E0E7"
+                color: "#D4D1C8"
             }
             ColumnLayout {
                 Layout.fillWidth: true
@@ -342,7 +357,7 @@ Flickable {
                 spacing: 7
                 Label {
                     text: "RENTAL CONTRACTS · READ ONLY"
-                    color: "#0F766E"
+                    color: "#3E5646"
                     font.bold: true
                     Accessible.name: text
                 }
@@ -395,7 +410,7 @@ Flickable {
                           " · booked R " +
                           Number(p7SqlRentals.selectedContract.total).toFixed(2) +
                           " (NOT collected revenue)"
-                    color: "#17324D"
+                    color: "#222622"
                     wrapMode: Text.WordWrap
                     Accessible.name: text
                 }
@@ -403,7 +418,7 @@ Flickable {
                     objectName: "p7AppRentalVisibleCount"
                     text: p7SqlRentals.snapshotAvailable ?
                           p7SqlRentals.count + " visible contract(s)" : "Unverified"
-                    color: "#556576"
+                    color: "#5A5954"
                     Accessible.name: text
                 }
             }
@@ -413,14 +428,14 @@ Flickable {
         objectName: "p7AppMessage"
         Layout.fillWidth: true
         text: p7SqlController.message
-        color: "#17324D"
+        color: "#222622"
         wrapMode: Text.WordWrap
         Accessible.name: text
     }
     Label {
         Layout.fillWidth: true
         text: "EXPERIMENTAL AND ISOLATED · This is not production persistence or a commercial booking workflow."
-        color: "#556576"
+        color: "#5A5954"
         font.pixelSize: 12
         wrapMode: Text.WordWrap
         Accessible.name: text

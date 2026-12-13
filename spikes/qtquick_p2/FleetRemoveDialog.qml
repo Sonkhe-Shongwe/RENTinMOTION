@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-Dialog {
+StudioDialog {
     id: removeDialog
     property var command
     property var fleetController
@@ -64,7 +64,7 @@ Dialog {
         spacing: 12
         Label {
             text: command && command.persistentWorkspace ? "This removes the vehicle from the fictional workspace. Rental history is preserved." : "This removes the vehicle from the current session. This action cannot be undone here."
-            color: "#17324D"
+            color: "#242726"
             wrapMode: Text.WordWrap
             Layout.fillWidth: true
         }
@@ -72,14 +72,14 @@ Dialog {
             objectName: "fleetRemoveTarget"
             text: targetId === "" ? "No vehicle selected" : targetName + " (" + targetId + ")"
             font.bold: true
-            color: "#17324D"
+            color: "#242726"
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
         }
         Label {
             text: "Active rental vehicles cannot be removed. Type REMOVE " + targetId + " to confirm."
             wrapMode: Text.WordWrap
-            color: "#5F6F82"
+            color: "#5A5954"
             Layout.fillWidth: true
         }
         Label {
@@ -104,7 +104,7 @@ Dialog {
             text: command ? command.lastMessage : ""
         }
         RowLayout {
-            Button {
+            StudioButton {
                 objectName: "fleetRemoveCancel"
                 text: "Cancel"
                 activeFocusOnTab: true

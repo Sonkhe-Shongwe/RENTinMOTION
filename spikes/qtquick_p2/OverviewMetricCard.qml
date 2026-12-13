@@ -8,6 +8,7 @@ ColumnLayout {
     property string value: ""
     property string note: ""
     property bool compact: false
+    property color accent: colors.overviewInk
     readonly property string displayValue: value.startsWith("R ")
         ? "R " + value.slice(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")
         : value
@@ -35,7 +36,7 @@ ColumnLayout {
         objectName: "overviewMetricValue"
         Layout.fillWidth: true
         text: metric.displayValue
-        color: colors.overviewInk
+        color: metric.accent
         font.pixelSize: metric.value === "Unavailable" ? 17
             : metric.value.startsWith("R ") ? (metric.compact ? 35 : 42)
             : (metric.compact ? 43 : 48)
@@ -47,6 +48,7 @@ ColumnLayout {
     }
     Label {
         objectName: "overviewMetricNote"
+        visible: text !== ""
         Layout.fillWidth: true
         Layout.bottomMargin: metric.compact ? 3 : 6
         text: metric.note

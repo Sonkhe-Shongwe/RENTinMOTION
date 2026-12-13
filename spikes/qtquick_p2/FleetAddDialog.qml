@@ -3,14 +3,15 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
 
-Dialog {
+StudioDialog {
     id: addDialog
     property var command
     property var focusReturn
+    DesignTokens { id: colors }
     title: "Add vehicle"
     modal: true
     focus: true
-    width: Math.min(560, parent ? parent.width - 64 : 520)
+    width: Math.min(660, parent ? parent.width - 64 : 620)
     standardButtons: Dialog.NoButton
     // The native file picker is explicit user intent. Decoder/copy validation
     // lives in C++ and never exposes an arbitrary input to RentalSystem.
@@ -44,12 +45,12 @@ Dialog {
         })
     }
     contentItem: ColumnLayout {
-        spacing: 9
+        spacing: 10
         Label {
             text: command && command.persistentWorkspace
                 ? "Vehicle additions are saved in this local fictional SQLite workspace."
                 : "Vehicle additions are kept in this session and do not change saved records."
-            color: "#5F6F82"
+            color: "#5A5954"
             wrapMode: Text.WordWrap
             Layout.fillWidth: true
         }
@@ -62,19 +63,23 @@ Dialog {
             Layout.fillWidth: true
             onCurrentIndexChanged: addExtra.value = currentIndex===0 ? 4 : 450
         }
-        AccessibleTextField {
-            id: addBrand
-            objectName: "fleetAddBrand"
-            fieldPurpose: "Vehicle brand"
-            placeholderText: "Brand, for example Toyota"
+        RowLayout {
             Layout.fillWidth: true
-        }
-        AccessibleTextField {
-            id: addModel
-            objectName: "fleetAddModel"
-            fieldPurpose: "Vehicle model"
-            placeholderText: "Model, for example Orion"
-            Layout.fillWidth: true
+            spacing: 10
+            AccessibleTextField {
+                id: addBrand
+                objectName: "fleetAddBrand"
+                fieldPurpose: "Vehicle brand"
+                placeholderText: "Brand, for example Toyota"
+                Layout.fillWidth: true
+            }
+            AccessibleTextField {
+                id: addModel
+                objectName: "fleetAddModel"
+                fieldPurpose: "Vehicle model"
+                placeholderText: "Model, for example Orion"
+                Layout.fillWidth: true
+            }
         }
         AccessibleTextField {
             id: addRate
@@ -86,7 +91,7 @@ Dialog {
         RowLayout {
             Label {
                 text: addType.currentIndex===0 ? "Doors" : "Engine capacity (cc)"
-                color: "#17324D"
+                color: "#242726"
             }
             SpinBox {
                 id: addExtra
@@ -100,19 +105,26 @@ Dialog {
                     ? "Number of car doors" : "Motorcycle engine capacity in cc"
             }
         }
+        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: colors.overviewRule }
+        Label {
+            text: "Vehicle reference photo"
+            color: colors.overviewInk
+            font.pixelSize: 17
+            font.weight: Font.DemiBold
+        }
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 5
             RowLayout {
                 Layout.fillWidth: true
-                Button {
+                StudioButton {
                     objectName: "fleetChoosePhoto"
                     text: fleetPhotos.hasStaged ? "Change photo..." : "Choose photo (optional)..."
                     activeFocusOnTab: true
                     Accessible.name: "Choose an optional photo from this computer"
                     onClicked: vehiclePhotoPicker.open()
                 }
-                Button {
+                StudioButton {
                     objectName: "fleetDiscardPhoto"
                     text: "Clear photo"
                     visible: fleetPhotos.hasStaged
@@ -137,14 +149,14 @@ Dialog {
                 Layout.fillWidth: true
                 text: fleetPhotos.feedback !== "" ? fleetPhotos.feedback :
                       "No image needed. A neutral vehicle illustration is the fallback."
-                color: "#5F6F82"
+                color: "#5A5954"
                 font.pixelSize: 11
                 wrapMode: Text.WordWrap
             }
             Label {
                 Layout.fillWidth: true
                 text: command && command.persistentWorkspace ? "Selected photos are stored locally in the fictional workspace." : "Selected photos are stored locally for this session."
-                color: "#5F6F82"
+                color: "#5A5954"
                 font.pixelSize: 11
                 wrapMode: Text.WordWrap
             }
@@ -153,16 +165,19 @@ Dialog {
             objectName: "fleetAddFeedback"
             text: command ? command.lastMessage : ""
         }
+        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: colors.overviewRule }
         RowLayout {
-            Button {
+            Layout.fillWidth: true
+            StudioButton {
                 objectName: "fleetAddCancel"
                 text: "Cancel"
                 activeFocusOnTab: true
                 onClicked: addDialog.close()
             }
             Item { Layout.fillWidth: true }
-            Button {
+            StudioButton {
                 objectName: "fleetAddConfirm"
+                primaryCommand: true
                 text: "Add vehicle"
                 activeFocusOnTab: true
                 enabled: command && command.canAdd

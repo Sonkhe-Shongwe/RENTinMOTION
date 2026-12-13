@@ -4,6 +4,7 @@ import QtQuick.Controls
 // Shared styling for permanent deletion actions.
 Button {
     id: control
+    property bool quiet: false
     hoverEnabled: true
     activeFocusOnTab: true
     implicitHeight: 44
@@ -11,14 +12,15 @@ Button {
     readonly property int hoverFeedbackMs: motionPolicy.reducedMotion ? 0 : colors.hoverFeedbackMs
     readonly property int pressFeedbackMs: motionPolicy.reducedMotion ? 0 : colors.pressFeedbackMs
     readonly property color feedbackSurface: !control.enabled ? colors.disabledSurface :
+        control.quiet ? (control.down || control.hovered ? colors.dangerSoft : colors.surface) :
         control.down ? colors.dangerPressed :
         control.hovered ? colors.dangerHover : colors.danger
     background: Rectangle {
         objectName: "destructiveActionFeedbackSurface"
         radius: 8
         color: control.feedbackSurface
-        border.width: control.activeFocus ? colors.focusWidth : 0
-        border.color: colors.navy
+        border.width: control.activeFocus ? colors.focusWidth : control.quiet ? 1 : 0
+        border.color: control.activeFocus ? colors.navy : colors.overviewRule
         // Reduced motion and disabled commands snap without a cosmetic delay.
         Behavior on color {
             enabled: !motionPolicy.reducedMotion && control.enabled
@@ -30,7 +32,7 @@ Button {
     }
     contentItem: Text {
         text: control.text
-        color: control.enabled ? "#FFFFFF" : colors.disabledInk
+        color: !control.enabled ? colors.disabledInk : control.quiet ? colors.cobaltDanger : "#FFFFFF"
         font.bold: true
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

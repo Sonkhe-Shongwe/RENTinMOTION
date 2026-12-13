@@ -3,7 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 // Shared presentation-only confirmation. Parent owns all C++ commands.
-Dialog {
+StudioDialog {
     id: dialog
     property string question: ""
     property bool cobaltStyle: false
@@ -70,7 +70,7 @@ Dialog {
                 }
                 contentItem: Text {
                     text: parent.text
-                    color: dialog.cobaltStyle && false ? "white" : palette.cobaltInk
+                    color: palette.cobaltInk
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     font: parent.font
