@@ -4,28 +4,30 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e1-verified-qa-kit-handoff-160",
-  "last_verified_parent": "bee59dbba5d2cd4a5007ac7b9c863f9d608bfa44",
+  "checkpoint": "e1-owner-overview-acceptance-161",
+  "last_verified_parent": "91a59f88432d3efb7739129b6f667f09eceb2a2d",
   "updated": "2026-12-13",
   "next_task": {
-    "id": "E1-05",
-    "action": "Owner extracts verified checkpoint 157 Windows QA kit and reviews native application in both fictional modes; reconcile specific E1-01..05 feedback before further aesthetic work.",
+    "id": "E1-03",
+    "action": "Owner reviews Vehicles catalogue, gallery/table and inspector in verified checkpoint 157 kit; then Rentals, shell/adaptive and integrated E1 review in both fictional modes. Record explicit scope of each approval.",
     "owner_action_required": true
   },
   "blockers": [
-    "Hands-on owner E1-01..05 review pending; verified temporary kit delivered.",
+    "Overview accepted (E1-02); remaining E1-01/03/04/05 owner review pending.",
     "E4-03, physical E0-03/E4-01/E4-02, final acceptance and release remain separate."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
-    "overall_percentage_points": 0,
-    "phase_percentage_points": 0,
-    "accepted_checks": []
+    "overall_percentage_points": 4,
+    "phase_percentage_points": 22.22222222222222,
+    "accepted_checks": [
+      "E1-02"
+    ]
   },
   "latest_application_evidence": "docs/engineering/E1_QA_KIT_VERIFICATION_160.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-034",
+    "decision_id": "DEC-035",
     "contract": "docs/engineering/E1_OWNER_VISUAL_REVIEW_158.md"
   },
   "governance": "AGENTS.md",
@@ -66,8 +68,8 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_153.md"
   },
   "open_continuity_items": [
-    "DEC-034 consumed successfully by run 126. Kit expires 2026-12-15T23:42:12Z; no further upload or retry granted.",
-    "Application source remains verified checkpoint 157. Checkpoint 160 changes records only."
+    "DEC-034 consumed successfully; verified kit available until 2026-12-15T23:42:12Z. No new upload or retry granted.",
+    "Run 127 at documentation checkpoint 160 completed success; application remains verified 157. Owner approval limited to supplied Overview screenshot; no claim of primary-mode hands-on review."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",

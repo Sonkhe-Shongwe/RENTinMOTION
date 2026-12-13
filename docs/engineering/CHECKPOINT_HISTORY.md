@@ -135,3 +135,7 @@ Parent `fbdf95a49486ccec933f5535066674557d87e328`; baseline `134f81a62e3fb83f601
 ## 160 | Verified current Windows QA kit handoff (2026-12-13)
 
 Parent `bee59dbba5d2cd4a5007ac7b9c863f9d608bfa44`. [Run 126 evidence](E1_QA_KIT_VERIFICATION_160.json): 154/154 each OS, 8/8 relocated Windows, baseline preflight and one-time upload passed. Independently verified archive bytes (50,909,094), SHA-256, CRC, 1,394 members, executable digest, source marker and 15 required files. Exact six-path docs/workflow-only diff from reviewed 157. DEC-034 consumed; owner review in both fictional modes pending. 66/100, E1 0/18, E4 0/10. No app changes, new grant, release or cost. Targeted documentation checks only.
+
+## 161 | Owner Overview acceptance (2026-12-13)
+
+Parent `91a59f88432d3efb7739129b6f667f09eceb2a2d`. DEC-035 records explicit owner approval of actual reset-mode Overview screenshot using the current verified kit. E1-02 accepted (+4); overall 70/100, E1 4/18 (22.2%), E4 0/10. No inferred approval of other workspaces, physical or final gates. Prior documentation-only run 127 passed. Next owner review Vehicles, then Rentals and integrated shell. No application source change or cost; generated progress report regenerated using equivalent renderer and targeted documentation checks.

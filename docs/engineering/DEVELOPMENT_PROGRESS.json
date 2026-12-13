@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "plan_version": "0.1-provisional",
-  "as_of": "2026-12-12",
+  "as_of": "2026-12-13",
   "measurement": "accepted weighted checks only; not application maturity or elapsed time",
   "weights_total": 100,
-  "earned_points": 66,
-  "overall_percent": 66,
-  "source_revision": "228f697dbf8b780e39147100699c9bcc3ba9526a",
+  "earned_points": 70,
+  "overall_percent": 70,
+  "source_revision": "134f81a62e3fb83f601001f19168617a12d48972",
   "phases": [
     {
       "id": "BOOT",
@@ -233,8 +233,8 @@
           "id": "E1-02",
           "weight": 4,
           "criterion": "Overview redesign accepted against approved visual and behavior criteria",
-          "status": "pending",
-          "evidence": "Reopened after owner rejection of actual native UI, 2026-12-12. Historical evidence preserved at checkpoint 137 (228f697dbf8b780e39147100699c9bcc3ba9526a): Checkpoint 84 run 48926273739: both native suites pass including actual unavailable/multiple-overdue/recovery, exact fixture restoration, verified Overview captures at both target and minimum sizes. E1_VERIFICATION_84.json."
+          "status": "accepted",
+          "evidence": "DEC-035, 2026-12-13: owner supplied actual reset-mode Overview screenshot and stated 'i approve'. Source 134f81a62e3fb83f601001f19168617a12d48972 (157), run 124 154/154 per OS with normal, unavailable/multiple-overdue/recovery and readiness geometry coverage, verified kit run 126 (154/154 per OS, 8/8 relocation). E1_REFINEMENT_VERIFICATION_157.json; E1_QA_KIT_VERIFICATION_160.json. Acceptance limited to Overview; other workspaces, integrated and physical gates remain separate. Historical reopened evidence retained in prior revision 91a59f88432d3efb7739129b6f667f09eceb2a2d."
         },
         {
           "id": "E1-03",
