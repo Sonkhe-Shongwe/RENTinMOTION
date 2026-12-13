@@ -4,18 +4,18 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "release-media-draft-191",
-  "last_verified_parent": "89721446c10ab6d96e7758b4aa9c06f32b24e841",
+  "checkpoint": "fef-continuity-integration-192",
+  "last_verified_parent": "0b15a83a4601e9ff8f10ee887da5cc0abfbd44bf",
   "updated": "2026-12-13",
   "next_task": {
     "id": "REL-01",
-    "action": "Use existing pinned QA build and local staging recipe for eight relocated packaged checks; establish clean offline and final redistribution/notice evidence. Collect specific frontend feedback through LDW, reconcile candidate identity, and finalize verified media placement and showcase instructions before any explicit publication approval.",
+    "action": "Weighted release track (not the current development priority): preserve the pinned accepted QA build, complete local package/offline/rights evidence under REL-01; reconcile final frontend candidate and media identity before REL-02 and separate REL-03 publication approval. See active_workstream for the priority experimental work.",
     "owner_action_required": true
   },
   "blockers": [
     "REL-01 local portable packaging, clean offline verification and redistribution/rights evidence outstanding.",
     "REL-02 archive bytes and draft verified; final candidate/media identity, durable binary placement and final showcase launch/documentation verification outstanding.",
-    "Owner intends frontend review; no specific change requested yet. REL-03 publication remains unauthorized."
+    "FEF pilot requires settlement of current native verification, matched rendered review and substantial design improvement; no final aesthetic approval or framework adoption. REL-03 publication remains unauthorized."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -39,19 +39,19 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
-      "docs/engineering/RELEASE_CANDIDATE_189.md",
-      "tools/Prepare-RentalStudio-ReleaseCandidate.ps1",
-      "docs/engineering/REL_MEDIA_VERIFICATION_191.json",
-      "docs/engineering/SHOWCASE_DRAFT_191.md",
-      "docs/engineering/E4_FINAL_ACCEPTANCE_189.json",
-      "docs/ASSET_CREDITS.md"
+      "docs/engineering/FEF_PILOT_CONTINUITY_192.md",
+      "docs/design/fef/FRAMEWORK.md",
+      "docs/design/fef/PILOT-RENTINMOTION.md",
+      "docs/design/fef/QUALITY-GATES.md",
+      "docs/design/fef/library-v0.1/skills/fef-orchestrator/SKILL.md",
+      "docs/engineering/RELEASE_CANDIDATE_189.md"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
       "docs/qa/ACCEPTANCE_REGISTER.md",
       "docs/engineering/DECISION_REGISTER.md"
     ],
-    "retrieval_rule": "Read the current sources only. Use the historical archives for recovery, provenance or regression questions. Reconcile newer automatic CI before making changes."
+    "retrieval_rule": "Read governing docs at live main HEAD; follow active_workstream first when present. Resolve live PR/head, read branch_record at that verified revision, reconcile newer CI and owner-local work. Do not confuse experimental status with next_task (weighted track). Historical manifest is for recovery only."
   },
   "reference_manifest": "docs/engineering/REFERENCE_MANIFEST.json",
   "historical_state": {
@@ -66,14 +66,28 @@
   "documentation": {
     "map": "docs/engineering/DOCUMENTATION_MAP.md",
     "validator": "docs/engineering/validate_documentation.py",
-    "latest_audit": "docs/engineering/DOCUMENT_AUDIT_190.md"
+    "latest_audit": "docs/engineering/FEF_PILOT_CONTINUITY_192.md"
   },
   "open_continuity_items": [
-    "Accepted source bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1 remains pinned. Frontend feedback pending; use LIVE for owner-directed revisions. Reconcile release candidate identity before promotion.",
+    "Accepted source bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1 remains pinned. Preserve QA and release candidate until authorized promotion; reconcile release identity after pilot.",
     "Preserve existing Github Projects/RIM-LDW layout and old copies until separately authorized cleanup."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",
     "Weighted plan v0.3 remains provisional; criteria revision only, weights unchanged."
-  ]
+  ],
+  "active_workstream": {
+    "id": "FEF-PILOT-01",
+    "status": "active_provisional_experiment",
+    "priority": "Resume this experimental development before release promotion; REL-01 remains the next weighted check.",
+    "branch": "experiment/fef-pilot-01-fleet",
+    "pull_request": 1,
+    "record": "docs/engineering/FEF_PILOT_CONTINUITY_192.md",
+    "branch_record": "docs/design/FEF_PILOT_01.md",
+    "approval": "DEC-045",
+    "framework": "docs/design/fef/FRAMEWORK.md",
+    "orchestrator": "docs/design/fef/library-v0.1/skills/fef-orchestrator/SKILL.md",
+    "action": "Resolve the live PR head and latest CI; reconcile pending header geometry checks and inspect matched native screenshots. Correct material defects and pursue a distinctive fleet composition under existing Cobalt scope. Preserve prior evidence and obtain owner aesthetic approval before promotion; no formal adoption inferred.",
+    "owner_action_required": false
+  }
 }

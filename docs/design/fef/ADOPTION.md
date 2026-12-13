@@ -1,0 +1,10 @@
+# Proposed adoption and continuity
+Status: not adopted. No repository changes made by this package.
+
+1. Evaluate the framework on one bounded pilot, under actual repository authority. Reconcile latest live HEAD, START_HERE.md, AGENTS.md, CONTINUATION_STATE.json and adopted RAPID/LDW documents before any change. If authorisation does not cover the pilot, keep it isolated and request the specific missing approval.
+2. Keep the accepted product and release track intact. Record a separate experiment status; do not reweight or award original acceptance points. Use existing LIVE development paths, not manual owner downloads. Keep QA source-pinned and RELEASE distinct according to live LDW requirements.
+3. If the pilot succeeds and the owner adopts FEF, place the authoritative framework and versioned skills in the repository's established documentation/skills structure. Add a discoverable governing reference to AGENTS.md/continuation context using the adopted governance process. Resolve exact paths at live HEAD. Avoid duplicating policy across files. Record the approval, scope, effective version, supersession and any exceptions.
+4. Use the existing development checkpoint and documentation validators. Save baseline/candidate evidence and test outcomes, preserve unresolved items and update Taste Ledger. Do not overwrite or replace historical acceptance evidence. Publish only authorised changes, using verified branch and non-destructive update procedure.
+5. For other projects, repeat scope/authority reconciliation and adopt independently. FEF does not force an identical design or stack across projects. A successful RENTinMOTION experiment is not evidence of native acceptance in PilotODIN, AcademIQ or LAPIOCHÉ LOGISTIQUE.
+
+Proposed standing agent instruction, only if adopted: For frontend work, apply the versioned FEF orchestrator and relevant specialist skills within current RAPID, LDW and project authority. Preserve functionality; assess actual rendered and interactive output; conduct proportional verification and record visual evidence. Treat design quality separately from functional acceptance, and never claim missing evidence as passed.

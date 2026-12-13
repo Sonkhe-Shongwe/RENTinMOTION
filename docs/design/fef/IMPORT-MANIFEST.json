@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "source_archive": "FEF_v1.0_proposal.zip",
+  "source_archive_sha256": "9c680f25a3a443be036b847bd128064313777353cc816ec8c60256093bd174ef",
+  "status": "original proposal; provisional pilot use under DEC-045; not formal adoption",
+  "verification": "All 22 file bytes matched Git blob SHA-1 computed from original archive and returned by GitHub create_blob. Historical proposal language is unchanged.",
+  "files": {
+    "ADOPTION.md": "c240c68e4f6d519b91b0c145c466c444d4d6178a",
+    "EXPERIMENT-REGISTER.md": "18dd853cdf7f52f0e7bde8ec09004c2acfed57d7",
+    "FRAMEWORK.md": "5120a5791205ba33fe68960ad9f10e11f65f2d7c",
+    "PILOT-RENTINMOTION.md": "72b987d26d5b4858e1e6a317e7504fc1223159ef",
+    "QUALITY-GATES.md": "8513f4382418ab8cdb5ea02dc7afe762893678ae",
+    "README.md": "40dd10c590eaa2c27a8e6d9923f231de0d7b393b",
+    "VALIDATION.md": "adaabab56254c5df413bb4af3b21e04ab807de04",
+    "library-v0.1/README.md": "6f021abfe4cf6fff910526a19fa39e0e22b45b86",
+    "library-v0.1/REFERENCES.md": "567bec126f937ff7a21689780a171cb0e61f9290",
+    "library-v0.1/VALIDATION.md": "6b8a81d7df858d1bfb6315c2cfdcdfbe126f683b",
+    "library-v0.1/skills/fef-art-direction/SKILL.md": "b8fc0ee9c4472f184c0291c09d9a104ba06dcaf3",
+    "library-v0.1/skills/fef-components/SKILL.md": "355688e9a6a6ae771a0ba5952d13569e8863e703",
+    "library-v0.1/skills/fef-graphics/SKILL.md": "79ac175505d4ed68ba3ff98fe48be7b51e1c4c2a",
+    "library-v0.1/skills/fef-motion/SKILL.md": "08032354de3e0701846ec611e2b56c242156bfe6",
+    "library-v0.1/skills/fef-orchestrator/SKILL.md": "d527389159abd50849c3594d0569d1e7d24bd1dc",
+    "library-v0.1/skills/fef-typography-layout/SKILL.md": "932374c158816e3f7ecb668cb85fef6028f8fe1e",
+    "library-v0.1/skills/fef-visual-intelligence/SKILL.md": "457d9ed7a17a5a3ce52d0360440bf728956fbd04",
+    "library-v0.1/skills/fef-visual-review/SKILL.md": "8cf23b90263859452752a03aeaa4d08b0d14c4ae",
+    "library-v0.1/templates/DESIGN-BRIEF.md": "050097741d6fe274a7eea21d75a30a3e1fa99981",
+    "library-v0.1/templates/DESIGN-DECISION.md": "72446b219f1c419f69674f65b10eb5f695ee52cd",
+    "library-v0.1/templates/TASTE-LEDGER.md": "01a1b3d378e8e00ee66f3a51527721bafa3cafca",
+    "library-v0.1/templates/VISUAL-REVIEW.md": "ab65d06c9406e929b16a3c66a8660cef9240c2a5"
+  }
+}

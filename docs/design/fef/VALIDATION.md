@@ -1,0 +1,2 @@
+# Consolidation validation
+The original 15 archived files were compared byte for byte with the included library. Eight skills and four templates are present. All five main documents exist. The historical fleet screenshot was directly inspected; its SHA-256 is recorded in the pilot. Archive integrity is checked after creation. No new skill host validation, live repository reconciliation, independent visual evaluation, production implementation or acceptance testing took place. This is a proposed framework, not an adopted standard.

@@ -1,0 +1,12 @@
+# Design brief
+- Project / verified source / scope / authority:
+- Existing functional acceptance and invariants:
+- Target hardware / OS / viewport / scaling / density:
+- Baseline render and workflow evidence:
+- User task and desired first impression:
+- Reference URLs, dates, inspected state, transferable qualities, limitations:
+- Design direction and alternatives considered:
+- Typography / palette / composition / assets / motion / state model:
+- Accessibility, performance, asset rights, costs and implementation constraints:
+- Acceptance evidence required and reviewer role:
+- Explicitly excluded work and unresolved approvals:
