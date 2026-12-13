@@ -1,0 +1,64 @@
+{
+  "checkpoint": 166,
+  "source": "4e566158afbe7992135308861e97f406bb646925",
+  "reviewed_application_baseline": "b72174b193f7f17cce9cfed739e50a03b9347f68",
+  "run_id": 49093089297,
+  "run_number": 132,
+  "status": "completed_success_verified_qa_kit",
+  "jobs": [
+    {
+      "id": 151013803517,
+      "os": "Linux",
+      "native_passed": 154,
+      "native_failed": 0,
+      "seconds": 243.82
+    },
+    {
+      "id": 151013803699,
+      "os": "Windows",
+      "native_passed": 154,
+      "native_failed": 0,
+      "seconds": 280.81,
+      "relocated_checks_passed": 8,
+      "baseline_preflight": "passed",
+      "staging": "passed",
+      "upload": "passed"
+    }
+  ],
+  "baseline_comparison": {
+    "ahead": 2,
+    "behind": 0,
+    "changed_paths": [
+      ".github/workflows/native.yml",
+      "CONTINUATION_STATE.json",
+      "docs/engineering/CHECKPOINT_HISTORY.md",
+      "docs/engineering/DECISION_REGISTER.md",
+      "docs/engineering/DEVELOPMENT_PROGRESS.json",
+      "docs/engineering/DEVELOPMENT_PROGRESS.md",
+      "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md",
+      "docs/engineering/E4_VERIFICATION_163.json"
+    ],
+    "application_source_changed": false
+  },
+  "artifact": {
+    "id": 16667841882,
+    "name": "rental-studio-e4-checkpoint-163-windows-qa-kit",
+    "url": "https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49093089297/artifacts/16667841882",
+    "bytes": 50911068,
+    "sha256": "fa9b717a6fe1d017202183715c95251fce6787bdd294c41869571cb98eb28920",
+    "expires_utc": "2026-12-16T09:42:31Z",
+    "zip_members": 1394,
+    "crc": "passed",
+    "required_files": "all 15 checked present",
+    "executable_sha256": "6c8ecd0fc073010327b1213f802f31579cd5c501f822e6a72d4fb2527d783e0b",
+    "source_marker": "4e566158afbe7992135308861e97f406bb646925",
+    "independent_verification": "Downloaded actual archive; bytes, SHA-256, CRC, embedded executable hash, source marker and START_HERE_QA.txt checked. Staging log hash matches downloaded executable."
+  },
+  "authorization": "DEC-037 consumed successfully; no retry, rerun, recurring upload or release grant.",
+  "limitations": [
+    "Hosted Windows and relocation are not physical or clean offline acceptance.",
+    "Compatible x64 Microsoft Visual C++ runtime required.",
+    "Same-device comparison and actual physical presentation/input/startup and accessibility remain pending."
+  ],
+  "accepted_delta": 0
+}

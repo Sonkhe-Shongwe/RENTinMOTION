@@ -155,3 +155,7 @@ Parent `b72174b193f7f17cce9cfed739e50a03b9347f68`. [Native evidence](E4_VERIFICA
 ## 165 | One-time inspector Windows QA kit authorization (2026-12-13)
 
 Parent `99c811e5eed6325c584a1933a2a87be4c5ea5ae4`; verified application baseline `b72174b193f7f17cce9cfed739e50a03b9347f68` (163, run 130). DEC-037 authorizes one automatic Windows QA kit with three-day retention. Exact-parent/first-attempt condition, conditional depth four, baseline ancestry and 8-path documentation/workflow allowlist checked; existing relocation/staging/hash checks reused. Run 131 at 164 in progress at inspection. No application changes, no accepted delta (84/100, E0 7/10, E4 0/10). Grant consumed by publication attempt; native/upload evidence and independent archive verification pending. Targeted validation only, no new release, cost, retry or manual dispatch.
+
+## 166 | Verified inspector Windows QA kit handoff (2026-12-13)
+
+Parent `4e566158afbe7992135308861e97f406bb646925`. [Run 132 evidence](E4_QA_KIT_VERIFICATION_166.json): 154/154 per OS, 8/8 relocated Windows, baseline preflight and one-time upload passed. Downloaded archive verified size, SHA-256, CRC of 1394 members, exact source marker, 15 required files and executable hash. Eight-path documentation/workflow-only difference from verified 163. DEC-037 consumed. Owner same-device comparison next using updated [runbook](E4_PHYSICAL_OWNER_RUNBOOK.md); no repeat of completed old-kit diagnostics. 84/100, E0 7/10, E4 0/10, delta zero. Targeted documentation checks only, no source, cost, release or scope change.

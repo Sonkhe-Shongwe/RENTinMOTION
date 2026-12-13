@@ -4,17 +4,17 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e4-inspector-one-time-qa-kit-165",
-  "last_verified_parent": "99c811e5eed6325c584a1933a2a87be4c5ea5ae4",
+  "checkpoint": "e4-inspector-verified-qa-kit-handoff-166",
+  "last_verified_parent": "4e566158afbe7992135308861e97f406bb646925",
   "updated": "2026-12-13",
   "next_task": {
     "id": "E4-01",
-    "action": "Verify the first automatic push run for the DEC-037 one-time Windows QA kit. Inspect exact-source baseline preflight, native suites, relocation, staging and artifact upload; independently download and verify archive and executable before owner handoff. Do not replay grant or rerun. Actual physical performance/accessibility and visual acceptance remain separate.",
-    "owner_action_required": false
+    "action": "Owner extracts verified checkpoint 163 QA kit into a fresh directory; verifies source marker and executable SHA-256, runs one same-hardware runtime diagnostic without forced rendering/scaling overrides, returns summary/raw/log. Compare with historical source 157 owner diagnostics; do not repeat completed old-kit fresh-boot diagnostic series. Actual physical presentation/input/startup, E4-02 and separate visual/final gates remain.",
+    "owner_action_required": true
   },
   "blockers": [
-    "Current source 163 native regression verified, hosted comparison inconclusive. DEC-037 grants one exact-parent automatic Windows upload; availability and independent verification pending.",
-    "Actual process-to-visible/input/presentation and real scaling/accessibility evidence outstanding. E4-03/E4-04 and release separate."
+    "Current checkpoint 163 verified kit available; same-device diagnostic comparison and actual physical process-to-visible/input/presentation evidence pending.",
+    "E4-02 real scaling/accessibility and E4-03/E4-04 explicit acceptance and REL separate. DEC-037 consumed, no new kit grant."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -22,7 +22,7 @@
     "phase_percentage_points": 0,
     "accepted_checks": []
   },
-  "latest_application_evidence": "docs/engineering/E4_VERIFICATION_163.json",
+  "latest_application_evidence": "docs/engineering/E4_QA_KIT_VERIFICATION_166.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
     "decision_id": "DEC-037",
@@ -37,13 +37,12 @@
       "docs/engineering/RAPID_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/engineering/E4_QA_KIT_VERIFICATION_166.json",
       "docs/engineering/E4_VERIFICATION_163.json",
       "docs/engineering/E4_OWNER_DIAGNOSTICS_163.json",
       "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md",
       "docs/engineering/E0_RUNTIME_PROBE.md",
-      "docs/engineering/E0_FOUNDATION.md",
-      "docs/engineering/E1_QA_KIT_VERIFICATION_160.json",
-      ".github/workflows/native.yml"
+      "docs/engineering/E0_FOUNDATION.md"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -68,8 +67,8 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_153.md"
   },
   "open_continuity_items": [
-    "DEC-037 authorized and consumed by this publication attempt; no retry or manual dispatch. Prior DEC-034 consumed, old kit historical only.",
-    "Run 131 at checkpoint 164 in progress at inspection; source 163 verified by run 130. No additional old-kit diagnostic restarts required."
+    "DEC-037 consumed successfully; verified artifact expiry 2026-12-16T09:42:31Z; no new upload or retry.",
+    "Prior run 131: 49092325633 completed/success; run 132 verified. Old source 157 diagnostics historical, no repeated old-kit restarts."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",

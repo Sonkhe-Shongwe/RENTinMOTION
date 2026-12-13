@@ -4,7 +4,17 @@ This is an operator checklist implementing the existing [runtime probe protocol]
 
 ## Current verified application (checkpoint 163)
 
-Native run 130 passed for source `b72174b193f7f17cce9cfed739e50a03b9347f68`. [Verification](E4_VERIFICATION_163.json) includes sampled visual parity and inconclusive hosted performance comparison. The old checkpoint 160 kit is now superseded for current measurements. Its [owner diagnostic record](E4_OWNER_DIAGNOSTICS_163.json) is the historical physical-machine baseline; do not repeat that old diagnostic series. DEC-037 authorizes one automatic temporary QA kit for this exact application at checkpoint 165; upload and independent verification remain pending. Do not use an unverified archive. Alternatively obtain an exact-source Release local build using section 1. No repeat upload or retry grant. First compare runtime diagnostics on the same hardware, then obtain actual presentation/input/startup and physical scaling/accessibility evidence per section 3. Do not substitute signals or infer acceptance; preserve original criteria.
+Native run 130 passed for source `b72174b193f7f17cce9cfed739e50a03b9347f68`. [Verification](E4_VERIFICATION_163.json) includes sampled visual parity and inconclusive hosted performance comparison. The old checkpoint 160 kit is now superseded for current measurements. Its [owner diagnostic record](E4_OWNER_DIAGNOSTICS_163.json) is the historical physical-machine baseline; do not repeat that old diagnostic series. DEC-037 consumed successfully. The [verified checkpoint 166 kit](E4_QA_KIT_VERIFICATION_166.json) is available at [GitHub Actions](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49093089297/artifacts/16667841882) until 2026-12-16 09:42:31 UTC. Extract the entire ZIP into a new directory, separate from the old kit. Expected SOURCE_COMMIT.txt: `4e566158afbe7992135308861e97f406bb646925`; executable SHA-256: `6c8ecd0fc073010327b1213f802f31579cd5c501f822e6a72d4fb2527d783e0b`. Verify both before launch. Run one runtime diagnostic (no forced renderer or scale) to compare with the prior owner record. No repeat of the old-kit warm/fresh-boot diagnostic series. Alternatively use an exact-source Release local build. No repeat upload or retry grant.
+
+```powershell
+Get-Content .\SOURCE_COMMIT.txt
+(Get-FileHash .\RentalStudioP2Review.exe -Algorithm SHA256).Hash
+Remove-Item Env:QT_QUICK_BACKEND, Env:QT_SCALE_FACTOR -ErrorAction SilentlyContinue
+$tag = Get-Date -Format "yyyyMMdd-HHmmss"
+python .\run_e0_baseline.py --exe .\RentalStudioP2Review.exe --output ".\e4-inspector-163-$tag" --mode runtime
+```
+
+Return reviewed summary.json, run-1.json and run-1.log. Record display conditions. Stop on identity mismatch or failed diagnostic. Actual physical timing and accessibility requirements below are unchanged. First compare runtime diagnostics on the same hardware, then obtain actual presentation/input/startup and physical scaling/accessibility evidence per section 3. Do not substitute signals or infer acceptance; preserve original criteria.
 
 ## Historical verified physical-review candidate (checkpoint 157 application, superseded)
 
