@@ -2,7 +2,11 @@
 
 This is an operator checklist implementing the existing [runtime probe protocol](E0_RUNTIME_PROBE.md), [E0 contract](E0_FOUNDATION.md) and approved [design brief](../design/MASTER_DESIGN_BRIEF.md), not a new acceptance contract. [DEC-029](DECISION_REGISTER.md) was historical visual consistency approval; DEC-030 reopened E4-03. No physical test results are recorded here. **Do not execute against a superseded build.** First resolve [live state](../../CONTINUATION_STATE.json), reconcile current source verification and owner visual review; physical tests remain deferred until a current representative build is identified.
 
-## Deferred physical verification and current baseline (checkpoint 163)
+## Current route after LDW demonstration (checkpoint 176)
+
+[Initial LDW demonstration](LDW_OWNER_ACCEPTANCE_176.md) is complete; [run 140](LDW_NATIVE_VERIFICATION_176.json) verifies application source `78616b5c4a75e42caf1cac6c9f04301144109036`. Use an exact-source normal embedded Release build, preferably with the existing owner-local Git/Qt 6.10.2 MinGW environment and dedicated RIM-LDW workspace. Do not use LIVE preview timings or require a new kit. Existing local executable is pinned to 49ed6963; confirm an exact-source representative build and actual environment before collecting physical evidence. The older kit and diagnostics below are historical comparison context; do not repeat the completed old-kit series. Original physical criteria in section 3 remain binding. Record toolchain differences from the prior MSVC baseline and do not attribute changes solely to code.
+
+## Historical deferred physical verification and baseline (checkpoint 163)
 
 DEC-038 prioritizes [LDW implementation](LDW_DIRECTIVE.md) before further owner-local retesting. Preserve the current verified kit and diagnostics. When the live state returns to physical verification, re-pin to the verified normal embedded build and use the existing requirements below. Preview-mode timings are not formal acceptance evidence.
 

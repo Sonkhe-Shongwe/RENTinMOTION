@@ -4,18 +4,18 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "ldw-owner-rollback-verified-175",
-  "last_verified_parent": "0e8d61d63ba6f3dd8a0431dfa4ad39e7f0e79b80",
+  "checkpoint": "ldw-initial-demonstration-complete-176",
+  "last_verified_parent": "84d92038791de5aa31f4ea967eb2243c0c21152a",
   "updated": "2026-12-13",
   "next_task": {
     "id": "E4-01",
-    "action": "In the currently running rolled-back LIVE native session, complete one fictional booking of available C001 and return the newly created contract; capture actual contract and changed/restored counts. Reconcile normal automatic CI and close LDW only when original exit criteria met; then resume physical verification. No repeat of verified A/B or rollback, no downloads/rebuild/new kit for this check.",
+    "action": "Resume deferred physical E0-03/E4-01: prepare exact-source normal embedded Release QA using existing owner Git/Qt workspace, verify build identity and run one same-device current inspector diagnostic comparison against recorded historical baseline. Establish actual presentation/input measurement route and retain all original physical/accessibility criteria. No repeat LDW checks, old-kit diagnostic series, manual download or new kit.",
     "owner_action_required": true
   },
   "blockers": [
-    "Owner-local A/B visual deltas and actual rollback/launch verified with identical recorded executable digest; fictional booking/return evidence remains outstanding.",
-    "Delta B rendered on owner Windows; hosted B CI run 140 still in progress at inspection. No final design acceptance inferred.",
-    "Physical E0-03/E4-01/E4-02, E4-03/E4-04 and REL remain separate; DEC-037 consumed."
+    "Physical E0-03/E4-01: current representative normal embedded build and same-device diagnostic comparison, actual presentation/input and startup evidence required.",
+    "E4-02 physical Windows scaling/accessibility/reduced motion and E4-03 visual approval/E4-04 integrated approval remain due.",
+    "REL separate; DEC-037 consumed. No additional kit or spending authority."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -23,7 +23,7 @@
     "phase_percentage_points": 0,
     "accepted_checks": []
   },
-  "latest_application_evidence": "docs/engineering/LDW_NATIVE_VERIFICATION_171.json",
+  "latest_application_evidence": "docs/engineering/LDW_NATIVE_VERIFICATION_176.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
     "decision_id": "DEC-038",
@@ -40,18 +40,14 @@
     ],
     "current_task": [
       "docs/engineering/LDW_DIRECTIVE.md",
-      "docs/engineering/LDW_NATIVE_VERIFICATION_169.json",
-      "docs/engineering/LDW_OWNER_BOOTSTRAP_169.md",
-      "docs/engineering/LDW_OWNER_LAUNCH_170.md",
-      "tools/ldw.py",
-      "spikes/qtquick_p2/Main.qml",
-      "spikes/qtquick_p2/WorkspaceHeader.qml",
+      "docs/engineering/LDW_OWNER_ACCEPTANCE_176.md",
+      "docs/engineering/LDW_NATIVE_VERIFICATION_176.json",
       "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md",
-      "docs/engineering/LDW_NATIVE_VERIFICATION_171.json",
-      "docs/engineering/LDW_LOCAL_MENU_171.md",
-      "docs/engineering/LDW_OWNER_DELTA_A_173.md",
-      "docs/engineering/LDW_OWNER_DELTA_B_174.md",
-      "docs/engineering/LDW_OWNER_ROLLBACK_175.md"
+      "docs/engineering/E4_OWNER_DIAGNOSTICS_163.json",
+      "docs/engineering/E4_VERIFICATION_163.json",
+      "docs/engineering/E0_RUNTIME_PROBE.md",
+      "tools/run_e0_baseline.py",
+      "tools/ldw.py"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -76,7 +72,7 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_167.md"
   },
   "open_continuity_items": [
-    "Run 139 completed success; runs 140 and 141 in progress at inspection; run 137 remains detailed current native evidence.",
+    "Run 140 completed success; 155 native tests each OS, normal embedded relocation and walkthrough succeeded. Initial LDW demonstration complete; runs 141/142 evidence-only pending at inspection.",
     "Owner requires all local projects and associated workspaces under their existing Github Projects directory. Corrected LDW workspace nested in RIM-LDW; preserve older copies until separately verified and authorized for cleanup.",
     "Checkpoint 166 historical kit artifact expires 2026-12-16T09:42:31Z; DEC-037 consumed."
   ],

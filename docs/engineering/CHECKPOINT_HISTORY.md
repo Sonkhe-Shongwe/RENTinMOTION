@@ -89,3 +89,7 @@ Parent `78616b5c4a75e42caf1cac6c9f04301144109036`. [Owner B evidence](LDW_OWNER_
 ## 175 | Owner-local rollback verified (2026-12-13)
 
 Parent `0e8d61d63ba6f3dd8a0431dfa4ad39e7f0e79b80`. [Rollback evidence](LDW_OWNER_ROLLBACK_175.md): actual baseline badge restored, active/backend/good identity and unchanged executable SHA-256 confirmed. Screenshot digests recorded; no manual download or rebuild. Booking/return remains only outstanding owner-local LDW demonstration; run 139 success, 140/141 pending at inspection. No source, grant, cost or accepted delta (84/100, E4 0/10). Targeted checks only.
+
+## 176 | Initial LDW demonstration complete (2026-12-13)
+
+Parent `84d92038791de5aa31f4ea967eb2243c0c21152a`. [Owner transaction evidence](LDW_OWNER_ACCEPTANCE_176.md): R003 booking/return, active contracts 1→2→1, active booked value R1,400→R2,300→R1,400; actual screenshots hashed. [Run 140](LDW_NATIVE_VERIFICATION_176.json): 155/155 per OS, native LDW, normal regression and Windows relocation/walkthrough success. Initial LDW demonstration complete, not physical or formal visual acceptance. Resume E0-03/E4 via existing local normal embedded QA route; no manual downloads, new kit, source change or earned points (84/100, E4 0/10). Targeted validation only.

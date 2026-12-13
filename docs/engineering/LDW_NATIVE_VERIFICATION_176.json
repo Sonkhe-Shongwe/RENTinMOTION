@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "checkpoint": 176,
+  "source": "78616b5c4a75e42caf1cac6c9f04301144109036",
+  "run_id": 49107092265,
+  "run_number": 140,
+  "status": "completed_success_hosted_native_delta_b_verified",
+  "environment": "Qt 6.8.3 hosted Windows MSVC and Linux GCC",
+  "command": "ctest --test-dir build/ci -C Release --output-on-failure",
+  "jobs": [
+    {
+      "id": 151058082568,
+      "platform": "Windows MSVC",
+      "native_passed": 155,
+      "native_failed": 0,
+      "total_seconds": 276.23,
+      "ldw_native_preview_seconds": 4.39,
+      "exact_inventory": true,
+      "screenshot_verification": "success",
+      "relocated_verification": "success",
+      "hosted_diagnostic": "success",
+      "walkthrough": "success",
+      "qa_kit": "skipped"
+    },
+    {
+      "id": 151058082857,
+      "platform": "Linux GCC",
+      "native_passed": 155,
+      "native_failed": 0,
+      "total_seconds": 247.66,
+      "ldw_native_preview_seconds": 3.26,
+      "exact_inventory": true,
+      "screenshot_verification": "success"
+    }
+  ],
+  "limitations": [
+    "Job logs and steps inspected; screenshot artifact pixels not independently reviewed.",
+    "Hosted evidence not physical acceptance; owner transaction evidence is separate.",
+    "Runs 141 and 142 evidence-only checkpoints in progress at initial inspection.",
+    "Full documentation validator not executed; targeted checks only."
+  ],
+  "accepted_delta": 0
+}
