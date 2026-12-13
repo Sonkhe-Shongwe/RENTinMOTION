@@ -4,8 +4,8 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "aesthetic-composition-studies-196",
-  "last_verified_parent": "9844b2bcd121ac8ec74f9f702e08bd7c9d064f57",
+  "checkpoint": "grandtour-interactive-review-197",
+  "last_verified_parent": "5a57f95d86b36286753b8ff12733601159c0d022",
   "updated": "2026-12-13",
   "next_task": {
     "id": "REL-01",
@@ -15,7 +15,7 @@
   "blockers": [
     "REL-01: final source-pinned portable package, clean offline and redistribution/rights evidence outstanding.",
     "REL-02: historical media draft exists; final candidate media and showcase documentation verification outstanding.",
-    "Aesthetic excellence: no new concept selected; preserve Candidate D and obtain explicit direction approval before native redesign. REL-03 publication unauthorized."
+    "Aesthetic excellence: Grand Tour preferred for refinement; refined direction awaits explicit native implementation authorization. Candidate D preserved. REL-03 publication unauthorized."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -26,7 +26,7 @@
   "latest_application_evidence": "docs/engineering/FEF_INTEGRATION_195.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-047",
+    "decision_id": "DEC-048",
     "contract": "docs/design/AESTHETIC_EXCELLENCE_PLAN.md"
   },
   "governance": "AGENTS.md",
@@ -39,7 +39,7 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
-      "docs/design/concepts/aesthetic-196/README.md",
+      "docs/design/concepts/grandtour-197/README.md",
       "docs/design/AESTHETIC_EXCELLENCE_PLAN.md",
       "docs/engineering/FEF_INTEGRATION_195.json",
       "docs/design/fef/QUALITY-GATES.md"
@@ -77,12 +77,12 @@
   "active_workstream": {
     "id": "AESTHETIC-EXCELLENCE",
     "mode": "main_planning",
-    "status": "preliminary_composition_review",
+    "status": "refined_direction_review",
     "priority": "Aesthetic quality before release packaging; unweighted.",
     "branch": "main",
-    "record": "docs/design/concepts/aesthetic-196/README.md",
-    "approval": "DEC-047",
-    "action": "Review the three rendered preliminary composition studies with the owner; refine the preferred direction with existing model-reference imagery and matched Candidate D views. Explicit direction approval is required before native redesign. If rejected, iterate the concepts; do not infer approval or repackage.",
+    "record": "docs/design/concepts/grandtour-197/README.md",
+    "approval": "DEC-048",
+    "action": "Owner review of rendered interactive Grand Tour candidate; explicit approval of refined direction enables Macro 2 isolated native implementation and affected verification. Preserve Candidate D. Do not repeat concept preparation.",
     "owner_action_required": true
   }
 }
