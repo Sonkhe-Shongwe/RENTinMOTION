@@ -4,16 +4,16 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e4-inspector-cache-isolation-182",
-  "last_verified_parent": "b7d05e9fdc7af51d051b0274dfbc9846e49874fe",
+  "checkpoint": "e4-inspector-cache-verified-183",
+  "last_verified_parent": "bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1",
   "updated": "2026-12-13",
   "next_task": {
     "id": "E4-01",
-    "action": "Reconcile automatic CI for reserved immutable 640x480 preview cache; verify existing 155 tests per OS and catalogue retention proof, compare hosted exact-size cache counts and timings against runs 146–148. If zero exact-size counts or no improvement, inspect provider request size and measured resolution path before another change. No owner rerun/download until justified.",
-    "owner_action_required": false
+    "action": "Use existing owner QA worktree and Release build to rebuild pinned verified application source bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1 with existing toolchain; verify source/digest and collect same-device diagnostic. Validate available WPR GPU/DesktopComposition trace fields for physical evidence, then consolidate remaining E0/E4 checks. No speculative optimization or new downloads/kit.",
+    "owner_action_required": true
   },
   "blockers": [
-    "Hosted 146–148 profiling isolates image resolution cost; bounded cache partition candidate and hit/miss telemetry awaiting native verification. Actual physical presentation/input/startup evidence remains due.",
+    "Run 149 passed 155/155 per OS, hosted cache 28 hits/2 misses, image p50 0.037 ms/p95 24.4878 ms. Actual physical presentation/input/startup evidence remains due; owner QA rebuild required.",
     "E4-02 physical Windows scaling/accessibility/reduced motion and E4-03 visual approval/E4-04 integrated approval remain due.",
     "REL separate; DEC-037 consumed. No additional kit or spending authority."
   ],
@@ -23,7 +23,7 @@
     "phase_percentage_points": 0,
     "accepted_checks": []
   },
-  "latest_application_evidence": "docs/engineering/E4_INSPECTOR_CACHE_182.json",
+  "latest_application_evidence": "docs/engineering/E4_INSPECTOR_CACHE_VERIFICATION_183.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
     "decision_id": "DEC-038",
@@ -39,6 +39,7 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/engineering/E4_INSPECTOR_CACHE_VERIFICATION_183.json",
       "docs/engineering/E4_INSPECTOR_CACHE_182.json",
       "docs/engineering/E4_INSPECTOR_PROFILE_179.md",
       "docs/engineering/E4_OWNER_RUNTIME_178.json",
@@ -74,7 +75,7 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_180.md"
   },
   "open_continuity_items": [
-    "Runs 146–148 completed successfully; hosted photo timings recorded in checkpoint 182. Candidate source awaits automatic verification. No new owner action.",
+    "Run 149 complete; candidate source verified hosted. Owner WPR/WPA/Narrator preflight available; actual trace capability not established. Completion-first sequencing: optional micro-refinements after current roadmap; original gates unchanged.",
     "Owner requires all local projects and associated workspaces under their existing Github Projects directory. Corrected LDW workspace nested in RIM-LDW; preserve older copies until separately verified and authorized for cleanup.",
     "Checkpoint 166 historical kit artifact expires 2026-12-16T09:42:31Z; DEC-037 consumed."
   ],

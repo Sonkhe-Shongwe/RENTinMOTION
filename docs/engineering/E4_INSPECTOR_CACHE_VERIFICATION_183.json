@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "checkpoint": 183,
+  "verified_source": "bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1",
+  "run_number": 149,
+  "run_id": 49114549671,
+  "conclusion": "success",
+  "jobs": [
+    {
+      "id": 151081748529,
+      "os": "Linux GCC Qt 6.8.3",
+      "tests_passed": 155,
+      "tests_failed": 0,
+      "ctest_seconds": 247.55
+    },
+    {
+      "id": 151081748779,
+      "os": "Windows MSVC Qt 6.8.3",
+      "tests_passed": 155,
+      "tests_failed": 0,
+      "ctest_seconds": 286.78,
+      "hosted_diagnostic": "success",
+      "relocation": "success"
+    }
+  ],
+  "profile": {
+    "scope": "calling thread only",
+    "trials": 30,
+    "details_calls": 30,
+    "details_p50_ms": 0.0823,
+    "details_p95_ms": 0.1479,
+    "availability_calls": 0,
+    "image_calls": 30,
+    "image_p50_ms": 0.037,
+    "image_p95_ms": 24.4878,
+    "preview_cache_hits": 28,
+    "preview_cache_misses": 2
+  },
+  "comparison": {
+    "baseline_run": 148,
+    "image_p50_ms": 25.5311,
+    "image_p95_ms": 27.0094,
+    "interpretation": "Large median improvement and observed fixed-preview cache hits; two misses remain, p95 only modestly lower. Hosted processors differ; not controlled physical latency or proof of a causal end-to-end improvement."
+  },
+  "owner_preflight": {
+    "date": "2026-12-13",
+    "source": "Owner-supplied PowerShell screenshots (private, not published)",
+    "gpu": "Intel Iris Xe",
+    "reported_display": "1920x1080 at 60 Hz",
+    "wpr_version": "10.0.26100",
+    "available_profiles": [
+      "GPU",
+      "DesktopComposition",
+      "CPU",
+      "GeneralProfile"
+    ],
+    "wpr_status": "not recording",
+    "wpa_command_found": true,
+    "narrator_executable_exists": true,
+    "presentmon_on_path": false,
+    "limitations": "CIM display resolution not actual Qt work area/scaling; tool discovery not proof trace fields, input-to-visible timing, frame presentation, or screen reader behavior."
+  },
+  "disposition": "Advance to source-pinned normal embedded Release owner QA using existing separate worktree/build and toolchain; no further speculative optimisation. Confirm exact source/digest, targeted same-device diagnostic, then validate available ETW graphics trace fields and collect consolidated physical evidence. Preserve LIVE and all previous measurements. No new kit, downloads, installation, publication or spend.",
+  "accepted_delta": 0,
+  "limitations": [
+    "Logs inspected; raw archives not independently retrieved/rehashed.",
+    "Full documentation validator/native local execution unavailable; targeted repository checks.",
+    "Original physical startup/input/presentation, scaling/accessibility and owner approvals remain open."
+  ]
+}
