@@ -140,19 +140,28 @@ QVariantMap photoAttribution(const QString &resource,bool portfolioShowcase) {
 // The resource path is the identity key, not an ID that can later be reused.
 // QImage copies share storage; decoding occurs outside the lock.
 QImage immutableReference(const QString &resource,const QSize &requested={}) {
-    // Full images and size-specific immutable previews share the existing
-    // decoded-pixel budget. A mutable override never enters either cache.
+    // Reserve part of the existing decoded-pixel budget for the fixed
+    // inspector preview size. Full gallery images cannot evict these
+    // small entries. Mutable overrides never enter either cache.
     const bool scaled=requested.isValid() && requested.width()>0 && requested.height()>0;
     const QString cacheKey=scaled
         ? resource+QStringLiteral("|%1x%2").arg(requested.width()).arg(requested.height())
         : resource;
-    constexpr qsizetype budgetKiB=32*1024;
+    constexpr qsizetype inspectorBudgetKiB=8*1024;
+    constexpr qsizetype generalBudgetKiB=24*1024;
+    const bool inspectorPreview=scaled && requested==QSize(640,480);
+    const qsizetype budgetKiB=inspectorPreview?inspectorBudgetKiB:generalBudgetKiB;
     static QMutex mutex;
-    static QCache<QString,QImage> decoded(budgetKiB);
+    static QCache<QString,QImage> inspectorDecoded(inspectorBudgetKiB);
+    static QCache<QString,QImage> generalDecoded(generalBudgetKiB);
+    auto &decoded=inspectorPreview?inspectorDecoded:generalDecoded;
     {
         QMutexLocker lock(&mutex);
-        if(const auto *hit=decoded.object(cacheKey))
+        if(const auto *hit=decoded.object(cacheKey)) {
+            if(selectionProfileActive && inspectorPreview)++selectionProfile.previewCacheHits;
             return *hit;
+        }
+        if(selectionProfileActive && inspectorPreview)++selectionProfile.previewCacheMisses;
     }
     QImage image;
     if(scaled) {

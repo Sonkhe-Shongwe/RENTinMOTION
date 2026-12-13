@@ -65,6 +65,17 @@ def summarize(data, mode):
                         "per_selection_ms": stats([p[field + "_ms"] for p in profiles])}
                 for field in fields
             }
+            cache_fields = ("preview_cache_hits", "preview_cache_misses")
+            if any(any(field in p for field in cache_fields) for p in profiles):
+                for profile in profiles:
+                    if any(type(profile.get(field)) is not int or profile[field] < 0
+                           for field in cache_fields):
+                        raise ValueError("Invalid inspector preview cache counts")
+                    if sum(profile[field] for field in cache_fields) > profile["image_calls"]:
+                        raise ValueError("Inspector preview cache counts exceed image calls")
+                summary[kind]["sync_photo_profile"]["preview_cache"] = {
+                    field: sum(p[field] for p in profiles) for field in cache_fields
+                }
     return summary
 
 def windows_hardware():

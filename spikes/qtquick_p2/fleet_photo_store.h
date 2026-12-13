@@ -14,6 +14,7 @@
 // No worker-thread timings or displayed-frame claims.
 struct FleetPhotoSelectionProfile {
     int detailsCalls=0, availabilityCalls=0, imageCalls=0;
+    int previewCacheHits=0, previewCacheMisses=0;
     qint64 detailsNs=0, availabilityNs=0, imageNs=0;
 };
 

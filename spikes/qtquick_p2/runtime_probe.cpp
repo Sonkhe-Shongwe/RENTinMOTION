@@ -167,7 +167,9 @@ int runRuntimeProbe(QQuickWindow &window, const QElapsedTimer &startup,
             row.insert("sync_photo_profile",QJsonObject{
                 {"details_calls",photoProfile.detailsCalls},{"details_ms",ms(photoProfile.detailsNs)},
                 {"availability_calls",photoProfile.availabilityCalls},{"availability_ms",ms(photoProfile.availabilityNs)},
-                {"image_calls",photoProfile.imageCalls},{"image_ms",ms(photoProfile.imageNs)}});
+                {"image_calls",photoProfile.imageCalls},{"image_ms",ms(photoProfile.imageNs)},
+                {"preview_cache_hits",photoProfile.previewCacheHits},
+                {"preview_cache_misses",photoProfile.previewCacheMisses}});
         }
         trials.append(row);
         if(!ok) ++failures;

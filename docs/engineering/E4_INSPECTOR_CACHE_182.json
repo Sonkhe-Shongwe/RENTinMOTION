@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "checkpoint": 182,
+  "source": "9583f89080f41e8f3dd885db5d43edb359dd6c0a",
+  "run_id": 49110173934,
+  "run_number": 146,
+  "inspection_date": "2026-12-13",
+  "runs": [
+    {
+      "number": 146,
+      "id": 49110173934,
+      "source": "9583f89080f41e8f3dd885db5d43edb359dd6c0a",
+      "windows_job": 151067866078,
+      "linux_job": 151067865839,
+      "tests_per_os": 155,
+      "windows_ctest_seconds": 295.83,
+      "linux_ctest_seconds": 253.79,
+      "relocation_step": "success",
+      "diagnostic_step": "success",
+      "image_calls": 30,
+      "image_p50_ms": 25.2624,
+      "image_p95_ms": 26.6363,
+      "details_calls": 30,
+      "details_p50_ms": 0.1668,
+      "details_p95_ms": 0.2125,
+      "availability_calls": 0
+    },
+    {
+      "number": 147,
+      "id": 49110541780,
+      "source": "2559e52aff483a512e6066989d7ebd91cf81362a",
+      "windows_job": 151069039276,
+      "linux_job": 151069039534,
+      "tests_per_os": 155,
+      "windows_ctest_seconds": 282.74,
+      "linux_ctest_seconds": 245.11,
+      "relocation_step": "success",
+      "diagnostic_step": "success",
+      "image_calls": 30,
+      "image_p50_ms": 24.7142,
+      "image_p95_ms": 26.2023,
+      "details_calls": 30,
+      "details_p50_ms": 0.0879,
+      "details_p95_ms": 0.1648,
+      "availability_calls": 0
+    },
+    {
+      "number": 148,
+      "id": 49111275475,
+      "source": "b7d05e9fdc7af51d051b0274dfbc9846e49874fe",
+      "windows_job": 151071371512,
+      "linux_job": 151071371238,
+      "conclusion": "success",
+      "windows_tests": 155,
+      "windows_ctest_seconds": 285.29,
+      "image_calls": 30,
+      "image_p50_ms": 25.5311,
+      "image_p95_ms": 27.0094,
+      "details_calls": 30,
+      "details_p50_ms": 0.1415,
+      "details_p95_ms": 0.1992,
+      "availability_calls": 0
+    }
+  ],
+  "finding": "Image resolution dominates measured calling-thread photo work; no cache hit/miss evidence in baseline, so cache contention is a candidate mechanism, not established cause. Hosted runs on different processors are not controlled A/B trials.",
+  "candidate": {
+    "change": "Reserve 8 MiB for immutable exact 640x480 requests and 24 MiB general within previous nominal 32 MiB cache cost budget. No QML, full viewer, model identity, attribution, sidecar or domain behavior change. No new thread access. Existing portfolio catalogue smoke warms two previews then exercises 131 full references and checks two retained hits and pixel parity. Runtime adds exact-size preview hit/miss counts; historical schema-1 reports remain supported.",
+    "acceptance": "Run ordinary automatic CI; confirm 155/155 per OS, both preview retention tests, full photo/sidecar regressions, hosted profile counts and timings. Require actual profile counts before deciding whether this addresses the measured cost; zero exact-size counts would mean the hypothesis was not exercised. No physical acceptance or causal performance claim.",
+    "status": "source candidate; native compilation and regression pending"
+  },
+  "limits": [
+    "Only hosted log evidence; raw diagnostic archives not independently retrieved or rehashed.",
+    "Local Git DNS resolution failed; native execution and full documentation validator unavailable in this session.",
+    "Original physical presentation, input/startup, accessibility and owner gates remain open."
+  ],
+  "accepted_delta": 0
+}

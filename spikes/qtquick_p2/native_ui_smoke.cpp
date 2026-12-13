@@ -128,6 +128,15 @@ int runNativeUiSmoke(
             if(!catalogue.open(QIODevice::ReadOnly)) { app.exit(1110);return; }
             const auto approvedRows=QJsonDocument::fromJson(catalogue.readAll()).array();
             QSet<QString> coveredIds, checkedAssets;
+            // Warm two fixed-size immutable previews before the full catalogue
+            // decode pass. The general cache must not evict this reserved tier.
+            const QSize inspectorBound(640,480);
+            const QImage warmCorolla=fleetPhotos.imageFor("C001",inspectorBound);
+            const QImage warmI20=fleetPhotos.imageFor("C003",inspectorBound);
+            if(warmCorolla.isNull() || warmI20.isNull()) {
+                qCritical()<<"Inspector cache warm-up missing reference";
+                app.exit(1115);return;
+            }
             for(const auto &entry:approvedRows) {
                 const auto row=entry.toObject();
                 const auto id=row.value("vid").toString();
@@ -178,6 +187,21 @@ int runNativeUiSmoke(
                 qCritical()<<"Production reference coverage incomplete"<<coveredIds.size()<<checkedAssets.size();
                 app.exit(1114);return;
             }
+            // Compare both retained previews with the full-image pixel oracle,
+            // and prove hits without a wall-clock threshold or new test name.
+            FleetPhotoStore::beginSelectionProfile();
+            const auto retainedCorolla=fleetPhotos.imageFor("C001",inspectorBound);
+            const auto retainedI20=fleetPhotos.imageFor("C003",inspectorBound);
+            const auto cacheProfile=FleetPhotoStore::endSelectionProfile();
+            if(cacheProfile.previewCacheHits!=2 || cacheProfile.previewCacheMisses!=0 ||
+               retainedCorolla!=warmCorolla || retainedI20!=warmI20 ||
+               retainedCorolla!=fleetPhotos.imageFor("C001").scaled(inspectorBound,Qt::KeepAspectRatio,Qt::SmoothTransformation) ||
+               retainedI20!=fleetPhotos.imageFor("C003").scaled(inspectorBound,Qt::KeepAspectRatio,Qt::SmoothTransformation)) {
+                qCritical()<<"Reserved inspector preview cache retention or pixel parity failed"
+                           <<cacheProfile.previewCacheHits<<cacheProfile.previewCacheMisses;
+                app.exit(1116);return;
+            }
+            qInfo()<<"INSPECTOR PREVIEW CACHE RETENTION PASS"<<cacheProfile.previewCacheHits<<"hits";
             qInfo()<<"PRODUCTION REFERENCE COVERAGE"<<coveredIds.size()<<"/131"<<checkedAssets.size()<<"/70";
             // Real 131-vehicle Overview showcase, not the five-record
             // regression fixture. Capture the actual C++-backed dashboard
