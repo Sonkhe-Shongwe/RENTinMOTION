@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "checkpoint": 184,
+  "source": "bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1",
+  "executable_sha256": "86b92d44c2f345dd6de6322bbf91d40c3be0f4be37fd0d9dfa3b7ad214f557d6",
+  "owner_build": {
+    "date": "2026-12-13",
+    "observed_terminal": "285/285 build steps, QA BUILD SUCCESSFUL, pinned source and SHA-256 displayed; Qt 6.10.2 MinGW deprecation warnings, no build failure. Separate existing QA source/build; LIVE not updated by command.",
+    "identity": "Owner executed hash-guarded runtime command; owner-pasted summary, no raw report bytes independently retrieved."
+  },
+  "hardware": {
+    "cpu": "i5-1135G7",
+    "cores": 4,
+    "threads": 8,
+    "gpu": "Intel Iris Xe",
+    "driver": "31.0.101.5522",
+    "refresh_hz_cim": 60,
+    "ram_bytes": 8379490304,
+    "os": "Windows 11 Pro build 26300",
+    "build_toolchain": "Qt 6.10.2 MinGW",
+    "display_preflight": "1920x1080 at 60 Hz; actual current Qt window/renderer/DPI metadata still required from raw run"
+  },
+  "runtime": {
+    "condition": "unspecified",
+    "startup_qt_ms": 1225.9298,
+    "operations_ok": 240,
+    "failures": 0,
+    "trials_per_operation": 30,
+    "columns": [
+      "operation",
+      "command_p50_ms",
+      "command_p95_ms",
+      "state_p50_ms",
+      "state_p95_ms",
+      "first_qt_swap_p95_ms",
+      "interval_n",
+      "interval_p50_ms",
+      "interval_p95_ms",
+      "over25",
+      "over50"
+    ],
+    "rows": [
+      [
+        "keyboard_workspace",
+        2.172,
+        3.1932,
+        2.1792,
+        3.2056,
+        23.4847,
+        360,
+        11.9723,
+        22.094,
+        1,
+        0
+      ],
+      [
+        "keyboard_sidebar",
+        0.5608,
+        0.9775,
+        0.5946,
+        1.0112,
+        21.3312,
+        450,
+        13.4862,
+        23.762,
+        3,
+        0
+      ],
+      [
+        "controller_filter",
+        0.8868,
+        2.3906,
+        9.6439,
+        25.2952,
+        28.766,
+        148,
+        16.5833,
+        26.3488,
+        10,
+        0
+      ],
+      [
+        "controller_inspector",
+        1.2262,
+        3.2509,
+        41.1913,
+        58.8635,
+        37.4683,
+        134,
+        35.283,
+        113.9738,
+        80,
+        21
+      ],
+      [
+        "programmatic_gallery_scroll",
+        0.2758,
+        1.0063,
+        0.4296,
+        1.1259,
+        36.5041,
+        202,
+        16.5819,
+        22.2152,
+        5,
+        0
+      ],
+      [
+        "controller_quote_valid",
+        0.4384,
+        0.738,
+        0.4865,
+        1.9699,
+        null,
+        0,
+        null,
+        null,
+        0,
+        0
+      ],
+      [
+        "controller_booking_rejected",
+        0.1466,
+        0.2887,
+        0.1515,
+        0.3003,
+        null,
+        0,
+        null,
+        null,
+        0,
+        0
+      ],
+      [
+        "controller_booking_commit",
+        43.8634,
+        49.3326,
+        49.7084,
+        64.3913,
+        null,
+        0,
+        null,
+        null,
+        0,
+        0
+      ]
+    ],
+    "profile": {
+      "details_calls": 30,
+      "details_p50_ms": 0.1967,
+      "details_p95_ms": 0.302,
+      "availability_calls": 0,
+      "image_calls": 30,
+      "image_p50_ms": 0.087,
+      "image_p95_ms": 2.4478,
+      "preview_cache_hits": 28,
+      "preview_cache_misses": 2
+    }
+  },
+  "comparison": {
+    "baseline": "E4_OWNER_RUNTIME_178.json",
+    "inspector_command_p95": [
+      49.0056,
+      3.2509
+    ],
+    "inspector_state_p95": [
+      118.3056,
+      58.8635
+    ],
+    "inspector_interval_p95": [
+      128.155,
+      113.9738
+    ],
+    "inspector_over25": [
+      74,
+      80
+    ],
+    "inspector_over50": [
+      28,
+      21
+    ],
+    "startup_qt_ms": [
+      1404.3636,
+      1225.9298
+    ],
+    "interpretation": "Observed improvement on same reported hardware and toolchain, geometry/display/load/renderer conditions not controlled. Idle-inclusive Qt intervals are not presented-frame pacing; no causal or physical acceptance claim."
+  },
+  "ci": {
+    "run": 150,
+    "id": 49115875696,
+    "source": "c762656bab1d16e93d765ed6ca757731eab56d00",
+    "conclusion": "success",
+    "classification": "documentation-only follow-up; run 149 remains application source evidence"
+  },
+  "disposition": "Stop speculative tuning; preserve exact QA binary. Collect existing raw metadata without repeating the runtime diagnostic; short WPR GPU/DesktopComposition pilot in ordinary disposable portfolio mode to establish process-specific presented-frame trace capability. Raw ETL system-wide and private; use reviewed app-filtered data only. Actual input-to-visible correlation and startup and scaling/accessibility remain outstanding.",
+  "accepted_delta": 0
+}

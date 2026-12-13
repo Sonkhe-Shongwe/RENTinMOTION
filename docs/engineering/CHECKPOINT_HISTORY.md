@@ -29,3 +29,7 @@ Parent `b7d05e9fdc7af51d051b0274dfbc9846e49874fe`. [Evidence and candidate](E4_I
 ## 183 | Native cache verification and physical handoff (2026-12-13)
 
 Parent `bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1`. [Verification](E4_INSPECTOR_CACHE_VERIFICATION_183.json): automatic run 149 passed 155/155 each OS, hosted diagnostics and Windows relocation; 28 fixed-preview hits / 2 misses, image p50 0.037 ms and p95 24.4878 ms. Owner reports 1920x1080 at 60 Hz, WPR GPU/DesktopComposition profiles, WPA and Narrator available. Trace adequacy not yet verified. Advance to pinned normal embedded Release QA on existing owner tools; no further speculative tuning, preserve LIVE. Owner requests existing roadmap completion before optional micro-refinements; original gates remain unchanged. No earned delta (84/100), no release authorization. Targeted documentation checks only.
+
+## 184 | Owner runtime improvement; physical trace handoff (2026-12-13)
+
+Parent `c762656bab1d16e93d765ed6ca757731eab56d00`. [Owner evidence](E4_OWNER_RUNTIME_184.json): observed pinned QA build 285/285, hash recorded, owner-pasted 240/240 diagnostic operations and 28/30 preview hits. Inspector command p95 49.0056 -> 3.2509 ms, state p95 118.3056 -> 58.8635 ms; idle-inclusive Qt swap intervals remain inconclusive. Run 150 docs-only succeeded. Preserve binary and LIVE, no speculative tuning or repeated runtime run. WPR pilot and original physical requirements remain outstanding; 84/100 unchanged. Targeted documentation checks only.
