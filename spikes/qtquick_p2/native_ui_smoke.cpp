@@ -4493,7 +4493,7 @@ int runNativeUiSmoke(
             if(!firstCard || !cardIdentity || !cardMeta || !cardMedia ||
                !cardStage || !cardDisclosure || !cardPrice || cardMedia->height()<108 ||
                cardStage->property("color").value<QColor>()!=
-                   (cardMedia->isVisible()?QColor("#262D38"):QColor("#F5F7FA")) ||
+                   (cardMedia->isVisible()?QColor("#E8EDF2"):QColor("#F5F7FA")) ||
                cardIdentity->property("text").toString().isEmpty() ||
                cardMeta->property("text").toString().isEmpty() ||
                bottomY(cardIdentity)>topY(cardMeta)+1 ||
@@ -4524,7 +4524,12 @@ int runNativeUiSmoke(
             }
             auto *availabilityTrack=get("fleetAvailableTrack");
             auto *availabilityFill=get("fleetAvailableFill");
-            if(!availabilityTrack || !availabilityFill ||
+            auto *summaryInstruction=get("fleetSummaryInstruction");
+            if(!availabilityTrack || !availabilityFill || !summaryInstruction ||
+               (!compact && (!summaryInstruction->isVisible() ||
+                 summaryInstruction->property("text").toString()!=QStringLiteral("Select to view rental details.") ||
+                 summaryInstruction->property("truncated").toBool() ||
+                 bottomY(summaryInstruction)>bottomY(emptyGuide))) ||
                (!compact && (!availabilityTrack->isVisible() ||
                  availabilityTrack->width()<=0 ||
                  qAbs(availabilityFill->width()/availabilityTrack->width()-
@@ -4614,7 +4619,7 @@ int runNativeUiSmoke(
             auto *identityDisclosure=get("fleetPhotoDisclaimer");
             auto *identityChange=get("fleetReplacePhotoButton");
             if(!identityPhoto || !identityStage || !identityDisclosure || !identityChange ||
-               identityStage->property("color").value<QColor>()!=QColor("#262D38") ||
+               identityStage->property("color").value<QColor>()!=QColor("#E6EAF0") ||
                !identityPhoto->isVisible() || !identityDisclosure->isVisible() ||
                heroIdentity->mapToScene(QPointF(0,heroIdentity->height())).y()+6 >
                    identityPhoto->mapToScene(QPointF(0,0)).y() ||

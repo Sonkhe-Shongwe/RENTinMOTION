@@ -2341,7 +2341,7 @@ ApplicationWindow {
                                             Layout.minimumHeight: 129
                                             Layout.preferredHeight: window.height < 800 ? 133 : 154
                                             objectName: "fleetCardMediaStage"
-                                            color: cardPhoto.visible ? designTokens.cobaltMatte : designTokens.canvas
+                                            color: cardPhoto.visible ? "#E8EDF2" : designTokens.canvas
                                             radius: 5
                                             clip: true
                                             Image {
@@ -2421,13 +2421,13 @@ ApplicationWindow {
                                                 text: cardPhoto.visible ? "Reference image" :
                                                     cardPhoto.status === Image.Loading ? "Loading image" :
                                                     cardPhoto.photoAvailable && cardPhoto.status === Image.Error ? "Image unavailable" : "Illustration"
-                                                color: cardPhoto.visible ? designTokens.shellText : "#465363"
+                                                color: "#465363"
                                                 Accessible.name: text
                                                 Accessible.description: cardPhoto.visible
                                                     ? "Illustrative reference only, not the actual rental vehicle"
                                                     : "Generic vehicle artwork; no photograph is displayed"
                                                 background: Rectangle {
-                                                    color: cardPhoto.visible ? designTokens.cobaltMatte : "#E8EDF2"
+                                                    color: "#E8EDF2"
                                                 }
                                             }
                                         }
@@ -2799,7 +2799,7 @@ ApplicationWindow {
                                     anchors.fill: parent
                                     anchors.topMargin: fleetInspectorHero.captionHeight
                                     objectName: "fleetInspectorMediaStage"
-                                    color: inspectorPhoto.visible ? designTokens.cobaltMatte : designTokens.canvas
+                                    color: inspectorPhoto.visible ? "#E6EAF0" : designTokens.canvas
                                     radius: 10
                                     z: 0
                                 }
@@ -3105,7 +3105,8 @@ ApplicationWindow {
                                         }
                                     }
                                     Label {
-                                        text: "Select a vehicle to check its rate, status and rental history."
+                                        objectName: "fleetSummaryInstruction"
+                                        text: "Select to view rental details."
                                         color: designTokens.cobaltMuted
                                         font.pixelSize: 11
                                         Layout.fillWidth: true
