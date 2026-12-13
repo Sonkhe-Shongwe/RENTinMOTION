@@ -57,3 +57,7 @@ Parent `f02ee07d9800678ee00e35ab741f5f05e42ab163`. DEC-043 owner approves visual
 ## 190 | Documentation health and frontend continuity (2026-12-13)
 
 Parent `0187b3b9d0fa02201e3dee5f22025e63a653288f`. [Audit](DOCUMENT_AUDIT_190.md): reconcile accepted E4 and revised methods, update release/frontend routing under DEC-044, distinguish historical media, fix double-escaped history regexes. Preserve accepted application source and progress register, 97/100, E4 10/10, REL 0/3. No application changes, packaging execution, publication or new grant. Full checkout validator unavailable (DNS).
+
+## 191 | Verified native media and showcase draft (2026-12-13)
+
+Parent `89721446c10ab6d96e7758b4aa9c06f32b24e841`. Retrieved existing run 149 archives, matched both hashes, CRC and image verification 65 PNG + 54 JPEG; sampled native screens and journey visually. [Media evidence](REL_MEDIA_VERIFICATION_191.json) records four selected screenshots and generated 27-second 54-frame MP4, complete decode passed; earlier encoding attempt timed out. [Showcase draft](SHOWCASE_DRAFT_191.md) prepared. Binary files not archived in Git; preserve exact inputs, hashes and recovery recipe, finalize placement and candidate identity after frontend review. REL-01 local package/offline/rights remain pending; REL-02 not yet accepted; REL-03 unauthorized. Run 157 in progress at inspection. No application change, new kit, manual CI, cost, owner download or showcase mutation. Targeted documentation checks only (direct clone DNS failure). No points earned.

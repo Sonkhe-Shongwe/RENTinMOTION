@@ -4,17 +4,17 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "document-health-release-frontend-190",
-  "last_verified_parent": "0187b3b9d0fa02201e3dee5f22025e63a653288f",
+  "checkpoint": "release-media-draft-191",
+  "last_verified_parent": "89721446c10ab6d96e7758b4aa9c06f32b24e841",
   "updated": "2026-12-13",
   "next_task": {
     "id": "REL-01",
-    "action": "Preserve the accepted QA baseline. Prepare local portable candidate and outstanding offline/notice evidence; collect owner frontend feedback now, implement specific authorized requests through LDW with affected checks, and reconcile candidate/media identity before promotion. No publication before explicit owner approval after review.",
+    "action": "Use existing pinned QA build and local staging recipe for eight relocated packaged checks; establish clean offline and final redistribution/notice evidence. Collect specific frontend feedback through LDW, reconcile candidate identity, and finalize verified media placement and showcase instructions before any explicit publication approval.",
     "owner_action_required": true
   },
   "blockers": [
     "REL-01 local portable packaging, clean offline verification and redistribution/rights evidence outstanding.",
-    "REL-02 current media bytes and final showcase documentation verification outstanding.",
+    "REL-02 archive bytes and draft verified; final candidate/media identity, durable binary placement and final showcase launch/documentation verification outstanding.",
     "Owner intends frontend review; no specific change requested yet. REL-03 publication remains unauthorized."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -41,6 +41,8 @@
     "current_task": [
       "docs/engineering/RELEASE_CANDIDATE_189.md",
       "tools/Prepare-RentalStudio-ReleaseCandidate.ps1",
+      "docs/engineering/REL_MEDIA_VERIFICATION_191.json",
+      "docs/engineering/SHOWCASE_DRAFT_191.md",
       "docs/engineering/E4_FINAL_ACCEPTANCE_189.json",
       "docs/ASSET_CREDITS.md"
     ],

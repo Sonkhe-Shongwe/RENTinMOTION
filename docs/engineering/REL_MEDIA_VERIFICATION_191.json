@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "checkpoint": 191,
+  "date": "2026-12-13",
+  "source": "bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1",
+  "run_id": 49114549671,
+  "decision": "DEC-044",
+  "environment": "Connected GitHub artifact retrieval; Linux container, Python zipfile/Pillow, FFmpeg/ffprobe. Not a new native run.",
+  "archives": [
+    {
+      "id": 16675959599,
+      "sha256": "9822fcb492d85fca0ab42906b2d891ff0afb99fdf35fc2ae98ab09ede70ca0cd",
+      "members": 65,
+      "format": "PNG",
+      "crc": "pass",
+      "image_verify": "65/65"
+    },
+    {
+      "id": 16675924874,
+      "sha256": "a4161aec66388cbd4dba56b7b2eeaeaa973be9c46a9c5b3daa8c4c983cec8629",
+      "members": 54,
+      "format": "JPEG",
+      "crc": "pass",
+      "image_verify": "54/54",
+      "stage_counts": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ]
+    }
+  ],
+  "selected": [
+    {
+      "member": "catalogue-qt-overview-1500x860.png",
+      "output": "overview.png",
+      "sha256": "79b5d0e598e611f466f3c706a997d706e2a71db35ba41d8d3149c31d27c2988a",
+      "bytes": 267578
+    },
+    {
+      "member": "catalogue-qt-fleet-all-1500x860.png",
+      "output": "vehicles.png",
+      "sha256": "c4d5da141c62ec9b5b0786632cae0d8106a789d9ac0435fedc63a9f01750e855",
+      "bytes": 506509
+    },
+    {
+      "member": "catalogue-qt-rentals-1500x860.png",
+      "output": "rentals.png",
+      "sha256": "f6ff301bf35c73b17b4c2409c02c244b88ceeb5b8e1428eb59b6c0b7ce51091d",
+      "bytes": 127101
+    },
+    {
+      "member": "e4-primary-reportDialog.png",
+      "output": "reports.png",
+      "sha256": "e7c0a0eecafc0ee85f93e3b3ab382d503bf3f914691bce6a8207a996ccff0b23",
+      "bytes": 105855
+    }
+  ],
+  "visual_review": "Representative contact sheet inspected: overview, fleet, rentals, primary SQLite report dialog; overview, available vehicle, return confirmation and available-again frames. All selected screenshots 1500x860; sampled journey frames 1280x720. Not a fresh owner visual approval.",
+  "walkthrough": {
+    "output": "walkthrough.mp4",
+    "sha256": "1c33f983b9897d425d4c364e5b6e18b5ae0d6fa23137bd273ae50ac8edf6f381",
+    "bytes": 1793771,
+    "codec": "h264",
+    "width": 1280,
+    "height": 720,
+    "frames": 54,
+    "duration_seconds": 27,
+    "decode": "pass",
+    "method": "Extract JPEG members in lexicographic filename order to numbered 000.jpg–053.jpg. ffmpeg -framerate 2 -i %03d.jpg -c:v libx264 -preset ultrafast -crf 23 -pix_fmt yuv420p -threads 2 -movflags +faststart -an walkthrough.mp4. ffprobe and complete decode to null passed. Earlier medium/30fps attempt timed out; no evidence credit from that attempt.",
+    "label": "Ordered staged native screen captures, not real-time video or new performance evidence."
+  },
+  "archive_status": "Original artifact bytes retrieved and verified in current session; GitHub run artifacts unexpired at retrieval, reported expiry 2027-03-13. Selected PNGs and MP4 generated in session, not committed as binary assets. Exact inputs, output digests and reproduction instructions preserved; durable media transfer required before final showcase acceptance. No owner download requested.",
+  "release_gates": {
+    "REL_01": "pending: Windows local packaging, clean offline check, final dependency/application/asset rights and notices",
+    "REL_02": "pending: draft and byte verification completed; durable media placement, final candidate/frontend identity and launch/documentation verification outstanding",
+    "REL_03": "pending: explicit approval and publication"
+  },
+  "newer_ci": {
+    "run_id": 49121590933,
+    "run_number": 157,
+    "status": "in_progress at inspection",
+    "application_credit": false
+  },
+  "limitations": "No Windows access, no direct Git clone (DNS failure), no new kit, no new native test, no release or showcase mutation. Root application LICENSE not found in live Git tree; do not infer redistribution permission."
+}
