@@ -2315,6 +2315,25 @@ ApplicationWindow {
                                     contentItem: ColumnLayout {
                                         spacing: window.height < 800 ? 3 : 5
                                         anchors.margins: window.height < 800 ? 6 : 10
+                                        // Catalogue hierarchy: identify the unit before its reference media.
+                                        Label {
+                                            objectName: "fleetCardIdentity"
+                                            text: vehicleCard.displayName
+                                            font.pixelSize: window.width < 1430 ? 16 : 18
+                                            font.family: designTokens.shellFontFamily
+                                            font.weight: Font.DemiBold
+                                            color: designTokens.cobaltInk
+                                            elide: Text.ElideRight
+                                            Layout.fillWidth: true
+                                        }
+                                        Label {
+                                            objectName: "fleetCardIdentityMeta"
+                                            text: vehicleCard.vehicleId + "  ·  " + vehicleCard.vehicleType
+                                            color: designTokens.cobaltMuted
+                                            font.pixelSize: 11
+                                            Layout.fillWidth: true
+                                            elide: Text.ElideRight
+                                        }
                                         Rectangle {
                                             Layout.fillWidth: true
                                             // Reserve a 21px disclosure footer independently of the photo.
@@ -2411,22 +2430,6 @@ ApplicationWindow {
                                                 }
                                             }
                                         }
-                                        Label {
-                                            text: vehicleCard.displayName
-                                            font.pixelSize: window.width < 1430 ? 15 : 17
-                                            font.family: designTokens.shellFontFamily
-                                            font.weight: Font.DemiBold
-                                            color: designTokens.cobaltInk
-                                            elide: Text.ElideRight
-                                            Layout.fillWidth: true
-                                        }
-                                        Label {
-                                            text: vehicleCard.vehicleId + "  ·  " + vehicleCard.vehicleType
-                                            color: designTokens.cobaltMuted
-                                            font.pixelSize: 11
-                                            Layout.fillWidth: true
-                                            elide: Text.ElideRight
-                                        }
                                         RowLayout {
                                             Layout.fillWidth: true
                                             spacing: 4
@@ -2437,7 +2440,7 @@ ApplicationWindow {
                                                 text: window.exactMoney(vehicleCard.dailyRateText)
                                                 color: designTokens.cobaltInk
                                                 // Consistent numerals support price comparison across cards.
-                                                font.pixelSize: 15
+                                                font.pixelSize: 16
                                                 font.weight: Font.DemiBold
                                             }
                                             Label {
@@ -2750,26 +2753,26 @@ ApplicationWindow {
                                     anchors.margins: 13
                                     spacing: 4
                                     Label {
-                                        text: "FLEET / SELECTION"
+                                        text: "RENTAL WORKFLOW"
                                         color: designTokens.shellMuted
                                         font.pixelSize: 10
                                         font.letterSpacing: 1.0
                                         font.weight: Font.DemiBold
                                     }
                                     Label {
-                                        text: "01"
+                                        text: "Choose with confidence"
                                         color: "#FFFFFF"
-                                        font.pixelSize: 38
+                                        font.pixelSize: window.height < 800 ? 19 : 21
                                         font.weight: Font.DemiBold
                                         Layout.fillWidth: true
+                                        wrapMode: Text.WordWrap
                                     }
                                     Label {
-                                        text: "SELECT   /   REVIEW   /   BOOK"
+                                        text: "Compare rates and availability before booking."
                                         color: "#C3CAD5"
-                                        font.pixelSize: 10
-                                        font.letterSpacing: 0.5
+                                        font.pixelSize: 12
                                         Layout.fillWidth: true
-                                        elide: Text.ElideRight
+                                        wrapMode: Text.WordWrap
                                     }
                                 }
                             }

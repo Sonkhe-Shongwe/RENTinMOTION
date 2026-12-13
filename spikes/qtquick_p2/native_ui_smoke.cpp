@@ -4474,6 +4474,32 @@ int runNativeUiSmoke(
                 qCritical()<<"PA Fleet 003 protected source baseline mismatch";
                 app.exit(1062);return;
             }
+            // FEF composition: the actual card identifies the unit before media
+            // and presents the existing daily rate after it. Keep the photo region
+            // readable at both approved window sizes.
+            auto *firstCard=get("fleetGalleryCard");
+            auto *cardIdentity=find(find,firstCard,"fleetCardIdentity");
+            auto *cardMeta=find(find,firstCard,"fleetCardIdentityMeta");
+            auto *cardMedia=find(find,firstCard,"vehicleCardPhoto");
+            auto *cardDisclosure=find(find,firstCard,"fleetGalleryMediaStatus");
+            auto *cardPrice=find(find,firstCard,"fleetCardRate");
+            const auto topY=[](QQuickItem *item) {
+                return item->mapToScene(QPointF(0,0)).y();
+            };
+            const auto bottomY=[](QQuickItem *item) {
+                return item->mapToScene(QPointF(0,item->height())).y();
+            };
+            if(!firstCard || !cardIdentity || !cardMeta || !cardMedia ||
+               !cardDisclosure || !cardPrice || cardMedia->height()<108 ||
+               cardIdentity->property("text").toString().isEmpty() ||
+               cardMeta->property("text").toString().isEmpty() ||
+               bottomY(cardIdentity)>topY(cardMeta)+1 ||
+               bottomY(cardMeta)>topY(cardMedia)+1 ||
+               bottomY(cardDisclosure)>topY(cardPrice)+1 ||
+               bottomY(cardPrice)>bottomY(firstCard)+1) {
+                qCritical()<<"FEF catalogue identity/media/rate hierarchy clipped or out of order";
+                app.exit(1071);return;
+            }
             // Native proof that the unselected wide inspector is useful but
             // does not pretend any model has already been selected.
             auto *emptyGuide=get("fleetInspectorEmptyGuide");
