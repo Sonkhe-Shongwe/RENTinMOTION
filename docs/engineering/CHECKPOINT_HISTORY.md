@@ -77,3 +77,7 @@ Parent `9d39bbed940ffe8ec7b5d7a468afc3fc079b1791`. [Run 137 evidence](LDW_NATIVE
 ## 172 | No routine manual downloads (2026-12-13)
 
 Parent `0d94bfb1861375c4313eeba1e9a7fdc8f377ce1c`. DEC-039 records owner clarification; AGENTS and LDW adopt Git/LDW-first delivery, direct existing launcher, optional menu no longer requested. Run 138 documentation-only checkpoint completed success. No application changes, no new points, grants or cost. Full validator not run; targeted changed-document and state checks only. Owner delta A proof remains next.
+
+## 173 | Owner-local delta A and second compatible visual delta (2026-12-13)
+
+Parent `81fbe5a6110a1231990c42a858ef18782c806cc8`. [Owner delta evidence](LDW_OWNER_DELTA_A_173.md): successful diagnostics and actual blue LIVE badge observed, exact backend/active/good and executable digest recorded. Publish distinct LIVE-only solid cobalt badge B; three QML lines, no C++ or resource changes. Same-executable B, fictional booking/return and rollback next. Run 139 in progress at inspection; new native CI pending. No downloads, new grant, cost, scope or accepted points (84/100, E4 0/10); targeted validation only.

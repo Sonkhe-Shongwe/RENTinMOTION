@@ -66,7 +66,7 @@ RowLayout {
         Layout.preferredHeight: 34
         Layout.preferredWidth: sessionModeNotice.implicitWidth + 22
         radius: 6
-        color: workspaceHeader.livePreview ? workspaceHeader.tokens.cobaltSelection : workspaceHeader.tokens.quietSurface
+        color: workspaceHeader.livePreview ? workspaceHeader.tokens.cobaltAccent : workspaceHeader.tokens.quietSurface
         border.width: 1
         border.color: workspaceHeader.livePreview ? workspaceHeader.tokens.cobaltAccent : workspaceHeader.tokens.border
         Label {
@@ -75,11 +75,11 @@ RowLayout {
             anchors.centerIn: parent
             text: workspaceHeader.sqlLab ? "SQLITE LAB · ISOLATED"
                   : workspaceHeader.primarySqliteMode ? "SQLITE · LOCAL RECORDS SAVED"
-                  : workspaceHeader.livePreview ? "LIVE · " + workspaceHeader.vehicleCount + " VEHICLES · RESETS ON EXIT"
+                  : workspaceHeader.livePreview ? "LIVE REVIEW · " + workspaceHeader.vehicleCount + " VEHICLES · RESETS ON EXIT"
                   : workspaceHeader.showcaseMode ? workspaceHeader.vehicleCount + " VEHICLES · RESETS ON EXIT"
                   : workspaceHeader.persistentMode ? "BOOKINGS SAVED"
                   : "RESETS ON EXIT"
-            color: workspaceHeader.livePreview ? workspaceHeader.tokens.cobaltAccent : workspaceHeader.inkColor
+            color: workspaceHeader.livePreview ? "#FFFFFF" : workspaceHeader.inkColor
             font.pixelSize: 11
             font.weight: Font.DemiBold
             Accessible.name: text
