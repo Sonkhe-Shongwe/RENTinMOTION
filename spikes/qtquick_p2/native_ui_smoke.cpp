@@ -5134,12 +5134,13 @@ int runNativeUiSmoke(
                     app.exit(1057);return;
                 }
             }
-            // DEC-033: KPI-first layout also applies to the Inter trial.
-            // Retain ordered, non-overlapping regions and the width invariant.
-            if(rect(metrics).bottom()>rect(hero).top()+2 ||
+            // DEC-049 Grand Tour: the priority hero precedes KPIs in the Inter trial too.
+            // Keep all three regions ordered and non-overlapping, with the same width tolerance.
+            if(rect(hero).bottom()>rect(metrics).top()+2 ||
+               rect(metrics).bottom()>rect(readiness).top()+2 ||
                rect(hero).bottom()>rect(readiness).top()+2 ||
                qAbs(rect(hero).width()-rect(metrics).width())>4) {
-                qCritical()<<"R2 Inter lost the approved KPI-first layout"
+                qCritical()<<"R2 Inter lost the approved Grand Tour priority-first layout"
                            <<rect(metrics)<<rect(hero)<<rect(readiness);
                 app.exit(1058);return;
             }
