@@ -97,3 +97,7 @@ Parent `84d92038791de5aa31f4ea967eb2243c0c21152a`. [Owner transaction evidence](
 ## 177 | Owner normal QA build recovered and completed (2026-12-13)
 
 Parent `ea17a9062ffa44a6af1b63f08830baf20d21c673`. [Build evidence](E4_LOCAL_QA_BUILD_177.md): initial CMake PATH failure, recovered existing cached toolchain, owner link step 103/103 and executable digest observed. No source change or installation. Current same-device diagnostic next; no physical acceptance or earned delta (84/100, E4 0/10). Targeted checks only; full validator not run.
+
+## 178 | Owner runtime diagnostic comparison (2026-12-13)
+
+Parent `4cdb9ea9a1c03444bd50d2da061dc7a8fdd3d60a`. [Runtime summary evidence](E4_OWNER_RUNTIME_178.json): 240/240 successful, inspector command p95 49.01 ms and swap interval p95 128.16 ms versus 38.92 and 93.54 prior; same reported hardware, changed Qt/compiler and missing raw metadata. No demonstrated improvement or proven causal regression. Inspected synchronous selection/image path and diagnostic settle windows. Retrieve existing raw metadata/trials, then targeted profiling and original physical evidence; no rerun or speculative source changes. No earned points (84/100, E4 0/10). Targeted checks only.

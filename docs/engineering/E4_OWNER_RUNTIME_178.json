@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "checkpoint": 178,
+  "source": "78616b5c4a75e42caf1cac6c9f04301144109036",
+  "executable_sha256": "3ab30c6290176a4438277914989d8c6455479dffee82516a5e3421a639abb0b9",
+  "identity": "Owner ran hash-guarded command; build identity recorded at 177. Summary pasted by owner, not raw file bytes.",
+  "hardware": {
+    "cpu": "i5-1135G7",
+    "cores": 4,
+    "threads": 8,
+    "gpu": "Intel Iris Xe",
+    "driver": "31.0.101.5522",
+    "refresh_hz_cim": 60,
+    "ram_bytes": 8379490304,
+    "os": "Windows 11 Pro build 26300",
+    "build_toolchain": "Qt 6.10.2 MinGW per build record; raw metadata pending"
+  },
+  "runtime": {
+    "condition": "unspecified",
+    "startup_qt_ms": 1404.3636,
+    "operations_ok": 240,
+    "failures": 0,
+    "trials_per_operation": 30,
+    "columns": [
+      "operation",
+      "command_p95_ms",
+      "state_observed_p95_ms",
+      "action_to_first_qt_swap_p95_ms",
+      "interval_n",
+      "interval_p95_ms",
+      "over25",
+      "over50"
+    ],
+    "rows": [
+      [
+        "keyboard_workspace",
+        4.1265,
+        4.1417,
+        36.6072,
+        354,
+        29.9464,
+        44,
+        0
+      ],
+      [
+        "keyboard_sidebar",
+        0.786,
+        0.8121,
+        26.9692,
+        382,
+        32.8481,
+        100,
+        0
+      ],
+      [
+        "controller_filter",
+        1.5111,
+        14.9113,
+        41.1908,
+        16,
+        30.9884,
+        1,
+        0
+      ],
+      [
+        "controller_inspector",
+        49.0056,
+        118.3056,
+        53.5659,
+        139,
+        128.155,
+        74,
+        28
+      ],
+      [
+        "programmatic_gallery_scroll",
+        0.761,
+        1.0806,
+        24.4713,
+        23,
+        32.7671,
+        7,
+        1
+      ],
+      [
+        "controller_quote_valid",
+        0.6732,
+        1.2546,
+        null,
+        0,
+        null,
+        0,
+        0
+      ],
+      [
+        "controller_booking_rejected",
+        0.2021,
+        0.2104,
+        null,
+        0,
+        null,
+        0,
+        0
+      ],
+      [
+        "controller_booking_commit",
+        54.0328,
+        70.4749,
+        null,
+        0,
+        null,
+        0,
+        0
+      ]
+    ]
+  },
+  "comparison": {
+    "baseline": "E4_OWNER_DIAGNOSTICS_163.json",
+    "inspector_command_p95": [
+      38.9166,
+      49.0056
+    ],
+    "inspector_state_p95": [
+      93.7662,
+      118.3056
+    ],
+    "inspector_interval_p95": [
+      93.5397,
+      128.155
+    ],
+    "inspector_over25": [
+      59,
+      74
+    ],
+    "inspector_over50": [
+      21,
+      28
+    ],
+    "inspector_interval_n": [
+      166,
+      139
+    ],
+    "startup_qt_ms": [
+      543.1259,
+      1404.3636
+    ],
+    "interpretation": "Same hardware reported, different Qt/compiler and unknown current raw renderer/window/DPI conditions. No demonstrated improvement; causal regression not established."
+  },
+  "source_inspection": [
+    "Main.qml inspector Image uses bounded 640x480, cache false, default synchronous loading; QML photoDetails resolves availability and attribution on selection.",
+    "fleet_photo_store.cpp immutable decoded/resized image cache shares 32 MiB budget; mutable sidecar validation intentionally uncached.",
+    "fleet_presentation.h selectById emits selectionChanged synchronously; command timing includes downstream synchronous QML binding work, not isolated decoder timing.",
+    "runtime_probe.cpp alternates C001/C003 and includes settle-window swap intervals that can include idle gaps."
+  ],
+  "next": "Retrieve existing run-1.json metadata and raw trial evidence without rerunning. Reconcile graphics API, geometry, DPI and motion; establish controlled targeted profiling before changing image loading or cache semantics; actual presentation/input/startup evidence remains due.",
+  "ci_status_at_inspection": [
+    {
+      "number": 142,
+      "id": 49108066350,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 143,
+      "id": 49108514844,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 144,
+      "id": 49109618523,
+      "status": "in_progress",
+      "conclusion": null
+    }
+  ],
+  "limitations": [
+    "Owner summary only; raw JSON/log and exact file hashes not supplied.",
+    "No actual displayed frame or input-to-visible timing. Null samples not zero latency.",
+    "No physical or visual acceptance, no source change."
+  ],
+  "accepted_delta": 0
+}
