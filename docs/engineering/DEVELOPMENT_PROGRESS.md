@@ -4,7 +4,7 @@
 
 Plan: 0.2-provisional. As of: 2026-12-13.
 
-**87/100 accepted points (87%).** [Authoritative JSON](DEVELOPMENT_PROGRESS.json) · [Current execution state](../../CONTINUATION_STATE.json).
+**90/100 accepted points (90%).** [Authoritative JSON](DEVELOPMENT_PROGRESS.json) · [Current execution state](../../CONTINUATION_STATE.json).
 
 | Phase | Package | Weight | Earned | Completion |
 |---|---|---:|---:|---:|
@@ -18,9 +18,9 @@ Plan: 0.2-provisional. As of: 2026-12-13.
 | E1 | Core workspace redesign | 18 | 18 | 100.0% |
 | E2 | Unified SQLite persistence | 12 | 12 | 100.0% |
 | E3 | Expanded operations (provisional) | 12 | 12 | 100.0% |
-| E4 | Visual refinement and performance | 10 | 0 | 0.0% |
+| E4 | Visual refinement and performance | 10 | 3 | 30.0% |
 | REL | Release | 3 | 0 | 0.0% |
-| Total | | 100 | 87 | 87.0% |
+| Total | | 100 | 90 | 90.0% |
 
 ## Rules
 
@@ -119,7 +119,7 @@ Overall = sum of weights of accepted checks / total weights × 100. Phase = acce
 
 | Check | Points | Acceptance criterion | Status | Evidence |
 |---|---:|---|---|---|
-| E4-01 | 3 | Native responsiveness and motion verified by quantitative diagnostics plus practical owner-local usability review (DEC-040 revised method) | pending | E4_OWNER_RUNTIME_184.json and E4_PERFORMANCE_ACCEPTANCE_185.json: run 149 155 tests per OS; current QA diagnostic 240 successful operations, inspector command p95 3.2509 ms and state p95 58.8635 ms, cache 28/30 hits. Practical native review pending; no measured physical frame/latency claim. |
+| E4-01 | 3 | Native responsiveness and motion verified by quantitative diagnostics plus practical owner-local usability review (DEC-040 revised method) | accepted | DEC-040/041; E4_PRACTICAL_ACCEPTANCE_186.json records explicit owner confirmation of all nine native usability checks. E4_OWNER_RUNTIME_184.json: 240 successful diagnostic operations; inspector command p95 3.2509 ms, state p95 58.8635 ms; run 149 155 native tests per OS. Accepted revised method only; no physical latency/FPS certification. |
 | E4-02 | 3 | Accessibility, scaling, reduced motion and all state paths verified | pending | Pending |
 | E4-03 | 2 | Visual consistency and regression captures approved | pending | Reopened after owner rejection of actual native UI, 2026-12-12. Historical evidence preserved at checkpoint 137 (228f697dbf8b780e39147100699c9bcc3ba9526a): DEC-029 explicit owner approval 2026-12-12, limited to checkpoint 133 696957b6e6e05fc79b869334f03bd0b3e8f7d71f, run 48997112804, 154/154 CTests per OS, 35 sampled native captures reviewed; E4_VERIFICATION_133.json. E0-03, E4-01, E4-02, E4-04 and release unchanged. |
 | E4-04 | 2 | Owner final visual/interaction quality acceptance and integrated regression | pending | Pending |

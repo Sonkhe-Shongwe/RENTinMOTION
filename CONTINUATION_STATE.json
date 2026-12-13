@@ -4,31 +4,31 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e4-proportionate-acceptance-185",
-  "last_verified_parent": "5a42e9f9ca93030392b784649902775f35409164",
+  "checkpoint": "e4-practical-native-accepted-186",
+  "last_verified_parent": "d25f5030b3cfe0fe728f534f11a8a47d0fadda23",
   "updated": "2026-12-13",
   "next_task": {
-    "id": "E4-01",
-    "action": "Use existing hash-verified normal QA build, no rebuild or WPR. Complete concise native usability review (launch, navigation, scroll, filter, inspector, sidebar, successful/rejected booking and return) under DEC-040, then consolidate E4-02 actual accessibility/scaling and visual/integrated review. Fix material defects only.",
+    "id": "E4-02",
+    "action": "Complete consolidated actual Windows scaling, keyboard/focus, Narrator, reduced-motion, state and rendered contrast review on existing normal QA build; reuse native regression evidence and obtain screenshots/observations for outstanding requirements. Record unavailable sizes explicitly. Then separate E4-03 and E4-04 approvals; no optional micro-refinement or new instrumentation.",
     "owner_action_required": true
   },
   "blockers": [
-    "E4-01 practical native usability review pending; WPR failure no longer a prerequisite under DEC-040. Existing diagnostics support revised method.",
-    "E4-02 real Windows scaling/accessibility/reduced motion and E4-03/E4-04 separate owner approvals remain due.",
-    "REL separate; no new kit, spending or publication authority."
+    "E4-02 actual Windows 100/125/150% scaling, viewport, accessibility, reduced motion, rendered contrast and state review outstanding.",
+    "E4-03 and E4-04 separate owner approvals outstanding.",
+    "REL separate; no publication, new kit or spending authority."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
     "overall_percentage_points": 3,
-    "phase_percentage_points": 0,
+    "phase_percentage_points": 30,
     "accepted_checks": [
-      "E0-03"
+      "E4-01"
     ]
   },
-  "latest_application_evidence": "docs/engineering/E4_PERFORMANCE_ACCEPTANCE_185.json",
+  "latest_application_evidence": "docs/engineering/E4_PRACTICAL_ACCEPTANCE_186.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-040",
+    "decision_id": "DEC-041",
     "contract": "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md"
   },
   "governance": "AGENTS.md",
@@ -41,10 +41,10 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
-      "docs/engineering/E4_PERFORMANCE_ACCEPTANCE_185.json",
-      "docs/engineering/E4_OWNER_RUNTIME_184.json",
+      "docs/engineering/E4_PRACTICAL_ACCEPTANCE_186.json",
       "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md",
-      "docs/engineering/E4_OWNER_DIAGNOSTICS_163.json"
+      "docs/engineering/E4_OWNER_RUNTIME_184.json",
+      "docs/design/MASTER_DESIGN_BRIEF.md"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -69,7 +69,7 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_180.md"
   },
   "open_continuity_items": [
-    "DEC-040 revised E0-03/E4-01 only; E0-03 accepted on existing evidence, E4-01 practical review next. Stop WPR troubleshooting and speculative optimization; no micro-refinement until roadmap completion.",
+    "DEC-040 revised method and DEC-041 E4-01 accepted. No further benchmark/physical instrumentation as a performance gate. Complete E4-02, separate visual/integrated approval, release before optional micro-refinements.",
     "Owner requires all local projects and associated workspaces under their existing Github Projects directory. Corrected LDW workspace nested in RIM-LDW; preserve older copies until separately verified and authorized for cleanup.",
     "Checkpoint 166 historical kit artifact expires 2026-12-16T09:42:31Z; DEC-037 consumed."
   ],

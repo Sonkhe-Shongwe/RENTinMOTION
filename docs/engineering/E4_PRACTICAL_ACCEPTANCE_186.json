@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "checkpoint": 186,
+  "source": "bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1",
+  "run_id": 49114549671,
+  "decision": "DEC-041",
+  "method": "DEC-040",
+  "date": "2026-12-13",
+  "owner_statement": "I completed all nine practical native acceptance checks successfully. Accept E4-01 and proceed.",
+  "owner_checklist": [
+    {
+      "criterion": "Application launches normally",
+      "result": "owner-reported pass"
+    },
+    {
+      "criterion": "Workspace navigation feels responsive",
+      "result": "owner-reported pass"
+    },
+    {
+      "criterion": "Gallery scrolling feels smooth",
+      "result": "owner-reported pass"
+    },
+    {
+      "criterion": "Vehicle search and filtering work",
+      "result": "owner-reported pass"
+    },
+    {
+      "criterion": "Vehicle selection and inspector work",
+      "result": "owner-reported pass"
+    },
+    {
+      "criterion": "Sidebar expands and collapses smoothly",
+      "result": "owner-reported pass"
+    },
+    {
+      "criterion": "Successful booking works",
+      "result": "owner-reported pass"
+    },
+    {
+      "criterion": "Invalid booking is rejected correctly",
+      "result": "owner-reported pass"
+    },
+    {
+      "criterion": "Rental return works",
+      "result": "owner-reported pass"
+    }
+  ],
+  "identity": {
+    "expected_source": "bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1",
+    "prior_verified_executable_sha256": "86b92d44c2f345dd6de6322bbf91d40c3be0f4be37fd0d9dfa3b7ad214f557d6",
+    "qualification": "Owner followed the existing QA launch instructions; no new executable hash or independent direct observation during this review. Prior hash-guarded runtime build evidence retained."
+  },
+  "supporting_records": [
+    "E4_OWNER_RUNTIME_184.json",
+    "E4_PERFORMANCE_ACCEPTANCE_185.json",
+    "E4_INSPECTOR_CACHE_VERIFICATION_183.json"
+  ],
+  "regression": {
+    "run": 149,
+    "tests_per_os": 155,
+    "windows": "success",
+    "linux": "success",
+    "relocation": "success"
+  },
+  "acceptance": {
+    "id": "E4-01",
+    "status": "accepted",
+    "weight": 3,
+    "previous_earned": 87,
+    "earned": 90,
+    "phase_earned": 3,
+    "phase_weight": 10
+  },
+  "limitations": [
+    "Owner-reported review, not an independently observed test or measured physical FPS/input-to-visible threshold.",
+    "No separate accessibility, scaling, visual, integrated, final identity or release approval inferred.",
+    "Run 152 documentation-only follow-up in progress at inspection; no new application source change."
+  ]
+}

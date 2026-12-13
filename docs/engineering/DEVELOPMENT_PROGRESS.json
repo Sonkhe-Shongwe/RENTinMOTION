@@ -4,8 +4,8 @@
   "as_of": "2026-12-13",
   "measurement": "accepted weighted checks only; not application maturity or elapsed time",
   "weights_total": 100,
-  "earned_points": 87,
-  "overall_percent": 87,
+  "earned_points": 90,
+  "overall_percent": 90,
   "source_revision": "bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1",
   "phases": [
     {
@@ -335,8 +335,8 @@
           "id": "E4-01",
           "weight": 3,
           "criterion": "Native responsiveness and motion verified by quantitative diagnostics plus practical owner-local usability review (DEC-040 revised method)",
-          "status": "pending",
-          "evidence": "E4_OWNER_RUNTIME_184.json and E4_PERFORMANCE_ACCEPTANCE_185.json: run 149 155 tests per OS; current QA diagnostic 240 successful operations, inspector command p95 3.2509 ms and state p95 58.8635 ms, cache 28/30 hits. Practical native review pending; no measured physical frame/latency claim."
+          "status": "accepted",
+          "evidence": "DEC-040/041; E4_PRACTICAL_ACCEPTANCE_186.json records explicit owner confirmation of all nine native usability checks. E4_OWNER_RUNTIME_184.json: 240 successful diagnostic operations; inspector command p95 3.2509 ms, state p95 58.8635 ms; run 149 155 native tests per OS. Accepted revised method only; no physical latency/FPS certification."
         },
         {
           "id": "E4-02",

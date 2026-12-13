@@ -37,3 +37,7 @@ Parent `c762656bab1d16e93d765ed6ca757731eab56d00`. [Owner evidence](E4_OWNER_RUN
 ## 185 | Owner-approved proportionate performance acceptance (2026-12-13)
 
 Parent `5a42e9f9ca93030392b784649902775f35409164`. DEC-040 explicitly adopts Option B after WPR error 0xc5585011; [evidence](E4_PERFORMANCE_ACCEPTANCE_185.json) and revised [operator checklist](E4_PHYSICAL_OWNER_RUNBOOK.md). Preserve historical measurements, accept E0-03 under diagnostic baseline method (+3), 87/100; E0 10/10, E4 0/10 pending practical native review and unchanged accessibility/visual/integrated gates. Version 0.2-provisional, weights unchanged; no physical certification, new source, kit, cost, scope or release authorization. Run 151 docs-only in progress at inspection. Derived progress regenerated with equivalent renderer and prior report parity; full local validator unavailable. Next use existing QA build.
+
+## 186 | Practical native performance accepted (2026-12-13)
+
+Parent `d25f5030b3cfe0fe728f534f11a8a47d0fadda23`. DEC-041 explicit owner confirmation of nine practical native checks, [evidence](E4_PRACTICAL_ACCEPTANCE_186.json), combined with prior diagnostic and regression verification under DEC-040. Accept E4-01 only (+3), 90/100, E4 3/10. Owner-reported usability, no measured physical presentation claim. E4-02 actual accessibility/layout next; E4-03/04 and release gates separate. No source change, new kit or spend. Run 152 documentation-only in progress at inspection. Targeted checks and derived report parity verified; full local validator unavailable.
