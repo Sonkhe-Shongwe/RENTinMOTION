@@ -4,8 +4,8 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "documentation-health-aesthetic-priority-195",
-  "last_verified_parent": "1980d9320688e23c6deb9c42d940ba25c3ebbe77",
+  "checkpoint": "aesthetic-composition-studies-196",
+  "last_verified_parent": "9844b2bcd121ac8ec74f9f702e08bd7c9d064f57",
   "updated": "2026-12-13",
   "next_task": {
     "id": "REL-01",
@@ -39,10 +39,9 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/design/concepts/aesthetic-196/README.md",
       "docs/design/AESTHETIC_EXCELLENCE_PLAN.md",
       "docs/engineering/FEF_INTEGRATION_195.json",
-      "docs/design/FEF_PILOT_01.md",
-      "docs/design/fef/FRAMEWORK.md",
       "docs/design/fef/QUALITY-GATES.md"
     ],
     "acceptance": [
@@ -78,12 +77,12 @@
   "active_workstream": {
     "id": "AESTHETIC-EXCELLENCE",
     "mode": "main_planning",
-    "status": "concept_exploration_next",
+    "status": "preliminary_composition_review",
     "priority": "Aesthetic quality before release packaging; unweighted.",
     "branch": "main",
-    "record": "docs/design/AESTHETIC_EXCELLENCE_PLAN.md",
+    "record": "docs/design/concepts/aesthetic-196/README.md",
     "approval": "DEC-047",
-    "action": "Begin Macro 1: review existing native baseline and archived concepts; prepare three materially distinct coherent visual directions and compare them against actual workflow/quality requirements. Present for owner selection before native implementation. No new production code or asset rights changes at this stage.",
-    "owner_action_required": false
+    "action": "Review the three rendered preliminary composition studies with the owner; refine the preferred direction with existing model-reference imagery and matched Candidate D views. Explicit direction approval is required before native redesign. If rejected, iterate the concepts; do not infer approval or repackage.",
+    "owner_action_required": true
   }
 }

@@ -19,3 +19,7 @@ Batch a coherent core-workspace transformation in QML after owner selection, res
 Extend the chosen visual system across relevant workspaces/dialogs without inventing new features. Compare against Candidate D using same fixture and viewport; examine hierarchy, recognizable product character, imagery quality, motion, practical usability and accessibility. Review material defects and only then seek owner aesthetic/integration approval. Preserve verified fallback. Reconcile affected acceptance and final source-pinned package/media identity before returning to REL-01/02. REL-03 remains explicitly gated. No invented aesthetic percentage or extra weighted credit.
 
 The weighted roadmap and historical accepted criteria remain unchanged. Macro completion is based on tangible concepts, implemented functionality and review evidence, not number of chats or commits.
+
+## Macro 1 study handoff
+
+See [checkpoint 196 composition studies](concepts/aesthetic-196/README.md) for preliminary rendered alternatives, reproducible source, known limitations and the owner review boundary. Live routing is in state. No native direction is approved by this study.
