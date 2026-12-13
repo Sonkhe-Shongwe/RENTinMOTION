@@ -73,3 +73,7 @@ Parent `49ed6963b63bc90e1e2f31c1efffe8df634616e0`. [Owner launch record](LDW_OWN
 ## 171 | Delta A native verification and local menu (2026-12-13)
 
 Parent `9d39bbed940ffe8ec7b5d7a468afc3fc079b1791`. [Run 137 evidence](LDW_NATIVE_VERIFICATION_171.json): 155/155 native CTests each OS, exact inventory, screenshot verification, Windows relocation, hosted diagnostics and walkthrough succeeded. [Local menu](LDW_LOCAL_MENU_171.md) provides reusable optional owner-local wrapper with eight mocked checks; not native owner execution. Preserve delta A until owner observes it; publishing B now would skip A during latest-main refresh. Same-executable proof, B, rollback and fictional booking/return still due. No application source change, no new grant or points (84/100; E0 7/10; E4 0/10). Targeted documentation validation only.
+
+## 172 | No routine manual downloads (2026-12-13)
+
+Parent `0d94bfb1861375c4313eeba1e9a7fdc8f377ce1c`. DEC-039 records owner clarification; AGENTS and LDW adopt Git/LDW-first delivery, direct existing launcher, optional menu no longer requested. Run 138 documentation-only checkpoint completed success. No application changes, no new points, grants or cost. Full validator not run; targeted changed-document and state checks only. Owner delta A proof remains next.

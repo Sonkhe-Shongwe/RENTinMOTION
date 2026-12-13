@@ -142,3 +142,7 @@ Outcome at checkpoint 166: DEC-037 consumed successfully by automatic run 132. [
 ## DEC-038 | Adopt persistent live development workspace (checkpoint 167)
 
 Owner requested a fluid development mechanism to suggest aesthetic changes without constantly downloading full packages, then directed a full documentation audit, cleanup, update, new narrative and verification. Adopt [LDW v1.0](LDW_DIRECTIVE.md) as a companion to RAPID. Prioritize its implementation and owner-local proof before further packaged performance retesting. This is workflow infrastructure within standing engineering authority, not a new weighted product phase. Preserve existing stack, R0, fictional data, native CI, physical criteria and separate owner/release approvals. No permission to spend, install software on owner hardware, manually dispatch CI, issue another QA kit or publish the showcase. DEC-037 remains consumed; earlier diagnostics and verified kit remain available as evidence. No points awarded for adopting the directive.
+
+## DEC-039 | No routine manual downloads (checkpoint 172)
+
+Owner clarified: "i should never have to download something unless there is not option". Adopt the no-manual-download default in AGENTS and LDW. Existing Git-based synchronization and local launcher take precedence over optional menu downloads, archives and repeated setup. A manual download is an exception only when no viable authorized route exists; explain the blocker first. This does not change DEC-038 authority, physical acceptance, weights, installation, packaging, release or spending gates.

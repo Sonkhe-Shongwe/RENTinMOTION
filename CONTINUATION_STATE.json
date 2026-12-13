@@ -4,12 +4,12 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "ldw-delta-a-hosted-verified-local-menu-171",
-  "last_verified_parent": "9d39bbed940ffe8ec7b5d7a468afc3fc079b1791",
+  "checkpoint": "ldw-no-manual-downloads-172",
+  "last_verified_parent": "0d94bfb1861375c4313eeba1e9a7fdc8f377ce1c",
   "updated": "2026-12-13",
   "next_task": {
     "id": "E4-01",
-    "action": "Owner-local sequential proof: capture initial diagnostics, preserve or mark reviewed baseline good, optionally use local-only menu in existing RIM-LDW folder, refresh to verified blue LIVE badge A and capture screenshot plus same backend/executable digest. Only after A is observed publish a distinct compatible delta B, verify refresh/rollback and fictional booking/return. No rebuild or new kit for these compatible deltas.",
+    "action": "Use existing tools/ldw.py directly in RIM-LDW (no menu download). Capture diagnostics, preserve or mark the reviewed initial baseline good if unset, refresh to blue LIVE badge A and compare screenshot and same executable digest. Only after A is observed publish distinct delta B, then verify refresh/rollback and fictional booking/return. No rebuild or new kit for compatible deltas.",
     "owner_action_required": true
   },
   "blockers": [
@@ -73,7 +73,7 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_167.md"
   },
   "open_continuity_items": [
-    "Run 137 on 170 succeeded on both hosted OS; current evidence pointer updated. Run 135 historical LDW foundation evidence retained.",
+    "Run 138 on documentation-only checkpoint 171 completed success; run 137 remains detailed current application evidence.",
     "Owner requires all local projects and associated workspaces under their existing Github Projects directory. Corrected LDW workspace nested in RIM-LDW; preserve older copies until separately verified and authorized for cleanup.",
     "Checkpoint 166 historical kit artifact expires 2026-12-16T09:42:31Z; DEC-037 consumed."
   ],

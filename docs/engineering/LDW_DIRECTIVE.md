@@ -1,6 +1,6 @@
 # LDW v1.0 | Live Development Workspace
 
-Adopted under DEC-038. This is the development collaboration contract for RENTinMOTION, subordinate to [AGENTS](../../AGENTS.md) and complementary to [RAPID](RAPID_DIRECTIVE.md). It changes execution workflow, not the product scope, stack, acceptance weights or approval boundaries. Implementation and owner-local operation are not yet verified.
+Adopted under DEC-038. This is the development collaboration contract for RENTinMOTION, subordinate to [AGENTS](../../AGENTS.md) and complementary to [RAPID](RAPID_DIRECTIVE.md). It changes execution workflow, not the product scope, stack, acceptance weights or approval boundaries. Refer to [live state](../../CONTINUATION_STATE.json) for implementation and owner-local verification status.
 
 ## Objective
 
@@ -25,6 +25,10 @@ Use a dedicated review checkout, pinned revision or clean fast-forward synchroni
 ## Collaborative loop
 
 Owner feedback -> focused source edit -> targeted local/hosted checks -> publish a coherent Git checkpoint -> synchronize changed files -> refresh -> owner review. Ordinary automatic CI stays enabled; do not require manual full packaging or owner retesting for each visual tweak. Batch meaningful visual refinements before formal integrated acceptance. Source-only updates are distinct from backend or deployment changes. Keep the live state's task/evidence routing authoritative, and record owner acceptance explicitly.
+
+## No routine manual downloads
+
+Apply the owner clarification in [AGENTS](../../AGENTS.md). Use the existing launcher directly from RIM-LDW: `python .\\Source\\tools\\ldw.py --repo .\\Source --workspace .\\Workspace diagnostics` (or `mark-good`, `refresh`, `rollback`, `launch` as appropriate). The optional checkpoint 171 menu is not required. For initial delta A proof, inspect diagnostics, mark the already reviewed initial revision good only if no good revision exists, then refresh and compare the executable digest and active revision. Source synchronization is user-triggered Git fetch through the existing launcher, not a manual archive download. Close the application before another action. Only use a manual transfer if no viable authorized route exists; explain why first. No new grants or acceptance changes.
 
 ## Initial implementation sequence and exit criteria
 
