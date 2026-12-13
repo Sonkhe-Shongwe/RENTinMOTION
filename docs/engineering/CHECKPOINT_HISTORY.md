@@ -101,3 +101,7 @@ Parent `ea17a9062ffa44a6af1b63f08830baf20d21c673`. [Build evidence](E4_LOCAL_QA_
 ## 178 | Owner runtime diagnostic comparison (2026-12-13)
 
 Parent `4cdb9ea9a1c03444bd50d2da061dc7a8fdd3d60a`. [Runtime summary evidence](E4_OWNER_RUNTIME_178.json): 240/240 successful, inspector command p95 49.01 ms and swap interval p95 128.16 ms versus 38.92 and 93.54 prior; same reported hardware, changed Qt/compiler and missing raw metadata. No demonstrated improvement or proven causal regression. Inspected synchronous selection/image path and diagnostic settle windows. Retrieve existing raw metadata/trials, then targeted profiling and original physical evidence; no rerun or speculative source changes. No earned points (84/100, E4 0/10). Targeted checks only.
+
+## 179 | Inspector raw reconciliation and targeted profile (2026-12-13)
+
+Parent `67ee4780e55a066fd555172fc3985877a074ec6e`. [Evidence and implementation](E4_INSPECTOR_PROFILE_179.md): 30 successful raw trials independently recomputed, same reported display/renderer configuration; 17 first swaps before command return. Add scoped calling-thread photo metadata/availability/image timings to inspector probe, additive summary/log, no product cache or QML changes. Native CI/profile pending; no owner rerun now. No acceptance delta (84/100, E4 0/10), targeted source/state validation only.

@@ -1,5 +1,6 @@
 #include "fleet_photo_store.h"
 #include <QBuffer>
+#include <QElapsedTimer>
 #include <QCache>
 #include <QMutex>
 #include <QMutexLocker>
@@ -17,6 +18,23 @@
 #include <utility>
 
 namespace {
+thread_local bool selectionProfileActive=false;
+thread_local FleetPhotoSelectionProfile selectionProfile;
+class ScopedPhotoTiming {
+public:
+    ScopedPhotoTiming(int &calls,qint64 &elapsed)
+        : m_calls(calls),m_elapsed(elapsed),m_active(selectionProfileActive) {
+        if(m_active)m_timer.start();
+    }
+    ~ScopedPhotoTiming() {
+        if(m_active) { ++m_calls; m_elapsed+=m_timer.nsecsElapsed(); }
+    }
+private:
+    int &m_calls;
+    qint64 &m_elapsed;
+    bool m_active;
+    QElapsedTimer m_timer;
+};
 bool safeId(const QString &id) {
     static const QRegularExpression pattern(QStringLiteral("^[CM][0-9]{3,8}$"));
     return pattern.match(id).hasMatch();
@@ -173,6 +191,15 @@ bool safeSidecar(const QString &root,const QString &file) {
 }
 }
 
+void FleetPhotoStore::beginSelectionProfile() {
+    selectionProfile=FleetPhotoSelectionProfile{};
+    selectionProfileActive=true;
+}
+FleetPhotoSelectionProfile FleetPhotoStore::endSelectionProfile() {
+    selectionProfileActive=false;
+    return selectionProfile;
+}
+
 FleetPhotoStore::FleetPhotoStore(const QString &fictionalRoot,QObject *parent)
     : QObject(parent),m_root(fictionalRoot) {}
 
@@ -207,6 +234,7 @@ QString FleetPhotoStore::imagePath(const QString &id) const {
     return QDir(m_root).filePath(QStringLiteral("fleet_images/%1.png").arg(id));
 }
 QVariantMap FleetPhotoStore::photoDetails(const QString &id) const {
+    const ScopedPhotoTiming timing(selectionProfile.detailsCalls,selectionProfile.detailsNs);
     const auto identity=identityFor(id);
     bool available=false;
     bool custom=false;
@@ -236,6 +264,7 @@ QVariantMap FleetPhotoStore::attributionFor(const QString &id) const {
     return photoDetails(id).value("credit").toMap();
 }
 bool FleetPhotoStore::hasPhoto(const QString &id) const {
+    const ScopedPhotoTiming timing(selectionProfile.availabilityCalls,selectionProfile.availabilityNs);
     const auto identity=identityFor(id);
     if(identity.first.trimmed().isEmpty()||identity.second.trimmed().isEmpty())return false;
     const QString file=imagePath(id);
@@ -247,6 +276,7 @@ bool FleetPhotoStore::hasPhoto(const QString &id) const {
     return !resource.isEmpty() && QImageReader(resource).canRead();
 }
 QImage FleetPhotoStore::imageFor(const QString &id,const QSize &requested) const {
+    const ScopedPhotoTiming timing(selectionProfile.imageCalls,selectionProfile.imageNs);
     const auto identity=identityFor(id);
     if(identity.first.trimmed().isEmpty()||identity.second.trimmed().isEmpty())return {};
     const QString file=imagePath(id);

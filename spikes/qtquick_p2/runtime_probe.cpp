@@ -1,5 +1,6 @@
 #include "runtime_probe.h"
 #include "fleet_presentation.h"
+#include "fleet_photo_store.h"
 #include "src/application/rental_list_model.h"
 #include "src/application/rental_booking_controller.h"
 #include "src/application/rental_return_controller.h"
@@ -123,9 +124,13 @@ int runRuntimeProbe(QQuickWindow &window, const QElapsedTimer &startup,
                            const std::function<bool()> &check,
                            int settleMs,bool render) {
         QCoreApplication::processEvents();
+        const bool profileInspector=kind==QStringLiteral("controller_inspector");
+        if(profileInspector)FleetPhotoStore::beginSelectionProfile();
         const auto t=startup.nsecsElapsed();
         const bool invoked=action();
         const auto returned=startup.nsecsElapsed();
+        const auto photoProfile=profileInspector ? FleetPhotoStore::endSelectionProfile()
+                                                 : FleetPhotoSelectionProfile{};
         const bool ok=invoked && waitState(check);
         const auto stateTime=startup.nsecsElapsed();
         // Request no artificial frame for operations: a missing signal is null.
@@ -153,11 +158,18 @@ int runRuntimeProbe(QQuickWindow &window, const QElapsedTimer &startup,
                 }
             }
         }
-        trials.append(QJsonObject{{"operation",kind},{"trial",trial},{"ok",ok},
+        QJsonObject row{{"operation",kind},{"trial",trial},{"ok",ok},
             {"command_ms",ms(returned-t)},{"state_observed_ms",ms(stateTime-t)},
             {"state_to_next_qt_swap_ms",next},
             {"action_to_first_observed_qt_swap_ms",actionSwap},
-            {"qt_swap_intervals_ms",intervals}});
+            {"qt_swap_intervals_ms",intervals}};
+        if(profileInspector) {
+            row.insert("sync_photo_profile",QJsonObject{
+                {"details_calls",photoProfile.detailsCalls},{"details_ms",ms(photoProfile.detailsNs)},
+                {"availability_calls",photoProfile.availabilityCalls},{"availability_ms",ms(photoProfile.availabilityNs)},
+                {"image_calls",photoProfile.imageCalls},{"image_ms",ms(photoProfile.imageNs)}});
+        }
+        trials.append(row);
         if(!ok) ++failures;
     };
     if(!startupOnly) {

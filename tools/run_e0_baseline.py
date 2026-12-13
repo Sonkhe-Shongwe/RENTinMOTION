@@ -50,6 +50,21 @@ def summarize(data, mode):
             "qt_intervals_over_25_ms": sum(v > 25 for v in intervals),
             "qt_intervals_over_50_ms": sum(v > 50 for v in intervals),
         }
+        if kind == "controller_inspector" and any("sync_photo_profile" in row for row in rows):
+            profiles = [row.get("sync_photo_profile") for row in rows]
+            if not all(isinstance(p, dict) for p in profiles):
+                raise ValueError("Incomplete inspector synchronous photo profile")
+            fields = ("details", "availability", "image")
+            for profile in profiles:
+                for field in fields:
+                    calls, elapsed = profile.get(field + "_calls"), profile.get(field + "_ms")
+                    if type(calls) is not int or calls < 0 or type(elapsed) not in (int, float) or not math.isfinite(elapsed) or elapsed < 0 or (calls == 0 and elapsed != 0):
+                        raise ValueError("Invalid inspector synchronous photo profile")
+            summary[kind]["sync_photo_profile"] = {
+                field: {"calls_total": sum(p[field + "_calls"] for p in profiles),
+                        "per_selection_ms": stats([p[field + "_ms"] for p in profiles])}
+                for field in fields
+            }
     return summary
 
 def windows_hardware():
@@ -104,6 +119,10 @@ def main():
               "startup_qt_swap_ms": stats([s["startup_ms"] for s in samples]),
               "limitation": "Qt frameSwapped signal timestamps and state observations are not actual displayed frames or input-to-photon measurements. Fresh boot is user-labelled, not verified cold cache."}
     (out/"summary.json").write_text(json.dumps(report,indent=2), encoding="utf-8")
+    for sample in samples:
+        profile = sample["operations"].get("controller_inspector", {}).get("sync_photo_profile")
+        if profile is not None:
+            print("Inspector synchronous photo profile (calling thread only): " + json.dumps(profile, sort_keys=True))
     print(f"Diagnostic reports saved: {out}")
 
 if __name__ == "__main__":

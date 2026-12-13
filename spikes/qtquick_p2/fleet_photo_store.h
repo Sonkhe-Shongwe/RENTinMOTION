@@ -10,6 +10,13 @@
 #include <QString>
 #include <QVariantMap>
 
+// Opt-in, calling-thread-only instrumentation for the runtime selection probe.
+// No worker-thread timings or displayed-frame claims.
+struct FleetPhotoSelectionProfile {
+    int detailsCalls=0, availabilityCalls=0, imageCalls=0;
+    qint64 detailsNs=0, availabilityNs=0, imageNs=0;
+};
+
 class FleetPhotoStore final : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool hasStaged READ hasStaged NOTIFY changed)
@@ -17,6 +24,8 @@ class FleetPhotoStore final : public QObject {
     Q_PROPERTY(int revision READ revision NOTIFY changed)
 public:
     explicit FleetPhotoStore(const QString &fictionalRoot, QObject *parent=nullptr);
+    static void beginSelectionProfile();
+    static FleetPhotoSelectionProfile endSelectionProfile();
     // Resolve an actual live fictional fleet record. A reused ID alone
     // must never grant access to a previous model's reference photograph.
     using IdentityLookup = std::function<QPair<QString,QString>(const QString &)>;

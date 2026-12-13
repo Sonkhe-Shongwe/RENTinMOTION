@@ -4,16 +4,16 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e4-owner-runtime-comparison-178",
-  "last_verified_parent": "4cdb9ea9a1c03444bd50d2da061dc7a8fdd3d60a",
+  "checkpoint": "e4-inspector-raw-reconciled-profile-179",
+  "last_verified_parent": "67ee4780e55a066fd555172fc3985877a074ec6e",
   "updated": "2026-12-13",
   "next_task": {
     "id": "E4-01",
-    "action": "Retrieve existing QA runtime raw metadata and inspector trial evidence (no rerun). Reconcile renderer, window/DPI/refresh and motion against historical baseline; isolate synchronous inspector selection/image work with controlled targeted profiling before changing cache/load behavior, then obtain actual presentation/input/startup evidence. Preserve original physical criteria.",
-    "owner_action_required": true
+    "action": "Reconcile automatic CI for additive inspector synchronous photo profiling; inspect hosted runtime log profile counts and per-selection times before selecting a bounded optimization or controlled local trial. In parallel preserve original physical measurement and accessibility obligations. No owner rerun/download until new evidence warrants it.",
+    "owner_action_required": false
   },
   "blockers": [
-    "Current same-device runtime summary confirms 240 successful operations but worse inspector diagnostic signals; raw metadata/trials and controlled profiling required before causal claim. Actual physical performance evidence outstanding.",
+    "Raw inspector trials and environment reconciled; targeted synchronous photo profiling staged, native compilation/hosted profile evidence pending. Actual presentation/input/startup evidence remains due.",
     "E4-02 physical Windows scaling/accessibility/reduced motion and E4-03 visual approval/E4-04 integrated approval remain due.",
     "REL separate; DEC-037 consumed. No additional kit or spending authority."
   ],
@@ -49,7 +49,11 @@
       "tools/run_e0_baseline.py",
       "tools/ldw.py",
       "docs/engineering/E4_LOCAL_QA_BUILD_177.md",
-      "docs/engineering/E4_OWNER_RUNTIME_178.json"
+      "docs/engineering/E4_OWNER_RUNTIME_178.json",
+      "docs/engineering/E4_INSPECTOR_PROFILE_179.md",
+      "spikes/qtquick_p2/fleet_photo_store.h",
+      "spikes/qtquick_p2/fleet_photo_store.cpp",
+      "spikes/qtquick_p2/runtime_probe.cpp"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -74,7 +78,7 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_167.md"
   },
   "open_continuity_items": [
-    "Owner runtime summary recorded; run 142 completed/success, run 143 completed/success, run 144 in_progress at inspection. Run 140 detailed native evidence remains.",
+    "Run 145 in progress at inspection; run 140 remains last detailed application evidence. Raw owner inspector trials reconciled and targeted profile staged.",
     "Owner requires all local projects and associated workspaces under their existing Github Projects directory. Corrected LDW workspace nested in RIM-LDW; preserve older copies until separately verified and authorized for cleanup.",
     "Checkpoint 166 historical kit artifact expires 2026-12-16T09:42:31Z; DEC-037 consumed."
   ],
