@@ -204,3 +204,11 @@ After approving Candidate D, owner clarified "i need aethetic improvemnt more th
 ## DEC-048 | Grand Tour preference for concept refinement (checkpoint 197)
 
 Owner replied "okay i agree next" to the recommendation to refine Grand Tour before native transformation. Record preference for that concept direction and permission for the refinement, not approval of the subsequent rendered concept or native redesign. [Interactive comparison](../design/concepts/grandtour-197/README.md) now available for review. Preserve Candidate D, existing stack, features, assets, R0, separate owner gates, original brand and release boundaries. No weighted credit or new production authority.
+
+## DEC-049 | Grand Tour native implementation authorization (checkpoint 198)
+
+Owner explicitly stated on 2026-12-13:
+
+> I approve the refined Grand Tour direction. Proceed with Macro 2 native implementation, preserving all existing functionality and acceptance requirements.
+
+Authorize isolated native Grand Tour transformation under the existing aesthetic excellence plan, using actual QML/C++ controllers and original assets. Exact prior visual composition assertions that contradict the approved design may be replaced with equally specific new candidate assertions; preserve all functional, state, data, accessibility, geometry safety, performance and regression obligations and existing test inventory. Candidate D and its original tests remain intact on main pending verified integration and owner aesthetic approval. [Draft PR #2](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/pull/2) contains the first slice; [branch-local record](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/56e7e5e746c8b624fd8275d3c7f41acb86292243/docs/design/concepts/grandtour-197/NATIVE_EXPERIMENT.md) records scope and limitations. No final brand, formal FEF adoption, new asset rights, spending, manual CI, QA kit, weight, release or showcase authority. No new points.
