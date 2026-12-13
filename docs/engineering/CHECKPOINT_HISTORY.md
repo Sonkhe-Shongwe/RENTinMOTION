@@ -85,3 +85,7 @@ Parent `81fbe5a6110a1231990c42a858ef18782c806cc8`. [Owner delta evidence](LDW_OW
 ## 174 | Owner-local second visual delta verified (2026-12-13)
 
 Parent `78616b5c4a75e42caf1cac6c9f04301144109036`. [Owner B evidence](LDW_OWNER_DELTA_B_174.md): successful Git refresh (9.92 KiB), rendered solid LIVE REVIEW badge, same backend/executable digest as A, good baseline preserved. Fictional booking/return and rollback remain next; Run 139 (49106561785): in_progress; Run 140 (49107092265): in_progress at inspection. No application changes, new cost, grants or accepted points (84/100, E4 0/10). Targeted checks only; full validator not run.
+
+## 175 | Owner-local rollback verified (2026-12-13)
+
+Parent `0e8d61d63ba6f3dd8a0431dfa4ad39e7f0e79b80`. [Rollback evidence](LDW_OWNER_ROLLBACK_175.md): actual baseline badge restored, active/backend/good identity and unchanged executable SHA-256 confirmed. Screenshot digests recorded; no manual download or rebuild. Booking/return remains only outstanding owner-local LDW demonstration; run 139 success, 140/141 pending at inspection. No source, grant, cost or accepted delta (84/100, E4 0/10). Targeted checks only.
