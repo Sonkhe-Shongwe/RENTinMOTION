@@ -1,6 +1,18 @@
 import QtQuick
 
 QtObject {
+    // Overview paper, rules and navigation feedback.
+    readonly property color overviewPaper: "#F5F4EF"
+    readonly property color overviewInk: "#191A1B"
+    readonly property color overviewMuted: "#5A5954"
+    readonly property color overviewRule: "#D4D1C8"
+    readonly property color overviewHover: "#EBE9E2"
+    readonly property color overviewGraphite: "#1B1C1E"
+    readonly property string overviewMono: Qt.platform.os === "windows" ? "Cascadia Mono" : "monospace"
+    readonly property color navSelected: "#2C2D30"
+    readonly property color navHover: "#222326"
+    readonly property color navPressed: "#353638"
+    readonly property color navFocus: "#EAE8DF"
     readonly property color navy: "#17324D"
     readonly property color teal: "#0F766E"
     readonly property color canvas: "#F7F5F0"

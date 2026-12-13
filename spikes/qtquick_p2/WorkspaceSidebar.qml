@@ -48,59 +48,46 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        height: 4
-        color: appSidebar.tokens.shellFooterWave
+        height: 1
+        color: appSidebar.tokens.shellBorder
         Accessible.ignored: true
     }
     GridLayout {
         anchors.fill: parent
         anchors.margins: appSidebar.horizontalNavigation ? 8 : appSidebar.shellCollapsed ? 12 : 14
-        columns: appSidebar.horizontalNavigation ? 12 : 1
+        columns: appSidebar.horizontalNavigation ? 10 : 1
         rowSpacing: 8
         columnSpacing: 8
         // Original archived car/three-stripe artwork, provisional identity.
-        Item {
-            id: brandViewport
-            objectName: "editorialBrandMark"
-            visible: appSidebar.shellProgress < 0.70
-            opacity: Math.max(0, 1 - 1.6 * appSidebar.shellProgress)
-            Layout.fillWidth: !appSidebar.horizontalNavigation
-            Layout.minimumWidth: 0
-            Layout.preferredWidth: appSidebar.horizontalNavigation ? 148 : -1
-            Layout.preferredHeight: width * 500 / 1340
-            clip: true
-            Accessible.role: Accessible.Graphic
-            Accessible.name: "RENTinMOTION, Precision in every mile"
-            Image {
-                objectName: "originalBrandArtwork"
-                source: "qrc:/rim-brand/rent_in_motion_precision_in_every_mile.png"
-                // Exact 1448x1086 source; frame the lockup without changing bytes.
-                width: brandViewport.width * 1448 / 1340
-                height: width * 1086 / 1448
-                x: -width * 54 / 1448
-                y: -height * 265 / 1086
-                fillMode: Image.Stretch
-                smooth: true
-                Accessible.ignored: true
-            }
-        }
         RowLayout {
             Layout.fillWidth: !appSidebar.horizontalNavigation
-            Layout.preferredWidth: appSidebar.horizontalNavigation ? 36 : -1
-            Layout.bottomMargin: appSidebar.horizontalNavigation ? 0 : 5
-            spacing: 5
-            Label {
-                visible: !appSidebar.horizontalNavigation && appSidebar.shellProgress < 0.70
+            Layout.preferredWidth: appSidebar.horizontalNavigation ? 188 - 152 * appSidebar.shellProgress : -1
+            Layout.bottomMargin: appSidebar.horizontalNavigation ? 0 : 9
+            spacing: 8
+            Item {
+                id: brandViewport
+                objectName: "editorialBrandMark"
+                visible: appSidebar.shellProgress < 0.70
                 opacity: Math.max(0, 1 - 1.6 * appSidebar.shellProgress)
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
-                text: "OPERATIONS STUDIO"
-                font.family: appSidebar.tokens.shellFontFamily
-                font.pixelSize: 9
-                font.weight: Font.DemiBold
-                font.letterSpacing: 1.1
-                elide: Text.ElideRight
-                color: appSidebar.tokens.shellMuted
+                Layout.maximumWidth: 148
+                Layout.preferredHeight: width * 500 / 1340
+                clip: true
+                Accessible.role: Accessible.Graphic
+                Accessible.name: "RENTinMOTION, Precision in every mile"
+                Image {
+                    objectName: "originalBrandArtwork"
+                    source: "qrc:/rim-brand/rent_in_motion_precision_in_every_mile.png"
+                    // Exact 1448x1086 source; frame the lockup without changing bytes.
+                    width: brandViewport.width * 1448 / 1340
+                    height: width * 1086 / 1448
+                    x: -width * 54 / 1448
+                    y: -height * 265 / 1086
+                    fillMode: Image.Stretch
+                    smooth: true
+                    Accessible.ignored: true
+                }
             }
             Button {
                 id: sidebarToggle
@@ -121,7 +108,7 @@ Rectangle {
                     radius: appSidebar.tokens.shellControlRadius
                     color: sidebarToggle.hovered ? appSidebar.tokens.shellHover : appSidebar.tokens.shell
                     border.width: sidebarToggle.activeFocus ? 3 : 1
-                    border.color: sidebarToggle.activeFocus ? appSidebar.tokens.shellFocus : appSidebar.tokens.shellBorder
+                    border.color: sidebarToggle.activeFocus ? appSidebar.tokens.navFocus : appSidebar.tokens.shellBorder
                 }
                 contentItem: Item {
                     SidebarGlyph {
@@ -154,17 +141,11 @@ Rectangle {
                     event.accepted = true
             }
         }
-        Label {
-            visible: !appSidebar.horizontalNavigation && appSidebar.shellProgress < 0.70
-            opacity: Math.max(0, 1 - 1.6 * appSidebar.shellProgress)
-            text: "WORKSPACES"
-            font.pixelSize: 10
-            font.family: appSidebar.tokens.shellFontFamily
-            font.bold: true
-            font.letterSpacing: 1.2
-            color: appSidebar.tokens.shellMuted
-            Layout.leftMargin: 12
-            Layout.bottomMargin: 2
+
+        Item {
+            visible: appSidebar.horizontalNavigation
+            Layout.fillWidth: true
+            Layout.minimumWidth: 0
         }
         Repeater {
             id: navigationRepeater
@@ -247,7 +228,7 @@ Rectangle {
                     font.family: appSidebar.tokens.shellFontFamily
                     font.pixelSize: appSidebar.horizontalNavigation ? 20 : appSidebar.viewportHeight < 760 ? 30 : 34
                     font.weight: Font.Medium
-                    color: appSidebar.tokens.shellFocus
+                    color: appSidebar.tokens.shellMuted
                     Accessible.ignored: true
                 }
                 Label {
@@ -291,7 +272,7 @@ Rectangle {
                 implicitWidth: 7
                 implicitHeight: 7
                 radius: 4
-                color: appSidebar.tokens.shellFocus
+                color: appSidebar.tokens.shellMuted
             }
             Label {
             objectName: "sessionModeSidebar"

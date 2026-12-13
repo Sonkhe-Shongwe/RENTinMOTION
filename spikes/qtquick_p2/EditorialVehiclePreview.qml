@@ -17,7 +17,8 @@ Button {
     signal selected(string id)
     objectName: "editorialReadyVehicle"
     Layout.fillWidth: true
-    Layout.minimumHeight: compact ? 61 : 70
+    Layout.minimumHeight: compact ? 57 : 66
+    DesignTokens { id: colors }
     padding: 0
     hoverEnabled: true
     activeFocusOnTab: true
@@ -26,28 +27,35 @@ Button {
     Accessible.description: "Open the real Fleet view and select this vehicle"
     onClicked: selected(vehicleId)
     background: Rectangle {
-        color: card.activeFocus ? "#EDF3FF" :
-               card.hovered ? "#F5F7FA" : "#FFFFFF"
-        radius: 9
-        border.color: card.activeFocus ? "#111318" : "transparent"
-        border.width: card.activeFocus ? 3 : 1
+        color: card.down ? "#DEDDD6" : card.hovered ? colors.overviewHover : "transparent"
+        border.color: colors.overviewInk
+        border.width: card.activeFocus ? 2 : 0
+        Behavior on color {
+            enabled: !motionPolicy.reducedMotion
+            ColorAnimation { duration: 110 }
+        }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: 1
+            color: colors.overviewRule
+            visible: !card.activeFocus
+        }
     }
     contentItem: RowLayout {
         spacing: 12
         Rectangle {
-            Layout.preferredWidth: card.compact ? 69 : 84
-            Layout.preferredHeight: card.compact ? 49 : 58
-            radius: 9
-            color: "#262D38"
+            Layout.preferredWidth: card.compact ? 74 : 89
+            Layout.preferredHeight: card.compact ? 43 : 52
+            color: "#DDDBD3"
             clip: true
             Image {
                 id: photo
                 anchors.fill: parent
-                anchors.margins: 3
                 source: card.hasPhoto
                     ? "image://fleetphotos/" + card.vehicleId +
                       "?v=" + card.photoRevision : ""
-                fillMode: Image.PreserveAspectFit
+                fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 smooth: true
                 visible: card.hasPhoto && status === Image.Ready
@@ -60,11 +68,11 @@ Button {
                 visible: !photo.visible
             }
             Label {
-                anchors.top: parent.top
+                anchors.bottom: parent.bottom
                 anchors.left: parent.left
-                anchors.margins: 5
+                anchors.margins: 2
                 visible: photo.visible
-                text: "REFERENCE"
+                text: "Reference"
                 font.pixelSize: 8
                 font.bold: true
                 color: "#111318"
@@ -74,7 +82,7 @@ Button {
         }
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 3
+            spacing: 2
             Label {
                 text: card.vehicleName
                 color: "#111318"
@@ -85,22 +93,24 @@ Button {
             }
             Label {
                 text: card.vehicleId + "  ·  Available"
-                color: "#176348"
+                color: colors.overviewMuted
                 font.pixelSize: 11
                 Layout.fillWidth: true
                 elide: Text.ElideRight
             }
-            Label {
-                text: "R " + card.dailyRateText + " / day"
-                color: "#111318"
-                font.pixelSize: 12
-                font.weight: Font.DemiBold
-            }
+        }
+        Label {
+            text: "R " + card.dailyRateText + " / day"
+            color: colors.overviewInk
+            font.family: colors.overviewMono
+            font.pixelSize: 11
+            elide: Text.ElideRight
+            Layout.maximumWidth: card.width * 0.35
         }
         R2LucideIcon {
             objectName: "overviewReadyChevron"
             iconName: "chevron-right"
-            tone: "emerald"
+            tone: "active"
             Layout.preferredWidth: 18
             Layout.preferredHeight: 18
             Layout.alignment: Qt.AlignVCenter

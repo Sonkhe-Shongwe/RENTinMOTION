@@ -29,9 +29,9 @@ Button {
     readonly property int hoverFeedbackMs: motionPolicy.reducedMotion ? 0 : colors.hoverFeedbackMs
     readonly property int pressFeedbackMs: motionPolicy.reducedMotion ? 0 : colors.pressFeedbackMs
     readonly property color feedbackSurface:
-        nav.currentWorkspace ? (nav.down ? colors.shellSelectedPressed : colors.shellSelected) :
-        nav.down ? colors.shellNavPressed :
-        nav.hovered ? colors.shellHover : "transparent"
+        nav.currentWorkspace ? (nav.down ? colors.navPressed : colors.navSelected) :
+        nav.down ? colors.navPressed :
+        nav.hovered ? colors.navHover : "transparent"
     ToolTip.visible: nav.sidebarCollapsed && nav.hovered
     ToolTip.text: nav.text
     Accessible.role: Accessible.RadioButton
@@ -87,16 +87,16 @@ Button {
         }
         border.width: nav.activeFocus ? colors.focusWidth :
                       (nav.currentWorkspace ? 1 : 0)
-        border.color: nav.activeFocus ? colors.shellFocus :
-                      colors.shellSelectedBorder
+        border.color: nav.activeFocus ? colors.navFocus : "#414245"
         Rectangle {
             visible: nav.currentWorkspace
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            width: 3
-            height: 24
-            radius: 2
-            color: colors.shellFocus
+            anchors.leftMargin: 1
+            width: 2
+            height: 18
+            radius: 1
+            color: colors.navFocus
         }
     }
     contentItem: Item {
@@ -106,8 +106,8 @@ Button {
             iconName: nav.modelData === "Fleet" ? "car-front" :
                       nav.modelData === "Rentals" ? "clipboard-list" : "layout-grid"
             tone: "inverse"
-            width: 22
-            height: 22
+            width: 18
+            height: 18
             x: 12 + ((parent.width - width) / 2 - 12) * nav.collapseProgress
             y: (parent.height - height) / 2
         }

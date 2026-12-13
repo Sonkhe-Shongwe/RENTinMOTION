@@ -19,8 +19,8 @@ Button {
     readonly property int hoverFeedbackMs: motionPolicy.reducedMotion ? 0 : colors.hoverFeedbackMs
     readonly property int pressFeedbackMs: motionPolicy.reducedMotion ? 0 : colors.pressFeedbackMs
     readonly property color feedbackSurface: !action.enabled ? colors.disabledSurface :
-        action.down ? colors.shellActionPressed :
-        action.hovered ? colors.shellActionHover : colors.shellAction
+        action.down ? "#C6C4BB" :
+        action.hovered ? "#DEDBD2" : "#F1EFE7"
     Accessible.role: Accessible.Button
     Accessible.name: "New rental"
     Accessible.description: "Opens vehicle selection, customer details and booking review"
@@ -40,13 +40,21 @@ Button {
             }
         }
         border.width: action.activeFocus ? colors.focusWidth : 1
-        border.color: action.activeFocus ? colors.shellFocus : colors.shellActionBorder
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 3
+            color: "transparent"
+            radius: 4
+            border.color: "#363634"
+            visible: action.activeFocus
+        }
+        border.color: action.activeFocus ? colors.navFocus : "transparent"
     }
     contentItem: Item {
         R2LucideIcon {
             objectName: "sidebarNewRentalIcon"
             iconName: "plus"
-            tone: "inverse"
+            tone: "active"
             opacity: action.enabled ? 1 : 0.45
             width: 19
             height: 19
@@ -54,13 +62,14 @@ Button {
             y: (parent.height - height) / 2
         }
         Text {
+            objectName: "primaryActionLabel"
             visible: action.compactProgress < 0.70
             opacity: Math.max(0, 1 - 1.6 * action.compactProgress)
             text: action.text
             x: 42
             width: Math.max(0, parent.width - x - 6)
             height: parent.height
-            color: action.enabled ? "#FFFFFF" : colors.disabledInk
+            color: action.enabled ? colors.overviewInk : colors.disabledInk
             font.pixelSize: 14
             font.family: colors.shellFontFamily
             font.weight: Font.DemiBold
