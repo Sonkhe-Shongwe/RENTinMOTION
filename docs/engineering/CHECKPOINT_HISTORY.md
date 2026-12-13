@@ -69,3 +69,7 @@ Parent `d0760a453f838d4c20539b6ba141def11fc8050b`. [Run 135 evidence](LDW_NATIVE
 ## 170 | Owner-local LIVE launch and visual delta A (2026-12-13)
 
 Parent `49ed6963b63bc90e1e2f31c1efffe8df634616e0`. [Owner launch record](LDW_OWNER_LAUNCH_170.md): corrected workspace in owner project directory, Qt 6.10.2/MinGW native build completed and actual LIVE Overview screenshot observed; exact binary/revision proof pending. QML-only blue LIVE badge staged as reversible first visual delta; normal mode unchanged in source. Owner refresh, second delta, rollback and booking/return still due. Run 136 succeeded; new source CI pending. No new scope, grant or accepted points (84/100, E0 7/10, E4 0/10). Targeted documentation checks only.
+
+## 171 | Delta A native verification and local menu (2026-12-13)
+
+Parent `9d39bbed940ffe8ec7b5d7a468afc3fc079b1791`. [Run 137 evidence](LDW_NATIVE_VERIFICATION_171.json): 155/155 native CTests each OS, exact inventory, screenshot verification, Windows relocation, hosted diagnostics and walkthrough succeeded. [Local menu](LDW_LOCAL_MENU_171.md) provides reusable optional owner-local wrapper with eight mocked checks; not native owner execution. Preserve delta A until owner observes it; publishing B now would skip A during latest-main refresh. Same-executable proof, B, rollback and fictional booking/return still due. No application source change, no new grant or points (84/100; E0 7/10; E4 0/10). Targeted documentation validation only.

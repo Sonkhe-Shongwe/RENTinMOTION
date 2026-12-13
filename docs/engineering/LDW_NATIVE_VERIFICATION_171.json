@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "checkpoint": 171,
+  "source": "9d39bbed940ffe8ec7b5d7a468afc3fc079b1791",
+  "run_id": 49102645768,
+  "run_number": 137,
+  "status": "completed_success_hosted_native_delta_a_owner_refresh_pending",
+  "environment": "Qt 6.8.3 hosted Linux GCC and Windows MSVC",
+  "command": "ctest --test-dir build/ci -C Release --output-on-failure",
+  "jobs": [
+    {
+      "id": 151044061385,
+      "platform": "Linux GCC",
+      "native_passed": 155,
+      "native_failed": 0,
+      "total_seconds": 246.9,
+      "ldw_native_preview_seconds": 3.22,
+      "exact_inventory": true,
+      "screenshot_verification": "success"
+    },
+    {
+      "id": 151044061644,
+      "platform": "Windows MSVC",
+      "native_passed": 155,
+      "native_failed": 0,
+      "total_seconds": 299.86,
+      "ldw_native_preview_seconds": 5.29,
+      "exact_inventory": true,
+      "screenshot_verification": "success",
+      "relocated_verification": "success",
+      "hosted_diagnostic": "success",
+      "walkthrough": "success",
+      "qa_kit": "skipped"
+    }
+  ],
+  "limitations": [
+    "Job steps and test log summaries inspected; screenshot artifact pixels not independently reviewed.",
+    "Native test proves external title changes, not owner-local blue badge refresh or Git launcher workflow.",
+    "Owner-local executable identity, sequential deltas, rollback and fictional booking/return still pending.",
+    "Menu wrapper tested with mocked subprocess only; no owner-local execution or installation.",
+    "Full documentation validator not executed; targeted pointer, ledger and changed-path/link checks."
+  ],
+  "accepted_delta": 0
+}
