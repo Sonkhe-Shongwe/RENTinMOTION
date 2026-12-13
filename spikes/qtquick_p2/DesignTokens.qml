@@ -3,7 +3,10 @@ import QtQuick
 QtObject {
     readonly property color navy: "#17324D"
     readonly property color teal: "#0F766E"
-    readonly property color canvas: "#F5F7FA"
+    readonly property color canvas: "#F7F5F0"
+    // Grand Tour candidate: warm workbench and restrained navy editorial surfaces.
+    readonly property color grandTourNavy: "#17283A"
+    readonly property color grandTourPhotoMatte: "#F0EEE9"
     readonly property color surface: "#FFFFFF"
     readonly property color ice: "#EAF0F4"
     readonly property color mint: "#E8F5F0"

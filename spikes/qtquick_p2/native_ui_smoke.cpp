@@ -2142,17 +2142,21 @@ int runNativeUiSmoke(
             fleet.setQuery("");
             fleet.setStatus("All");
             fleet.setSortBy("Name");
-            window->resize(1500, 860); // Three visual Gallery columns.
+            window->resize(1500, 860); // Four columns in the wide top-bar layout.
             QTest::qWait(100);
             fleet.selectById("C002");
             gallery->forceActiveFocus(Qt::TabFocusReason);
             QTest::qWait(60);
             const int columns = qRound(gallery->width() /
                                        gallery->property("cellWidth").toDouble());
-            if (columns != 3 ||
-                !step(Qt::Key_Down, "C001", 71) ||
-                !step(Qt::Key_Left, "C001", 72) ||
-                !step(Qt::Key_Right, "M002", 73)) {
+            if (columns != 4 ||
+                !step(Qt::Key_Down, "M002", 71) ||
+                !step(Qt::Key_Left, "M002", 72) ||
+                !step(Qt::Key_Right, "M002", 73) ||
+                !step(Qt::Key_Up, "C002", 71) ||
+                !step(Qt::Key_Right, "M001", 73) ||
+                !step(Qt::Key_Left, "C002", 72) ||
+                !step(Qt::Key_Down, "M002", 71)) {
                 qCritical() << "Responsive grid direction wrong:" << columns;
                 app.exit(74); return;
             }
@@ -4474,9 +4478,8 @@ int runNativeUiSmoke(
                 qCritical()<<"PA Fleet 003 protected source baseline mismatch";
                 app.exit(1062);return;
             }
-            // FEF composition: the actual card identifies the unit before media
-            // and presents the existing daily rate after it. Keep the photo region
-            // readable at both approved window sizes.
+            // Grand Tour composition: photo and disclosure precede identity and
+            // exact daily rate. Preserve the original minimum readable photo height.
             auto *firstCard=get("fleetGalleryCard");
             auto *cardIdentity=find(find,firstCard,"fleetCardIdentity");
             auto *cardMeta=find(find,firstCard,"fleetCardIdentityMeta");
@@ -4493,12 +4496,13 @@ int runNativeUiSmoke(
             if(!firstCard || !cardIdentity || !cardMeta || !cardMedia ||
                !cardStage || !cardDisclosure || !cardPrice || cardMedia->height()<108 ||
                cardStage->property("color").value<QColor>()!=
-                   (cardMedia->isVisible()?QColor("#E8EDF2"):QColor("#F5F7FA")) ||
+                   (cardMedia->isVisible()?QColor("#F0EEE9"):QColor("#F7F5F0")) ||
                cardIdentity->property("text").toString().isEmpty() ||
                cardMeta->property("text").toString().isEmpty() ||
+               bottomY(cardStage)>topY(cardIdentity)+1 ||
+               bottomY(cardDisclosure)>topY(cardIdentity)+1 ||
                bottomY(cardIdentity)>topY(cardMeta)+1 ||
-               bottomY(cardMeta)>topY(cardMedia)+1 ||
-               bottomY(cardDisclosure)>topY(cardPrice)+1 ||
+               bottomY(cardMeta)>topY(cardPrice)+1 ||
                bottomY(cardPrice)>bottomY(firstCard)+1) {
                 qCritical()<<"FEF catalogue identity/media/rate hierarchy clipped or out of order";
                 app.exit(1071);return;
@@ -4663,6 +4667,31 @@ int runNativeUiSmoke(
                            <<noticeBottom<<inspectorBottom<<window->height();
                 app.exit(1074);return;
             }
+            // Grand Tour uses one original guarded action in the wide contextual
+            // dock and the original scrollable inspector at compact sizes.
+            auto *dock=get("grandTourFleetBookingDock");
+            auto *dockIdentity=get("grandTourDockIdentity");
+            auto *dockRate=get("grandTourDockRate");
+            const auto bounds=[](QQuickItem *item) {
+                return item->mapRectToScene(QRectF(0,0,item->width(),item->height()));
+            };
+            if(!dock||!dockIdentity||!dockRate || dock->isVisible()==compact ||
+               (!compact && (!bounds(dock).contains(bounds(bookButton)) ||
+                 bounds(dock).top()<bounds(gallery).bottom()-2 ||
+                 !dockIdentity->property("text").toString().contains(fleet.selectedId()) ||
+                 !dockRate->property("text").toString().contains(fleet.selectedRate()))) ||
+               (compact && !bounds(inspector).contains(bounds(bookButton)))) {
+                qCritical()<<"Grand Tour booking dock placement or selected values wrong";
+                app.exit(1074);return;
+            }
+            // At the wide target, recover two complete gallery rows where the
+            // viewport has the 464px needed for two safe 232px cells.
+            if(!compact && gallery->height()>=464 &&
+               2*gallery->property("cellHeight").toReal()>gallery->height()+1) {
+                qCritical()<<"Grand Tour wide gallery wastes a complete second row"
+                           <<gallery->height()<<gallery->property("cellHeight");
+                app.exit(1072);return;
+            }
             const QPointF galleryX=gallery->mapToScene(QPointF(0,0));
             const QPointF inspectorX=inspector->mapToScene(QPointF(0,0));
             if(gallery->width()<280 || inspector->width()<320 ||
@@ -4710,6 +4739,21 @@ int runNativeUiSmoke(
             if(!capture("table")) {
                 qCritical()<<"PA Fleet 003 table screenshot failed";
                 app.exit(1068);return;
+            }
+            if(!compact) {
+                window->setProperty("gallery",true);
+                fleet.setQuery("C001");
+                QTest::qWait(180);
+                auto *featured=get("fleetGalleryCard");
+                if(gallery->property("count").toInt()!=1 ||
+                   gallery->property("collectionColumns").toInt()!=1 ||
+                   !featured || featured->width()<450 || featured->height()<320 ||
+                   fleet.selectedId()!="C001" || !bookButton->isEnabled()) {
+                    qCritical()<<"Grand Tour single-result feature lost selection or geometry";
+                    app.exit(1068);return;
+                }
+                fleet.setQuery("");
+                QTest::qWait(100);
             }
             QByteArray finalFleet,finalRentals;
             if(!readFile(vehicles,&finalFleet)||
@@ -4891,8 +4935,9 @@ int runNativeUiSmoke(
                  app.exit(1092);return;
              }
             if(qAbs(inspectorShare-0.31)>0.05 ||
+               inspectorRect.right()>recordsRect.left()+2 ||
                !recordsRect.contains(filterRect) ||
-               hero->property("color").value<QColor>()!=QColor("#262D38") ||
+               hero->property("color").value<QColor>()!=QColor("#17283A") ||
                 heroId->property("color").value<QColor>()!=QColor("#FFFFFF") ||
                 heroVehicle->property("color").value<QColor>()!=QColor("#C3CAD5") ||
                qAbs(bookedMetric->property("metricValue").toDouble()-
@@ -5133,12 +5178,13 @@ int runNativeUiSmoke(
                     app.exit(1057);return;
                 }
             }
-            // DEC-033: KPI-first layout also applies to the Inter trial.
-            // Retain ordered, non-overlapping regions and the width invariant.
-            if(rect(metrics).bottom()>rect(hero).top()+2 ||
+            // DEC-049 Grand Tour: the priority hero precedes KPIs in the Inter trial too.
+            // Keep all three regions ordered and non-overlapping, with the same width tolerance.
+            if(rect(hero).bottom()>rect(metrics).top()+2 ||
+               rect(metrics).bottom()>rect(readiness).top()+2 ||
                rect(hero).bottom()>rect(readiness).top()+2 ||
                qAbs(rect(hero).width()-rect(metrics).width())>4) {
-                qCritical()<<"R2 Inter lost the approved KPI-first layout"
+                qCritical()<<"R2 Inter lost the approved Grand Tour priority-first layout"
                            <<rect(metrics)<<rect(hero)<<rect(readiness);
                 app.exit(1058);return;
             }
@@ -5293,12 +5339,12 @@ int runNativeUiSmoke(
             const auto heroTopLeft=hero->mapToScene(QPointF(0,0));
             const auto metricsTopLeft=metrics->mapToScene(QPointF(0,0));
             const auto availableTopLeft=availableCard->mapToScene(QPointF(0,0));
-            // Owner review: metrics must precede the editorial hero.
-            if(metrics->width()<800 || metricsTopLeft.y()+metrics->height()>heroTopLeft.y()+2 ||
+            // Grand Tour owner-approved direction: priority hero precedes metrics.
+            if(metrics->width()<800 || heroTopLeft.y()+hero->height()>metricsTopLeft.y()+2 ||
                availableTopLeft.y()<metricsTopLeft.y()-2 ||
                availableCard->width()<170 ||
                availableTopLeft.x()+availableCard->width()>window->width()-5 ||
-               hero->property("color").value<QColor>()!=QColor("#111318") ||
+               hero->property("color").value<QColor>()!=QColor("#17283A") ||
                qAbs(hero->width()-metrics->width())>4) {
                 qCritical()<<"R2 Overview KPI/hero layout or palette regression";
                 app.exit(1028);return;
@@ -5311,7 +5357,7 @@ int runNativeUiSmoke(
             const QRectF heroBounds=hero->mapRectToScene(
                 QRectF(0,0,hero->width(),hero->height()));
             if(qAbs(heroShare-0.42)>0.06 ||
-               heroPhotoBounds.center().x()>=heroBounds.center().x() ||
+               heroPhotoBounds.center().x()<=heroBounds.center().x() ||
                !heroBounds.contains(heroPhotoBounds) ||
                heroPhotoBox->width()<(compact?350:450) ||
                !readyChevron->property("assetReady").toBool() ||
@@ -5339,7 +5385,7 @@ int runNativeUiSmoke(
             if(donut->width()<290||recent->width()<440||
                hero->width()<430||ready->width()<290||
                heroTopLeft.x()<0||heroTopLeft.y()<0||
-               availabilityTopLeft.y()<heroTopLeft.y()+hero->height()-2||
+               availabilityTopLeft.y()<metricsTopLeft.y()+metrics->height()-2||
                qAbs(availabilityTopLeft.x()-heroTopLeft.x())>4||
                recentTopLeft.x()<0||recentTopLeft.y()<availabilityTopLeft.y()+donut->height()-2||
                readyTopLeft.x()<recentTopLeft.x()+recent->width()-2||
@@ -5348,6 +5394,25 @@ int runNativeUiSmoke(
                            <<hero->width()<<donut->width()<<recent->width()
                            <<ready->width();
                 app.exit(1026);return;
+            }
+            // Grand Tour top navigation must not push a second actual ready
+            // vehicle off the 1500x860 first viewport. Keep the real preview
+            // clickable at full size, without hiding the other lower content.
+            if(!compact && fleet.availableHighlights().size()>=2) {
+                auto *readyVehicle2=get("overviewReadyVehicle1");
+                auto *overviewScroll=get("overviewScroll");
+                if(!readyVehicle2 || !overviewScroll || !readyVehicle2->isVisible() ||
+                   !overviewScroll->mapRectToScene(QRectF(0,0,overviewScroll->width(),
+                                                          overviewScroll->height()))
+                    .adjusted(-1,-1,1,1).contains(readyVehicle2->mapRectToScene(
+                        QRectF(0,0,readyVehicle2->width(),readyVehicle2->height())))) {
+                    qCritical()<<"Grand Tour second ready vehicle clipped at wide desktop"
+                               <<"viewport"<<(overviewScroll ? overviewScroll->mapRectToScene(
+                                   QRectF(0,0,overviewScroll->width(),overviewScroll->height())) : QRectF())
+                               <<"preview"<<(readyVehicle2 ? readyVehicle2->mapRectToScene(
+                                   QRectF(0,0,readyVehicle2->width(),readyVehicle2->height())) : QRectF());
+                    app.exit(1023);return;
+                }
             }
             // Existing compact P5 tests require immediate visibility of these
             // controls rather than accidental placement below the fold.
@@ -5367,7 +5432,10 @@ int runNativeUiSmoke(
                    !card->mapRectToScene(QRectF(0,0,card->width(),card->height()))
                        .adjusted(-1,-1,1,1).contains(note->mapRectToScene(
                            QRectF(0,0,note->width(),note->height())))) {
-                    qCritical()<<"Cobalt metric caption not contained"<<card->objectName();
+                    qCritical()<<"Cobalt metric caption not contained"<<card->objectName()
+                               <<"card"<<card->mapRectToScene(QRectF(0,0,card->width(),card->height()))
+                               <<"caption"<<(note ? note->mapRectToScene(
+                                   QRectF(0,0,note->width(),note->height())) : QRectF());
                     app.exit(1023);return;
                 }
             }
@@ -5558,7 +5626,8 @@ int runNativeUiSmoke(
                !newRental->isVisible()||!logoActionIcon->isVisible()||
                newRental->property("text").toString()!="New rental"||
                heading->property("text").toString()!="Fleet overview"||
-               std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3) {
+               (!compact ? (std::abs(sidebar->height()-76)>3 ||
+                   std::abs(sidebar->width()-window->width())>3) : std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3)) {
                 qCritical()<<"Precision Automotive initial real Qt shell missing";
                 app.exit(1002);return;
             }
@@ -5566,7 +5635,7 @@ int runNativeUiSmoke(
             // reference's charcoal shell and white canvas from degenerating
             // into all-dark or earlier all-light variants.
             if(sidebar->property("color").value<QColor>()!=QColor("#101114") ||
-               window->color()!=QColor("#F5F7FA") ||
+               window->color()!=QColor("#F7F5F0") ||
                !overviewNav->property("currentWorkspace").toBool() ||
                overviewNav->property("feedbackSurface").value<QColor>()!=QColor("#25334A") ||
                newRental->property("feedbackSurface").value<QColor>()!=QColor("#174DAB") ||
@@ -5605,6 +5674,20 @@ int runNativeUiSmoke(
                 qCritical()<<"Editorial Contrast sidebar branding clips the toggle or action";
                 app.exit(1013);return;
             }
+            // Explicit candidate geometry: actual nav buttons form one top row.
+            auto *fleetNav=get("workspaceNavFleet");
+            auto *rentalsNav=get("workspaceNavRentals");
+            if(!fleetNav || !rentalsNav ||
+               sidebar->property("horizontalNavigation").toBool()==compact ||
+               (!compact && (sceneRect(overviewNav).right()>sceneRect(fleetNav).left() ||
+                  sceneRect(fleetNav).right()>sceneRect(rentalsNav).left() ||
+                  std::abs(sceneRect(overviewNav).center().y()-sceneRect(fleetNav).center().y())>2 ||
+                  std::abs(sceneRect(fleetNav).center().y()-sceneRect(rentalsNav).center().y())>2 ||
+                  !shellBounds.contains(sceneRect(rentalsNav)) ||
+                  shellBounds.bottom()>sceneRect(heading).top()))) {
+                qCritical()<<"Grand Tour horizontal shell geometry mismatch";
+                app.exit(1013);return;
+            }
             // R2-CLK1: real Qt at both sizes. No mocked time or business data.
             bool validHour=false, validMinute=false;
             const int hour=clockHour->property("text").toString().toInt(&validHour);
@@ -5614,7 +5697,8 @@ int runNativeUiSmoke(
                !validMinute || minute<0 || minute>59 ||
                clockDate->property("text").toString().isEmpty() ||
                !shellBounds.contains(sceneRect(clockCard)) ||
-               sceneRect(clockCard).bottom()>sceneRect(sessionLabel).top()) {
+               (!compact ? sceneRect(clockCard).right()>sceneRect(sessionLabel).left() :
+                            sceneRect(clockCard).bottom()>sceneRect(sessionLabel).top())) {
                 qCritical()<<"R2 display-only sidebar clock missing or overlapping";
                 app.exit(1016);return;
             }
@@ -5681,7 +5765,7 @@ int runNativeUiSmoke(
             auto *quoteCard=get("bookingQuotePanel");
             auto *quoteSummary=get("bookingQuoteSummary");
             if(!form || !quoteCard || !quoteSummary ||
-               quoteCard->property("color").value<QColor>()!=QColor("#111318") ||
+               quoteCard->property("color").value<QColor>()!=QColor("#17283A") ||
                sceneRect(form).right()>sceneRect(quoteCard).left()+2 ||
                !sceneRect(quoteCard).adjusted(-2,-2,2,2).contains(sceneRect(quoteSummary)) ||
                !QRectF(0,0,window->width(),window->height()).contains(sceneRect(quoteCard))) {
@@ -5705,7 +5789,8 @@ int runNativeUiSmoke(
             // sidebar width settles over 240ms. Await its real final geometry.
             QTest::qWait(280);
             if(!window->property("sidebarCollapsed").toBool() ||
-               sidebar->width()>82 || !newRental->isVisible() ||
+               (!compact ? (std::abs(sidebar->height()-60)>3 ||
+                   std::abs(sidebar->width()-window->width())>3) : sidebar->width()>82) || !newRental->isVisible() ||
                !logoActionIcon->isVisible()) {
                 qCritical()<<"Precision Automotive icon-only New Rental missing";
                 app.exit(1008);return;
@@ -5716,6 +5801,13 @@ int runNativeUiSmoke(
             }
             window->setProperty("workspace",1);
             QCoreApplication::processEvents();
+            QTest::qWait(100);
+            auto *collection=get("fleetGallery");
+            if(!collection || collection->property("collectionColumns").toInt()!=(compact?2:4)) {
+                qCritical()<<"Grand Tour collapsed rail did not expand the native collection"
+                           <<(collection?collection->width():-1);
+                app.exit(1009);return;
+            }
             if(!capture("fleet-collapsed")) {
                 qCritical()<<"Precision Automotive collapsed Fleet capture failed";
                 app.exit(1009);return;
@@ -5777,7 +5869,8 @@ int runNativeUiSmoke(
                !fleetIcon||!search||!status||!sort ||
                !fleetIcon->isVisible() ||
                window->property("sidebarCollapsed").toBool() ||
-               std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3) {
+               (!compact ? (std::abs(sidebar->height()-76)>3 ||
+                   std::abs(sidebar->width()-window->width())>3) : std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3)) {
                 qCritical()<<"UX-SHELL-004 expanded UI/accessible icons missing";
                 app.exit(981);return;
             }
@@ -5808,7 +5901,8 @@ int runNativeUiSmoke(
             key(Qt::Key_Space);
             QTest::qWait(280);
             if(!window->property("sidebarCollapsed").toBool() ||
-               sidebar->width()>82 || !fleetIcon->isVisible() ||
+               (!compact ? (std::abs(sidebar->height()-60)>3 ||
+                   std::abs(sidebar->width()-window->width())>3) : sidebar->width()>82) || !fleetIcon->isVisible() ||
                window->property("workspace").toInt()!=1 ||
                toggle->property("text").toString()!="Expand sidebar") {
                 qCritical()<<"UX-SHELL-004 compact navigation regression"
@@ -5835,10 +5929,30 @@ int runNativeUiSmoke(
             key(Qt::Key_Space);
             QTest::qWait(280);
             if(window->property("sidebarCollapsed").toBool() ||
-               std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3 ||
+               (!compact ? (std::abs(sidebar->height()-76)>3 ||
+                   std::abs(sidebar->width()-window->width())>3) : std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3) ||
                toggle->property("text").toString()!="Collapse sidebar") {
                 qCritical()<<"UX-SHELL-004 expanded sidebar restoration failed";
                 app.exit(988);return;
+            }
+            // Horizontal peers preserve the legacy active-Right entry.
+            if(!compact) {
+                fleetNav->forceActiveFocus(Qt::TabFocusReason);
+                key(Qt::Key_Left);
+                if(!overviewNav->hasActiveFocus() || window->property("workspace").toInt()!=1) {
+                    qCritical()<<"Grand Tour Left navigation altered workspace or lost focus";
+                    app.exit(986);return;
+                }
+                key(Qt::Key_Right);
+                if(!fleetNav->hasActiveFocus() || window->property("workspace").toInt()!=1) {
+                    qCritical()<<"Grand Tour Right peer navigation failed";
+                    app.exit(986);return;
+                }
+                key(Qt::Key_Right);
+                if(!search->hasActiveFocus()) {
+                    qCritical()<<"Grand Tour active Right did not enter page";
+                    app.exit(987);return;
+                }
             }
             // Real Qt keyboard: All -> Name -> Search (visible left-to-right),
             // then reverse toward All, without modifying filter/sort values.
@@ -8265,7 +8379,8 @@ int runNativeUiSmoke(
             };
             if (!sidebar || !toggle || !fleetNav ||
                 window->property("sidebarMotionMs").toInt()!=(reduce ? 0 : 240) ||
-                std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3 || progress()>0.01 ||
+                (!compact ? (std::abs(sidebar->height()-76)>3 ||
+                   std::abs(sidebar->width()-window->width())>3) : std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3) || progress()>0.01 ||
                 window->property("sidebarCollapsed").toBool()) {
                 qCritical()<<"M1 sidebar animation initial state invalid"
                            <<reduce<<progress();
@@ -8287,7 +8402,8 @@ int runNativeUiSmoke(
             if (!reduce) {
                 QTest::qWait(65);
                 if(progress()<=0.04 || progress()>=0.99 ||
-                   sidebar->width()>=(window->width()<=1060?180:window->width()<1400?218:236)-4 || sidebar->width()<=77) {
+                   (!compact ? (sidebar->height()>=75.5 || sidebar->height()<=60.5) :
+                   (sidebar->width()>=(window->width()<=1060?180:window->width()<1400?218:236)-4 || sidebar->width()<=77))) {
                     qCritical()<<"M1 ordinary sidebar has no intermediate motion"
                                <<progress()<<sidebar->width();
                     app.exit(289);return;
@@ -8297,7 +8413,8 @@ int runNativeUiSmoke(
                 app.exit(290);return;
             }
             QTest::qWait(reduce ? 30 : 260);
-            if(sidebar->width()>82 || progress()<0.999) {
+            if((!compact ? (std::abs(sidebar->height()-60)>3 ||
+                   std::abs(sidebar->width()-window->width())>3) : sidebar->width()>82) || progress()<0.999) {
                 qCritical()<<"M1 sidebar did not reach collapsed width"
                            <<sidebar->width()<<progress();
                 app.exit(291);return;
@@ -8324,7 +8441,8 @@ int runNativeUiSmoke(
                 toggleFromKeyboard();
                 QTest::qWait(275);
                 if(!window->property("sidebarCollapsed").toBool() ||
-                   sidebar->width()>82 || progress()<0.999) {
+                   (!compact ? (std::abs(sidebar->height()-60)>3 ||
+                   std::abs(sidebar->width()-window->width())>3) : sidebar->width()>82) || progress()<0.999) {
                     qCritical()<<"M1 rapid toggle reversal missed final compact width";
                     app.exit(294);return;
                 }
@@ -8332,7 +8450,8 @@ int runNativeUiSmoke(
             }
             QTest::qWait(reduce ? 25 : 275);
             if(window->property("sidebarCollapsed").toBool() ||
-               std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3 || progress()>0.01 ||
+               (!compact ? (std::abs(sidebar->height()-76)>3 ||
+                   std::abs(sidebar->width()-window->width())>3) : std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3) || progress()>0.01 ||
                !toggle->hasActiveFocus() ||
                !fleetNav->property("currentWorkspace").toBool() ||
                window->property("workspace").toInt()!=1) {

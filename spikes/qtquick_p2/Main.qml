@@ -77,12 +77,26 @@ ApplicationWindow {
         }
     }
 
+    // Native ComboBox behavior and popup are retained; only the closed field
+    // uses the same accessible surface as the other operations controls.
+    component StudioOperationCombo: ComboBox {
+        implicitHeight: 44
+        Layout.minimumHeight: 44
+        hoverEnabled: true
+        background: Rectangle {
+            radius: 6
+            color: !parent.enabled ? designTokens.disabledSurface : designTokens.surface
+            border.width: parent.activeFocus ? designTokens.focusWidth : 1
+            border.color: parent.activeFocus ? designTokens.cobaltAccent : "#788492"
+        }
+    }
+
     component StudioOperationHeader: Rectangle {
         id: studioHeader
         property string heading: ""
         property string eyebrow: "RENTINMOTION  /  WORKSPACE TOOLS"
         implicitHeight: 70
-        color: "#111318"
+        color: designTokens.grandTourNavy
         radius: 8
         ColumnLayout {
             anchors.fill: parent
@@ -1108,9 +1122,11 @@ ApplicationWindow {
                  !contractDetailsDialog.visible
         onActivated: window.scrollOperationsPage(-1)
     }
-    RowLayout {
+    GridLayout {
         anchors.fill: parent
-        spacing: 0
+        columns: window.width >= 1430 && window.height >= 800 ? 1 : 2
+        rowSpacing: 0
+        columnSpacing: 0
 
         WorkspaceSidebar {
             id: appSidebar
@@ -1135,8 +1151,9 @@ ApplicationWindow {
         ColumnLayout {
             Layout.fillHeight: true
             Layout.fillWidth: true
-            Layout.margins: window.height < 800 ? 14 : 20
-            spacing: window.height < 800 ? 9 : 12
+            // Reclaim heading whitespace for the wide horizontal shell.
+            Layout.margins: appSidebar.horizontalNavigation || window.height < 800 ? 14 : 20
+            spacing: appSidebar.horizontalNavigation ? 8 : window.height < 800 ? 9 : 12
 
             WorkspaceHeader {
                 // LDW review marker follows the native opt-in window title; normal QA unchanged.
@@ -1198,67 +1215,9 @@ ApplicationWindow {
                     ColumnLayout {
                         id: overviewContent
                         width: overviewScroll.width
-                        spacing: window.height < 800 ? 10 : 12
-                    Rectangle {
-                        objectName: "overviewMetricStrip"
-                        Layout.fillWidth: true
-                        implicitHeight: metricGrid.implicitHeight + 2
-                        color: "transparent"
-                        radius: 0
-                        clip: true
-                    GridLayout {
-                        id: metricGrid
-                        objectName: "overviewMetricGrid"
-                        anchors.fill: parent
-                        anchors.margins: 1
-                        columns: overviewScroll.narrowOverview ? 2 : 4
-                        rowSpacing: 8
-                        columnSpacing: 8
-                        OverviewMetricCard {
-                            objectName: "overviewTotalCard"
-                            metricLabel: "Total vehicles"
-                            value: fleet.snapshotAvailable ? String(fleet.totalCount) : "Unavailable"
-                            note: fleet.snapshotAvailable ? fleet.carCount + " cars · " + fleet.motorcycleCount + " motorcycles" : "Fleet read unavailable"
-                            metricIcon: "car-front"
-                            accent: designTokens.cobaltInk
-                            compact: window.height < 800
-                            Layout.preferredHeight: window.height < 800 ? 80 : 91
-                        }
-                        OverviewMetricCard {
-                            objectName: "overviewAvailableCard"
-                            metricLabel: "Available vehicles"
-                            value: fleet.snapshotAvailable ? String(fleet.availableCount) : "Unavailable"
-                            note: !fleet.snapshotAvailable ? "Fleet read unavailable" : fleet.totalCount > 0
-                                ? Math.round(100 * fleet.availableCount / fleet.totalCount) +
-                                  "% of fleet ready"
-                                : "No fleet vehicles"
-                            metricIcon: "layers"
-                            accent: designTokens.cobaltAccent
-                            compact: window.height < 800
-                            Layout.preferredHeight: window.height < 800 ? 80 : 91
-                        }
-                        OverviewMetricCard {
-                            objectName: "overviewActiveCard"
-                            metricLabel: "Active rentals"
-                            value: rentalsModel.snapshotAvailable ? String(rentalsModel.activeCount) : "Unavailable"
-                            note: "Confirmed contracts"
-                            metricIcon: "key-round"
-                            accent: designTokens.cobaltInk
-                            compact: window.height < 800
-                            Layout.preferredHeight: window.height < 800 ? 80 : 91
-                        }
-                        OverviewMetricCard {
-                            objectName: "overviewValueCard"
-                            metricLabel: "Active booked value"
-                            value: rentalsModel.snapshotAvailable ? (rentalsModel.activeBookedValueText === "Unavailable" ? "Unavailable" : "R " + rentalsModel.activeBookedValueText) : "Unavailable"
-                            note: "Contract value, not payments"
-                            metricIcon: "database"
-                            accent: designTokens.cobaltAccent
-                            compact: window.height < 800
-                            Layout.preferredHeight: window.height < 800 ? 80 : 91
-                        }
-                    }
-                    }
+                        // Top navigation consumes vertical space; reclaim it in
+                        // the page rhythm without shrinking action hit targets.
+                        spacing: appSidebar.horizontalNavigation ? 8 : window.height < 800 ? 10 : 12
                     GridLayout {
                         objectName: "overviewHeroGrid"
                         Layout.fillWidth: true
@@ -1280,9 +1239,10 @@ ApplicationWindow {
                                ? fleet.availableHighlights[0].vehicleId : "")
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
-                        Layout.preferredHeight: overviewScroll.narrowOverview ? 204 : (window.height < 800 ? 184 : 208)
-                        color: "#111318"
-                        border.color: "#262D38"
+                        Layout.preferredHeight: overviewScroll.narrowOverview ? 204 :
+                            (appSidebar.horizontalNavigation || window.height < 800 ? 184 : 208)
+                        color: designTokens.grandTourNavy
+                        border.color: designTokens.grandTourNavy
                         border.width: 1
                         radius: 10
                         clip: true
@@ -1296,10 +1256,11 @@ ApplicationWindow {
                             anchors.fill: parent
                             anchors.leftMargin: 12
                             anchors.rightMargin: 20
-                            anchors.topMargin: window.height < 800 ? 10 : 16
-                            anchors.bottomMargin: window.height < 800 ? 10 : 16
+                            anchors.topMargin: appSidebar.horizontalNavigation || window.height < 800 ? 10 : 16
+                            anchors.bottomMargin: appSidebar.horizontalNavigation || window.height < 800 ? 10 : 16
                             spacing: 20
-                            layoutDirection: Qt.RightToLeft
+                            // Grand Tour: editorial priority copy precedes reference media.
+                            layoutDirection: Qt.LeftToRight
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
@@ -1504,6 +1465,74 @@ ApplicationWindow {
                                     }
                                 }
                             }
+                        }
+                    }
+                    }
+                    Rectangle {
+                        objectName: "overviewMetricStrip"
+                        Layout.fillWidth: true
+                        implicitHeight: metricGrid.implicitHeight + 2
+                        color: "transparent"
+                        radius: 0
+                        clip: true
+                    GridLayout {
+                        id: metricGrid
+                        objectName: "overviewMetricGrid"
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        columns: overviewScroll.narrowOverview ? 2 : 4
+                        rowSpacing: 8
+                        columnSpacing: 8
+                        OverviewMetricCard {
+                            objectName: "overviewTotalCard"
+                            metricLabel: "Total vehicles"
+                            value: fleet.snapshotAvailable ? String(fleet.totalCount) : "Unavailable"
+                            note: fleet.snapshotAvailable ? fleet.carCount + " cars · " + fleet.motorcycleCount + " motorcycles" : "Fleet read unavailable"
+                            metricIcon: "car-front"
+                            accent: designTokens.cobaltInk
+                            // Match the proven compact typography to the tighter
+                            // horizontal-shell card; leave four pixels extra for desktop font metrics.
+                            compact: appSidebar.horizontalNavigation || window.height < 800
+                            Layout.preferredHeight: appSidebar.horizontalNavigation ? 84 : window.height < 800 ? 80 : 91
+                        }
+                        OverviewMetricCard {
+                            objectName: "overviewAvailableCard"
+                            metricLabel: "Available vehicles"
+                            value: fleet.snapshotAvailable ? String(fleet.availableCount) : "Unavailable"
+                            note: !fleet.snapshotAvailable ? "Fleet read unavailable" : fleet.totalCount > 0
+                                ? Math.round(100 * fleet.availableCount / fleet.totalCount) +
+                                  "% of fleet ready"
+                                : "No fleet vehicles"
+                            metricIcon: "layers"
+                            accent: designTokens.cobaltAccent
+                            // Match the proven compact typography to the tighter
+                            // horizontal-shell card; leave four pixels extra for desktop font metrics.
+                            compact: appSidebar.horizontalNavigation || window.height < 800
+                            Layout.preferredHeight: appSidebar.horizontalNavigation ? 84 : window.height < 800 ? 80 : 91
+                        }
+                        OverviewMetricCard {
+                            objectName: "overviewActiveCard"
+                            metricLabel: "Active rentals"
+                            value: rentalsModel.snapshotAvailable ? String(rentalsModel.activeCount) : "Unavailable"
+                            note: "Confirmed contracts"
+                            metricIcon: "key-round"
+                            accent: designTokens.cobaltInk
+                            // Match the proven compact typography to the tighter
+                            // horizontal-shell card; leave four pixels extra for desktop font metrics.
+                            compact: appSidebar.horizontalNavigation || window.height < 800
+                            Layout.preferredHeight: appSidebar.horizontalNavigation ? 84 : window.height < 800 ? 80 : 91
+                        }
+                        OverviewMetricCard {
+                            objectName: "overviewValueCard"
+                            metricLabel: "Active booked value"
+                            value: rentalsModel.snapshotAvailable ? (rentalsModel.activeBookedValueText === "Unavailable" ? "Unavailable" : "R " + rentalsModel.activeBookedValueText) : "Unavailable"
+                            note: "Contract value, not payments"
+                            metricIcon: "database"
+                            accent: designTokens.cobaltAccent
+                            // Match the proven compact typography to the tighter
+                            // horizontal-shell card; leave four pixels extra for desktop font metrics.
+                            compact: appSidebar.horizontalNavigation || window.height < 800
+                            Layout.preferredHeight: appSidebar.horizontalNavigation ? 84 : window.height < 800 ? 80 : 91
                         }
                     }
                     }
@@ -1902,9 +1931,20 @@ ApplicationWindow {
                     }
                 }
 
+                ColumnLayout {
+                    id: fleetWorkspacePage
+                    objectName: "grandTourFleetWorkspace"
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    spacing: 8
+                    // A persistent contextual booking strip on full-size desktops.
+                    // At smaller sizes retain the tested scrollable inspector route.
+                    readonly property bool dockedBooking: window.width >= 1430 && window.height >= 800
                 RowLayout {
                     id: fleetWorkspaceRow
                     objectName: "fleetWorkspaceRow"
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
                     spacing: 12
                     readonly property bool narrowFleet: width < 900
                     ColumnLayout {
@@ -2230,14 +2270,15 @@ ApplicationWindow {
                                     if (galleryView.count > 0 && galleryView.currentIndex <= 0)
                                         galleryView.positionViewAtBeginning()
                                 })
-                                // Keep original keyboard grid semantics:
-                                // three columns at 1500, two at 1280. The
-                                // former width heuristic is unsuitable after
-                                // allocating 40% to the selected inspector.
-                                cellWidth: window.width < 1430 ? width / 2 : width / 3
-                                // Photo-led cards need enough vertical room to retain
-                                // recognisable vehicle framing at compact widths.
-                                cellHeight: window.height < 800 ? 232 : 272
+                                // Use actual gallery width, including space recovered by
+                                // the horizontal wide shell. Compact remains two columns.
+                                readonly property bool featuredResult: fleetWorkspacePage.dockedBooking && count === 1
+                                readonly property int collectionColumns: featuredResult ? 1 :
+                                    window.width < 1430 ? 2 : width >= 960 ? 4 : 3
+                                cellWidth: width / collectionColumns
+                                // A single actual result earns a larger reference stage.
+                                cellHeight: featuredResult ? 360 : window.height < 800 ? 232 :
+                                    Math.max(232, Math.min(252, Math.floor(height / 2)))
                                 ScrollBar.vertical: ScrollBar {}
                                 Column {
                                     objectName: "fleetGalleryEmpty"
@@ -2289,8 +2330,11 @@ ApplicationWindow {
                                     required property bool available
                                     required property bool retired
                                      required property bool maintenance
-                                    width: galleryView.cellWidth - 12
-                                    height: window.height < 800 ? 224 : 257
+                                    width: galleryView.featuredResult
+                                        ? Math.min(600, galleryView.cellWidth - 12)
+                                        : galleryView.cellWidth - 12
+                                    height: galleryView.featuredResult ? 346 : window.height < 800 ? 224 :
+                                        galleryView.cellHeight - 8
                                     activeFocusOnTab: false
                                     Accessible.role: Accessible.ListItem
                                     Accessible.name: (fleet.selectedId === vehicleId ? "Selected vehicle " : "Vehicle ")
@@ -2313,35 +2357,17 @@ ApplicationWindow {
                                         selected: fleet.selectedId === vehicleCard.vehicleId
                                     }
                                     contentItem: ColumnLayout {
-                                        spacing: window.height < 800 ? 3 : 5
-                                        anchors.margins: window.height < 800 ? 6 : 10
-                                        // Catalogue hierarchy: identify the unit before its reference media.
-                                        Label {
-                                            objectName: "fleetCardIdentity"
-                                            text: vehicleCard.displayName
-                                            font.pixelSize: window.width < 1430 ? 16 : 18
-                                            font.family: designTokens.shellFontFamily
-                                            font.weight: Font.DemiBold
-                                            color: designTokens.cobaltInk
-                                            elide: Text.ElideRight
-                                            Layout.fillWidth: true
-                                        }
-                                        Label {
-                                            objectName: "fleetCardIdentityMeta"
-                                            text: vehicleCard.vehicleId + "  ·  " + vehicleCard.vehicleType
-                                            color: designTokens.cobaltMuted
-                                            font.pixelSize: 11
-                                            Layout.fillWidth: true
-                                            elide: Text.ElideRight
-                                        }
+                                        spacing: window.height < 800 || galleryView.cellHeight < 244 ? 3 : 5
+                                        anchors.margins: window.height < 800 || galleryView.cellHeight < 244 ? 6 : 10
                                         Rectangle {
                                             Layout.fillWidth: true
                                             // Reserve a 21px disclosure footer independently of the photo.
                                             // Compact photo height must remain >=108px.
                                             Layout.minimumHeight: 129
-                                            Layout.preferredHeight: window.height < 800 ? 133 : 154
+                                            Layout.preferredHeight: galleryView.featuredResult ? 244 :
+                                                window.height < 800 || galleryView.cellHeight < 244 ? 133 : 146
                                             objectName: "fleetCardMediaStage"
-                                            color: cardPhoto.visible ? "#E8EDF2" : designTokens.canvas
+                                            color: cardPhoto.visible ? designTokens.grandTourPhotoMatte : designTokens.canvas
                                             radius: 5
                                             clip: true
                                             Image {
@@ -2427,9 +2453,28 @@ ApplicationWindow {
                                                     ? "Illustrative reference only, not the actual rental vehicle"
                                                     : "Generic vehicle artwork; no photograph is displayed"
                                                 background: Rectangle {
-                                                    color: "#E8EDF2"
+                                                    color: designTokens.grandTourPhotoMatte
                                                 }
                                             }
+                                        }
+                                        // Grand Tour: image-led collection; identity and exact rate follow the media.
+                                        Label {
+                                            objectName: "fleetCardIdentity"
+                                            text: vehicleCard.displayName
+                                            font.pixelSize: window.width < 1430 ? 16 : 18
+                                            font.family: designTokens.shellFontFamily
+                                            font.weight: Font.DemiBold
+                                            color: designTokens.cobaltInk
+                                            elide: Text.ElideRight
+                                            Layout.fillWidth: true
+                                        }
+                                        Label {
+                                            objectName: "fleetCardIdentityMeta"
+                                            text: vehicleCard.vehicleId + "  ·  " + vehicleCard.vehicleType
+                                            color: designTokens.cobaltMuted
+                                            font.pixelSize: 11
+                                            Layout.fillWidth: true
+                                            elide: Text.ElideRight
                                         }
                                         RowLayout {
                                             Layout.fillWidth: true
@@ -3215,10 +3260,18 @@ ApplicationWindow {
                                 color: designTokens.cobaltMuted; Layout.fillWidth: true; wrapMode: Text.WordWrap
                                 font.pixelSize: window.height < 800 ? 12 : 13
                             }
+                            ColumnLayout {
+                                id: fleetInlineBookingSlot
+                                Layout.fillWidth: true
+                                visible: !fleetWorkspacePage.dockedBooking
+                                spacing: 0
+                                // Reparent the same control, not a second booking command.
                             Button {
                                 id: bookSelectedFleetButton
                                 objectName: "fleetBookSelectedButton"
-                                Layout.fillWidth: true
+                                parent: fleetWorkspacePage.dockedBooking ? fleetBookingDockRow : fleetInlineBookingSlot
+                                Layout.fillWidth: !fleetWorkspacePage.dockedBooking
+                                Layout.preferredWidth: fleetWorkspacePage.dockedBooking ? 230 : -1
                                 Layout.minimumHeight: 44
                                 text: "Book selected vehicle"
                                 hoverEnabled: true
@@ -3246,6 +3299,7 @@ ApplicationWindow {
                                       ? "Opens the guided rental quote for " + fleet.selectedId
                                       : fleet.selectedRetired ? "This vehicle is retired" : fleet.selectedMaintenance ? "This vehicle is in maintenance" : "This vehicle is currently rented"
                                 onClicked: window.bookSelectedFleetVehicle()
+                            }
                             }
                             Button {
                                 id: fleetEditButton
@@ -3442,6 +3496,64 @@ ApplicationWindow {
                         focusReturn: removeSelectedFleetButton
                         fallbackFocusReturn: fleetAddButton
                     }
+                }
+                Rectangle {
+                    id: fleetBookingDock
+                    objectName: "grandTourFleetBookingDock"
+                    visible: fleetWorkspacePage.dockedBooking
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 58
+                    radius: 8
+                    color: designTokens.surface
+                    border.color: designTokens.cobaltBorder
+                    Accessible.role: Accessible.Grouping
+                    Accessible.name: "Selected vehicle booking"
+                    RowLayout {
+                        id: fleetBookingDockRow
+                        anchors.fill: parent
+                        anchors.margins: 7
+                        spacing: 16
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            spacing: 1
+                            Label {
+                                objectName: "grandTourDockIdentity"
+                                Layout.fillWidth: true
+                                text: fleet.selectedId === "" ? "Choose a vehicle" :
+                                    fleet.selectedName + "  ·  " + fleet.selectedId
+                                font.pixelSize: 15
+                                font.weight: Font.DemiBold
+                                color: designTokens.cobaltInk
+                                elide: Text.ElideRight
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: fleet.selectedId === "" ? "Select a vehicle to review its daily rate and availability." :
+                                    fleet.selectedRetired ? "Retired. Reactivate before booking." :
+                                    fleet.selectedMaintenance ? "Scheduled maintenance. Booking unavailable." :
+                                    fleet.selectedAvailable ? "Available to book." : "Already rented. Booking unavailable."
+                                color: designTokens.cobaltMuted
+                                font.pixelSize: 11
+                                elide: Text.ElideRight
+                            }
+                        }
+                        Label {
+                            objectName: "grandTourDockRate"
+                            visible: fleet.selectedId !== ""
+                            text: fleet.selectedId === "" ? "" : window.exactMoney(fleet.selectedRate) + " / day"
+                            font.pixelSize: 16
+                            font.weight: Font.DemiBold
+                            color: designTokens.cobaltInk
+                        }
+                        FleetStatusPill {
+                            visible: fleet.selectedId !== ""
+                            available: fleet.selectedAvailable
+                            retired: fleet.selectedRetired
+                            maintenance: fleet.selectedMaintenance
+                        }
+                    }
+                }
                 }
 
                 // UX-S1: page-level scroll keeps lower rental controls reachable.
@@ -3775,7 +3887,7 @@ ApplicationWindow {
                                     onClicked: { reservationDialog.pendingAction="";reservationActions.refresh() }
                                 }
                                 Label { visible: !reservationActions.available; text: "Reservation records unavailable."; color: designTokens.cobaltMuted }
-                                ComboBox {
+                                StudioOperationCombo {
                                     id: reservationProfile
                                     objectName: "reservationProfile"
                                     Layout.fillWidth: true
@@ -3840,7 +3952,7 @@ ApplicationWindow {
                                 }
                                 DomainMessage { Layout.fillWidth: true; text: reservationActions.message }
                                 Label { text: "RESERVATION RECORDS"; font.weight: Font.DemiBold; color: designTokens.cobaltInk }
-                                ComboBox {
+                                StudioOperationCombo {
                                     id: reservationPicker
                                     displayText: currentIndex >= 0 ? currentText : "Select reservation"
                                     objectName: "reservationPicker"
@@ -3864,7 +3976,7 @@ ApplicationWindow {
                                         "Select a reservation to review its details."
                                     color: designTokens.cobaltInk
                                 }
-                                ComboBox {
+                                StudioOperationCombo {
                                     id: reservationCondition
                                     displayText: currentIndex >= 0 ? currentText : "Select checkout condition"
                                     objectName: "reservationInspectionCondition"
@@ -3951,14 +4063,14 @@ ApplicationWindow {
                             }
                             RowLayout {
                                 Layout.fillWidth: true
-                                ComboBox {
+                                StudioOperationCombo {
                                     id: reportKind; objectName: "reportKind"
                                     Accessible.name: "Report dataset"
                                     Layout.fillWidth: true
                                     model: ["RENTALS","RESERVATIONS","MAINTENANCE"]
                                     onCurrentIndexChanged: reportActions.invalidate()
                                 }
-                                ComboBox {
+                                StudioOperationCombo {
                                     id: reportStatus; objectName: "reportStatus"
                                     Accessible.name: "Report status"
                                     Layout.fillWidth: true
@@ -4039,7 +4151,7 @@ ApplicationWindow {
                             RowLayout {
                                 Layout.fillWidth: true
                                 Label { text: "Fleet view"; color: designTokens.cobaltInk }
-                                ComboBox {
+                                StudioOperationCombo {
                                     id: reportFleetView; objectName: "reportFleetView"
                                     Accessible.name: "Preferred Fleet view"; model: ["Gallery","Table"]
                                 }
@@ -4165,7 +4277,7 @@ ApplicationWindow {
                                 }
                                 Label { visible: !operationsActions.available; text: "Operations data unavailable."; color: designTokens.cobaltWarning }
                                 Label { text: "RENTAL EXTENSION"; font.weight: Font.DemiBold; color: designTokens.cobaltInk }
-                                ComboBox {
+                                StudioOperationCombo {
                                     id: extensionRental
                                     displayText: currentIndex >= 0 ? currentText : "Select active rental"
                                     objectName: "extensionRental"
@@ -4209,7 +4321,7 @@ ApplicationWindow {
                                     Layout.fillWidth: true
                                     onTextChanged: operationsDialog.pending=""
                                 }
-                                ComboBox {
+                                StudioOperationCombo {
                                     id: maintenanceReason
                                     displayText: currentIndex >= 0 ? currentText : "Select maintenance reason"
                                     objectName: "maintenanceReason"
@@ -4251,7 +4363,7 @@ ApplicationWindow {
                                 }
                                 DomainMessage { Layout.fillWidth: true; text: operationsActions.message }
                                 Label { text: "MAINTENANCE RECORDS"; font.weight: Font.DemiBold; color: designTokens.cobaltInk }
-                                ComboBox {
+                                StudioOperationCombo {
                                     id: maintenancePicker
                                     displayText: currentIndex >= 0 ? currentText : "Select maintenance record"
                                     objectName: "maintenancePicker"
@@ -4513,7 +4625,7 @@ ApplicationWindow {
                                     Layout.preferredWidth: 320
                                     Layout.minimumWidth: 250
                                     implicitHeight: quotePanelContent.implicitHeight + 24
-                                    color: "#111318"
+                                    color: designTokens.grandTourNavy
                                     border.color: "#303846"
                                     radius: 10
                                     readonly property string vehicleKey: bookingVehicleId.text.trim().toUpperCase()
@@ -4835,6 +4947,9 @@ ApplicationWindow {
                     GridLayout {
                         objectName: "rentalContractWorkspace"
                         Layout.fillWidth: true
+                        // Grand Tour: contract detail on the left at desktop widths;
+                        // narrow single-column reading order remains register first.
+                        layoutDirection: rentalsPageScroll.narrowRentals ? Qt.LeftToRight : Qt.RightToLeft
                         columns: rentalsPageScroll.narrowRentals ? 1 : 2
                         rowSpacing: 12
                         columnSpacing: 12
@@ -5394,7 +5509,7 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 136
                                 radius: 10
-                                color: designTokens.cobaltMatte
+                                color: designTokens.grandTourNavy
                                  clip: true
                                  // R2 evergreen selected header; factual details
                                  // and guarded actions below remain on white.
