@@ -16,6 +16,7 @@ Button {
     Layout.preferredHeight: 44
     activeFocusOnTab: true
     hoverEnabled: true
+    HoverHandler { enabled: action.enabled; cursorShape: Qt.PointingHandCursor }
     readonly property int hoverFeedbackMs: motionPolicy.reducedMotion ? 0 : colors.hoverFeedbackMs
     readonly property int pressFeedbackMs: motionPolicy.reducedMotion ? 0 : colors.pressFeedbackMs
     readonly property color feedbackSurface: !action.enabled ? colors.disabledSurface :
@@ -39,16 +40,16 @@ Button {
                 easing.type: Easing.OutCubic
             }
         }
-        border.width: action.activeFocus ? colors.focusWidth : 1
+        border.width: action.visualFocus ? 2 : 1
         Rectangle {
             anchors.fill: parent
             anchors.margins: 3
             color: "transparent"
             radius: 4
             border.color: "#363634"
-            visible: action.activeFocus
+            visible: action.visualFocus
         }
-        border.color: action.activeFocus ? colors.navFocus : "transparent"
+        border.color: action.visualFocus ? colors.navFocus : "transparent"
     }
     contentItem: Item {
         R2LucideIcon {

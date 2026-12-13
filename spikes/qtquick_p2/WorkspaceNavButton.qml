@@ -26,10 +26,11 @@ Button {
     text: modelData === "Fleet" ? "Vehicles" : modelData
     activeFocusOnTab: true
     hoverEnabled: true
+    HoverHandler { enabled: nav.enabled; cursorShape: Qt.PointingHandCursor }
     readonly property int hoverFeedbackMs: motionPolicy.reducedMotion ? 0 : colors.hoverFeedbackMs
     readonly property int pressFeedbackMs: motionPolicy.reducedMotion ? 0 : colors.pressFeedbackMs
     readonly property color feedbackSurface:
-        nav.currentWorkspace ? (nav.down ? colors.navPressed : colors.navSelected) :
+        nav.currentWorkspace ? (nav.down ? colors.shellSelectedPressed : nav.hovered ? colors.navPressed : colors.navSelected) :
         nav.down ? colors.navPressed :
         nav.hovered ? colors.navHover : "transparent"
     ToolTip.visible: nav.sidebarCollapsed && nav.hovered
@@ -79,15 +80,15 @@ Button {
         // hover and press feedback is gently blended on the dark shell.
         color: nav.feedbackSurface
         Behavior on color {
-            enabled: !motionPolicy.reducedMotion && !nav.currentWorkspace
+            enabled: !motionPolicy.reducedMotion
             ColorAnimation {
                 duration: nav.down ? nav.pressFeedbackMs : nav.hoverFeedbackMs
                 easing.type: Easing.OutCubic
             }
         }
-        border.width: nav.activeFocus ? colors.focusWidth :
+        border.width: nav.visualFocus ? 2 :
                       (nav.currentWorkspace ? 1 : 0)
-        border.color: nav.activeFocus ? colors.navFocus : "#414245"
+        border.color: nav.visualFocus ? colors.navFocus : "#414245"
         Rectangle {
             visible: nav.currentWorkspace
             anchors.left: parent.left

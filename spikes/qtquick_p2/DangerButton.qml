@@ -7,6 +7,7 @@ Button {
     property bool quiet: false
     hoverEnabled: true
     activeFocusOnTab: true
+    HoverHandler { enabled: control.enabled; cursorShape: Qt.PointingHandCursor }
     implicitHeight: 44
     // Keep the press state distinct from hover, including with reduced motion.
     readonly property int hoverFeedbackMs: motionPolicy.reducedMotion ? 0 : colors.hoverFeedbackMs
@@ -19,8 +20,8 @@ Button {
         objectName: "destructiveActionFeedbackSurface"
         radius: 8
         color: control.feedbackSurface
-        border.width: control.activeFocus ? colors.focusWidth : control.quiet ? 1 : 0
-        border.color: control.activeFocus ? colors.navy : colors.overviewRule
+        border.width: control.visualFocus ? 2 : control.quiet ? 1 : 0
+        border.color: control.visualFocus ? colors.navy : colors.overviewRule
         // Reduced motion and disabled commands snap without a cosmetic delay.
         Behavior on color {
             enabled: !motionPolicy.reducedMotion && control.enabled

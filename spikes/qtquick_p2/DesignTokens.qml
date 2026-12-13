@@ -7,6 +7,12 @@ QtObject {
     readonly property color overviewMuted: "#5A5954"
     readonly property color overviewRule: "#D4D1C8"
     readonly property color overviewHover: "#EBE9E2"
+    readonly property color feedbackPressed: "#DFDDD3"
+    readonly property color selectionSurface: "#E7EAE1"
+    readonly property color selectionHover: "#DFE5D9"
+    readonly property color selectionPressed: "#D2DCCB"
+    readonly property color selectionEdge: "#9DAA96"
+    readonly property color selectionInk: "#3A5140"
     readonly property color overviewGraphite: "#1B1C1E"
     readonly property string overviewMono: Qt.platform.os === "windows" ? "Cascadia Mono" : "monospace"
     readonly property color navSelected: "#2C2D30"
@@ -62,8 +68,11 @@ QtObject {
     readonly property color shellActionPressed: "#1F211D"
     readonly property color shellNavPressed: "#353638"
     readonly property color shellSelectedPressed: "#414238"
-    readonly property int hoverFeedbackMs: 120
-    readonly property int pressFeedbackMs: 80
+    readonly property int hoverFeedbackMs: 130
+    readonly property int pressFeedbackMs: 75
+    readonly property int scrollFeedbackMs: 160
+    readonly property int inspectorArrivalMs: 190
+    readonly property int scrollDeceleration: 2600
     readonly property color shellFooterWave: "#343530"
     // The explicit R2 typography trial uses the C++-registered Inter family.
     // Normal builds keep Windows Segoe UI with system sans fallback unchanged.
@@ -74,8 +83,8 @@ QtObject {
     readonly property int sidebarCompactWidth: 180
     readonly property int sidebarIntermediateWidth: 218
     readonly property int shellControlRadius: 6
-    readonly property int shellPanelMotionMs: 240
-    readonly property int shellWorkspaceMotionMs: 200
+    readonly property int shellPanelMotionMs: 210
+    readonly property int shellWorkspaceMotionMs: 165
     readonly property color shellActionBorder: "#45463D"
     readonly property int sidebarCollapsedWidth: 76
     readonly property int pageHeadingSizeWide: 32

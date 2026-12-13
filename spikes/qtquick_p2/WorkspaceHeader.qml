@@ -19,8 +19,10 @@ RowLayout {
     spacing: 16
 
     Label {
+        id: pageTitle
         objectName: "workspacePageHeading"
-        Layout.fillWidth: true
+        Layout.fillWidth: !headerAccent.visible
+        Layout.minimumWidth: 0
         text: ["Fleet overview", "Vehicle collection", "Rentals", "SQLite Lab"][workspaceHeader.activeWorkspace] || ""
         font.family: workspaceHeader.tokens.shellFontFamily
         font.pixelSize: workspaceHeader.viewportHeight < 800 ? 42 : 54
@@ -32,7 +34,62 @@ RowLayout {
         Accessible.name: text
     }
 
+    Item {
+        id: headerAccent
+        Layout.fillWidth: true
+        Layout.minimumWidth: 0
+        implicitHeight: 18
+        visible: workspaceHeader.activeWorkspace === 0 &&
+            workspaceHeader.width - pageTitle.implicitWidth - sessionBadge.implicitWidth > 145
+        opacity: visible ? 1 : 0
+        Accessible.ignored: true
+        Behavior on opacity {
+            enabled: !motionPolicy.reducedMotion
+            NumberAnimation { duration: workspaceHeader.tokens.shellWorkspaceMotionMs; easing.type: Easing.OutCubic }
+        }
+
+        Item {
+            anchors.centerIn: parent
+            width: Math.min(parent.width - 26, 340)
+            height: parent.height
+            Rectangle {
+                anchors.left: parent.left
+                anchors.right: slashes.left
+                anchors.rightMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
+                height: 1
+                color: workspaceHeader.tokens.overviewRule
+            }
+            Row {
+                id: slashes
+                anchors.centerIn: parent
+                spacing: 4
+                Repeater {
+                    model: ["#ACAFA1", "#BCBCAF", "#CDCBBD"]
+                    Rectangle {
+                        required property string modelData
+                        width: 2
+                        height: 11
+                        radius: 1
+                        rotation: 29
+                        color: modelData
+                    }
+                }
+            }
+            Rectangle {
+                anchors.left: slashes.right
+                anchors.right: parent.right
+                anchors.leftMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
+                height: 1
+                color: workspaceHeader.tokens.overviewRule
+            }
+        }
+    }
+
     Rectangle {
+        id: sessionBadge
+        implicitWidth: sessionModeNotice.implicitWidth + 24
         Layout.alignment: Qt.AlignVCenter
         Layout.preferredHeight: 32
         Layout.preferredWidth: sessionModeNotice.implicitWidth + 24

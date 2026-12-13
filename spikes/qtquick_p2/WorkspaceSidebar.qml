@@ -21,6 +21,7 @@ Rectangle {
     property alias navigationItems: navigationRepeater
     signal toggleRequested()
     signal newRentalRequested()
+    signal searchRequested()
     signal workspaceRequested(int index)
     signal enterContentRequested(int index)
 
@@ -54,32 +55,31 @@ Rectangle {
     }
     GridLayout {
         anchors.fill: parent
-        anchors.margins: appSidebar.horizontalNavigation ? 8 : appSidebar.shellCollapsed ? 12 : 14
+        anchors.margins: appSidebar.horizontalNavigation ? 8 : 14
         columns: appSidebar.horizontalNavigation ? 10 : 1
         rowSpacing: 8
         columnSpacing: 8
-        // Original archived car/three-stripe artwork, provisional identity.
-        RowLayout {
+        Item {
             Layout.fillWidth: !appSidebar.horizontalNavigation
-            Layout.preferredWidth: appSidebar.horizontalNavigation ? 188 - 152 * appSidebar.shellProgress : -1
+            Layout.preferredWidth: appSidebar.horizontalNavigation ? 188 - 144 * appSidebar.shellProgress : -1
+            Layout.preferredHeight: 55 - 11 * appSidebar.shellProgress
             Layout.bottomMargin: appSidebar.horizontalNavigation ? 0 : 9
-            spacing: 8
+            clip: true
+
             Item {
                 id: brandViewport
                 objectName: "editorialBrandMark"
-                visible: appSidebar.shellProgress < 0.70
-                opacity: Math.max(0, 1 - 1.6 * appSidebar.shellProgress)
-                Layout.fillWidth: true
-                Layout.minimumWidth: 0
-                Layout.maximumWidth: 148
-                Layout.preferredHeight: width * 500 / 1340
+                width: appSidebar.horizontalNavigation ? 140 : Math.min(148, appSidebar.expandedWidth - 72)
+                height: width * 500 / 1340
+                anchors.verticalCenter: parent.verticalCenter
+                visible: opacity > 0
+                opacity: Math.max(0, 1 - 1.65 * appSidebar.shellProgress)
                 clip: true
                 Accessible.role: Accessible.Graphic
                 Accessible.name: "RENTinMOTION, Precision in every mile"
                 Image {
                     objectName: "originalBrandArtwork"
                     source: "qrc:/rim-brand/rent_in_motion_precision_in_every_mile.png"
-                    // Exact 1448x1086 source; frame the lockup without changing bytes.
                     width: brandViewport.width * 1448 / 1340
                     height: width * 1086 / 1448
                     x: -width * 54 / 1448
@@ -93,30 +93,52 @@ Rectangle {
                 id: sidebarToggle
                 objectName: "sidebarToggleButton"
                 text: appSidebar.shellCollapsed ? "Expand sidebar" : "Collapse sidebar"
-                Layout.preferredWidth: 36
-                Layout.preferredHeight: 36
-                // Move alignment only after fading the brand away.
-                Layout.alignment: appSidebar.shellProgress >= 0.70 ?
-                                  Qt.AlignHCenter : Qt.AlignRight
+                width: 42
+                height: 42
+                x: Math.round((parent.width - width) * (1 - appSidebar.shellProgress * 0.5))
+                anchors.verticalCenter: parent.verticalCenter
+                padding: 0
                 activeFocusOnTab: true
                 hoverEnabled: true
-                ToolTip.visible: hovered
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
+                ToolTip.visible: hovered || visualFocus
+                ToolTip.delay: 580
                 ToolTip.text: text
                 Accessible.name: text
                 Accessible.description: "Toggle navigation labels. Workspace and record selection remain unchanged."
                 background: Rectangle {
-                    radius: appSidebar.tokens.shellControlRadius
-                    color: sidebarToggle.hovered ? appSidebar.tokens.shellHover : appSidebar.tokens.shell
-                    border.width: sidebarToggle.activeFocus ? 3 : 1
-                    border.color: sidebarToggle.activeFocus ? appSidebar.tokens.navFocus : appSidebar.tokens.shellBorder
+                    anchors.fill: parent
+                    anchors.margins: 4
+                    radius: 6
+                    color: sidebarToggle.down ? appSidebar.tokens.navPressed :
+                           sidebarToggle.hovered || sidebarToggle.visualFocus ? appSidebar.tokens.navHover : "transparent"
+                    border.width: sidebarToggle.visualFocus ? 2 : 0
+                    border.color: appSidebar.tokens.navFocus
+                    Behavior on color {
+                        enabled: !motionPolicy.reducedMotion
+                        ColorAnimation {
+                            duration: sidebarToggle.down ? appSidebar.tokens.pressFeedbackMs : appSidebar.tokens.hoverFeedbackMs
+                            easing.type: Easing.OutCubic
+                        }
+                    }
                 }
                 contentItem: Item {
-                    SidebarGlyph {
+                    Rectangle {
+                        width: 17
+                        height: 13
                         anchors.centerIn: parent
-                        width: 22
-                        height: 22
-                        kind: appSidebar.shellCollapsed ? "expand" : "collapse"
-                        glyphColor: appSidebar.tokens.shellText
+                        radius: 3
+                        color: "transparent"
+                        border.color: sidebarToggle.hovered || sidebarToggle.visualFocus ?
+                            appSidebar.tokens.shellText : "#ADAFA6"
+                        border.width: 1
+                        Rectangle {
+                            x: Math.round(5 - 2 * appSidebar.shellProgress)
+                            y: 1
+                            width: 1
+                            height: parent.height - 2
+                            color: parent.border.color
+                        }
                     }
                 }
                 onClicked: appSidebar.toggleRequested()
@@ -164,8 +186,81 @@ Rectangle {
         }
         Item {
             Layout.fillHeight: !appSidebar.horizontalNavigation
-            Layout.fillWidth: appSidebar.horizontalNavigation
+            Layout.fillWidth: true
             Layout.minimumWidth: 0
+            Button {
+                id: searchLink
+                objectName: "sidebarSearchVehicles"
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 16
+                height: 44
+                visible: !appSidebar.horizontalNavigation && appSidebar.shellProgress < 0.46 && parent.height >= 69
+                opacity: Math.max(0, 1 - 2.15 * appSidebar.shellProgress)
+                text: "Search vehicles"
+                activeFocusOnTab: true
+                hoverEnabled: true
+                leftPadding: 10
+                rightPadding: 8
+                Accessible.description: "Open the vehicle collection and focus search. Shortcut Control F."
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
+                background: Rectangle {
+                    radius: 5
+                    color: searchLink.down ? appSidebar.tokens.navPressed :
+                           searchLink.hovered ? appSidebar.tokens.navHover : "transparent"
+                    border.width: searchLink.visualFocus ? 2 : 0
+                    border.color: appSidebar.tokens.navFocus
+                    Rectangle {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        height: 1
+                        color: appSidebar.tokens.shellBorder
+                        visible: !searchLink.hovered && !searchLink.visualFocus
+                    }
+                    Behavior on color {
+                        enabled: !motionPolicy.reducedMotion
+                        ColorAnimation {
+                            duration: searchLink.down ? appSidebar.tokens.pressFeedbackMs : appSidebar.tokens.hoverFeedbackMs
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+                }
+                contentItem: RowLayout {
+                    spacing: 7
+                    SidebarGlyph {
+                        kind: "search"
+                        glyphColor: appSidebar.tokens.shellMuted
+                        Layout.preferredWidth: 18
+                        Layout.preferredHeight: 18
+                        scale: 0.76
+                        Accessible.ignored: true
+                    }
+                    Label {
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        text: searchLink.text
+                        color: appSidebar.tokens.shellMuted
+                        font.pixelSize: 12
+                        elide: Text.ElideRight
+                    }
+                    Label {
+                        visible: searchLink.width >= 150
+                        text: "Ctrl F"
+                        color: appSidebar.tokens.shellMuted
+                        font.family: appSidebar.tokens.overviewMono
+                        font.pixelSize: 9
+                        leftPadding: 4
+                        rightPadding: 4
+                        topPadding: 3
+                        bottomPadding: 3
+                        Accessible.ignored: true
+                        background: Rectangle { radius: 3; color: "transparent"; border.color: "#4B4D44" }
+                    }
+                }
+                onClicked: appSidebar.searchRequested()
+            }
         }
         // Local presentation only; C++ owns contractual dates and statuses.
         ColumnLayout {

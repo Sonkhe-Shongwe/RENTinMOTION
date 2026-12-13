@@ -21,6 +21,28 @@ ApplicationWindow {
     palette.highlightedText: designTokens.surface
     palette.mid: designTokens.cobaltBorder
 
+    component StudioScrollBar: ScrollBar {
+        id: scrollHandle
+        hoverEnabled: true
+        padding: 4
+        minimumSize: 0.09
+        implicitWidth: 13
+        policy: ScrollBar.AsNeeded
+        contentItem: Rectangle {
+            implicitWidth: 4
+            implicitHeight: 24
+            radius: 2
+            color: scrollHandle.pressed ? designTokens.selectionInk :
+                scrollHandle.hovered ? designTokens.overviewMuted : "#898A7F"
+            opacity: scrollHandle.size <= 0 || scrollHandle.size >= 0.992 ? 0
+                : scrollHandle.active || scrollHandle.hovered ? 0.9 : 0.26
+            Behavior on opacity {
+                enabled: !window.reducedMotion
+                NumberAnimation { duration: designTokens.scrollFeedbackMs; easing.type: Easing.OutCubic }
+            }
+        }
+    }
+
     component LedgerFilter: Button {
         id: filter
         required property bool selected
@@ -28,29 +50,51 @@ ApplicationWindow {
         Layout.minimumHeight: 44
         leftPadding: 9
         rightPadding: 9
+        HoverHandler { enabled: filter.enabled; cursorShape: Qt.PointingHandCursor }
         background: Rectangle {
-            radius: 4
-            color: filter.selected ? designTokens.cobaltSelection :
-                   filter.down ? designTokens.cobaltSelection :
-                   filter.hovered ? designTokens.overviewHover : "transparent"
-            border.width: filter.activeFocus ? 2 : 0
-            border.color: designTokens.overviewInk
+            anchors.fill: parent
+            anchors.topMargin: 5
+            anchors.bottomMargin: 5
+            radius: 5
+            color: !filter.enabled ? designTokens.disabledSurface
+                : filter.selected ? (filter.down ? designTokens.selectionPressed :
+                                     filter.hovered ? designTokens.selectionHover : designTokens.selectionSurface)
+                : filter.down ? designTokens.feedbackPressed
+                : filter.hovered ? designTokens.overviewHover : designTokens.surface
+            border.width: filter.visualFocus ? 2 : 1
+            border.color: filter.visualFocus ? designTokens.selectionInk
+                : filter.selected ? designTokens.selectionEdge
+                : filter.hovered ? designTokens.inputBorder : designTokens.overviewRule
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 3
+                radius: 3
+                border.color: designTokens.selectionInk
+                color: "transparent"
+                visible: filter.selected && filter.visualFocus
+            }
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
-                width: 14
-                height: 2
-                visible: filter.selected && !filter.activeFocus
-                color: designTokens.overviewInk
+                anchors.bottomMargin: 3
+                width: 12
+                height: 1
+                radius: 1
+                color: designTokens.selectionInk
+                visible: filter.selected && !filter.visualFocus
             }
             Behavior on color {
                 enabled: !window.reducedMotion
-                ColorAnimation { duration: 110 }
+                ColorAnimation {
+                    duration: filter.down ? designTokens.pressFeedbackMs : designTokens.hoverFeedbackMs
+                    easing.type: Easing.OutCubic
+                }
             }
         }
         contentItem: Text {
             text: filter.text
-            color: filter.selected ? designTokens.overviewInk : designTokens.overviewMuted
+            color: !filter.enabled ? designTokens.disabledInk
+                : filter.selected ? designTokens.selectionInk : designTokens.overviewInk
             font.pixelSize: 12
             font.weight: filter.selected ? Font.DemiBold : Font.Medium
             verticalAlignment: Text.AlignVCenter
@@ -70,6 +114,7 @@ ApplicationWindow {
         leftPadding: emphasized ? 12 : 9
         rightPadding: leftPadding
         opacity: enabled ? 1 : 0.55
+        HoverHandler { enabled: action.enabled; cursorShape: Qt.PointingHandCursor }
 
         background: Rectangle {
             radius: 5
@@ -77,14 +122,17 @@ ApplicationWindow {
                 ? (action.down ? "#BEBDB6" : action.hovered ? "#E0DFD8" : "#F5F4EF")
                 : action.onGraphite
                   ? (action.down ? "#353639" : action.hovered ? "#292A2C" : "transparent")
-                  : (action.down ? "#DEDDD6" : action.hovered ? designTokens.overviewHover : "transparent")
-            border.width: action.activeFocus ? 2 : (action.onGraphite && !action.emphasized ? 1 : 0)
-            border.color: action.activeFocus
+                  : (action.down ? designTokens.feedbackPressed : action.hovered ? designTokens.overviewHover : designTokens.surface)
+            border.width: action.visualFocus ? 2 : action.emphasized ? 0 : 1
+            border.color: action.visualFocus
                 ? (action.onGraphite && !action.emphasized ? "#F5F4EF" : "#75746A")
-                : "#55565A"
+                : action.onGraphite ? "#55565A" : designTokens.overviewRule
             Behavior on color {
                 enabled: !window.reducedMotion
-                ColorAnimation { duration: 115; easing.type: Easing.OutCubic }
+                ColorAnimation {
+                    duration: action.down ? designTokens.pressFeedbackMs : designTokens.hoverFeedbackMs
+                    easing.type: Easing.OutCubic
+                }
             }
         }
 
@@ -119,13 +167,21 @@ ApplicationWindow {
         implicitWidth: Math.max(62, Math.ceil(photoCommandMetrics.advanceWidth) + 16)
         TextMetrics { id: photoCommandMetrics; text: photoCommand.text; font: photoCommandText.font }
         hoverEnabled: true
+        HoverHandler { enabled: photoCommand.enabled; cursorShape: Qt.PointingHandCursor }
         activeFocusOnTab: true
         padding: 5
         background: Rectangle {
             radius: 5
             color: photoCommand.commandSurface
-            border.color: photoCommand.activeFocus ? designTokens.shellFocus : designTokens.shellSelectedBorder
-            border.width: photoCommand.activeFocus ? designTokens.focusWidth : 1
+            border.color: photoCommand.visualFocus ? designTokens.shellFocus : designTokens.shellSelectedBorder
+            border.width: photoCommand.visualFocus ? 2 : 1
+            Behavior on color {
+                enabled: !window.reducedMotion
+                ColorAnimation {
+                    duration: photoCommand.down ? designTokens.pressFeedbackMs : designTokens.hoverFeedbackMs
+                    easing.type: Easing.OutCubic
+                }
+            }
         }
         contentItem: Text {
             id: photoCommandText
@@ -186,7 +242,7 @@ ApplicationWindow {
         id: workspaceArrival
         target: workspacePages
         property: "opacity"
-        from: 0.72
+        from: 0.88
         to: 1.0
         duration: window.workspaceArrivalMs
         easing.type: Easing.OutCubic
@@ -1078,6 +1134,13 @@ ApplicationWindow {
     readonly property bool canDismissSelection:
         (window.workspace === 1 && fleet.selectedId !== "") ||
         (window.workspace === 2 && rentalsModel.selectedRentalId !== "")
+    function openFleetSearch() {
+        window.workspace = 1
+        Qt.callLater(function() {
+            if (window.workspace === 1 && search.visible)
+                search.forceActiveFocus(Qt.ShortcutFocusReason)
+        })
+    }
     // Windows-standard search route: useful from Overview and Rentals without
     // requiring pointer navigation. Never steal keyboard input from a modal.
     Shortcut {
@@ -1086,13 +1149,7 @@ ApplicationWindow {
                  !returnConfirmation.visible && !archiveConfirmation.visible &&
                  !archivedDeleteDialog.visible && !contractDetailsDialog.visible &&
                  !fleetAddDialog.visible && !fleetRemoveDialog.visible && !fleetEditDialog.visible
-        onActivated: {
-            window.workspace = 1
-            Qt.callLater(function() {
-                if (window.workspace === 1 && search.visible)
-                    search.forceActiveFocus(Qt.ShortcutFocusReason)
-            })
-        }
+        onActivated: window.openFleetSearch()
     }
     Shortcut {
         sequence: "Escape"
@@ -1160,6 +1217,7 @@ ApplicationWindow {
             returnLookupFocus: function() { return window.focusReturnLookup() }
             onToggleRequested: window.sidebarCollapsed = !window.sidebarCollapsed
             onNewRentalRequested: window.beginNewRental(true)
+            onSearchRequested: window.openFleetSearch()
             onWorkspaceRequested: (index) => { window.workspace = index }
             onEnterContentRequested: (index) => { window.enterWorkspaceContent(index) }
         }
@@ -1244,7 +1302,8 @@ ApplicationWindow {
                     contentWidth: width
                     contentHeight: overviewContent.implicitHeight + 8
                     boundsBehavior: Flickable.StopAtBounds
-                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                    flickDeceleration: designTokens.scrollDeceleration
+                    ScrollBar.vertical: StudioScrollBar { policy: ScrollBar.AsNeeded }
 
                     function reveal(item) {
                         const top = item.mapToItem(overviewContent, 0, 0).y
@@ -1608,6 +1667,7 @@ ApplicationWindow {
                                         Layout.fillWidth: true
                                         Layout.minimumHeight: overviewScroll.shortOverview ? 49 : 56
                                         hoverEnabled: true
+                                        HoverHandler { cursorShape: Qt.PointingHandCursor }
                                         activeFocusOnTab: true
                                         padding: 0
                                         text: modelData.rentalId + " · " + vehicleName + " · " + modelData.startDate +
@@ -1619,19 +1679,19 @@ ApplicationWindow {
                                         Keys.onPressed: (event) => window.overviewRecentKey(event, index)
                                         onActiveFocusChanged: if (activeFocus) overviewScroll.reveal(contract)
                                         background: Rectangle {
-                                            color: contract.down ? "#DEDDD6" : contract.hovered ? designTokens.overviewHover : "transparent"
-                                            border.width: contract.activeFocus ? 2 : 0
+                                            color: contract.down ? designTokens.feedbackPressed : contract.hovered ? designTokens.overviewHover : "transparent"
+                                            border.width: contract.visualFocus ? 2 : 0
                                             border.color: designTokens.overviewInk
                                             Behavior on color {
                                                 enabled: !window.reducedMotion
-                                                ColorAnimation { duration: 110 }
+                                                ColorAnimation { duration: contract.down ? designTokens.pressFeedbackMs : designTokens.hoverFeedbackMs; easing.type: Easing.OutCubic }
                                             }
                                             Rectangle {
                                                 anchors.left: parent.left
                                                 anchors.right: parent.right
                                                 height: 1
                                                 color: designTokens.overviewRule
-                                                visible: !contract.activeFocus
+                                                visible: !contract.visualFocus
                                             }
                                         }
                                         contentItem: RowLayout {
@@ -2042,15 +2102,22 @@ ApplicationWindow {
                             currentIndex: window.gallery ? 0 : 1
                             GridView {
                                 id: galleryView
+                                property bool keyboardCursor: false
                                 objectName: "fleetGallery"
                                 clip: true
                                 activeFocusOnTab: true
                                 keyNavigationEnabled: false
                                 Accessible.name: "Fleet Gallery. Arrow keys change vehicles."
                                 Accessible.role: Accessible.List
-                                Keys.onPressed: (event) => window.handleVehicleArrow(event)
+                                boundsBehavior: Flickable.StopAtBounds
+                                flickDeceleration: designTokens.scrollDeceleration
+                                Keys.onPressed: (event) => {
+                                    keyboardCursor = true
+                                    window.handleVehicleArrow(event)
+                                }
                                 onActiveFocusChanged: {
                                     if (activeFocus) {
+                                        keyboardCursor = true
                                         const selected = fleet.selectedVisibleIndex()
                                         currentIndex = selected >= 0 ? selected : 0
                                         if (selected === 0) {
@@ -2084,7 +2151,7 @@ ApplicationWindow {
                                 // A single actual result earns a larger reference stage.
                                 cellHeight: featuredResult ? 336 : Math.max(199,
                                     Math.min(258, Math.round(cellWidth * 0.61) + 64))
-                                ScrollBar.vertical: ScrollBar {}
+                                ScrollBar.vertical: StudioScrollBar {}
                                 Column {
                                     objectName: "fleetGalleryEmpty"
                                     anchors.centerIn: parent
@@ -2139,7 +2206,8 @@ ApplicationWindow {
                                         ? Math.min(600, galleryView.cellWidth - 12)
                                         : galleryView.cellWidth - 12
                                     height: galleryView.cellHeight - 10
-                                    padding: 0
+                                    padding: 5
+                                    readonly property bool isSelected: fleet.selectedId === vehicleId
                                     activeFocusOnTab: false
                                     Accessible.role: Accessible.ListItem
                                     Accessible.name: (fleet.selectedId === vehicleId ? "Selected vehicle " : "Vehicle ")
@@ -2147,29 +2215,31 @@ ApplicationWindow {
                                                     + (retired ? ", retired" : maintenance ? ", maintenance" : available ? ", available" : ", rented")
                                                     + ", daily rate R " + dailyRateText
                                     hoverEnabled: true
+                                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                                    onPressed: galleryView.keyboardCursor = false
                                     onClicked: {
                                         galleryView.currentIndex = index
                                         fleet.selectById(vehicleId)
                                         galleryView.forceActiveFocus(Qt.MouseFocusReason)
+                                        galleryView.keyboardCursor = false
                                     }
                                     background: FocusFrame {
                                         hovered: vehicleCard.hovered
+                                        pressed: vehicleCard.down
+                                        selectionMarker: false
                                         cornerRadius: 0
                                         cobaltStyle: true
                                         ruled: true
                                         idleSurface: "transparent"
                                         objectName: "fleetGalleryFocus"
-                                        keyboardFocused: galleryView.activeFocus &&
+                                        keyboardFocused: galleryView.keyboardCursor && galleryView.activeFocus &&
                                                          galleryView.currentIndex === vehicleCard.index
-                                        selected: fleet.selectedId === vehicleCard.vehicleId
+                                        selected: vehicleCard.isSelected
                                     }
                                     contentItem: ColumnLayout {
                                         spacing: 3
-                                        anchors.margins: 4
                                         Rectangle {
                                             Layout.fillWidth: true
-                                            // Reserve a 21px disclosure footer independently of the photo.
-                                            // Compact photo height must remain >=108px.
                                             Layout.minimumHeight: 100
                                             Layout.fillHeight: true
                                             objectName: "fleetCardMediaStage"
@@ -2236,6 +2306,33 @@ ApplicationWindow {
                                                     radius: 5
                                                 }
                                             }
+                                            Rectangle {
+                                                anchors.right: parent.right
+                                                anchors.top: parent.top
+                                                anchors.margins: 7
+                                                width: 26
+                                                height: 26
+                                                radius: 13
+                                                color: designTokens.selectionInk
+                                                opacity: vehicleCard.isSelected ? 1 : 0
+                                                visible: opacity > 0
+                                                Accessible.ignored: true
+                                                Behavior on opacity {
+                                                    enabled: !window.reducedMotion
+                                                    NumberAnimation {
+                                                        duration: designTokens.hoverFeedbackMs
+                                                        easing.type: Easing.OutCubic
+                                                    }
+                                                }
+                                                R2LucideIcon {
+                                                    anchors.centerIn: parent
+                                                    width: 16
+                                                    height: 16
+                                                    tone: "inverse"
+                                                    iconName: "circle-check"
+                                                    Accessible.ignored: true
+                                                }
+                                            }
                                             // Every card must state whether its media is a decoded
                                             // reference picture or neutral non-photographic artwork.
                                             // A loading/failed image never masquerades as a photo.
@@ -2264,7 +2361,7 @@ ApplicationWindow {
                                                 }
                                             }
                                         }
-                                        // Grand Tour: image-led collection; identity and exact rate follow the media.
+                                        // Identity and exact rate follow the media.
                                         Label {
                                             objectName: "fleetCardIdentity"
                                             Layout.topMargin: 3
@@ -2316,15 +2413,22 @@ ApplicationWindow {
                             }
                             ListView {
                                 id: tableView
+                                property bool keyboardCursor: false
                                 objectName: "fleetTable"
                                 clip: true
                                 activeFocusOnTab: true
                                 keyNavigationEnabled: false
                                 Accessible.name: "Fleet Table. Up and Down select vehicles."
                                 Accessible.role: Accessible.List
-                                Keys.onPressed: (event) => window.handleVehicleArrow(event)
+                                boundsBehavior: Flickable.StopAtBounds
+                                flickDeceleration: designTokens.scrollDeceleration
+                                Keys.onPressed: (event) => {
+                                    keyboardCursor = true
+                                    window.handleVehicleArrow(event)
+                                }
                                 onActiveFocusChanged: {
                                     if (activeFocus) {
+                                        keyboardCursor = true
                                         const selected = fleet.selectedVisibleIndex()
                                         currentIndex = selected >= 0 ? selected : 0
                                     }
@@ -2375,7 +2479,7 @@ ApplicationWindow {
                                         }
                                     }
                                 }
-                                ScrollBar.vertical: ScrollBar {}
+                                ScrollBar.vertical: StudioScrollBar {}
                                 Column {
                                     objectName: "fleetTableEmpty"
                                     anchors.centerIn: parent
@@ -2432,10 +2536,13 @@ ApplicationWindow {
                                     rightPadding: 12
                                     activeFocusOnTab: false
                                     hoverEnabled: true
+                                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                                    onPressed: tableView.keyboardCursor = false
                                     onClicked: {
                                         tableView.currentIndex = index
                                         fleet.selectById(vehicleId)
                                         tableView.forceActiveFocus(Qt.MouseFocusReason)
+                                        tableView.keyboardCursor = false
                                     }
                                     Accessible.role: Accessible.ListItem
                                     Accessible.name: (fleet.selectedId === vehicleId ? "Selected vehicle " : "Vehicle ")
@@ -2444,12 +2551,13 @@ ApplicationWindow {
                                                     + ", daily rate R " + dailyRateText
                                     background: FocusFrame {
                                         hovered: vehicleRow.hovered
+                                        pressed: vehicleRow.down
                                         objectName: "fleetTableFocus"
                                         cobaltStyle: true
                                         cornerRadius: 0
                                         ruled: true
                                         idleSurface: "transparent"
-                                        keyboardFocused: tableView.activeFocus &&
+                                        keyboardFocused: tableView.keyboardCursor && tableView.activeFocus &&
                                                          tableView.currentIndex === vehicleRow.index
                                         selected: fleet.selectedId === vehicleRow.vehicleId
                                     }
@@ -2512,6 +2620,29 @@ ApplicationWindow {
                         radius: 0
                         Flickable {
                             id: fleetInspectorScroll
+                            onVisibleChanged: {
+                                inspectorArrival.stop()
+                                opacity = 1
+                                if (visible && !window.reducedMotion) inspectorArrival.start()
+                            }
+                            NumberAnimation {
+                                id: inspectorArrival
+                                target: fleetInspectorScroll
+                                property: "opacity"
+                                from: 0.86
+                                to: 1
+                                duration: designTokens.inspectorArrivalMs
+                                easing.type: Easing.OutCubic
+                            }
+                            Connections {
+                                target: window
+                                function onReducedMotionChanged() {
+                                    if (window.reducedMotion) {
+                                        inspectorArrival.stop()
+                                        fleetInspectorScroll.opacity = 1
+                                    }
+                                }
+                            }
                             objectName: "fleetInspectorScroll"
                             anchors.fill: parent
                             clip: true
@@ -2520,8 +2651,9 @@ ApplicationWindow {
                             contentWidth: width
                             contentHeight: scrollEnabled ? Math.max(height, fleetInspectorContent.implicitHeight + 2 * inset) : height
                             boundsBehavior: Flickable.StopAtBounds
+                            flickDeceleration: designTokens.scrollDeceleration
                             interactive: scrollEnabled
-                            ScrollBar.vertical: ScrollBar { policy: fleetInspectorScroll.scrollEnabled ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
+                            ScrollBar.vertical: StudioScrollBar { policy: fleetInspectorScroll.scrollEnabled ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
                             onContentHeightChanged: contentY = Math.min(contentY, Math.max(0, contentHeight - height))
                             Connections {
                                 target: window
@@ -3214,7 +3346,8 @@ ApplicationWindow {
                     contentHeight: rentalPageContent.implicitHeight
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
-                    ScrollBar.vertical: ScrollBar {
+                    flickDeceleration: designTokens.scrollDeceleration
+                    ScrollBar.vertical: StudioScrollBar {
                         objectName: "rentalsPageScrollBar"
                         policy: ScrollBar.AsNeeded
                     }
@@ -3485,9 +3618,10 @@ ApplicationWindow {
                             objectName: "reservationFormScroll"
                             clip: true
                             boundsBehavior: Flickable.StopAtBounds
+                            flickDeceleration: designTokens.scrollDeceleration
                             contentWidth: width
                             contentHeight: Math.max(height, reservationFormContent.implicitHeight + 8)
-                            ScrollBar.vertical: ScrollBar {
+                            ScrollBar.vertical: StudioScrollBar {
                                 policy: reservationFormScroll.contentHeight > reservationFormScroll.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
                             }
                             onContentHeightChanged: contentY = Math.max(0, Math.min(contentY, contentHeight - height))
@@ -3740,7 +3874,7 @@ ApplicationWindow {
                                 Layout.fillWidth: true; Layout.fillHeight: true
                                 clip: true; spacing: 6
                                 model: reportActions.rows
-                                ScrollBar.vertical: ScrollBar {}
+                                ScrollBar.vertical: StudioScrollBar {}
                                 delegate: Rectangle {
                                     required property var modelData
                                     width: reportRows.width
@@ -3861,9 +3995,10 @@ ApplicationWindow {
                             objectName: "operationsFormScroll"
                             clip: true
                             boundsBehavior: Flickable.StopAtBounds
+                            flickDeceleration: designTokens.scrollDeceleration
                             contentWidth: width
                             contentHeight: Math.max(height, operationsFormContent.implicitHeight + 8)
-                            ScrollBar.vertical: ScrollBar {
+                            ScrollBar.vertical: StudioScrollBar {
                                 policy: operationsFormScroll.contentHeight > operationsFormScroll.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
                             }
                             onContentHeightChanged: contentY = Math.max(0, Math.min(contentY, contentHeight - height))
@@ -4754,6 +4889,7 @@ ApplicationWindow {
                                     rentalRecordsPanel.sparseRegister ? Math.max(104, rentalsModel.count * 52) : -1
                             ListView {
                                 id: rentalList
+                                property bool keyboardCursor: false
                                 objectName: "rentalList"
                                 anchors.fill: parent
                                 clip: true
@@ -4763,11 +4899,15 @@ ApplicationWindow {
                                 // With a short list the wheel scrolls the page;
                                 // larger sets keep their own virtualized list scroll.
                                 interactive: rentalsModel.count > 4
-                                Keys.onPressed: (event) => window.handleRentalArrow(event)
+                                onActiveFocusChanged: if (activeFocus) keyboardCursor = true
+                                Keys.onPressed: (event) => {
+                                    keyboardCursor = true
+                                    window.handleRentalArrow(event)
+                                }
                                 model: primarySqliteWorkspace && !rentalsModel.snapshotAvailable ? null : rentalsModel
                                 Accessible.role: Accessible.List
                                 Accessible.name: "Rental records"
-                                ScrollBar.vertical: ScrollBar {}
+                                ScrollBar.vertical: StudioScrollBar {}
                                 delegate: Button {
                                     id: rentalRow
                                     objectName: "rentalRow"
@@ -4788,6 +4928,8 @@ ApplicationWindow {
                                     // select records and rows remain pointer-clickable.
                                     activeFocusOnTab: false
                                     hoverEnabled: true
+                                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                                    onPressed: rentalList.keyboardCursor = false
                                     // Include all the visible record context and selection
                                     // in one spoken name; never expose customer PII here.
                                     Accessible.name: (rentalRow.rentalId === rentalsModel.selectedRentalId
@@ -4799,25 +4941,16 @@ ApplicationWindow {
                                     onClicked: rentalsModel.selectById(rentalId)
                                     background: FocusFrame {
                                         hovered: rentalRow.hovered
+                                        pressed: rentalRow.down
                                         objectName: "rentalRowFocus"
                                         cobaltStyle: true
                                         cornerRadius: 0
                                         ruled: true
                                         idleSurface: "transparent"
-                                        keyboardFocused: rentalRow.activeFocus ||
-                                                         (rentalList.activeFocus &&
+                                        keyboardFocused: rentalRow.visualFocus ||
+                                                         (rentalList.keyboardCursor && rentalList.activeFocus &&
                                                           rentalList.currentIndex === index)
                                         selected: rentalRow.rentalId === rentalsModel.selectedRentalId
-                                        Rectangle {
-                                            objectName: "rentalSelectedRail"
-                                            visible: rentalRow.rentalId === rentalsModel.selectedRentalId
-                                            anchors.left: parent.left
-                                            anchors.top: parent.top
-                                            anchors.bottom: parent.bottom
-                                            width: 3
-                                            radius: 2
-                                            color: designTokens.cobaltAccent
-                                        }
                                     }
                                     contentItem: RowLayout {
                                         spacing: 12

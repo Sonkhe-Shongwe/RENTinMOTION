@@ -1,38 +1,59 @@
 import QtQuick
 
-// Shared visual focus/selection state; no keyboard event interception.
-// Keyboard focus (Navy) must remain separate from selected record (Mint/Teal).
+// Keep the hit area and geometry constant across pointer and keyboard states.
 Rectangle {
     id: frame
     objectName: "sharedFocusFrame"
     property bool keyboardFocused: false
     property bool selected: false
     property bool hovered: false
+    property bool pressed: false
     property bool cobaltStyle: false
     property bool ruled: false
+    property bool selectionMarker: ruled
     property color idleSurface: colors.surface
     property int cornerRadius: 12
     readonly property int selectionFadeMs: motionPolicy.selectionFadeMs
 
     DesignTokens { id: colors }
     radius: cornerRadius
-    color: selected ? (cobaltStyle ? colors.cobaltSelection : colors.mint) : hovered ? (cobaltStyle ? colors.canvas : colors.neutralHover) : idleSurface
-    border.width: keyboardFocused ? colors.focusWidth :
-                  selected ? colors.selectedWidth : ruled ? 0 : 1
-    border.color: keyboardFocused ? (cobaltStyle ? colors.cobaltInk : colors.navy) :
-                  selected ? (cobaltStyle ? colors.cobaltAccent : colors.teal) : (cobaltStyle ? colors.cobaltBorder : colors.border)
+    color: pressed ? (selected ? colors.selectionPressed : colors.feedbackPressed)
+        : selected ? (hovered ? colors.selectionHover : colors.selectionSurface)
+        : hovered ? colors.overviewHover : idleSurface
+    border.width: frame.ruled ? 0 : 1
+    border.color: frame.selected ? colors.selectionEdge : colors.overviewRule
     Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: 1
-        color: colors.overviewRule
-        visible: frame.ruled && !frame.selected && !frame.keyboardFocused
+        color: frame.selected ? colors.selectionEdge : colors.overviewRule
+        visible: frame.ruled
     }
-    // Only the selected surface tint may fade for 90ms in ordinary mode.
-    // Navy keyboard focus border and ID changes are always instantaneous.
-    // Reduced motion (or unknown OS preference) sets this duration to zero.
+    Rectangle {
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        width: 2
+        height: Math.min(22, parent.height - 8)
+        radius: 1
+        color: colors.selectionInk
+        visible: frame.selected && frame.selectionMarker
+    }
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: 1
+        radius: frame.cornerRadius
+        color: "transparent"
+        border.width: 2
+        border.color: colors.overviewInk
+        visible: frame.keyboardFocused
+        z: 1
+    }
     Behavior on color {
-        ColorAnimation { duration: frame.selectionFadeMs }
+        enabled: !motionPolicy.reducedMotion
+        ColorAnimation {
+            duration: frame.pressed ? colors.pressFeedbackMs : colors.hoverFeedbackMs
+            easing.type: Easing.OutCubic
+        }
     }
 }

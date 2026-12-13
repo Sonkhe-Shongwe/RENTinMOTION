@@ -21,25 +21,26 @@ Button {
     DesignTokens { id: colors }
     padding: 0
     hoverEnabled: true
+    HoverHandler { enabled: card.enabled; cursorShape: Qt.PointingHandCursor }
     activeFocusOnTab: true
     Accessible.name: "View available " + vehicleName + ", " + vehicleId +
                      ", rate R " + dailyRateText + " per day"
     Accessible.description: "Open the real Fleet view and select this vehicle"
     onClicked: selected(vehicleId)
     background: Rectangle {
-        color: card.down ? "#DEDDD6" : card.hovered ? colors.overviewHover : "transparent"
+        color: card.down ? colors.feedbackPressed : card.hovered ? colors.overviewHover : "transparent"
         border.color: colors.overviewInk
-        border.width: card.activeFocus ? 2 : 0
+        border.width: card.visualFocus ? 2 : 0
         Behavior on color {
             enabled: !motionPolicy.reducedMotion
-            ColorAnimation { duration: 110 }
+            ColorAnimation { duration: card.down ? colors.pressFeedbackMs : colors.hoverFeedbackMs; easing.type: Easing.OutCubic }
         }
         Rectangle {
             anchors.left: parent.left
             anchors.right: parent.right
             height: 1
             color: colors.overviewRule
-            visible: !card.activeFocus
+            visible: !card.visualFocus
         }
     }
     contentItem: RowLayout {

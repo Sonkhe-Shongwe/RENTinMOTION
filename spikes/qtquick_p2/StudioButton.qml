@@ -15,6 +15,7 @@ Button {
     hoverEnabled: true
     activeFocusOnTab: true
     padding: 11
+    HoverHandler { enabled: command.enabled; cursorShape: Qt.PointingHandCursor }
 
     TextMetrics { id: labelMetrics; text: command.text; font: caption.font }
     background: Rectangle {
@@ -23,9 +24,10 @@ Button {
             ? colors.disabledSurface
             : command.primaryCommand
               ? (command.down ? colors.cobaltPressed : command.hovered ? colors.cobaltHover : colors.cobaltAccent)
-              : (command.down ? colors.cobaltSelection : command.hovered ? colors.overviewHover : "transparent")
-        border.color: command.activeFocus ? colors.overviewInk : colors.overviewRule
-        border.width: command.activeFocus ? 2 : command.primaryCommand && command.enabled ? 0 : 1
+              : (command.down ? colors.feedbackPressed : command.hovered ? colors.overviewHover : colors.surface)
+        border.color: command.visualFocus ? colors.overviewInk
+            : command.hovered && command.enabled ? colors.inputBorder : colors.overviewRule
+        border.width: command.visualFocus ? 2 : command.primaryCommand && command.enabled ? 0 : 1
 
         Rectangle {
             anchors.fill: parent
@@ -33,11 +35,14 @@ Button {
             radius: 3
             color: "transparent"
             border.color: colors.overviewPaper
-            visible: command.activeFocus && command.primaryCommand
+            visible: command.visualFocus && command.primaryCommand
         }
         Behavior on color {
             enabled: !motionPolicy.reducedMotion && command.enabled
-            ColorAnimation { duration: 110; easing.type: Easing.OutCubic }
+            ColorAnimation {
+                duration: command.down ? colors.pressFeedbackMs : colors.hoverFeedbackMs
+                easing.type: Easing.OutCubic
+            }
         }
     }
     contentItem: Text {
