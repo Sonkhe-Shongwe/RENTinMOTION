@@ -84,7 +84,7 @@ Overall = sum of weights of accepted checks / total weights × 100. Phase = acce
 |---|---:|---|---|---|
 | E0-01 | 3 | Application and test orchestration modularized without regression | accepted | Verified checkpoint 75 e2001cb38401d655a97b81a33c38138d68cdcf91; run 48879046643, both native jobs exact 150-name inventory and 150/150 tests, screenshots, Windows 54-frame walkthrough and relocation. Main reduced to 462 lines; test orchestration independently compiled. E0_VERIFICATION_75.json. |
 | E0-02 | 2 | Reusable native UI architecture and domain boundaries established | accepted | Checkpoint 76 81e98eee2b5334e949e876d088f71106a78e5e13 native run 48881389224: exact 150-name inventory and 150/150 per OS, shell, motion, startup fit, screenshots, Windows walkthrough and relocation. Reusable sidebar/header and explicit domain bindings established. E0_VERIFICATION_76.json. |
-| E0-03 | 3 | Representative runtime performance baseline measured and documented | pending | DEC-027 explicit owner approval sequences outstanding physical evidence to E4 without waiver or credit. Hosted diagnostics verified checkpoint 77; checkpoint 78 CI pending. Original criteria/weight unchanged. |
+| E0-03 | 3 | Representative runtime performance baseline measured and documented | pending | DEC-027 sequencing without waiver; E4_OWNER_DIAGNOSTICS_163.json records verified prior kit, 240/240 runtime operations and 5 warm/5 fresh-boot Qt startup candidates on representative Windows hardware. Actual process-to-visible/input/presentation evidence and physical baseline limitations remain open. |
 | E0-04 | 2 | Regression parity and maintainability acceptance verified | accepted | Checkpoint 77 33f1439d67c06c80f228b03c74137bc18718f936 native run 48885574347: exact 150-name inventory and 150/150 per OS, screenshots, Windows 54-frame walkthrough/relocation, 240/240 hosted diagnostic operations. Maintainability of modular orchestration and reusable shell/service boundaries verified at checkpoints 75–77. E0_VERIFICATION_77.json. New checkpoint 78 parity pending; physical E0-03 separate. |
 
 ### E1 | Core workspace redesign
@@ -119,7 +119,7 @@ Overall = sum of weights of accepted checks / total weights × 100. Phase = acce
 
 | Check | Points | Acceptance criterion | Status | Evidence |
 |---|---:|---|---|---|
-| E4-01 | 3 | Native motion/latency/frame pacing meets agreed measured targets | pending | Pending |
+| E4-01 | 3 | Native motion/latency/frame pacing meets agreed measured targets | pending | E4_OWNER_DIAGNOSTICS_163.json: prior verified source 157 owner diagnostic inspector p95 Qt swap interval 93.5397 ms (59/166 >25 ms, 21 >50 ms); diagnostic only. Bounded preview/cache correction awaits native and physical verification. Original actual presentation/input targets unchanged. |
 | E4-02 | 3 | Accessibility, scaling, reduced motion and all state paths verified | pending | Pending |
 | E4-03 | 2 | Visual consistency and regression captures approved | pending | Reopened after owner rejection of actual native UI, 2026-12-12. Historical evidence preserved at checkpoint 137 (228f697dbf8b780e39147100699c9bcc3ba9526a): DEC-029 explicit owner approval 2026-12-12, limited to checkpoint 133 696957b6e6e05fc79b869334f03bd0b3e8f7d71f, run 48997112804, 154/154 CTests per OS, 35 sampled native captures reviewed; E4_VERIFICATION_133.json. E0-03, E4-01, E4-02, E4-04 and release unchanged. |
 | E4-04 | 2 | Owner final visual/interaction quality acceptance and integrated regression | pending | Pending |

@@ -121,23 +121,38 @@ QVariantMap photoAttribution(const QString &resource,bool portfolioShowcase) {
 // Resolve the live model and check for overrides before calling this function.
 // The resource path is the identity key, not an ID that can later be reused.
 // QImage copies share storage; decoding occurs outside the lock.
-QImage immutableReference(const QString &resource) {
+QImage immutableReference(const QString &resource,const QSize &requested={}) {
+    // Full images and size-specific immutable previews share the existing
+    // decoded-pixel budget. A mutable override never enters either cache.
+    const bool scaled=requested.isValid() && requested.width()>0 && requested.height()>0;
+    const QString cacheKey=scaled
+        ? resource+QStringLiteral("|%1x%2").arg(requested.width()).arg(requested.height())
+        : resource;
     constexpr qsizetype budgetKiB=32*1024;
     static QMutex mutex;
     static QCache<QString,QImage> decoded(budgetKiB);
     {
         QMutexLocker lock(&mutex);
-        if(const auto *hit=decoded.object(resource))
+        if(const auto *hit=decoded.object(cacheKey))
             return *hit;
     }
-    QImageReader reader(resource);
-    reader.setAutoTransform(true);
-    const QImage image=reader.read();
+    QImage image;
+    if(scaled) {
+        // The no-size path resolves the original without holding the lock.
+        // Cache the resampled result so repeated selection avoids rescaling.
+        const QImage original=immutableReference(resource);
+        if(original.isNull())return {};
+        image=original.scaled(requested,Qt::KeepAspectRatio,Qt::SmoothTransformation);
+    } else {
+        QImageReader reader(resource);
+        reader.setAutoTransform(true);
+        image=reader.read();
+    }
     if(image.isNull())return {};
     const qsizetype costKiB=(image.sizeInBytes()+1023)/1024;
     if(costKiB>0 && costKiB<=budgetKiB) {
         QMutexLocker lock(&mutex);
-        decoded.insert(resource,new QImage(image),costKiB);
+        decoded.insert(cacheKey,new QImage(image),costKiB);
     }
     return image;
 }
@@ -247,7 +262,9 @@ QImage FleetPhotoStore::imageFor(const QString &id,const QSize &requested) const
         reader.setAutoTransform(true);
         image=reader.read();
     } else {
-        image=immutableReference(origin);
+        // Preserve the existing aspect-fit sizing, now cached by resource
+        // and requested size. Full-photo and mutable-sidecar paths stay distinct.
+        return immutableReference(origin,requested);
     }
     if(image.isNull())return {};
     if(requested.isValid() && requested.width()>0 && requested.height()>0)

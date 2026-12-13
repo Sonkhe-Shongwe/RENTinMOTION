@@ -207,7 +207,7 @@
           "weight": 3,
           "criterion": "Representative runtime performance baseline measured and documented",
           "status": "pending",
-          "evidence": "DEC-027 explicit owner approval sequences outstanding physical evidence to E4 without waiver or credit. Hosted diagnostics verified checkpoint 77; checkpoint 78 CI pending. Original criteria/weight unchanged."
+          "evidence": "DEC-027 sequencing without waiver; E4_OWNER_DIAGNOSTICS_163.json records verified prior kit, 240/240 runtime operations and 5 warm/5 fresh-boot Qt startup candidates on representative Windows hardware. Actual process-to-visible/input/presentation evidence and physical baseline limitations remain open."
         },
         {
           "id": "E0-04",
@@ -336,7 +336,7 @@
           "weight": 3,
           "criterion": "Native motion/latency/frame pacing meets agreed measured targets",
           "status": "pending",
-          "evidence": null
+          "evidence": "E4_OWNER_DIAGNOSTICS_163.json: prior verified source 157 owner diagnostic inspector p95 Qt swap interval 93.5397 ms (59/166 >25 ms, 21 >50 ms); diagnostic only. Bounded preview/cache correction awaits native and physical verification. Original actual presentation/input targets unchanged."
         },
         {
           "id": "E4-02",

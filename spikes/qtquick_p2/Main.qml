@@ -2821,6 +2821,9 @@ ApplicationWindow {
                                     visible: photoAvailable && status === Image.Ready
                                     // The original uncropped photo is still available
                                     // via View full; its recorded credit is retained.
+                                    // Bound the compact preview texture, not the full-photo viewer.
+                                    // Fixed dimensions avoid new requests during layout changes.
+                                    sourceSize: Qt.size(640, 480)
                                     fillMode: Image.PreserveAspectFit
                                     cache: false
                                     Accessible.name: "Illustrative model photo for " + fleet.selectedName

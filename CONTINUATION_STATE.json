@@ -4,28 +4,23 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e1-complete-physical-verification-handoff-162",
-  "last_verified_parent": "c756448214a5233503fd106ab2671131e38057e7",
+  "checkpoint": "e4-owner-diagnostics-inspector-preview-163",
+  "last_verified_parent": "9e39331ebad57e32ff8797e7e47692189af908f1",
   "updated": "2026-12-13",
   "next_task": {
-    "id": "E0-03",
-    "action": "Owner runs initial representative Windows diagnostics using already verified checkpoint 157 QA kit; collect hardware/renderer/display and warm/fresh-boot evidence, then actual presentation/input and scaling/accessibility evidence per physical runbook. Reconcile physical results without treating diagnostic signals as acceptance. E4-03 explicit visual consistency approval remains separate.",
-    "owner_action_required": true
+    "id": "E4-01",
+    "action": "Reconcile automatic native regression of bounded inspector preview and shared immutable preview cache. Inspect native screenshots and hosted diagnostics; compare actual owner diagnostic only on an independently verified current build after separate kit authorization or exact-source local build. Complete original physical E0-03/E4-01 evidence and E4-02 scaling/accessibility; E4-03 remains separate.",
+    "owner_action_required": false
   },
   "blockers": [
-    "E1 accepted in full. E0-03/E4-01/E4-02 require owner-local representative hardware and actual measured evidence; physical baseline limitations must be documented.",
-    "E4-03 visual consistency approval, E4-04 final integrated acceptance and REL-01..03 separate."
+    "Initial physical-machine Qt diagnostics complete; E0-03/E4-01 require actual process-to-visible and input/presentation measurements, not Qt swaps. Inspector diagnostic intervals irregular; targeted source correction awaits native and physical verification.",
+    "E4-02 physical scaling/accessibility and E4-03/E4-04 explicit acceptance remain open; REL-01..03 separate. No new kit grant."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
-    "overall_percentage_points": 14,
-    "phase_percentage_points": 77.77777777777777,
-    "accepted_checks": [
-      "E1-01",
-      "E1-03",
-      "E1-04",
-      "E1-05"
-    ]
+    "overall_percentage_points": 0,
+    "phase_percentage_points": 0,
+    "accepted_checks": []
   },
   "latest_application_evidence": "docs/engineering/E1_QA_KIT_VERIFICATION_160.json",
   "approval_reference": {
@@ -42,12 +37,14 @@
       "docs/engineering/RAPID_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/engineering/E4_OWNER_DIAGNOSTICS_163.json",
       "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md",
       "docs/engineering/E0_RUNTIME_PROBE.md",
       "docs/engineering/E0_FOUNDATION.md",
       "docs/engineering/E1_QA_KIT_VERIFICATION_160.json",
-      "docs/engineering/E1_REFINEMENT_VERIFICATION_157.json",
-      "tools/run_e0_baseline.py"
+      "spikes/qtquick_p2/fleet_photo_store.cpp",
+      "spikes/qtquick_p2/Main.qml",
+      "spikes/qtquick_p2/native_ui_smoke.cpp"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -72,8 +69,8 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_153.md"
   },
   "open_continuity_items": [
-    "DEC-034 consumed; existing kit expiry 2026-12-15T23:42:12Z, no new upload or retry.",
-    "Run 128 at documentation checkpoint 161 in progress at inspection; source remains 157. Owner approved all E1 areas, but no claim that every hands-on test or primary-mode review was individually witnessed."
+    "Prior verified kit (DEC-034 consumed) and accepted E1 source 157 remain historical baseline for the pending preview correction. Do not use it to claim new-source measurements.",
+    "Automatic documentation-only runs 128 and 129 completed success; current source change needs native regression. No further restart of old kit diagnostic series required."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",

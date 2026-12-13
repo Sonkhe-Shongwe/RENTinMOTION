@@ -1,0 +1,210 @@
+{
+  "checkpoint": 163,
+  "recorded": "2026-12-13",
+  "source": "134f81a62e3fb83f601001f19168617a12d48972",
+  "packaging_source": "bee59dbba5d2cd4a5007ac7b9c863f9d608bfa44",
+  "executable_sha256": "07f1305c01312286b5bf4fa187a9dc2246922db5d8a90b173d5c28366135b50c",
+  "identity": "Owner supplied source-marker and executable-hash screenshot matching checkpoint 160 kit before current runtime series; individual JSON files do not independently contain a binary hash.",
+  "hardware": {
+    "cpu": "Intel Core i5-1135G7",
+    "cores": 4,
+    "threads": 8,
+    "gpu": "Intel Iris Xe",
+    "driver": "31.0.101.5522",
+    "ram_bytes": 8379490304,
+    "os": "Windows 11 Pro 26H2 build 26300",
+    "qt": "6.8.3",
+    "architecture": "x86_64",
+    "graphics_api_enum": 4,
+    "qt_qpa_platform": "",
+    "qt_quick_backend": "",
+    "screen": [
+      1366,
+      768
+    ],
+    "work_area": [
+      1366,
+      720
+    ],
+    "window": [
+      1342,
+      708
+    ],
+    "device_pixel_ratio": 1,
+    "logical_dpi": 96,
+    "refresh_hz": 59.78979167977846,
+    "reduced_motion": false,
+    "fixture": {
+      "vehicles": 131,
+      "initial_rentals": 2
+    }
+  },
+  "runner": "python .\\run_e0_baseline.py --exe .\\RentalStudioP2Review.exe --output <distinct-directory> --mode runtime or --mode startup --count 5 --condition warm or --mode startup --count 1 --condition fresh-boot-candidate",
+  "runtime": {
+    "summary_sha256": "a3c9a0036898d795c44cbde7c602721bf5bd8972c308771f4fcf791f3145f952",
+    "raw_sha256": "e748ecd2469cf832d53c3dc01b527b0a242a90ced5963e02ee5404fda6698077",
+    "startup_qt_ms": 543.1259,
+    "operations_ok": 240,
+    "failures": 0,
+    "columns": [
+      "operation",
+      "trials",
+      "command_p95_ms",
+      "qt_first_swap_p95_ms",
+      "swap_intervals_n",
+      "interval_p95_ms",
+      "intervals_over_25_ms",
+      "intervals_over_50_ms"
+    ],
+    "rows": [
+      [
+        "keyboard_workspace",
+        30,
+        4.6134,
+        14.1375,
+        360,
+        17.416,
+        0,
+        0
+      ],
+      [
+        "keyboard_sidebar",
+        30,
+        2.3942,
+        11.0784,
+        450,
+        17.7558,
+        0,
+        0
+      ],
+      [
+        "controller_filter",
+        30,
+        3.4754,
+        26.8316,
+        95,
+        18.876,
+        0,
+        0
+      ],
+      [
+        "controller_inspector",
+        30,
+        38.9166,
+        44.6933,
+        166,
+        93.5397,
+        59,
+        21
+      ],
+      [
+        "programmatic_gallery_scroll",
+        30,
+        1.4382,
+        17.0547,
+        188,
+        17.7316,
+        0,
+        0
+      ],
+      [
+        "controller_quote_valid",
+        30,
+        0.8859,
+        null,
+        0,
+        null,
+        0,
+        0
+      ],
+      [
+        "controller_booking_rejected",
+        30,
+        0.1653,
+        null,
+        0,
+        null,
+        0,
+        0
+      ],
+      [
+        "controller_booking_commit",
+        30,
+        48.038,
+        null,
+        0,
+        null,
+        0,
+        0
+      ]
+    ],
+    "inspector_max_interval_ms": 118.4436,
+    "inspector_state_p95_ms": 93.7662,
+    "booking_state_p95_ms": 55.0027
+  },
+  "warm": {
+    "summary_sha256": "afe04405e58386a7edc4177e3af20ba4504f2278f8707034392129306a8b46f1",
+    "samples_ms": [
+      467.066,
+      492.9632,
+      470.1174,
+      589.7971,
+      440.3804
+    ],
+    "raw_available": [
+      {
+        "run": 4,
+        "sha256": "9e95156674700d4b2195a6d8a6a17c184d8332dd9eef417c5a3acaa6531475b4"
+      },
+      {
+        "run": 5,
+        "sha256": "41aba87d7982c778e83ec1bb004cd05bb3e5424d06e191f479a7735bcee4ac83"
+      }
+    ],
+    "raw_runs_1_to_3": "not supplied; summary only"
+  },
+  "fresh_boot_candidates": {
+    "samples_ms": [
+      743.5332,
+      851.9303,
+      538.5766,
+      1006.4248,
+      1321.2709
+    ],
+    "summary_sha256": [
+      "94f5b7bdffbb0b9dc281f6d089ec35dc5c5b00dd1baf53ce6eeb1a8e4f105557",
+      "8f05cf524cf0038cfac1ebcb1a922be73044eb5f7c383acf7afacabae21ed5d4",
+      "839ba74d86f9451ee9d61d1d7f0cd1fc6d6134d3a8081c24bff31c8660ccd1d8",
+      "2fc8781b19dcc369f0e9a9a42558e41d8eaab3a3acd1d5adeed1dc0ad1d52560",
+      "e93a7a9c0b711ca9712a78191e89e4f869a0c1a902d04de3374368887c67b0fa"
+    ],
+    "raw_sha256": [
+      "5fd7342beb6b7628740b6f0d3d52e4f34cfbda1a2b69ba89bae537e087c9ab5c",
+      "88788fac754ebf218aa92f2cda1dc1013e0440e85f809758e787f91c00ba1495",
+      "b99e25874e76967abd448715672ddbae6e2bc4cc30b1bf76181ce261663c29ab",
+      "49274877117ab8c5acb540fcfa47e0e2ac01eb399cdef104350c2245d92035fd",
+      "6426f708fa8053f4ea59bb5cb9508be27c3f31ec455aaa169c8346d25b743972"
+    ],
+    "reported_failures": 0
+  },
+  "historical_superseded": {
+    "packaging_source": "96b3b0e24b601d3e8f83aa19c53b9474a38e195c",
+    "source_marker_owner_reported": true,
+    "summary_sha256": "906a8718d36acb38f862123f4d481f8cb1f3a5ad520dd579ebb5c9368cf8f27b",
+    "raw_sha256": "4997d9ceef10c01c32151be22ea0d399b8e52d85900ec176336fa498d27183a5",
+    "operations_ok": 240,
+    "inspector_interval_p95_ms": 52.7672,
+    "inspector_intervals_n": 168,
+    "over_25": 49,
+    "over_50": 9,
+    "gallery_interval_p95_ms": 31.0064,
+    "comparison": "Historical uncontrolled diagnostic only, not accepted A/B or current build."
+  },
+  "finding": "Repeated inspector selection shows substantially irregular Qt signal intervals; synchronous unbounded preview and repeat resampling/texture upload are plausible contributors, not a proven bottleneck. Idle gaps may be included; no actual presentation/input inference.",
+  "limitations": [
+    "First Qt swap starts at application main entry; not process-to-visible timing. Fresh boot condition user-labelled; actual boot timestamps/cache state not independently measured.",
+    "No actual presented-frame or input-to-visible instrument, real scaling or accessibility evidence. No measured historical physical baseline.",
+    "Raw originals retained by owner/conversation; public record includes only sanitized numeric results and hashes. No new acceptance, scope or waiver; owner clarified willingness to restart, not approval to reduce criteria."
+  ],
+  "accepted_delta": 0
+}

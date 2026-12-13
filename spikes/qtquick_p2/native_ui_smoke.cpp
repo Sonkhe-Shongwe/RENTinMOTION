@@ -720,6 +720,21 @@ int runNativeUiSmoke(
                     app.exit(776);return;
                 }
             }
+            // The inspector uses a bounded preview; the provider must retain
+            // correct aspect-fit pixels, repeatability and the unscaled original.
+            const QImage originalReference=fleetPhotos.imageFor("C001");
+            const QSize previewBound(640,480);
+            const QImage expectedPreview=originalReference.scaled(
+                previewBound,Qt::KeepAspectRatio,Qt::SmoothTransformation);
+            const QImage firstPreview=fleetPhotos.imageFor("C001",previewBound);
+            const QImage repeatPreview=fleetPhotos.imageFor("C001",previewBound);
+            if(!photo || photo->property("sourceSize").toSize()!=previewBound ||
+               originalReference.isNull() || firstPreview.isNull() ||
+               firstPreview!=expectedPreview || repeatPreview!=firstPreview ||
+               fleetPhotos.imageFor("C001")!=originalReference) {
+                qCritical()<<"Bounded inspector preview or immutable reference parity failed";
+                app.exit(759);return;
+            }
             const QString photoViewport=compact?"1280x720":"1500x860";
             // The real native inspector must offer an uncropped, read-only
             // reference view for decoded photos, with honest disclosure and
