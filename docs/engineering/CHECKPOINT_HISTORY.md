@@ -81,3 +81,7 @@ Parent `0d94bfb1861375c4313eeba1e9a7fdc8f377ce1c`. DEC-039 records owner clarifi
 ## 173 | Owner-local delta A and second compatible visual delta (2026-12-13)
 
 Parent `81fbe5a6110a1231990c42a858ef18782c806cc8`. [Owner delta evidence](LDW_OWNER_DELTA_A_173.md): successful diagnostics and actual blue LIVE badge observed, exact backend/active/good and executable digest recorded. Publish distinct LIVE-only solid cobalt badge B; three QML lines, no C++ or resource changes. Same-executable B, fictional booking/return and rollback next. Run 139 in progress at inspection; new native CI pending. No downloads, new grant, cost, scope or accepted points (84/100, E4 0/10); targeted validation only.
+
+## 174 | Owner-local second visual delta verified (2026-12-13)
+
+Parent `78616b5c4a75e42caf1cac6c9f04301144109036`. [Owner B evidence](LDW_OWNER_DELTA_B_174.md): successful Git refresh (9.92 KiB), rendered solid LIVE REVIEW badge, same backend/executable digest as A, good baseline preserved. Fictional booking/return and rollback remain next; Run 139 (49106561785): in_progress; Run 140 (49107092265): in_progress at inspection. No application changes, new cost, grants or accepted points (84/100, E4 0/10). Targeted checks only; full validator not run.

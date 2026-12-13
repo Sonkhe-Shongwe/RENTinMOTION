@@ -4,17 +4,17 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "ldw-owner-delta-a-observed-delta-b-173",
-  "last_verified_parent": "81fbe5a6110a1231990c42a858ef18782c806cc8",
+  "checkpoint": "ldw-owner-two-visual-deltas-verified-174",
+  "last_verified_parent": "78616b5c4a75e42caf1cac6c9f04301144109036",
   "updated": "2026-12-13",
   "next_task": {
     "id": "E4-01",
-    "action": "Close A, use existing launcher refresh to load solid cobalt LIVE REVIEW badge B and compare backend/executable SHA-256 to owner delta A evidence. Exercise one fictional booking and return in LIVE, then close, rollback and launch to confirm original baseline badge; verify normal automatic CI. No downloads, rebuild or new kit.",
+    "action": "In current B LIVE session exercise one fictional booking and return; capture changed/restored counts and actual contract evidence. Close normally; use existing launcher rollback then launch, verify original badge and same executable identity. Reconcile native CI and close LDW only when original exit criteria met; then resume physical verification. No downloads/rebuild/new kit.",
     "owner_action_required": true
   },
   "blockers": [
-    "Owner diagnostics established backend/good revision 49ed6963, active A 9d39bbed and executable digest; second same-executable refresh, rollback and booking/return proof still due.",
-    "Delta A observed on owner native Overview; delta B source staged, normal CI and owner confirmation pending. No final design change.",
+    "Owner-local two successive visual deltas observed with same recorded native executable and preserved good baseline; fictional booking/return and actual rollback proof still due.",
+    "Delta B rendered on owner Windows; hosted B native CI requires reconciliation. No final design acceptance inferred.",
     "Physical E0-03/E4-01/E4-02, E4-03/E4-04 and REL remain separate; DEC-037 consumed."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -49,7 +49,8 @@
       "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md",
       "docs/engineering/LDW_NATIVE_VERIFICATION_171.json",
       "docs/engineering/LDW_LOCAL_MENU_171.md",
-      "docs/engineering/LDW_OWNER_DELTA_A_173.md"
+      "docs/engineering/LDW_OWNER_DELTA_A_173.md",
+      "docs/engineering/LDW_OWNER_DELTA_B_174.md"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -74,7 +75,7 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_167.md"
   },
   "open_continuity_items": [
-    "Run 139 on governance-only 172 was in progress at inspection; run 137 detailed current native evidence remains until B verified.",
+    "Run 139 (49106561785): in_progress; Run 140 (49107092265): in_progress at inspection; run 137 remains detailed application evidence.",
     "Owner requires all local projects and associated workspaces under their existing Github Projects directory. Corrected LDW workspace nested in RIM-LDW; preserve older copies until separately verified and authorized for cleanup.",
     "Checkpoint 166 historical kit artifact expires 2026-12-16T09:42:31Z; DEC-037 consumed."
   ],

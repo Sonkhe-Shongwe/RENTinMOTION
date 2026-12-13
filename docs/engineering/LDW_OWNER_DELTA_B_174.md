@@ -1,0 +1,11 @@
+# LDW | Owner-local second visual delta verified (174)
+
+Authority: [LDW](LDW_DIRECTIVE.md), DEC-038 and DEC-039. Current action: [state](../../CONTINUATION_STATE.json).
+
+Two owner screenshots on 2026-12-13 establish successful refresh to source `78616b5c4a75e42caf1cac6c9f04301144109036` and native rendering of the solid cobalt LIVE REVIEW badge. Launcher output reports backend and good revision `49ed6963b63bc90e1e2f31c1efffe8df634616e0`, executable SHA-256 `afeab05b656ca098d47737f1147c7bccc955f4b9429281f5c7dba7b7aa421ebb`, and Qt 6.10.2 MinGW. Backend, good revision and executable digest match [delta A evidence](LDW_OWNER_DELTA_A_173.md). The existing launcher validates the executable against the recorded digest. Git output shows 9.92 KiB transferred and no build or package download. The screenshot shows 131 total, 130 available, one active rental, R1,400 booked value. Two successive external QML changes are now observed in the same native owner workspace; no independent pre-A executable hash measurement. No final visual approval inferred.
+
+Private screenshot bytes independently hashed in the execution container: terminal 1920 × 1008 SHA-256 `94e95699e8d7f85d8b9e3f3170a45efd18c84e03e44f7cff132fb6acccee16d3`; application 1920 × 1008 SHA-256 `894472d98259f291d6c8188d19d67dc521d64078742f284ad7c466d2cd888e14`. Images not published, local paths omitted.
+
+Hosted CI at inspection: Run 139 (49106561785): in_progress; Run 140 (49107092265): in_progress. Detailed prior native evidence remains [run 137](LDW_NATIVE_VERIFICATION_171.json); reconcile B run logs when settled. No application changes in 174.
+
+Remaining LDW proof: in current B session create one fictional booking of an available vehicle (e.g. C001), preview and confirm; verify available 129 and active 2; return the newly created contract, verify available 130 and active 1. Capture evidence of both. Close normally, run rollback then launch from existing RIM-LDW using tools/ldw.py; verify original unaccented session badge, backend/digest and good revision. Do not mark B good. No new download, rebuild, cost, kit or acceptance grant. Formal physical/visual/release checks remain separate. Targeted state and evidence checks only; full validator not executed.
