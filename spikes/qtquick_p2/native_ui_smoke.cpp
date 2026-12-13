@@ -4684,6 +4684,14 @@ int runNativeUiSmoke(
                 qCritical()<<"Grand Tour booking dock placement or selected values wrong";
                 app.exit(1074);return;
             }
+            // At the wide target, recover two complete gallery rows where the
+            // viewport has the 464px needed for two safe 232px cells.
+            if(!compact && gallery->height()>=464 &&
+               2*gallery->property("cellHeight").toReal()>gallery->height()+1) {
+                qCritical()<<"Grand Tour wide gallery wastes a complete second row"
+                           <<gallery->height()<<gallery->property("cellHeight");
+                app.exit(1072);return;
+            }
             const QPointF galleryX=gallery->mapToScene(QPointF(0,0));
             const QPointF inspectorX=inspector->mapToScene(QPointF(0,0));
             if(gallery->width()<280 || inspector->width()<320 ||
@@ -5735,7 +5743,7 @@ int runNativeUiSmoke(
             auto *quoteCard=get("bookingQuotePanel");
             auto *quoteSummary=get("bookingQuoteSummary");
             if(!form || !quoteCard || !quoteSummary ||
-               quoteCard->property("color").value<QColor>()!=QColor("#111318") ||
+               quoteCard->property("color").value<QColor>()!=QColor("#17283A") ||
                sceneRect(form).right()>sceneRect(quoteCard).left()+2 ||
                !sceneRect(quoteCard).adjusted(-2,-2,2,2).contains(sceneRect(quoteSummary)) ||
                !QRectF(0,0,window->width(),window->height()).contains(sceneRect(quoteCard))) {

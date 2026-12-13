@@ -77,12 +77,26 @@ ApplicationWindow {
         }
     }
 
+    // Native ComboBox behavior and popup are retained; only the closed field
+    // uses the same accessible surface as the other operations controls.
+    component StudioOperationCombo: ComboBox {
+        implicitHeight: 44
+        Layout.minimumHeight: 44
+        hoverEnabled: true
+        background: Rectangle {
+            radius: 6
+            color: !parent.enabled ? designTokens.disabledSurface : designTokens.surface
+            border.width: parent.activeFocus ? designTokens.focusWidth : 1
+            border.color: parent.activeFocus ? designTokens.cobaltAccent : "#788492"
+        }
+    }
+
     component StudioOperationHeader: Rectangle {
         id: studioHeader
         property string heading: ""
         property string eyebrow: "RENTINMOTION  /  WORKSPACE TOOLS"
         implicitHeight: 70
-        color: "#111318"
+        color: designTokens.grandTourNavy
         radius: 8
         ColumnLayout {
             anchors.fill: parent
@@ -2252,7 +2266,8 @@ ApplicationWindow {
                                     window.width < 1430 ? 2 : width >= 960 ? 4 : 3
                                 cellWidth: width / collectionColumns
                                 // A single actual result earns a larger reference stage.
-                                cellHeight: featuredResult ? 360 : window.height < 800 ? 232 : 252
+                                cellHeight: featuredResult ? 360 : window.height < 800 ? 232 :
+                                    Math.max(232, Math.min(252, Math.floor(height / 2)))
                                 ScrollBar.vertical: ScrollBar {}
                                 Column {
                                     objectName: "fleetGalleryEmpty"
@@ -2307,7 +2322,8 @@ ApplicationWindow {
                                     width: galleryView.featuredResult
                                         ? Math.min(600, galleryView.cellWidth - 12)
                                         : galleryView.cellWidth - 12
-                                    height: galleryView.featuredResult ? 346 : window.height < 800 ? 224 : 240
+                                    height: galleryView.featuredResult ? 346 : window.height < 800 ? 224 :
+                                        galleryView.cellHeight - 8
                                     activeFocusOnTab: false
                                     Accessible.role: Accessible.ListItem
                                     Accessible.name: (fleet.selectedId === vehicleId ? "Selected vehicle " : "Vehicle ")
@@ -2330,15 +2346,15 @@ ApplicationWindow {
                                         selected: fleet.selectedId === vehicleCard.vehicleId
                                     }
                                     contentItem: ColumnLayout {
-                                        spacing: window.height < 800 ? 3 : 5
-                                        anchors.margins: window.height < 800 ? 6 : 10
+                                        spacing: window.height < 800 || galleryView.cellHeight < 244 ? 3 : 5
+                                        anchors.margins: window.height < 800 || galleryView.cellHeight < 244 ? 6 : 10
                                         Rectangle {
                                             Layout.fillWidth: true
                                             // Reserve a 21px disclosure footer independently of the photo.
                                             // Compact photo height must remain >=108px.
                                             Layout.minimumHeight: 129
                                             Layout.preferredHeight: galleryView.featuredResult ? 244 :
-                                                window.height < 800 ? 133 : 146
+                                                window.height < 800 || galleryView.cellHeight < 244 ? 133 : 146
                                             objectName: "fleetCardMediaStage"
                                             color: cardPhoto.visible ? designTokens.grandTourPhotoMatte : designTokens.canvas
                                             radius: 5
@@ -3860,7 +3876,7 @@ ApplicationWindow {
                                     onClicked: { reservationDialog.pendingAction="";reservationActions.refresh() }
                                 }
                                 Label { visible: !reservationActions.available; text: "Reservation records unavailable."; color: designTokens.cobaltMuted }
-                                ComboBox {
+                                StudioOperationCombo {
                                     id: reservationProfile
                                     objectName: "reservationProfile"
                                     Layout.fillWidth: true
@@ -3925,7 +3941,7 @@ ApplicationWindow {
                                 }
                                 DomainMessage { Layout.fillWidth: true; text: reservationActions.message }
                                 Label { text: "RESERVATION RECORDS"; font.weight: Font.DemiBold; color: designTokens.cobaltInk }
-                                ComboBox {
+                                StudioOperationCombo {
                                     id: reservationPicker
                                     displayText: currentIndex >= 0 ? currentText : "Select reservation"
                                     objectName: "reservationPicker"
@@ -3949,7 +3965,7 @@ ApplicationWindow {
                                         "Select a reservation to review its details."
                                     color: designTokens.cobaltInk
                                 }
-                                ComboBox {
+                                StudioOperationCombo {
                                     id: reservationCondition
                                     displayText: currentIndex >= 0 ? currentText : "Select checkout condition"
                                     objectName: "reservationInspectionCondition"
@@ -4036,14 +4052,14 @@ ApplicationWindow {
                             }
                             RowLayout {
                                 Layout.fillWidth: true
-                                ComboBox {
+                                StudioOperationCombo {
                                     id: reportKind; objectName: "reportKind"
                                     Accessible.name: "Report dataset"
                                     Layout.fillWidth: true
                                     model: ["RENTALS","RESERVATIONS","MAINTENANCE"]
                                     onCurrentIndexChanged: reportActions.invalidate()
                                 }
-                                ComboBox {
+                                StudioOperationCombo {
                                     id: reportStatus; objectName: "reportStatus"
                                     Accessible.name: "Report status"
                                     Layout.fillWidth: true
@@ -4124,7 +4140,7 @@ ApplicationWindow {
                             RowLayout {
                                 Layout.fillWidth: true
                                 Label { text: "Fleet view"; color: designTokens.cobaltInk }
-                                ComboBox {
+                                StudioOperationCombo {
                                     id: reportFleetView; objectName: "reportFleetView"
                                     Accessible.name: "Preferred Fleet view"; model: ["Gallery","Table"]
                                 }
@@ -4250,7 +4266,7 @@ ApplicationWindow {
                                 }
                                 Label { visible: !operationsActions.available; text: "Operations data unavailable."; color: designTokens.cobaltWarning }
                                 Label { text: "RENTAL EXTENSION"; font.weight: Font.DemiBold; color: designTokens.cobaltInk }
-                                ComboBox {
+                                StudioOperationCombo {
                                     id: extensionRental
                                     displayText: currentIndex >= 0 ? currentText : "Select active rental"
                                     objectName: "extensionRental"
@@ -4294,7 +4310,7 @@ ApplicationWindow {
                                     Layout.fillWidth: true
                                     onTextChanged: operationsDialog.pending=""
                                 }
-                                ComboBox {
+                                StudioOperationCombo {
                                     id: maintenanceReason
                                     displayText: currentIndex >= 0 ? currentText : "Select maintenance reason"
                                     objectName: "maintenanceReason"
@@ -4336,7 +4352,7 @@ ApplicationWindow {
                                 }
                                 DomainMessage { Layout.fillWidth: true; text: operationsActions.message }
                                 Label { text: "MAINTENANCE RECORDS"; font.weight: Font.DemiBold; color: designTokens.cobaltInk }
-                                ComboBox {
+                                StudioOperationCombo {
                                     id: maintenancePicker
                                     displayText: currentIndex >= 0 ? currentText : "Select maintenance record"
                                     objectName: "maintenancePicker"
@@ -4598,7 +4614,7 @@ ApplicationWindow {
                                     Layout.preferredWidth: 320
                                     Layout.minimumWidth: 250
                                     implicitHeight: quotePanelContent.implicitHeight + 24
-                                    color: "#111318"
+                                    color: designTokens.grandTourNavy
                                     border.color: "#303846"
                                     radius: 10
                                     readonly property string vehicleKey: bookingVehicleId.text.trim().toUpperCase()
