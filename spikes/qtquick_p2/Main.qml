@@ -2340,7 +2340,8 @@ ApplicationWindow {
                                             // Compact photo height must remain >=108px.
                                             Layout.minimumHeight: 129
                                             Layout.preferredHeight: window.height < 800 ? 133 : 154
-                                            color: cardPhoto.visible ? "#E8EDF2" : designTokens.canvas
+                                            objectName: "fleetCardMediaStage"
+                                            color: cardPhoto.visible ? designTokens.cobaltMatte : designTokens.canvas
                                             radius: 5
                                             clip: true
                                             Image {
@@ -2420,13 +2421,13 @@ ApplicationWindow {
                                                 text: cardPhoto.visible ? "Reference image" :
                                                     cardPhoto.status === Image.Loading ? "Loading image" :
                                                     cardPhoto.photoAvailable && cardPhoto.status === Image.Error ? "Image unavailable" : "Illustration"
-                                                color: "#465363"
+                                                color: cardPhoto.visible ? designTokens.shellText : "#465363"
                                                 Accessible.name: text
                                                 Accessible.description: cardPhoto.visible
                                                     ? "Illustrative reference only, not the actual rental vehicle"
                                                     : "Generic vehicle artwork; no photograph is displayed"
                                                 background: Rectangle {
-                                                    color: "#E8EDF2"
+                                                    color: cardPhoto.visible ? designTokens.cobaltMatte : "#E8EDF2"
                                                 }
                                             }
                                         }
@@ -2797,7 +2798,8 @@ ApplicationWindow {
                                 Rectangle {
                                     anchors.fill: parent
                                     anchors.topMargin: fleetInspectorHero.captionHeight
-                                    color: inspectorPhoto.visible ? "#E6EAF0" : designTokens.canvas
+                                    objectName: "fleetInspectorMediaStage"
+                                    color: inspectorPhoto.visible ? designTokens.cobaltMatte : designTokens.canvas
                                     radius: 10
                                     z: 0
                                 }
@@ -3035,7 +3037,7 @@ ApplicationWindow {
                                 ColumnLayout {
                                     anchors.fill: parent
                                     anchors.margins: 12
-                                    spacing: 7
+                                    spacing: 5
                                     Label {
                                         text: "FLEET SUMMARY"
                                         color: designTokens.cobaltMuted
@@ -3082,6 +3084,24 @@ ApplicationWindow {
                                                 color: designTokens.cobaltMuted
                                                 font.pixelSize: 11
                                             }
+                                        }
+                                    }
+                                    Rectangle {
+                                        id: fleetAvailableTrack
+                                        objectName: "fleetAvailableTrack"
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: 6
+                                        radius: 3
+                                        color: designTokens.cobaltBorder
+                                        visible: fleet.totalCount > 0
+                                        Accessible.role: Accessible.Indicator
+                                        Accessible.name: fleet.availableCount + " of " + fleet.totalCount + " vehicles available"
+                                        Rectangle {
+                                            objectName: "fleetAvailableFill"
+                                            height: parent.height
+                                            width: parent.width * (fleet.totalCount > 0 ? Math.max(0, Math.min(1, fleet.availableCount / fleet.totalCount)) : 0)
+                                            radius: parent.radius
+                                            color: designTokens.cobaltSuccess
                                         }
                                     }
                                     Label {

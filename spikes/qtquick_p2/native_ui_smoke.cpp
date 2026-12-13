@@ -4481,6 +4481,7 @@ int runNativeUiSmoke(
             auto *cardIdentity=find(find,firstCard,"fleetCardIdentity");
             auto *cardMeta=find(find,firstCard,"fleetCardIdentityMeta");
             auto *cardMedia=find(find,firstCard,"vehicleCardPhoto");
+            auto *cardStage=find(find,firstCard,"fleetCardMediaStage");
             auto *cardDisclosure=find(find,firstCard,"fleetGalleryMediaStatus");
             auto *cardPrice=find(find,firstCard,"fleetCardRate");
             const auto topY=[](QQuickItem *item) {
@@ -4490,7 +4491,9 @@ int runNativeUiSmoke(
                 return item->mapToScene(QPointF(0,item->height())).y();
             };
             if(!firstCard || !cardIdentity || !cardMeta || !cardMedia ||
-               !cardDisclosure || !cardPrice || cardMedia->height()<108 ||
+               !cardStage || !cardDisclosure || !cardPrice || cardMedia->height()<108 ||
+               cardStage->property("color").value<QColor>()!=
+                   (cardMedia->isVisible()?QColor("#262D38"):QColor("#F5F7FA")) ||
                cardIdentity->property("text").toString().isEmpty() ||
                cardMeta->property("text").toString().isEmpty() ||
                bottomY(cardIdentity)>topY(cardMeta)+1 ||
@@ -4517,6 +4520,18 @@ int runNativeUiSmoke(
                emptyAvailable->property("text").toString()!=
                    QString::number(fleet.availableCount())) {
                 qCritical()<<"R2 Fleet empty inspector values or visibility wrong";
+                app.exit(1075);return;
+            }
+            auto *availabilityTrack=get("fleetAvailableTrack");
+            auto *availabilityFill=get("fleetAvailableFill");
+            if(!availabilityTrack || !availabilityFill ||
+               (!compact && (!availabilityTrack->isVisible() ||
+                 availabilityTrack->width()<=0 ||
+                 qAbs(availabilityFill->width()/availabilityTrack->width()-
+                      qreal(fleet.availableCount())/fleet.totalCount())>0.01 ||
+                 bottomY(availabilityTrack)>bottomY(emptyGuide))) ||
+               (compact && availabilityTrack->isVisible())) {
+                qCritical()<<"FEF availability indicator misrepresents the actual fleet";
                 app.exit(1075);return;
             }
             fleet.selectById("C001");
@@ -4595,9 +4610,11 @@ int runNativeUiSmoke(
             // FEF visual review found the subtitle crossed the fixed photo boundary.
             // Assert actual laid-out geometry, not a particular header pixel constant.
             auto *identityPhoto=get("fleetInspectorPhoto");
+            auto *identityStage=get("fleetInspectorMediaStage");
             auto *identityDisclosure=get("fleetPhotoDisclaimer");
             auto *identityChange=get("fleetReplacePhotoButton");
-            if(!identityPhoto || !identityDisclosure || !identityChange ||
+            if(!identityPhoto || !identityStage || !identityDisclosure || !identityChange ||
+               identityStage->property("color").value<QColor>()!=QColor("#262D38") ||
                !identityPhoto->isVisible() || !identityDisclosure->isVisible() ||
                heroIdentity->mapToScene(QPointF(0,heroIdentity->height())).y()+6 >
                    identityPhoto->mapToScene(QPointF(0,0)).y() ||
