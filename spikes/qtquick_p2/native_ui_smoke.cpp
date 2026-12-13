@@ -4663,6 +4663,23 @@ int runNativeUiSmoke(
                            <<noticeBottom<<inspectorBottom<<window->height();
                 app.exit(1074);return;
             }
+            // Grand Tour uses one original guarded action in the wide contextual
+            // dock and the original scrollable inspector at compact sizes.
+            auto *dock=get("grandTourFleetBookingDock");
+            auto *dockIdentity=get("grandTourDockIdentity");
+            auto *dockRate=get("grandTourDockRate");
+            const auto bounds=[](QQuickItem *item) {
+                return item->mapRectToScene(QRectF(0,0,item->width(),item->height()));
+            };
+            if(!dock||!dockIdentity||!dockRate || dock->isVisible()==compact ||
+               (!compact && (!bounds(dock).contains(bounds(bookButton)) ||
+                 bounds(dock).top()<bounds(gallery).bottom()-2 ||
+                 !dockIdentity->property("text").toString().contains(fleet.selectedId()) ||
+                 !dockRate->property("text").toString().contains(fleet.selectedRate()))) ||
+               (compact && !bounds(inspector).contains(bounds(bookButton)))) {
+                qCritical()<<"Grand Tour booking dock placement or selected values wrong";
+                app.exit(1074);return;
+            }
             const QPointF galleryX=gallery->mapToScene(QPointF(0,0));
             const QPointF inspectorX=inspector->mapToScene(QPointF(0,0));
             if(gallery->width()<280 || inspector->width()<320 ||
@@ -4710,6 +4727,21 @@ int runNativeUiSmoke(
             if(!capture("table")) {
                 qCritical()<<"PA Fleet 003 table screenshot failed";
                 app.exit(1068);return;
+            }
+            if(!compact) {
+                window->setProperty("gallery",true);
+                fleet.setQuery("C001");
+                QTest::qWait(180);
+                auto *featured=get("fleetGalleryCard");
+                if(gallery->property("count").toInt()!=1 ||
+                   gallery->property("collectionColumns").toInt()!=1 ||
+                   !featured || featured->width()<450 || featured->height()<320 ||
+                   fleet.selectedId()!="C001" || !bookButton->isEnabled()) {
+                    qCritical()<<"Grand Tour single-result feature lost selection or geometry";
+                    app.exit(1068);return;
+                }
+                fleet.setQuery("");
+                QTest::qWait(100);
             }
             QByteArray finalFleet,finalRentals;
             if(!readFile(vehicles,&finalFleet)||
@@ -5718,6 +5750,13 @@ int runNativeUiSmoke(
             }
             window->setProperty("workspace",1);
             QCoreApplication::processEvents();
+            QTest::qWait(100);
+            auto *collection=get("fleetGallery");
+            if(!collection || collection->property("collectionColumns").toInt()!=(compact?2:4)) {
+                qCritical()<<"Grand Tour collapsed rail did not expand the native collection"
+                           <<(collection?collection->width():-1);
+                app.exit(1009);return;
+            }
             if(!capture("fleet-collapsed")) {
                 qCritical()<<"Precision Automotive collapsed Fleet capture failed";
                 app.exit(1009);return;

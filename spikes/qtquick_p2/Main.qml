@@ -1903,9 +1903,20 @@ ApplicationWindow {
                     }
                 }
 
+                ColumnLayout {
+                    id: fleetWorkspacePage
+                    objectName: "grandTourFleetWorkspace"
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    spacing: 8
+                    // A persistent contextual booking strip on full-size desktops.
+                    // At smaller sizes retain the tested scrollable inspector route.
+                    readonly property bool dockedBooking: window.width >= 1430 && window.height >= 800
                 RowLayout {
                     id: fleetWorkspaceRow
                     objectName: "fleetWorkspaceRow"
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
                     spacing: 12
                     readonly property bool narrowFleet: width < 900
                     ColumnLayout {
@@ -2231,14 +2242,14 @@ ApplicationWindow {
                                     if (galleryView.count > 0 && galleryView.currentIndex <= 0)
                                         galleryView.positionViewAtBeginning()
                                 })
-                                // Keep original keyboard grid semantics:
-                                // three columns at 1500, two at 1280. The
-                                // former width heuristic is unsuitable after
-                                // allocating 40% to the selected inspector.
-                                cellWidth: window.width < 1430 ? width / 2 : width / 3
-                                // Photo-led cards need enough vertical room to retain
-                                // recognisable vehicle framing at compact widths.
-                                cellHeight: window.height < 800 ? 232 : 272
+                                // Preserve the established two/three-column keyboard grid.
+                                // When the rail is collapsed, use the extra real gallery width.
+                                readonly property bool featuredResult: fleetWorkspacePage.dockedBooking && count === 1
+                                readonly property int collectionColumns: featuredResult ? 1 :
+                                    window.width < 1430 ? 2 : width >= 960 ? 4 : 3
+                                cellWidth: width / collectionColumns
+                                // A single actual result earns a larger reference stage.
+                                cellHeight: featuredResult ? 360 : window.height < 800 ? 232 : 252
                                 ScrollBar.vertical: ScrollBar {}
                                 Column {
                                     objectName: "fleetGalleryEmpty"
@@ -2290,8 +2301,10 @@ ApplicationWindow {
                                     required property bool available
                                     required property bool retired
                                      required property bool maintenance
-                                    width: galleryView.cellWidth - 12
-                                    height: window.height < 800 ? 224 : 257
+                                    width: galleryView.featuredResult
+                                        ? Math.min(600, galleryView.cellWidth - 12)
+                                        : galleryView.cellWidth - 12
+                                    height: galleryView.featuredResult ? 346 : window.height < 800 ? 224 : 240
                                     activeFocusOnTab: false
                                     Accessible.role: Accessible.ListItem
                                     Accessible.name: (fleet.selectedId === vehicleId ? "Selected vehicle " : "Vehicle ")
@@ -2321,7 +2334,8 @@ ApplicationWindow {
                                             // Reserve a 21px disclosure footer independently of the photo.
                                             // Compact photo height must remain >=108px.
                                             Layout.minimumHeight: 129
-                                            Layout.preferredHeight: window.height < 800 ? 133 : 154
+                                            Layout.preferredHeight: galleryView.featuredResult ? 244 :
+                                                window.height < 800 ? 133 : 146
                                             objectName: "fleetCardMediaStage"
                                             color: cardPhoto.visible ? designTokens.grandTourPhotoMatte : designTokens.canvas
                                             radius: 5
@@ -3216,10 +3230,18 @@ ApplicationWindow {
                                 color: designTokens.cobaltMuted; Layout.fillWidth: true; wrapMode: Text.WordWrap
                                 font.pixelSize: window.height < 800 ? 12 : 13
                             }
+                            ColumnLayout {
+                                id: fleetInlineBookingSlot
+                                Layout.fillWidth: true
+                                visible: !fleetWorkspacePage.dockedBooking
+                                spacing: 0
+                                // Reparent the same control, not a second booking command.
                             Button {
                                 id: bookSelectedFleetButton
                                 objectName: "fleetBookSelectedButton"
-                                Layout.fillWidth: true
+                                parent: fleetWorkspacePage.dockedBooking ? fleetBookingDockRow : fleetInlineBookingSlot
+                                Layout.fillWidth: !fleetWorkspacePage.dockedBooking
+                                Layout.preferredWidth: fleetWorkspacePage.dockedBooking ? 230 : -1
                                 Layout.minimumHeight: 44
                                 text: "Book selected vehicle"
                                 hoverEnabled: true
@@ -3247,6 +3269,7 @@ ApplicationWindow {
                                       ? "Opens the guided rental quote for " + fleet.selectedId
                                       : fleet.selectedRetired ? "This vehicle is retired" : fleet.selectedMaintenance ? "This vehicle is in maintenance" : "This vehicle is currently rented"
                                 onClicked: window.bookSelectedFleetVehicle()
+                            }
                             }
                             Button {
                                 id: fleetEditButton
@@ -3443,6 +3466,64 @@ ApplicationWindow {
                         focusReturn: removeSelectedFleetButton
                         fallbackFocusReturn: fleetAddButton
                     }
+                }
+                Rectangle {
+                    id: fleetBookingDock
+                    objectName: "grandTourFleetBookingDock"
+                    visible: fleetWorkspacePage.dockedBooking
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 58
+                    radius: 8
+                    color: designTokens.surface
+                    border.color: designTokens.cobaltBorder
+                    Accessible.role: Accessible.Grouping
+                    Accessible.name: "Selected vehicle booking"
+                    RowLayout {
+                        id: fleetBookingDockRow
+                        anchors.fill: parent
+                        anchors.margins: 7
+                        spacing: 16
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            spacing: 1
+                            Label {
+                                objectName: "grandTourDockIdentity"
+                                Layout.fillWidth: true
+                                text: fleet.selectedId === "" ? "Choose a vehicle" :
+                                    fleet.selectedName + "  ·  " + fleet.selectedId
+                                font.pixelSize: 15
+                                font.weight: Font.DemiBold
+                                color: designTokens.cobaltInk
+                                elide: Text.ElideRight
+                            }
+                            Label {
+                                Layout.fillWidth: true
+                                text: fleet.selectedId === "" ? "Select a vehicle to review its daily rate and availability." :
+                                    fleet.selectedRetired ? "Retired. Reactivate before booking." :
+                                    fleet.selectedMaintenance ? "Scheduled maintenance. Booking unavailable." :
+                                    fleet.selectedAvailable ? "Available to book." : "Already rented. Booking unavailable."
+                                color: designTokens.cobaltMuted
+                                font.pixelSize: 11
+                                elide: Text.ElideRight
+                            }
+                        }
+                        Label {
+                            objectName: "grandTourDockRate"
+                            visible: fleet.selectedId !== ""
+                            text: fleet.selectedId === "" ? "" : window.exactMoney(fleet.selectedRate) + " / day"
+                            font.pixelSize: 16
+                            font.weight: Font.DemiBold
+                            color: designTokens.cobaltInk
+                        }
+                        FleetStatusPill {
+                            visible: fleet.selectedId !== ""
+                            available: fleet.selectedAvailable
+                            retired: fleet.selectedRetired
+                            maintenance: fleet.selectedMaintenance
+                        }
+                    }
+                }
                 }
 
                 // UX-S1: page-level scroll keeps lower rental controls reachable.
