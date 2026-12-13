@@ -1,5 +1,8 @@
 # E0 runtime baseline | executable diagnostic and physical evidence
 
+> Current-method note (DEC-040, 2026-12-13): the original physical performance measurement protocol below is retained as historical design/diagnostic context. For E0-03 and E4-01 only, the owner-approved [revised method](E4_PHYSICAL_OWNER_RUNBOOK.md) uses existing quantitative diagnostics plus practical native usability review; see [decision register](DECISION_REGISTER.md). Original physical targets are aspirations, not certified or required instrumented gates. E4-02 and all other gates remain unchanged.
+
+
 Checkpoint 77 adds two opt-in flags to the real Qt Quick app. Both run alone against the existing 131-vehicle temporary fictional portfolio, never persistent or arbitrary data. Normal launch is unchanged. The probe records first observed Qt swap after window sizing, then 30 trials each of native keyboard navigation/sidebar, controller-driven filtering/inspector, programmatic gallery scroll, valid quote, rejected booking and successful durable booking (return after each). It records exact state/command timing, Qt swap notifications and failures. Checkpoint 77 used queued notification delivery; checkpoint 78 timestamps direct signal emission. It saves raw JSON in an unused working directory. No invented samples or performance pass/fail threshold.
 
 ## Run on representative Windows hardware

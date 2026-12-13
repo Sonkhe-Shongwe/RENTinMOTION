@@ -33,3 +33,7 @@ Parent `bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1`. [Verification](E4_INSPECTOR_C
 ## 184 | Owner runtime improvement; physical trace handoff (2026-12-13)
 
 Parent `c762656bab1d16e93d765ed6ca757731eab56d00`. [Owner evidence](E4_OWNER_RUNTIME_184.json): observed pinned QA build 285/285, hash recorded, owner-pasted 240/240 diagnostic operations and 28/30 preview hits. Inspector command p95 49.0056 -> 3.2509 ms, state p95 118.3056 -> 58.8635 ms; idle-inclusive Qt swap intervals remain inconclusive. Run 150 docs-only succeeded. Preserve binary and LIVE, no speculative tuning or repeated runtime run. WPR pilot and original physical requirements remain outstanding; 84/100 unchanged. Targeted documentation checks only.
+
+## 185 | Owner-approved proportionate performance acceptance (2026-12-13)
+
+Parent `5a42e9f9ca93030392b784649902775f35409164`. DEC-040 explicitly adopts Option B after WPR error 0xc5585011; [evidence](E4_PERFORMANCE_ACCEPTANCE_185.json) and revised [operator checklist](E4_PHYSICAL_OWNER_RUNBOOK.md). Preserve historical measurements, accept E0-03 under diagnostic baseline method (+3), 87/100; E0 10/10, E4 0/10 pending practical native review and unchanged accessibility/visual/integrated gates. Version 0.2-provisional, weights unchanged; no physical certification, new source, kit, cost, scope or release authorization. Run 151 docs-only in progress at inspection. Derived progress regenerated with equivalent renderer and prior report parity; full local validator unavailable. Next use existing QA build.

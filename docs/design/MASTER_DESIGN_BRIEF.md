@@ -93,3 +93,7 @@ Final public identity must be distinctive and marketable, not Rental Studio or a
 
 ## Owner imagery clarification (2026-12-11)
 The [vehicle image coverage addendum](VEHICLE_IMAGE_REQUIREMENT_2026-12-11.md) supersedes the generic-fallback sufficiency allowance for the pinned catalogue. Historical v0.1 approval retained; other quality targets and weights unchanged.
+
+## Performance acceptance method clarification (DEC-040, 2026-12-13)
+
+Owner explicitly approved a proportionate portfolio-first method in [DEC-040](../engineering/DECISION_REGISTER.md). UX-01/UX-02 numerical targets remain design aspirations, not mandatory instrumented certification for E0-03/E4-01; use existing quantitative Qt diagnostics and practical native usability review under the [revised checklist](../engineering/E4_PHYSICAL_OWNER_RUNBOOK.md). No claim that physical input-to-visible, process-to-visible or presented-frame thresholds were measured or passed. Historical approved brief preserved; UX-03 through UX-08, aesthetic quality, accessibility, visual/integrated approvals and release boundaries unchanged.

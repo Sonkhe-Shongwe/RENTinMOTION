@@ -1,5 +1,8 @@
 # E0 | Engineering foundation
 
+> Current-method note (DEC-040, 2026-12-13): the original physical performance measurement protocol below is retained as historical design/diagnostic context. For E0-03 and E4-01 only, the owner-approved [revised method](E4_PHYSICAL_OWNER_RUNBOOK.md) uses existing quantitative diagnostics plus practical native usability review; see [decision register](DECISION_REGISTER.md). Original physical targets are aspirations, not certified or required instrumented gates. E4-02 and all other gates remain unchanged.
+
+
 D2 approved by owner at checkpoint 72 (DEC-026). Existing Qt 6/C++17 and operational baseline preserved. Pinned pre-change source 5ab0f8a31da07d1e5a0fe1ec94775a61b40c29f1; native source 07902366d2f8d62b8e55ab197a064637d717a514; baseline run 48870992687 succeeded on both platforms. E0 does not authorize primary SQLite migration, expanded scope, final brand or release.
 
 ## First implementation

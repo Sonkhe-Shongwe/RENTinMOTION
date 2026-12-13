@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "plan_version": "0.1-provisional",
+  "plan_version": "0.2-provisional",
   "as_of": "2026-12-13",
   "measurement": "accepted weighted checks only; not application maturity or elapsed time",
   "weights_total": 100,
-  "earned_points": 84,
-  "overall_percent": 84,
-  "source_revision": "134f81a62e3fb83f601001f19168617a12d48972",
+  "earned_points": 87,
+  "overall_percent": 87,
+  "source_revision": "bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1",
   "phases": [
     {
       "id": "BOOT",
@@ -205,9 +205,9 @@
         {
           "id": "E0-03",
           "weight": 3,
-          "criterion": "Representative runtime performance baseline measured and documented",
-          "status": "pending",
-          "evidence": "DEC-027 sequencing without waiver; E4_OWNER_DIAGNOSTICS_163.json records verified prior kit, 240/240 runtime operations and 5 warm/5 fresh-boot Qt startup candidates on representative Windows hardware. Actual process-to-visible/input/presentation evidence and physical baseline limitations remain open."
+          "criterion": "Representative runtime diagnostic baseline measured and documented (DEC-040 revised method)",
+          "status": "accepted",
+          "evidence": "DEC-040; E4_PERFORMANCE_ACCEPTANCE_185.json and E4_OWNER_DIAGNOSTICS_163.json: representative Windows hardware, 240 successful diagnostic operations, five warm and five fresh-boot-candidate Qt startup samples. Existing baseline accepted under revised method; not physical startup/input/presentation proof."
         },
         {
           "id": "E0-04",
@@ -334,9 +334,9 @@
         {
           "id": "E4-01",
           "weight": 3,
-          "criterion": "Native motion/latency/frame pacing meets agreed measured targets",
+          "criterion": "Native responsiveness and motion verified by quantitative diagnostics plus practical owner-local usability review (DEC-040 revised method)",
           "status": "pending",
-          "evidence": "E4_OWNER_DIAGNOSTICS_163.json records prior source 157 owner diagnostic. E4_VERIFICATION_163.json: current source 163 run 130 exact 154/154 each OS, sampled visual parity; hosted comparison inconclusive (different processors, idle-inclusive Qt signals). Same-device current diagnostics and actual physical presentation/input evidence pending; original targets unchanged."
+          "evidence": "E4_OWNER_RUNTIME_184.json and E4_PERFORMANCE_ACCEPTANCE_185.json: run 149 155 tests per OS; current QA diagnostic 240 successful operations, inspector command p95 3.2509 ms and state p95 58.8635 ms, cache 28/30 hits. Practical native review pending; no measured physical frame/latency claim."
         },
         {
           "id": "E4-02",

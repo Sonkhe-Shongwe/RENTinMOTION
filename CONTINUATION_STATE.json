@@ -4,30 +4,32 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e4-owner-runtime-verified-184",
-  "last_verified_parent": "c762656bab1d16e93d765ed6ca757731eab56d00",
+  "checkpoint": "e4-proportionate-acceptance-185",
+  "last_verified_parent": "5a42e9f9ca93030392b784649902775f35409164",
   "updated": "2026-12-13",
   "next_task": {
     "id": "E4-01",
-    "action": "Use existing pinned QA source bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1 and observed binary hash in E4_OWNER_RUNTIME_184.json. Collect existing raw metadata, validate WPR GPU/DesktopComposition pilot trace app-specific displayed frame evidence, then consolidate original physical startup/input/presentation/scaling and accessibility checks. Do not repeat runtime diagnostic or rebuild absent material changes.",
+    "action": "Use existing hash-verified normal QA build, no rebuild or WPR. Complete concise native usability review (launch, navigation, scroll, filter, inspector, sidebar, successful/rejected booking and return) under DEC-040, then consolidate E4-02 actual accessibility/scaling and visual/integrated review. Fix material defects only.",
     "owner_action_required": true
   },
   "blockers": [
-    "Owner runtime summary 240/240, 28 preview hits/2 misses, inspector command p95 3.2509 ms vs 49.0056 ms earlier. Actual physical presentation/input/startup evidence and current raw metadata remain due; WPR pilot pending.",
-    "E4-02 physical Windows scaling/accessibility/reduced motion and E4-03 visual approval/E4-04 integrated approval remain due.",
-    "REL separate; DEC-037 consumed. No additional kit or spending authority."
+    "E4-01 practical native usability review pending; WPR failure no longer a prerequisite under DEC-040. Existing diagnostics support revised method.",
+    "E4-02 real Windows scaling/accessibility/reduced motion and E4-03/E4-04 separate owner approvals remain due.",
+    "REL separate; no new kit, spending or publication authority."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
-    "overall_percentage_points": 0,
+    "overall_percentage_points": 3,
     "phase_percentage_points": 0,
-    "accepted_checks": []
+    "accepted_checks": [
+      "E0-03"
+    ]
   },
-  "latest_application_evidence": "docs/engineering/E4_OWNER_RUNTIME_184.json",
+  "latest_application_evidence": "docs/engineering/E4_PERFORMANCE_ACCEPTANCE_185.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-038",
-    "contract": "docs/engineering/LDW_DIRECTIVE.md"
+    "decision_id": "DEC-040",
+    "contract": "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md"
   },
   "governance": "AGENTS.md",
   "execution_directive": "docs/engineering/RAPID_DIRECTIVE.md",
@@ -39,19 +41,10 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/engineering/E4_PERFORMANCE_ACCEPTANCE_185.json",
       "docs/engineering/E4_OWNER_RUNTIME_184.json",
-      "docs/engineering/E4_INSPECTOR_CACHE_VERIFICATION_183.json",
-      "docs/engineering/E4_INSPECTOR_CACHE_182.json",
-      "docs/engineering/E4_INSPECTOR_PROFILE_179.md",
-      "docs/engineering/E4_OWNER_RUNTIME_178.json",
       "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md",
-      "docs/engineering/E4_LOCAL_QA_BUILD_177.md",
-      "docs/engineering/E0_RUNTIME_PROBE.md",
-      "spikes/qtquick_p2/fleet_photo_store.cpp",
-      "spikes/qtquick_p2/runtime_probe.cpp",
-      "tools/run_e0_baseline.py",
-      "spikes/qtquick_p2/fleet_photo_store.h",
-      "spikes/qtquick_p2/native_ui_smoke.cpp"
+      "docs/engineering/E4_OWNER_DIAGNOSTICS_163.json"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -76,12 +69,12 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_180.md"
   },
   "open_continuity_items": [
-    "Run 149 application CI and run 150 documentation CI succeeded; owner QA build and runtime evidence recorded at 184. Physical evidence remains due; no further speculative tuning. Optional micro-refinements after roadmap completion.",
+    "DEC-040 revised E0-03/E4-01 only; E0-03 accepted on existing evidence, E4-01 practical review next. Stop WPR troubleshooting and speculative optimization; no micro-refinement until roadmap completion.",
     "Owner requires all local projects and associated workspaces under their existing Github Projects directory. Corrected LDW workspace nested in RIM-LDW; preserve older copies until separately verified and authorized for cleanup.",
     "Checkpoint 166 historical kit artifact expires 2026-12-16T09:42:31Z; DEC-037 consumed."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",
-    "Weighted plan v0.1 remains provisional."
+    "Weighted plan v0.2 remains provisional; criteria revision only, weights unchanged."
   ]
 }

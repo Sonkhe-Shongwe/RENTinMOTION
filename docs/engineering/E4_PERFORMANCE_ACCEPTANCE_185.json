@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "checkpoint": 185,
+  "source": "bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1",
+  "run_id": 49114549671,
+  "decision": "DEC-040",
+  "date": "2026-12-13",
+  "owner_approval": "- **Option B:** Explicitly revise the performance acceptance methodology to use our existing quantitative diagnostics alongside practical native usability testing. yeah stop being obssed to much",
+  "prior_plan": "0.1-provisional",
+  "new_plan": "0.2-provisional",
+  "weights": {
+    "before": 100,
+    "after": 100
+  },
+  "previous_earned": 84,
+  "earned": 87,
+  "baseline": {
+    "record": "E4_OWNER_DIAGNOSTICS_163.json",
+    "runtime_operations": 240,
+    "warm_startup_samples": 5,
+    "fresh_boot_candidate_samples": 5,
+    "method": "Qt main-entry-to-observed-swap diagnostics; not physical process-to-visible or independently verified cold cache",
+    "warm_samples_ms": [
+      467.066,
+      492.9632,
+      470.1174,
+      589.7971,
+      440.3804
+    ],
+    "fresh_boot_candidate_samples_ms": [
+      743.5332,
+      851.9303,
+      538.5766,
+      1006.4248,
+      1321.2709
+    ]
+  },
+  "current": {
+    "record": "E4_OWNER_RUNTIME_184.json",
+    "runtime_operations": 240,
+    "cache_hits": 28,
+    "cache_misses": 2,
+    "inspector_command_p95_ms": 3.2509,
+    "inspector_state_p95_ms": 58.8635,
+    "native_tests_per_os": 155,
+    "executable_sha256": "86b92d44c2f345dd6de6322bbf91d40c3be0f4be37fd0d9dfa3b7ad214f557d6"
+  },
+  "instrumentation": {
+    "tool": "WPR GPU + DesktopComposition",
+    "error": "0xc5585011: Failed to enable the policy to profile system performance.",
+    "attempts": 2,
+    "elevation": "second attempt reported failure; administrator token not independently established",
+    "outcome": "No recording obtained; do not change system security policy, install tools or retry as acceptance prerequisite."
+  },
+  "acceptance": {
+    "E0_03": "Accepted under revised diagnostic baseline method; representative hardware metadata, 240 operations and historical 5+5 startup diagnostic observations preserved; no new measurement or physical claim.",
+    "E4_01": "Pending practical native usability review of current pinned QA binary; diagnostic evidence complete for this method unless a material regression is observed.",
+    "E4_02": "Unchanged; real scaling, accessibility, reduced motion and state paths remain due.",
+    "E4_03": "Unchanged separate visual approval",
+    "E4_04": "Unchanged separate integrated approval",
+    "REL": "Unchanged; separate publication authorization"
+  },
+  "limitations": [
+    "Existing 100 ms and 60 Hz design targets remain aspirations; quantitative Qt timings are not input-to-photon or physical frame measurements. No claim of meeting original instrumented thresholds.",
+    "Prior run conditions differ, raw current metadata not supplied, no controlled causal comparison.",
+    "No current visual or usability approval inferred; no other scope/weights or brand/release grants changed."
+  ]
+}

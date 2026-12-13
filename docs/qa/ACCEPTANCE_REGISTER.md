@@ -6,7 +6,7 @@ The [weighted register](../engineering/DEVELOPMENT_PROGRESS.json) is the sole ow
 
 Evidence must contain source revision, environment, command, outcome and limitations. Tests on two operating systems are executions of one suite, not distinct test inventories. Preserve all baseline names and record additions explicitly. Failures are recorded with exact errors when available. Historical upstream logs are not new destination acceptance. Hosted Windows is not physical-machine or offline acceptance.
 
-Separate actual implementation, test verification, visual quality, motion/physical performance, accessibility, owner approval and release. Do not infer acceptance from screenshots or test success alone. Final visual, physical and assistive requirements remain governed by the [design brief](../design/MASTER_DESIGN_BRIEF.md), [E0 contract](../engineering/E0_FOUNDATION.md) and [decisions](../engineering/DECISION_REGISTER.md).
+Separate actual implementation, test verification, visual quality, motion/physical performance, accessibility, owner approval and release. Do not infer acceptance from screenshots or test success alone. The revised E0-03/E4-01 performance method is governed by DEC-040; use existing diagnostics plus practical native usability evidence without claiming instrumented physical thresholds. Final visual, scaling and assistive requirements remain governed by the [design brief](../design/MASTER_DESIGN_BRIEF.md), [E0 contract](../engineering/E0_FOUNDATION.md) and [decisions](../engineering/DECISION_REGISTER.md).
 
 ## Evidence navigation
 
