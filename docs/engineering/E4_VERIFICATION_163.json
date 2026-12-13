@@ -1,0 +1,255 @@
+{
+  "schema": 1,
+  "checkpoint": 163,
+  "recorded_at_checkpoint": 164,
+  "source": "b72174b193f7f17cce9cfed739e50a03b9347f68",
+  "run_id": 49089685385,
+  "run_number": 130,
+  "status": "completed_success_native_preview_regression_verified_hosted_performance_inconclusive",
+  "jobs": [
+    {
+      "id": 151003138901,
+      "platform": "Linux GCC",
+      "tests_passed": 154,
+      "tests_failed": 0,
+      "seconds": 252.38,
+      "exact_inventory": true,
+      "screenshot_step": "success"
+    },
+    {
+      "id": 151003139253,
+      "platform": "Windows MSVC",
+      "tests_passed": 154,
+      "tests_failed": 0,
+      "seconds": 281.44,
+      "exact_inventory": true,
+      "screenshot_step": "success",
+      "relocated_step": "success",
+      "diagnostic_step": "success",
+      "walkthrough_step": "success",
+      "qa_kit_step": "skipped"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16666520470,
+      "sha256": "c75cdd8c0316bfa6d7ca8a47c5d2761607dd7def6835bf3c449ee791eb24dcf2",
+      "bytes": 9580,
+      "members": 4,
+      "crc": "passed"
+    },
+    {
+      "id": 16665568622,
+      "sha256": "abe58aef6d5c4243def438f072fef10456c1476a5f83bd658ec1a5f622bde0a4",
+      "bytes": 12100666,
+      "png_decoded": 65,
+      "crc": "passed"
+    },
+    {
+      "id": 16666228278,
+      "sha256": "a53f5470d106b98fa7cd3b8eda218cb8a0549410fd4c25d37ad1c6132f0b4e9a",
+      "bytes": 13451273,
+      "png_decoded": 65,
+      "crc": "passed"
+    },
+    {
+      "id": 16665748265,
+      "sha256": "d40f23246623469cf7cae6690f51598164dea9d3b146eb9afef2cbae5ef97da6",
+      "bytes": 8243566,
+      "verification": "upload confirmed; archive not independently downloaded"
+    }
+  ],
+  "visual_review": {
+    "baseline_run": 49034934532,
+    "baseline_windows_artifact": 16642473036,
+    "baseline_sha256": "4b348305d9b5f3f3d7622ad7055e5f4bab29a18e018544db40590cffbbab7cf4",
+    "baseline_crc": "passed",
+    "paired_windows_captures": [
+      "e1-fleet-minimum-compact.png",
+      "e1-fleet-minimum-wide.png",
+      "e4-primary-fleet-compact.png",
+      "e4-primary-fleet-wide.png",
+      "pa-fleet-003-gallery-1500x860.png",
+      "pa-fleet-003-gallery-1280x720.png",
+      "pa-fleet-003-table-1280x720.png",
+      "pa-fleet-003-table-1500x860.png"
+    ],
+    "additional_windows_captures": [
+      "catalogue-qt-C091-1500x860.png",
+      "catalogue-qt-C017-1500x860.png",
+      "catalogue-qt-C121-1280x720.png",
+      "catalogue-qt-M001-1280x720.png",
+      "catalogue-qt-C091-table-1500x860.png"
+    ],
+    "finding": "No visible regression in 13 sampled current captures; aspect-fit imagery, factual identity, controls and layout retained. Pixel differences exist, including clock and resampling. Full-photo behavior verified by native test success; full-photo-specific captures not included in downloaded screenshot archive. No owner E4-03 approval inferred."
+  },
+  "hosted_diagnostics": {
+    "method": "Downloaded three exact ZIPs, checked SHA-256 and CRC, recomputed nearest-rank p95 from raw runtime trial JSON. All three runs use software renderer (enum 1), Qt 6.8.3, 1500x860 viewport, reduced motion true, same 131 vehicle fixture and 30 trials per operation. Different hosted processors; uncontrolled comparison.",
+    "columns": [
+      "run_number",
+      "run_id",
+      "artifact_id",
+      "sha256",
+      "processor",
+      "runtime_startup_qt_ms",
+      "startup_only_qt_ms",
+      "operations_ok",
+      "inspector_command_p95_ms",
+      "inspector_first_qt_swap_p95_ms",
+      "inspector_swap_interval_n",
+      "inspector_interval_p95_ms",
+      "inspector_intervals_over25",
+      "inspector_intervals_over50",
+      "inspector_max_interval_ms"
+    ],
+    "rows": [
+      [
+        124,
+        49034934532,
+        16642477886,
+        "c0d822a0b2b7b6b6971f603425c7bdca85390d2a5073a0d1e3b0e9c72023a960",
+        "AMD EPYC 7763",
+        351.5635,
+        328.3115,
+        240,
+        30.2497,
+        40.7893,
+        150,
+        82.6111,
+        38,
+        23,
+        167.376
+      ],
+      [
+        126,
+        49040693509,
+        16645451545,
+        "0d1631a1c21ffbd6e99b5a0cb83bee8c4929cbe9f43692bb735e52d45c08a430",
+        "AMD EPYC 9V45",
+        231.2673,
+        242.6125,
+        240,
+        23.0272,
+        39.6971,
+        155,
+        110.2088,
+        45,
+        21,
+        125.3285
+      ],
+      [
+        130,
+        49089685385,
+        16666520470,
+        "c75cdd8c0316bfa6d7ca8a47c5d2761607dd7def6835bf3c449ee791eb24dcf2",
+        "AMD EPYC 9V74",
+        269.285,
+        269.9193,
+        240,
+        27.2141,
+        41.3865,
+        147,
+        118.2936,
+        46,
+        22,
+        139.778
+      ]
+    ],
+    "current_columns": [
+      "operation",
+      "trials",
+      "command_p95_ms",
+      "first_qt_swap_p95_ms",
+      "interval_n",
+      "interval_p95_ms",
+      "over25",
+      "over50"
+    ],
+    "current_rows": [
+      [
+        "keyboard_workspace",
+        30,
+        1.4464,
+        12.507,
+        30,
+        0.1099,
+        0,
+        0
+      ],
+      [
+        "keyboard_sidebar",
+        30,
+        0.5774,
+        12.6275,
+        30,
+        0.0789,
+        0,
+        0
+      ],
+      [
+        "controller_filter",
+        30,
+        0.7085,
+        30.0351,
+        62,
+        12.3389,
+        0,
+        0
+      ],
+      [
+        "controller_inspector",
+        30,
+        27.2141,
+        41.3865,
+        147,
+        118.2936,
+        46,
+        22
+      ],
+      [
+        "programmatic_gallery_scroll",
+        30,
+        0.566,
+        10.1369,
+        59,
+        13.6435,
+        0,
+        0
+      ],
+      [
+        "controller_quote_valid",
+        30,
+        0.2966,
+        null,
+        0,
+        null,
+        0,
+        0
+      ],
+      [
+        "controller_booking_rejected",
+        30,
+        0.1084,
+        null,
+        0,
+        null,
+        0,
+        0
+      ],
+      [
+        "controller_booking_commit",
+        30,
+        35.6179,
+        null,
+        0,
+        null,
+        0,
+        0
+      ]
+    ],
+    "conclusion": "Command p95 within previous hosted range; signal intervals remain irregular. Neither improvement nor a physical regression established. Retain bounded preview and shared cache because sizing/pixel parity and native visual samples pass, but do not claim performance closure. Idle gaps can contribute to observed swap intervals."
+  },
+  "physical_baseline": "E4_OWNER_DIAGNOSTICS_163.json records owner-local original build diagnostics; no same-device current build result. No more repetitions of superseded diagnostic series.",
+  "next": "Exact-source local build or explicit one-time QA kit grant, followed by same-hardware diagnostic comparison and original actual presentation/input/startup/scaling evidence. E4-03 separate explicit approval. No new packaging authorization, scope change, release or cost.",
+  "accepted_delta": 0
+}

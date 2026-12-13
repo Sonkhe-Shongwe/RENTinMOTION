@@ -119,7 +119,7 @@ Overall = sum of weights of accepted checks / total weights × 100. Phase = acce
 
 | Check | Points | Acceptance criterion | Status | Evidence |
 |---|---:|---|---|---|
-| E4-01 | 3 | Native motion/latency/frame pacing meets agreed measured targets | pending | E4_OWNER_DIAGNOSTICS_163.json: prior verified source 157 owner diagnostic inspector p95 Qt swap interval 93.5397 ms (59/166 >25 ms, 21 >50 ms); diagnostic only. Bounded preview/cache correction awaits native and physical verification. Original actual presentation/input targets unchanged. |
+| E4-01 | 3 | Native motion/latency/frame pacing meets agreed measured targets | pending | E4_OWNER_DIAGNOSTICS_163.json records prior source 157 owner diagnostic. E4_VERIFICATION_163.json: current source 163 run 130 exact 154/154 each OS, sampled visual parity; hosted comparison inconclusive (different processors, idle-inclusive Qt signals). Same-device current diagnostics and actual physical presentation/input evidence pending; original targets unchanged. |
 | E4-02 | 3 | Accessibility, scaling, reduced motion and all state paths verified | pending | Pending |
 | E4-03 | 2 | Visual consistency and regression captures approved | pending | Reopened after owner rejection of actual native UI, 2026-12-12. Historical evidence preserved at checkpoint 137 (228f697dbf8b780e39147100699c9bcc3ba9526a): DEC-029 explicit owner approval 2026-12-12, limited to checkpoint 133 696957b6e6e05fc79b869334f03bd0b3e8f7d71f, run 48997112804, 154/154 CTests per OS, 35 sampled native captures reviewed; E4_VERIFICATION_133.json. E0-03, E4-01, E4-02, E4-04 and release unchanged. |
 | E4-04 | 2 | Owner final visual/interaction quality acceptance and integrated regression | pending | Pending |

@@ -4,17 +4,17 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e4-owner-diagnostics-inspector-preview-163",
-  "last_verified_parent": "9e39331ebad57e32ff8797e7e47692189af908f1",
+  "checkpoint": "e4-inspector-native-verified-physical-handoff-164",
+  "last_verified_parent": "b72174b193f7f17cce9cfed739e50a03b9347f68",
   "updated": "2026-12-13",
   "next_task": {
     "id": "E4-01",
-    "action": "Reconcile automatic native regression of bounded inspector preview and shared immutable preview cache. Inspect native screenshots and hosted diagnostics; compare actual owner diagnostic only on an independently verified current build after separate kit authorization or exact-source local build. Complete original physical E0-03/E4-01 evidence and E4-02 scaling/accessibility; E4-03 remains separate.",
-    "owner_action_required": false
+    "action": "Obtain an exact-source local Windows build of checkpoint 163 or explicit owner authorization for one new temporary verified QA kit. Compare representative owner-local inspector diagnostics against the recorded prior build and obtain actual presentation/input/startup evidence under existing physical runbook; E4-02 and E4-03 remain separate. Hosted diagnostic benefit inconclusive; do not optimize blindly from idle-inclusive Qt intervals.",
+    "owner_action_required": true
   },
   "blockers": [
-    "Initial physical-machine Qt diagnostics complete; E0-03/E4-01 require actual process-to-visible and input/presentation measurements, not Qt swaps. Inspector diagnostic intervals irregular; targeted source correction awaits native and physical verification.",
-    "E4-02 physical scaling/accessibility and E4-03/E4-04 explicit acceptance remain open; REL-01..03 separate. No new kit grant."
+    "Current source 163 native tests and sampled visuals verified; no controlled evidence of performance improvement. Owner-local candidate is superseded; no new kit authorization.",
+    "E0-03/E4-01 actual process-to-visible/input/presentation and E4-02 real scaling/accessibility evidence outstanding. E4-03/E4-04 and REL separate."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -22,7 +22,7 @@
     "phase_percentage_points": 0,
     "accepted_checks": []
   },
-  "latest_application_evidence": "docs/engineering/E1_QA_KIT_VERIFICATION_160.json",
+  "latest_application_evidence": "docs/engineering/E4_VERIFICATION_163.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
     "decision_id": "DEC-036",
@@ -37,14 +37,12 @@
       "docs/engineering/RAPID_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/engineering/E4_VERIFICATION_163.json",
       "docs/engineering/E4_OWNER_DIAGNOSTICS_163.json",
       "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md",
       "docs/engineering/E0_RUNTIME_PROBE.md",
       "docs/engineering/E0_FOUNDATION.md",
-      "docs/engineering/E1_QA_KIT_VERIFICATION_160.json",
-      "spikes/qtquick_p2/fleet_photo_store.cpp",
-      "spikes/qtquick_p2/Main.qml",
-      "spikes/qtquick_p2/native_ui_smoke.cpp"
+      "docs/engineering/E1_QA_KIT_VERIFICATION_160.json"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -69,8 +67,8 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_153.md"
   },
   "open_continuity_items": [
-    "Prior verified kit (DEC-034 consumed) and accepted E1 source 157 remain historical baseline for the pending preview correction. Do not use it to claim new-source measurements.",
-    "Automatic documentation-only runs 128 and 129 completed success; current source change needs native regression. No further restart of old kit diagnostic series required."
+    "DEC-034 consumed; checkpoint 160 kit historical only. Owner diagnostic series completed on its application source 157; no repeats of old-kit startup diagnostics required.",
+    "Run 130 verified successful for source 163; no new QA kit uploaded. Exact-source local build or new explicit one-time grant required. No inferred physical or final acceptance."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",

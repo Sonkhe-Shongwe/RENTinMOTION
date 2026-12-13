@@ -2,11 +2,15 @@
 
 This is an operator checklist implementing the existing [runtime probe protocol](E0_RUNTIME_PROBE.md), [E0 contract](E0_FOUNDATION.md) and approved [design brief](../design/MASTER_DESIGN_BRIEF.md), not a new acceptance contract. [DEC-029](DECISION_REGISTER.md) was historical visual consistency approval; DEC-030 reopened E4-03. No physical test results are recorded here. **Do not execute against a superseded build.** First resolve [live state](../../CONTINUATION_STATE.json), reconcile current source verification and owner visual review; physical tests remain deferred until a current representative build is identified.
 
-## Current verified physical-review candidate (checkpoint 157 application)
+## Current verified application (checkpoint 163)
 
-The owner accepted E1 under DEC-035/036. Use the existing [checkpoint 160 verified kit](E1_QA_KIT_VERIFICATION_160.json) for source `134f81a62e3fb83f601001f19168617a12d48972` (packaging source `bee59dbba5d2cd4a5007ac7b9c863f9d608bfa44`). No application changes since that source. The [download](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49040693509/artifacts/16645043303) expires 2026-12-15 23:42:12 UTC; an already extracted verified copy remains usable. No new packaging grant. No physical acceptance inferred.
+Native run 130 passed for source `b72174b193f7f17cce9cfed739e50a03b9347f68`. [Verification](E4_VERIFICATION_163.json) includes sampled visual parity and inconclusive hosted performance comparison. The old checkpoint 160 kit is now superseded for current measurements. Its [owner diagnostic record](E4_OWNER_DIAGNOSTICS_163.json) is the historical physical-machine baseline; do not repeat that old diagnostic series. Obtain an exact-source Release local build using section 1 or a separately authorized verified temporary kit. No new kit grant exists. First compare runtime diagnostics on the same hardware, then obtain actual presentation/input/startup and physical scaling/accessibility evidence per section 3. Do not substitute signals or infer acceptance; preserve original criteria.
 
-### First local diagnostic step
+## Historical verified physical-review candidate (checkpoint 157 application, superseded)
+
+The owner accepted E1 under DEC-035/036. The historical diagnostic series used the existing [checkpoint 160 verified kit](E1_QA_KIT_VERIFICATION_160.json) for source `134f81a62e3fb83f601001f19168617a12d48972` (packaging source `bee59dbba5d2cd4a5007ac7b9c863f9d608bfa44`). Application source has since changed at checkpoint 163. The [download](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49040693509/artifacts/16645043303) expires 2026-12-15 23:42:12 UTC; an already extracted verified copy remains usable only for historical baseline comparison. No new packaging grant. No physical acceptance inferred.
+
+### Historical first local diagnostic step (completed for this kit; do not repeat)
 
 Close the running application. Open PowerShell in the extracted kit directory. Python 3 and existing compatible x64 Visual C++ runtime required. Verify source marker and executable before running. Use a fresh shell without forced software rendering or synthetic scale overrides. The following only reads the source marker/hash, removes overrides from this process, and runs the existing diagnostic harness in distinct local output directories:
 
