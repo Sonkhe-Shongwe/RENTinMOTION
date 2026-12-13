@@ -2778,10 +2778,12 @@ ApplicationWindow {
                                 objectName: "fleetInspectorSelectedArt"
                                 visible: fleet.selectedId !== ""
                                 Layout.fillWidth: true
-                                // Dark contextual selected-vehicle header remains
-                                // compact enough to preserve lifecycle controls.
-                                Layout.preferredHeight: window.height < 800 ? 166 : 192
-                                Layout.minimumHeight: window.height < 800 ? 166 : 184
+                                // Keep the full caption above the media at both window sizes.
+                                // Preserve the previous photo-region height rather than shrinking it.
+                                readonly property real captionHeight: Math.ceil(
+                                    fleetSelectedHeroCaption.y + fleetSelectedHeroCaption.implicitHeight + 8)
+                                Layout.preferredHeight: captionHeight + (window.height < 800 ? 123 : 149)
+                                Layout.minimumHeight: captionHeight + (window.height < 800 ? 123 : 141)
                                 color: designTokens.cobaltMatte
                                 radius: 10
                                 clip: true
@@ -2791,7 +2793,7 @@ ApplicationWindow {
                                                  (fleet.selectedRetired ? "retired" : fleet.selectedMaintenance ? "maintenance" : fleet.selectedAvailable ? "available" : "rented")
                                 Rectangle {
                                     anchors.fill: parent
-                                    anchors.topMargin: 43
+                                    anchors.topMargin: fleetInspectorHero.captionHeight
                                     color: inspectorPhoto.visible ? "#E6EAF0" : designTokens.canvas
                                     radius: 10
                                     z: 0
@@ -2800,9 +2802,10 @@ ApplicationWindow {
                                     id: fleetSelectedHeroCaption
                                     objectName: "fleetSelectedHeroCaption"
                                     x: 14
-                                    y: 6
+                                    y: 8
                                     width: parent.width - 28
-                                    spacing: 1
+                                    height: implicitHeight
+                                    spacing: 2
                                     z: 4
                                     Label {
                                         objectName: "fleetSelectedHeroName"
@@ -2827,7 +2830,7 @@ ApplicationWindow {
                                     id: inspectorPhoto
                                     objectName: "fleetInspectorPhoto"
                                     anchors.fill: parent
-                                    anchors.topMargin: 43
+                                    anchors.topMargin: fleetInspectorHero.captionHeight
                                     // Resolve availability, credit and restore state together.
                                     readonly property var photoDetails:
                                         fleetPhotos.revision >= 0 && fleet.selectedId !== ""
@@ -2855,7 +2858,7 @@ ApplicationWindow {
                                 }
                                 VehicleSilhouette {
                                     objectName: "fleetInspectorFallbackArt"
-                                    anchors.centerIn: parent
+                                    anchors.centerIn: inspectorPhoto
                                     anchors.verticalCenterOffset:
                                         fleet.selectedType === "Motorcycle" ? -10 : 0
                                     visible: !inspectorPhoto.visible
@@ -2893,7 +2896,7 @@ ApplicationWindow {
                                     anchors.top: parent.top
                                     anchors.left: parent.left
                                     anchors.margins: 6
-                                    anchors.topMargin: 50
+                                    anchors.topMargin: fleetInspectorHero.captionHeight + 7
                                     font.pixelSize: 10
                                     text: inspectorPhoto.visible ? "Reference image" :
                                           inspectorPhoto.status === Image.Loading ? "Loading image" :
@@ -2939,7 +2942,7 @@ ApplicationWindow {
                                     anchors.top: parent.top
                                     anchors.right: parent.right
                                     anchors.margins: 6
-                                    anchors.topMargin: 50
+                                    anchors.topMargin: fleetInspectorHero.captionHeight + 7
                                     z: 2
                                     visible: (!persistentFictionalDemo || primarySqliteWorkspace)
                                     activeFocusOnTab: true

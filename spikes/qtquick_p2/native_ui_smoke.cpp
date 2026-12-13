@@ -4566,6 +4566,24 @@ int runNativeUiSmoke(
                            <<inspectorSurface<<rateInk<<rateSurface;
                 app.exit(1071);return;
             }
+            // FEF visual review found the subtitle crossed the fixed photo boundary.
+            // Assert actual laid-out geometry, not a particular header pixel constant.
+            auto *identityPhoto=get("fleetInspectorPhoto");
+            auto *identityDisclosure=get("fleetPhotoDisclaimer");
+            auto *identityChange=get("fleetReplacePhotoButton");
+            if(!identityPhoto || !identityDisclosure || !identityChange ||
+               !identityPhoto->isVisible() || !identityDisclosure->isVisible() ||
+               heroIdentity->mapToScene(QPointF(0,heroIdentity->height())).y()+6 >
+                   identityPhoto->mapToScene(QPointF(0,0)).y() ||
+               identityPhoto->height() < (compact ? 122 : 140) ||
+               identityDisclosure->mapToScene(QPointF(0,0)).y() <
+                   identityPhoto->mapToScene(QPointF(0,0)).y()+5 ||
+               (identityChange->isVisible() &&
+                identityChange->mapToScene(QPointF(0,0)).y() <
+                    identityPhoto->mapToScene(QPointF(0,0)).y()+5)) {
+                qCritical()<<"FEF selected identity overlaps media or photo region shrank";
+                app.exit(1071);return;
+            }
             // At the compact desktop target, two fully legible photo-led
             // rows must fit without an automatic second-row scroll crop.
             if(compact &&
