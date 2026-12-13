@@ -2142,17 +2142,21 @@ int runNativeUiSmoke(
             fleet.setQuery("");
             fleet.setStatus("All");
             fleet.setSortBy("Name");
-            window->resize(1500, 860); // Three visual Gallery columns.
+            window->resize(1500, 860); // Four columns in the wide top-bar layout.
             QTest::qWait(100);
             fleet.selectById("C002");
             gallery->forceActiveFocus(Qt::TabFocusReason);
             QTest::qWait(60);
             const int columns = qRound(gallery->width() /
                                        gallery->property("cellWidth").toDouble());
-            if (columns != 3 ||
-                !step(Qt::Key_Down, "C001", 71) ||
-                !step(Qt::Key_Left, "C001", 72) ||
-                !step(Qt::Key_Right, "M002", 73)) {
+            if (columns != 4 ||
+                !step(Qt::Key_Down, "M002", 71) ||
+                !step(Qt::Key_Left, "M002", 72) ||
+                !step(Qt::Key_Right, "M002", 73) ||
+                !step(Qt::Key_Up, "C002", 71) ||
+                !step(Qt::Key_Right, "M001", 73) ||
+                !step(Qt::Key_Left, "C002", 72) ||
+                !step(Qt::Key_Down, "M002", 71)) {
                 qCritical() << "Responsive grid direction wrong:" << columns;
                 app.exit(74); return;
             }
@@ -5592,7 +5596,8 @@ int runNativeUiSmoke(
                !newRental->isVisible()||!logoActionIcon->isVisible()||
                newRental->property("text").toString()!="New rental"||
                heading->property("text").toString()!="Fleet overview"||
-               std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3) {
+               (!compact ? (std::abs(sidebar->height()-76)>3 ||
+                   std::abs(sidebar->width()-window->width())>3) : std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3)) {
                 qCritical()<<"Precision Automotive initial real Qt shell missing";
                 app.exit(1002);return;
             }
@@ -5639,6 +5644,20 @@ int runNativeUiSmoke(
                 qCritical()<<"Editorial Contrast sidebar branding clips the toggle or action";
                 app.exit(1013);return;
             }
+            // Explicit candidate geometry: actual nav buttons form one top row.
+            auto *fleetNav=get("workspaceNavFleet");
+            auto *rentalsNav=get("workspaceNavRentals");
+            if(!fleetNav || !rentalsNav ||
+               sidebar->property("horizontalNavigation").toBool()==compact ||
+               (!compact && (sceneRect(overviewNav).right()>sceneRect(fleetNav).left() ||
+                  sceneRect(fleetNav).right()>sceneRect(rentalsNav).left() ||
+                  std::abs(sceneRect(overviewNav).center().y()-sceneRect(fleetNav).center().y())>2 ||
+                  std::abs(sceneRect(fleetNav).center().y()-sceneRect(rentalsNav).center().y())>2 ||
+                  !shellBounds.contains(sceneRect(rentalsNav)) ||
+                  shellBounds.bottom()>sceneRect(heading).top()))) {
+                qCritical()<<"Grand Tour horizontal shell geometry mismatch";
+                app.exit(1013);return;
+            }
             // R2-CLK1: real Qt at both sizes. No mocked time or business data.
             bool validHour=false, validMinute=false;
             const int hour=clockHour->property("text").toString().toInt(&validHour);
@@ -5648,7 +5667,8 @@ int runNativeUiSmoke(
                !validMinute || minute<0 || minute>59 ||
                clockDate->property("text").toString().isEmpty() ||
                !shellBounds.contains(sceneRect(clockCard)) ||
-               sceneRect(clockCard).bottom()>sceneRect(sessionLabel).top()) {
+               (!compact ? sceneRect(clockCard).right()>sceneRect(sessionLabel).left() :
+                            sceneRect(clockCard).bottom()>sceneRect(sessionLabel).top())) {
                 qCritical()<<"R2 display-only sidebar clock missing or overlapping";
                 app.exit(1016);return;
             }
@@ -5739,7 +5759,8 @@ int runNativeUiSmoke(
             // sidebar width settles over 240ms. Await its real final geometry.
             QTest::qWait(280);
             if(!window->property("sidebarCollapsed").toBool() ||
-               sidebar->width()>82 || !newRental->isVisible() ||
+               (!compact ? (std::abs(sidebar->height()-60)>3 ||
+                   std::abs(sidebar->width()-window->width())>3) : sidebar->width()>82) || !newRental->isVisible() ||
                !logoActionIcon->isVisible()) {
                 qCritical()<<"Precision Automotive icon-only New Rental missing";
                 app.exit(1008);return;
@@ -5818,7 +5839,8 @@ int runNativeUiSmoke(
                !fleetIcon||!search||!status||!sort ||
                !fleetIcon->isVisible() ||
                window->property("sidebarCollapsed").toBool() ||
-               std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3) {
+               (!compact ? (std::abs(sidebar->height()-76)>3 ||
+                   std::abs(sidebar->width()-window->width())>3) : std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3)) {
                 qCritical()<<"UX-SHELL-004 expanded UI/accessible icons missing";
                 app.exit(981);return;
             }
@@ -5849,7 +5871,8 @@ int runNativeUiSmoke(
             key(Qt::Key_Space);
             QTest::qWait(280);
             if(!window->property("sidebarCollapsed").toBool() ||
-               sidebar->width()>82 || !fleetIcon->isVisible() ||
+               (!compact ? (std::abs(sidebar->height()-60)>3 ||
+                   std::abs(sidebar->width()-window->width())>3) : sidebar->width()>82) || !fleetIcon->isVisible() ||
                window->property("workspace").toInt()!=1 ||
                toggle->property("text").toString()!="Expand sidebar") {
                 qCritical()<<"UX-SHELL-004 compact navigation regression"
@@ -5876,10 +5899,30 @@ int runNativeUiSmoke(
             key(Qt::Key_Space);
             QTest::qWait(280);
             if(window->property("sidebarCollapsed").toBool() ||
-               std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3 ||
+               (!compact ? (std::abs(sidebar->height()-76)>3 ||
+                   std::abs(sidebar->width()-window->width())>3) : std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3) ||
                toggle->property("text").toString()!="Collapse sidebar") {
                 qCritical()<<"UX-SHELL-004 expanded sidebar restoration failed";
                 app.exit(988);return;
+            }
+            // Horizontal peers preserve the legacy active-Right entry.
+            if(!compact) {
+                fleetNav->forceActiveFocus(Qt::TabFocusReason);
+                key(Qt::Key_Left);
+                if(!overviewNav->hasActiveFocus() || window->property("workspace").toInt()!=1) {
+                    qCritical()<<"Grand Tour Left navigation altered workspace or lost focus";
+                    app.exit(986);return;
+                }
+                key(Qt::Key_Right);
+                if(!fleetNav->hasActiveFocus() || window->property("workspace").toInt()!=1) {
+                    qCritical()<<"Grand Tour Right peer navigation failed";
+                    app.exit(986);return;
+                }
+                key(Qt::Key_Right);
+                if(!search->hasActiveFocus()) {
+                    qCritical()<<"Grand Tour active Right did not enter page";
+                    app.exit(987);return;
+                }
             }
             // Real Qt keyboard: All -> Name -> Search (visible left-to-right),
             // then reverse toward All, without modifying filter/sort values.
@@ -8306,7 +8349,8 @@ int runNativeUiSmoke(
             };
             if (!sidebar || !toggle || !fleetNav ||
                 window->property("sidebarMotionMs").toInt()!=(reduce ? 0 : 240) ||
-                std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3 || progress()>0.01 ||
+                (!compact ? (std::abs(sidebar->height()-76)>3 ||
+                   std::abs(sidebar->width()-window->width())>3) : std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3) || progress()>0.01 ||
                 window->property("sidebarCollapsed").toBool()) {
                 qCritical()<<"M1 sidebar animation initial state invalid"
                            <<reduce<<progress();
@@ -8328,7 +8372,8 @@ int runNativeUiSmoke(
             if (!reduce) {
                 QTest::qWait(65);
                 if(progress()<=0.04 || progress()>=0.99 ||
-                   sidebar->width()>=(window->width()<=1060?180:window->width()<1400?218:236)-4 || sidebar->width()<=77) {
+                   (!compact ? (sidebar->height()>=75.5 || sidebar->height()<=60.5) :
+                   (sidebar->width()>=(window->width()<=1060?180:window->width()<1400?218:236)-4 || sidebar->width()<=77))) {
                     qCritical()<<"M1 ordinary sidebar has no intermediate motion"
                                <<progress()<<sidebar->width();
                     app.exit(289);return;
@@ -8338,7 +8383,8 @@ int runNativeUiSmoke(
                 app.exit(290);return;
             }
             QTest::qWait(reduce ? 30 : 260);
-            if(sidebar->width()>82 || progress()<0.999) {
+            if((!compact ? (std::abs(sidebar->height()-60)>3 ||
+                   std::abs(sidebar->width()-window->width())>3) : sidebar->width()>82) || progress()<0.999) {
                 qCritical()<<"M1 sidebar did not reach collapsed width"
                            <<sidebar->width()<<progress();
                 app.exit(291);return;
@@ -8365,7 +8411,8 @@ int runNativeUiSmoke(
                 toggleFromKeyboard();
                 QTest::qWait(275);
                 if(!window->property("sidebarCollapsed").toBool() ||
-                   sidebar->width()>82 || progress()<0.999) {
+                   (!compact ? (std::abs(sidebar->height()-60)>3 ||
+                   std::abs(sidebar->width()-window->width())>3) : sidebar->width()>82) || progress()<0.999) {
                     qCritical()<<"M1 rapid toggle reversal missed final compact width";
                     app.exit(294);return;
                 }
@@ -8373,7 +8420,8 @@ int runNativeUiSmoke(
             }
             QTest::qWait(reduce ? 25 : 275);
             if(window->property("sidebarCollapsed").toBool() ||
-               std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3 || progress()>0.01 ||
+               (!compact ? (std::abs(sidebar->height()-76)>3 ||
+                   std::abs(sidebar->width()-window->width())>3) : std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3) || progress()>0.01 ||
                !toggle->hasActiveFocus() ||
                !fleetNav->property("currentWorkspace").toBool() ||
                window->property("workspace").toInt()!=1) {

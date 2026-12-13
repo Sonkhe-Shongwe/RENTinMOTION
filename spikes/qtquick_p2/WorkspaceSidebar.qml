@@ -25,11 +25,16 @@ Rectangle {
     signal enterContentRequested(int index)
 
     objectName: "appSidebar"
-    Layout.fillHeight: true
+    // Reuse the same native controls as a horizontal bar at full desktop size.
+    readonly property bool horizontalNavigation: viewportWidth >= 1430 && viewportHeight >= 800
+    Layout.fillWidth: horizontalNavigation
+    Layout.fillHeight: !horizontalNavigation
+    Layout.preferredHeight: horizontalNavigation ? 76 - 16 * shellProgress : -1
+    Layout.minimumHeight: horizontalNavigation ? 60 : 0
     readonly property int expandedWidth: viewportWidth <= 1060
         ? tokens.sidebarCompactWidth : viewportWidth < 1400
         ? tokens.sidebarIntermediateWidth : tokens.sidebarExpandedWidth
-    Layout.preferredWidth: expandedWidth -
+    Layout.preferredWidth: horizontalNavigation ? -1 : expandedWidth -
         (expandedWidth - tokens.sidebarCollapsedWidth) * shellProgress
     color: appSidebar.tokens.shell
     border.width: 1
@@ -47,18 +52,21 @@ Rectangle {
         color: appSidebar.tokens.shellFooterWave
         Accessible.ignored: true
     }
-    ColumnLayout {
+    GridLayout {
         anchors.fill: parent
-        anchors.margins: appSidebar.shellCollapsed ? 12 : 14
-        spacing: 8
+        anchors.margins: appSidebar.horizontalNavigation ? 8 : appSidebar.shellCollapsed ? 12 : 14
+        columns: appSidebar.horizontalNavigation ? 12 : 1
+        rowSpacing: 8
+        columnSpacing: 8
         // Original archived car/three-stripe artwork, provisional identity.
         Item {
             id: brandViewport
             objectName: "editorialBrandMark"
             visible: appSidebar.shellProgress < 0.70
             opacity: Math.max(0, 1 - 1.6 * appSidebar.shellProgress)
-            Layout.fillWidth: true
+            Layout.fillWidth: !appSidebar.horizontalNavigation
             Layout.minimumWidth: 0
+            Layout.preferredWidth: appSidebar.horizontalNavigation ? 148 : -1
             Layout.preferredHeight: width * 500 / 1340
             clip: true
             Accessible.role: Accessible.Graphic
@@ -77,11 +85,12 @@ Rectangle {
             }
         }
         RowLayout {
-            Layout.fillWidth: true
-            Layout.bottomMargin: 5
+            Layout.fillWidth: !appSidebar.horizontalNavigation
+            Layout.preferredWidth: appSidebar.horizontalNavigation ? 36 : -1
+            Layout.bottomMargin: appSidebar.horizontalNavigation ? 0 : 5
             spacing: 5
             Label {
-                visible: appSidebar.shellProgress < 0.70
+                visible: !appSidebar.horizontalNavigation && appSidebar.shellProgress < 0.70
                 opacity: Math.max(0, 1 - 1.6 * appSidebar.shellProgress)
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
@@ -131,6 +140,8 @@ Rectangle {
             objectName: "sidebarNewRentalButton"
             compact: appSidebar.shellCollapsed
             compactProgress: appSidebar.shellProgress
+            Layout.fillWidth: !appSidebar.horizontalNavigation
+            Layout.preferredWidth: appSidebar.horizontalNavigation ? 152 - 100 * appSidebar.shellProgress : -1
             text: "New rental"
             onClicked: appSidebar.newRentalRequested()
             // UX-DR1: Return lookup Up and the primary action Down
@@ -144,7 +155,7 @@ Rectangle {
             }
         }
         Label {
-            visible: appSidebar.shellProgress < 0.70
+            visible: !appSidebar.horizontalNavigation && appSidebar.shellProgress < 0.70
             opacity: Math.max(0, 1 - 1.6 * appSidebar.shellProgress)
             text: "WORKSPACES"
             font.pixelSize: 10
@@ -163,13 +174,18 @@ Rectangle {
             delegate: WorkspaceNavButton {
                 sidebarCollapsed: appSidebar.shellCollapsed
                 collapseProgress: appSidebar.shellProgress
+                horizontalNavigation: appSidebar.horizontalNavigation
                 currentWorkspace: appSidebar.activeWorkspace === index
                 workspaceItems: navigationRepeater
                 onClicked: appSidebar.workspaceRequested(index)
                 onEnterContent: appSidebar.enterContentRequested(index)
             }
         }
-        Item { Layout.fillHeight: true }
+        Item {
+            Layout.fillHeight: !appSidebar.horizontalNavigation
+            Layout.fillWidth: appSidebar.horizontalNavigation
+            Layout.minimumWidth: 0
+        }
         // Local presentation only; C++ owns contractual dates and statuses.
         ColumnLayout {
             id: editorialClock
@@ -189,9 +205,10 @@ Rectangle {
             }
             visible: appSidebar.shellProgress < 0.70
             opacity: Math.max(0, 1 - 1.6 * appSidebar.shellProgress)
-            Layout.fillWidth: true
-            Layout.leftMargin: 11
-            Layout.bottomMargin: 5
+            Layout.fillWidth: !appSidebar.horizontalNavigation
+            Layout.preferredWidth: appSidebar.horizontalNavigation ? 128 : -1
+            Layout.leftMargin: appSidebar.horizontalNavigation ? 0 : 11
+            Layout.bottomMargin: appSidebar.horizontalNavigation ? 0 : 5
             spacing: 1
             onVisibleChanged: {
                 if (visible)
@@ -220,7 +237,7 @@ Rectangle {
                     objectName: "editorialSidebarClockHour"
                     text: Qt.formatTime(editorialClock.displayNow, "HH")
                     font.family: appSidebar.tokens.shellFontFamily
-                    font.pixelSize: appSidebar.viewportHeight < 760 ? 32 : 36
+                    font.pixelSize: appSidebar.horizontalNavigation ? 20 : appSidebar.viewportHeight < 760 ? 32 : 36
                     font.weight: Font.DemiBold
                     color: appSidebar.tokens.shellText
                     Accessible.ignored: true
@@ -228,7 +245,7 @@ Rectangle {
                 Label {
                     text: ":"
                     font.family: appSidebar.tokens.shellFontFamily
-                    font.pixelSize: appSidebar.viewportHeight < 760 ? 30 : 34
+                    font.pixelSize: appSidebar.horizontalNavigation ? 20 : appSidebar.viewportHeight < 760 ? 30 : 34
                     font.weight: Font.Medium
                     color: appSidebar.tokens.shellFocus
                     Accessible.ignored: true
@@ -237,7 +254,7 @@ Rectangle {
                     objectName: "editorialSidebarClockMinute"
                     text: Qt.formatTime(editorialClock.displayNow, "mm")
                     font.family: appSidebar.tokens.shellFontFamily
-                    font.pixelSize: appSidebar.viewportHeight < 760 ? 32 : 36
+                    font.pixelSize: appSidebar.horizontalNavigation ? 20 : appSidebar.viewportHeight < 760 ? 32 : 36
                     font.weight: Font.DemiBold
                     color: appSidebar.tokens.shellText
                     Accessible.ignored: true
@@ -256,7 +273,7 @@ Rectangle {
             }
         }
         Rectangle {
-            visible: appSidebar.shellProgress < 0.70
+            visible: !appSidebar.horizontalNavigation && appSidebar.shellProgress < 0.70
             opacity: Math.max(0, 1 - 1.6 * appSidebar.shellProgress)
             Layout.fillWidth: true
             implicitHeight: 1
@@ -265,7 +282,8 @@ Rectangle {
         RowLayout {
             visible: appSidebar.shellProgress < 0.70
             opacity: Math.max(0, 1 - 1.6 * appSidebar.shellProgress)
-            Layout.fillWidth: true
+            Layout.fillWidth: !appSidebar.horizontalNavigation
+            Layout.preferredWidth: appSidebar.horizontalNavigation ? 184 : -1
             spacing: 8
             Rectangle {
                 Layout.alignment: Qt.AlignTop

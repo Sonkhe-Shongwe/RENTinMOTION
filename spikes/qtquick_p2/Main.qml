@@ -1108,9 +1108,11 @@ ApplicationWindow {
                  !contractDetailsDialog.visible
         onActivated: window.scrollOperationsPage(-1)
     }
-    RowLayout {
+    GridLayout {
         anchors.fill: parent
-        spacing: 0
+        columns: window.width >= 1430 && window.height >= 800 ? 1 : 2
+        rowSpacing: 0
+        columnSpacing: 0
 
         WorkspaceSidebar {
             id: appSidebar
@@ -1135,8 +1137,9 @@ ApplicationWindow {
         ColumnLayout {
             Layout.fillHeight: true
             Layout.fillWidth: true
-            Layout.margins: window.height < 800 ? 14 : 20
-            spacing: window.height < 800 ? 9 : 12
+            // Reclaim heading whitespace for the wide horizontal shell.
+            Layout.margins: appSidebar.horizontalNavigation || window.height < 800 ? 14 : 20
+            spacing: appSidebar.horizontalNavigation ? 8 : window.height < 800 ? 9 : 12
 
             WorkspaceHeader {
                 // LDW review marker follows the native opt-in window title; normal QA unchanged.
@@ -2242,8 +2245,8 @@ ApplicationWindow {
                                     if (galleryView.count > 0 && galleryView.currentIndex <= 0)
                                         galleryView.positionViewAtBeginning()
                                 })
-                                // Preserve the established two/three-column keyboard grid.
-                                // When the rail is collapsed, use the extra real gallery width.
+                                // Use actual gallery width, including space recovered by
+                                // the horizontal wide shell. Compact remains two columns.
                                 readonly property bool featuredResult: fleetWorkspacePage.dockedBooking && count === 1
                                 readonly property int collectionColumns: featuredResult ? 1 :
                                     window.width < 1430 ? 2 : width >= 960 ? 4 : 3

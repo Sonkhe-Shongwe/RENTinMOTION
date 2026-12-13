@@ -10,11 +10,13 @@ Button {
     required property int index
     property bool currentWorkspace: false
     property bool sidebarCollapsed: false
+    property bool horizontalNavigation: false
     // Root animation is shared by all delegates; no independent per-row clocks.
     property real collapseProgress: sidebarCollapsed ? 1 : 0
     property var workspaceItems: null
     signal enterContent()
-    Layout.fillWidth: true
+    Layout.fillWidth: !nav.horizontalNavigation
+    Layout.preferredWidth: nav.horizontalNavigation ? 132 - 80 * nav.collapseProgress : -1
     Layout.minimumHeight: 44
     implicitHeight: 44
     objectName: "workspaceNav" + modelData
@@ -34,7 +36,9 @@ Button {
     Accessible.name: nav.text + " workspace"
     Accessible.checkable: true
     Accessible.checked: nav.currentWorkspace
-    Accessible.description: "Up and Down focus workspaces. Enter activates; Right enters the active page."
+    Accessible.description: nav.horizontalNavigation
+        ? "Up and Down focus workspaces. Left moves to the previous workspace; Right enters the active page or focuses the next workspace. Enter activates."
+        : "Up and Down focus workspaces. Enter activates; Right enters the active page."
     Keys.onPressed: (event) => {
         if (event.modifiers !== Qt.NoModifier || !nav.activeFocus)
             return
@@ -44,7 +48,8 @@ Button {
             return
         }
         let target = -1
-        if (event.key === Qt.Key_Up && nav.index > 0)
+        if ((event.key === Qt.Key_Up ||
+                (nav.horizontalNavigation && event.key === Qt.Key_Left)) && nav.index > 0)
             target = nav.index - 1
         else if (event.key === Qt.Key_Down &&
                  nav.index < (nav.workspaceItems ? nav.workspaceItems.count - 1 : 2))
@@ -53,7 +58,10 @@ Button {
             nav.enterContent()
             event.accepted = true
             return
-        } else
+        } else if (nav.horizontalNavigation && event.key === Qt.Key_Right &&
+                   nav.index < (nav.workspaceItems ? nav.workspaceItems.count - 1 : 2))
+            target = nav.index + 1
+        else
             return
         if (nav.workspaceItems && target >= 0) {
             const sibling = nav.workspaceItems.itemAt(target)
