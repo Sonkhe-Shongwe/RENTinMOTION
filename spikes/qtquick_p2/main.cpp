@@ -6,6 +6,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QUrl>
 #include <QGuiApplication>
 #include <QFontDatabase>
 #include <QFontInfo>
@@ -86,6 +87,15 @@ int main(int argc, char *argv[]) {
     QCommandLineParser parser;
     registerLaunchOptions(parser);
     parser.process(app);
+    const bool livePreview=parser.isSet("ldw-preview");
+    const bool liveSmoke=parser.isSet("ldw-preview-smoke");
+    const QString livePath=parser.value("ldw-preview");
+    if ((liveSmoke && !livePreview) || (livePreview &&
+        (parser.optionNames().size()!=(liveSmoke?2:1) || !QDir::isAbsolutePath(livePath) ||
+         !QFileInfo(QDir(livePath).filePath("Main.qml")).isFile()))) {
+        qCritical()<<"LIVE preview refused: absolute QML directory and exclusive fictional mode required";
+        return 81;
+    }
     if(parser.isSet("e2-native-restart")) {
         if(parser.optionNames().size()!=1)return 819;
         return e2::nativeRestartParent();
@@ -194,7 +204,7 @@ int main(int argc, char *argv[]) {
     if(primarySql && parser.optionNames().size()!=((e2Child&&explicitPrimary)?2:1)) {
         qCritical()<<"Persistent SQLite mode must run alone";return 801;
     }
-    const bool portfolioShowcase=parser.optionNames().isEmpty() ||
+    const bool portfolioShowcase=livePreview || parser.optionNames().isEmpty() ||
         parser.isSet("portfolio-catalog-smoke") || portfolioDemoCapture || runtimeProbe || startupProbe;
     if(sessionTest) {
         // The UI and non-UI fixture sequences have separate test roots.
@@ -509,7 +519,12 @@ int main(int argc, char *argv[]) {
     engine.rootContext()->setContextProperty("operationsActions",&operationsActions);
     engine.rootContext()->setContextProperty("reportActions",&reportActions);
     if(e2Child)qInfo()<<"E2 startup: loading Cobalt QML";
-    engine.loadFromModule("RentalStudioSpike", "Main");
+    if(livePreview) {
+        // Same context, image provider, controllers and embedded resources; no fallback.
+        engine.load(QUrl::fromLocalFile(QDir(livePath).filePath("Main.qml")));
+    } else {
+        engine.loadFromModule("RentalStudioSpike", "Main");
+    }
     if(e2Child)qInfo()<<"E2 startup: QML loaded";
     if (engine.rootObjects().isEmpty()) {
         qCritical() << "Qt Quick did not load the P2 window";
@@ -523,6 +538,13 @@ int main(int argc, char *argv[]) {
     if(!startupWindow || !startupWindow->screen()) {
         qCritical()<<"No native screen for Rental Studio desktop window";
         return 600;
+    }
+    if(livePreview) {
+        if(liveSmoke && startupWindow->title()!=parser.value("ldw-preview-smoke")) {
+            qCritical()<<"LIVE smoke: external title mismatch"<<startupWindow->title();return 82;
+        }
+        startupWindow->setTitle(startupWindow->title()+QStringLiteral(" | LIVE fictional preview"));
+        qInfo()<<"LIVE fictional preview"<<livePath;
     }
     const QRect startupArea=startupWindow->screen()->availableGeometry();
     const int startupW=std::clamp(startupArea.width()-24,1024,1500);
@@ -551,6 +573,19 @@ int main(int argc, char *argv[]) {
         });
         return app.exec();
     }
+    if(liveSmoke) {
+        QTimer::singleShot(500,&app,[&] {
+            QByteArray currentVehicles,currentRentals;
+            const bool ok=fleet.totalCount()==131 && fleet.availableCount()==130 &&
+                fleet.rentedCount()==1 && rentalModel.count()==2 &&
+                readFile(vehicles,&currentVehicles) && readFile(rentals,&currentRentals) &&
+                currentVehicles==beforeVehicles && currentRentals==beforeRentals;
+            qInfo()<<"LIVE native fixture and external QML smoke"<<ok;
+            app.exit(ok?0:83);
+        });
+        return app.exec();
+    }
+    if(livePreview)return app.exec();
     // Ordinary default, persistent and SQL Lab modes need no smoke dispatcher.
     if (parser.optionNames().isEmpty() || primarySql ||
         (persistentDemo && !sessionTest) ||

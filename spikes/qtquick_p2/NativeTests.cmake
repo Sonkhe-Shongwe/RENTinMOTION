@@ -1,4 +1,10 @@
 if(BUILD_TESTING)
+    find_package(Python3 COMPONENTS Interpreter REQUIRED)
+    add_test(NAME rental_studio_ldw_native_preview
+        COMMAND "${Python3_EXECUTABLE}" "${PROJECT_SOURCE_DIR}/tests/ldw_native_preview.py"
+                "$<TARGET_FILE:rental_studio_qtquick_spike>" "${CMAKE_CURRENT_SOURCE_DIR}")
+    set_tests_properties(rental_studio_ldw_native_preview PROPERTIES
+        ENVIRONMENT "QT_QUICK_BACKEND=software" TIMEOUT 120)
     add_test(NAME rental_studio_e2_primary_native_restart
         COMMAND rental_studio_qtquick_spike --e2-native-restart)
     set_tests_properties(rental_studio_e2_primary_native_restart PROPERTIES

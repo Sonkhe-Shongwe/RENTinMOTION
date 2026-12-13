@@ -3,6 +3,8 @@
 
 void registerLaunchOptions(QCommandLineParser &parser) {
     parser.addHelpOption();
+    parser.addOption({"ldw-preview", "Explicit LIVE disposable fictional preview from a local QML directory.", "directory"});
+    parser.addOption({"ldw-preview-smoke", "CI-only verify external title and real fictional portfolio counts.", "expected-title"});
     parser.addOption({"e0-runtime-probe", "Measure disposable portfolio commands and Qt swap notifications; diagnostic only."});
     parser.addOption({"e0-startup-probe", "Record first observed Qt swap in disposable portfolio; diagnostic only."});
     parser.addOption({"self-test", "Test model, filtering, selection, and fixture integrity without a GUI."});

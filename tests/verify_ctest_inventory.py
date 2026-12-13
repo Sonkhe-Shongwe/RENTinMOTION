@@ -18,12 +18,13 @@ def main():
     actual = [test["name"] for test in json.loads(result.stdout)["tests"]]
     # E2 approved additional cases; original 150 names remain mandatory.
     e2 = {"rental_studio_e2_primary_seed", "rental_studio_e2_primary_refusal", "rental_studio_e2_primary_commands", "rental_studio_e2_primary_native_restart"}
-    expected = set(names) | e2
+    ldw = {"rental_studio_ldw_native_preview"}
+    expected = set(names) | e2 | ldw
     missing = sorted(expected - set(actual))
     extra = sorted(set(actual) - expected)
     if missing or extra or len(actual) != len(set(actual)):
         raise SystemExit(f"CTest inventory mismatch: missing={missing}; unexpected={extra}; duplicate_count={len(actual)-len(set(actual))}")
-    print(f"Accepted CTest inventory preserved: 150 baseline + {len(e2)} E2 cases; {len(actual)} exact names")
+    print(f"Accepted CTest inventory preserved: 150 baseline + {len(e2)} E2 cases + {len(ldw)} LDW case; {len(actual)} exact names")
 
 if __name__ == "__main__":
     main()

@@ -57,3 +57,7 @@ Parent `4e566158afbe7992135308861e97f406bb646925`. [Run 132 evidence](E4_QA_KIT_
 ## 167 | Documentation health audit and LDW adoption (2026-12-13)
 
 Parent `657f4d0efd75492203fddc3b19e3f4b3f7fa2781`. [Audit](DOCUMENT_AUDIT_167.md) reconciles full prior structural audit and all changed documentation since 152, validates historical references/archives, generated ledger, live pointers, current kit identity and owner diagnostic hashes. [DEC-038](DECISION_REGISTER.md) adopts [LDW v1.0](LDW_DIRECTIVE.md) and prioritizes persistent local preview/synchronization before further packaged physical retesting. Archive exact checkpoint entries 128 to 153; current state and historical handoffs reconciled. No application changes, no new grant, no altered criteria or accepted delta: 84/100, E0 7/10, E4 0/10. Local full validator unavailable; targeted connector and archive checks documented.
+
+## 168 | LDW native preview foundation (2026-12-13)
+
+Parent `a0523b0b8d4f2e2e269899758bae91656102e445`. [Implementation and bootstrap](LDW_IMPLEMENTATION_168.md): explicit native external QML mode, pinned source/backend launcher, compatible QML snapshots, refresh/rollback and new native A/B/A regression. Run 133 success; 134 pending at inspection. Existing verified application evidence unchanged until new CI settles. No native execution in this environment; owner-local proof and physical gates pending. 84/100, E0 7/10, E4 0/10; delta zero. DEC-038 only, no new kit, dispatch, scope or release.

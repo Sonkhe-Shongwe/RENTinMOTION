@@ -4,17 +4,18 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "documentation-audit-ldw-adopted-167",
-  "last_verified_parent": "657f4d0efd75492203fddc3b19e3f4b3f7fa2781",
+  "checkpoint": "ldw-native-preview-foundation-168",
+  "last_verified_parent": "a0523b0b8d4f2e2e269899758bae91656102e445",
   "updated": "2026-12-13",
   "next_task": {
     "id": "E4-01",
-    "action": "Implement LDW v1.0 as an unweighted enabling workstream before further owner-local performance retesting: inspect exact-source Qt launch/module/resource contracts, build opt-in compatible local QML preview and persistent launcher/sync/refresh/rollback, verify embedded mode unchanged and demonstrate successive visual-only updates without full packages. Resume deferred physical E0-03/E4-01/E4-02 and separate approvals after workspace verification; no new kit grant.",
+    "action": "Reconcile automatic native CI for checkpoint 168 (155 expected CTests per OS, including LDW native external A/B/A smoke). Correct any failures before owner-local bootstrap. Demonstrate launcher compatibility, real domain interaction, two aesthetic-only deltas and rollback on the persistent owner-local review workspace; then resume deferred physical acceptance. No new kit grant.",
     "owner_action_required": false
   },
   "blockers": [
-    "Repeated package-based iteration is replaced by the adopted LDW workflow; persistent workspace and QML preview not yet implemented or owner-locally verified.",
-    "Source 163 QA kit verified; same-device comparison and actual physical input/presentation/startup/accessibility remain deferred, not waived. E4-03/E4-04 and REL separate; DEC-037 consumed."
+    "LDW source foundation staged for normal automatic native verification; no native or owner-local execution yet.",
+    "Owner-local bootstrap requires existing compatible Qt/CMake/C++ tooling; existing QA kit predates LDW. No new package or installation grant.",
+    "Physical E0-03/E4-01/E4-02, E4-03/E4-04 and REL remain separate; DEC-037 consumed."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -39,14 +40,15 @@
     ],
     "current_task": [
       "docs/engineering/LDW_DIRECTIVE.md",
-      "docs/engineering/E4_QA_KIT_VERIFICATION_166.json",
-      "docs/engineering/E4_VERIFICATION_163.json",
-      "docs/engineering/E4_OWNER_DIAGNOSTICS_163.json",
-      "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md",
+      "docs/engineering/LDW_IMPLEMENTATION_168.md",
+      "tools/ldw.py",
+      "tests/ldw_native_preview.py",
       "spikes/qtquick_p2/main.cpp",
       "spikes/qtquick_p2/launch_options.cpp",
-      "spikes/qtquick_p2/CMakeLists.txt",
-      "spikes/qtquick_p2/workspace_bindings.cpp"
+      "spikes/qtquick_p2/NativeTests.cmake",
+      "tests/verify_ctest_inventory.py",
+      "docs/engineering/E4_QA_KIT_VERIFICATION_166.json",
+      "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -71,8 +73,8 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_167.md"
   },
   "open_continuity_items": [
-    "Checkpoint 166 artifact expiry 2026-12-16T09:42:31Z; DEC-037 consumed, no new upload/retry. Preserve extracted kit for historical comparison.",
-    "Run 133 at checkpoint 166 in progress at inspection. Native source 163 verified; no application changes in audit. No repeat of old-kit startup diagnostics."
+    "Run 133 completed success; run 134 in progress at inspection, both before LDW source edits.",
+    "Checkpoint 166 artifact expires 2026-12-16T09:42:31Z; preserve extracted historical kit. DEC-037 consumed, no new upload/retry."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",
