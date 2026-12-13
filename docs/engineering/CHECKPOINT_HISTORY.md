@@ -41,3 +41,7 @@ Parent `5a42e9f9ca93030392b784649902775f35409164`. DEC-040 explicitly adopts Opt
 ## 186 | Practical native performance accepted (2026-12-13)
 
 Parent `d25f5030b3cfe0fe728f534f11a8a47d0fadda23`. DEC-041 explicit owner confirmation of nine practical native checks, [evidence](E4_PRACTICAL_ACCEPTANCE_186.json), combined with prior diagnostic and regression verification under DEC-040. Accept E4-01 only (+3), 90/100, E4 3/10. Owner-reported usability, no measured physical presentation claim. E4-02 actual accessibility/layout next; E4-03/04 and release gates separate. No source change, new kit or spend. Run 152 documentation-only in progress at inspection. Targeted checks and derived report parity verified; full local validator unavailable.
+
+## 187 | Practical accessibility review recorded (2026-12-13)
+
+Parent `ebd021a121a9d17c047fff84107de67fcb2b66b4`. [Owner evidence](E4_ACCESSIBILITY_REVIEW_187.json): all seven practical scaling, layout, keyboard, Narrator, reduced-motion, readability and state review items reported passed. No defects reported. Exact actual viewport/work-area and numeric rendered contrast evidence remain absent; original E4-02 criteria retained pending missing evidence or bounded explicit method revision. No repeat review, no invented measurements, no acceptance delta (90/100, E4 3/10). E4-03/04 and release separate. Targeted documentation checks only.

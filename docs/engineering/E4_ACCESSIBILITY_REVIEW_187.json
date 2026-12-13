@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "checkpoint": 187,
+  "source": "bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1",
+  "run_id": 49114549671,
+  "date": "2026-12-13",
+  "owner_statement": "good al lticks",
+  "owner_review": {
+    "checked": 7,
+    "total": 7,
+    "items": [
+      "Windows scaling at 100%, 125% and 150%: check layout and reachable controls",
+      "Resize the window: check larger and compact layouts, long text and both sidebar states",
+      "Keyboard navigation: Tab, Shift+Tab, Enter and Escape; check visible focus and dialog focus return",
+      "Windows Narrator: verify meaningful control names",
+      "Reduced motion: disable Windows animation effects and verify behaviour",
+      "Check readability and rendered contrast of text, controls and focus indicators",
+      "Check empty, loading, unavailable, error, disabled, selected, pressed and successful states"
+    ],
+    "result": "all seven owner-reported passes; no defects or unavailable checks reported"
+  },
+  "support": {
+    "native_regression": "Run 149, 155 tests per OS; E4_INSPECTOR_CACHE_VERIFICATION_183.json",
+    "prior_visual": "E1_REFINEMENT_VERIFICATION_157.json and E4_VERIFICATION_133.json contain hosted viewport captures and state/focus checks; not physical display or contrast certification",
+    "prior_build": "E4_OWNER_RUNTIME_184.json"
+  },
+  "remaining": [
+    "Exact actual physical/logical dimensions and available work area at each required Windows scaling setting not supplied.",
+    "Numeric rendered contrast ratios required by UX-05 not supplied; qualitative readability pass only.",
+    "No screenshots or independent direct observation for this review."
+  ],
+  "disposition": "Preserve seven successful practical observations. E4-02 remains pending under original quantitative viewport/contrast requirements; owner may supply missing measurements or explicitly approve a proportionate revised evidence method for these two items. No repeated tests or screenshots by default, no invented compliance. E4-03/04 approvals separate.",
+  "earned_delta": 0
+}

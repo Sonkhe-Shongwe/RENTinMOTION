@@ -343,7 +343,7 @@
           "weight": 3,
           "criterion": "Accessibility, scaling, reduced motion and all state paths verified",
           "status": "pending",
-          "evidence": null
+          "evidence": "E4_ACCESSIBILITY_REVIEW_187.json: owner confirmed all seven practical review items; existing native regression evidence supports review. Actual viewport/work-area measurements and numeric rendered contrast evidence remain unverified under original criteria. No failures reported; no points yet."
         },
         {
           "id": "E4-03",
