@@ -1199,66 +1199,6 @@ ApplicationWindow {
                         id: overviewContent
                         width: overviewScroll.width
                         spacing: window.height < 800 ? 10 : 12
-                    Rectangle {
-                        objectName: "overviewMetricStrip"
-                        Layout.fillWidth: true
-                        implicitHeight: metricGrid.implicitHeight + 2
-                        color: "transparent"
-                        radius: 0
-                        clip: true
-                    GridLayout {
-                        id: metricGrid
-                        objectName: "overviewMetricGrid"
-                        anchors.fill: parent
-                        anchors.margins: 1
-                        columns: overviewScroll.narrowOverview ? 2 : 4
-                        rowSpacing: 8
-                        columnSpacing: 8
-                        OverviewMetricCard {
-                            objectName: "overviewTotalCard"
-                            metricLabel: "Total vehicles"
-                            value: fleet.snapshotAvailable ? String(fleet.totalCount) : "Unavailable"
-                            note: fleet.snapshotAvailable ? fleet.carCount + " cars · " + fleet.motorcycleCount + " motorcycles" : "Fleet read unavailable"
-                            metricIcon: "car-front"
-                            accent: designTokens.cobaltInk
-                            compact: window.height < 800
-                            Layout.preferredHeight: window.height < 800 ? 80 : 91
-                        }
-                        OverviewMetricCard {
-                            objectName: "overviewAvailableCard"
-                            metricLabel: "Available vehicles"
-                            value: fleet.snapshotAvailable ? String(fleet.availableCount) : "Unavailable"
-                            note: !fleet.snapshotAvailable ? "Fleet read unavailable" : fleet.totalCount > 0
-                                ? Math.round(100 * fleet.availableCount / fleet.totalCount) +
-                                  "% of fleet ready"
-                                : "No fleet vehicles"
-                            metricIcon: "layers"
-                            accent: designTokens.cobaltAccent
-                            compact: window.height < 800
-                            Layout.preferredHeight: window.height < 800 ? 80 : 91
-                        }
-                        OverviewMetricCard {
-                            objectName: "overviewActiveCard"
-                            metricLabel: "Active rentals"
-                            value: rentalsModel.snapshotAvailable ? String(rentalsModel.activeCount) : "Unavailable"
-                            note: "Confirmed contracts"
-                            metricIcon: "key-round"
-                            accent: designTokens.cobaltInk
-                            compact: window.height < 800
-                            Layout.preferredHeight: window.height < 800 ? 80 : 91
-                        }
-                        OverviewMetricCard {
-                            objectName: "overviewValueCard"
-                            metricLabel: "Active booked value"
-                            value: rentalsModel.snapshotAvailable ? (rentalsModel.activeBookedValueText === "Unavailable" ? "Unavailable" : "R " + rentalsModel.activeBookedValueText) : "Unavailable"
-                            note: "Contract value, not payments"
-                            metricIcon: "database"
-                            accent: designTokens.cobaltAccent
-                            compact: window.height < 800
-                            Layout.preferredHeight: window.height < 800 ? 80 : 91
-                        }
-                    }
-                    }
                     GridLayout {
                         objectName: "overviewHeroGrid"
                         Layout.fillWidth: true
@@ -1281,8 +1221,8 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
                         Layout.preferredHeight: overviewScroll.narrowOverview ? 204 : (window.height < 800 ? 184 : 208)
-                        color: "#111318"
-                        border.color: "#262D38"
+                        color: designTokens.grandTourNavy
+                        border.color: designTokens.grandTourNavy
                         border.width: 1
                         radius: 10
                         clip: true
@@ -1299,7 +1239,8 @@ ApplicationWindow {
                             anchors.topMargin: window.height < 800 ? 10 : 16
                             anchors.bottomMargin: window.height < 800 ? 10 : 16
                             spacing: 20
-                            layoutDirection: Qt.RightToLeft
+                            // Grand Tour: editorial priority copy precedes reference media.
+                            layoutDirection: Qt.LeftToRight
                             ColumnLayout {
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
@@ -1504,6 +1445,66 @@ ApplicationWindow {
                                     }
                                 }
                             }
+                        }
+                    }
+                    }
+                    Rectangle {
+                        objectName: "overviewMetricStrip"
+                        Layout.fillWidth: true
+                        implicitHeight: metricGrid.implicitHeight + 2
+                        color: "transparent"
+                        radius: 0
+                        clip: true
+                    GridLayout {
+                        id: metricGrid
+                        objectName: "overviewMetricGrid"
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        columns: overviewScroll.narrowOverview ? 2 : 4
+                        rowSpacing: 8
+                        columnSpacing: 8
+                        OverviewMetricCard {
+                            objectName: "overviewTotalCard"
+                            metricLabel: "Total vehicles"
+                            value: fleet.snapshotAvailable ? String(fleet.totalCount) : "Unavailable"
+                            note: fleet.snapshotAvailable ? fleet.carCount + " cars · " + fleet.motorcycleCount + " motorcycles" : "Fleet read unavailable"
+                            metricIcon: "car-front"
+                            accent: designTokens.cobaltInk
+                            compact: window.height < 800
+                            Layout.preferredHeight: window.height < 800 ? 80 : 91
+                        }
+                        OverviewMetricCard {
+                            objectName: "overviewAvailableCard"
+                            metricLabel: "Available vehicles"
+                            value: fleet.snapshotAvailable ? String(fleet.availableCount) : "Unavailable"
+                            note: !fleet.snapshotAvailable ? "Fleet read unavailable" : fleet.totalCount > 0
+                                ? Math.round(100 * fleet.availableCount / fleet.totalCount) +
+                                  "% of fleet ready"
+                                : "No fleet vehicles"
+                            metricIcon: "layers"
+                            accent: designTokens.cobaltAccent
+                            compact: window.height < 800
+                            Layout.preferredHeight: window.height < 800 ? 80 : 91
+                        }
+                        OverviewMetricCard {
+                            objectName: "overviewActiveCard"
+                            metricLabel: "Active rentals"
+                            value: rentalsModel.snapshotAvailable ? String(rentalsModel.activeCount) : "Unavailable"
+                            note: "Confirmed contracts"
+                            metricIcon: "key-round"
+                            accent: designTokens.cobaltInk
+                            compact: window.height < 800
+                            Layout.preferredHeight: window.height < 800 ? 80 : 91
+                        }
+                        OverviewMetricCard {
+                            objectName: "overviewValueCard"
+                            metricLabel: "Active booked value"
+                            value: rentalsModel.snapshotAvailable ? (rentalsModel.activeBookedValueText === "Unavailable" ? "Unavailable" : "R " + rentalsModel.activeBookedValueText) : "Unavailable"
+                            note: "Contract value, not payments"
+                            metricIcon: "database"
+                            accent: designTokens.cobaltAccent
+                            compact: window.height < 800
+                            Layout.preferredHeight: window.height < 800 ? 80 : 91
                         }
                     }
                     }
@@ -2315,25 +2316,6 @@ ApplicationWindow {
                                     contentItem: ColumnLayout {
                                         spacing: window.height < 800 ? 3 : 5
                                         anchors.margins: window.height < 800 ? 6 : 10
-                                        // Catalogue hierarchy: identify the unit before its reference media.
-                                        Label {
-                                            objectName: "fleetCardIdentity"
-                                            text: vehicleCard.displayName
-                                            font.pixelSize: window.width < 1430 ? 16 : 18
-                                            font.family: designTokens.shellFontFamily
-                                            font.weight: Font.DemiBold
-                                            color: designTokens.cobaltInk
-                                            elide: Text.ElideRight
-                                            Layout.fillWidth: true
-                                        }
-                                        Label {
-                                            objectName: "fleetCardIdentityMeta"
-                                            text: vehicleCard.vehicleId + "  ·  " + vehicleCard.vehicleType
-                                            color: designTokens.cobaltMuted
-                                            font.pixelSize: 11
-                                            Layout.fillWidth: true
-                                            elide: Text.ElideRight
-                                        }
                                         Rectangle {
                                             Layout.fillWidth: true
                                             // Reserve a 21px disclosure footer independently of the photo.
@@ -2341,7 +2323,7 @@ ApplicationWindow {
                                             Layout.minimumHeight: 129
                                             Layout.preferredHeight: window.height < 800 ? 133 : 154
                                             objectName: "fleetCardMediaStage"
-                                            color: cardPhoto.visible ? "#E8EDF2" : designTokens.canvas
+                                            color: cardPhoto.visible ? designTokens.grandTourPhotoMatte : designTokens.canvas
                                             radius: 5
                                             clip: true
                                             Image {
@@ -2427,9 +2409,28 @@ ApplicationWindow {
                                                     ? "Illustrative reference only, not the actual rental vehicle"
                                                     : "Generic vehicle artwork; no photograph is displayed"
                                                 background: Rectangle {
-                                                    color: "#E8EDF2"
+                                                    color: designTokens.grandTourPhotoMatte
                                                 }
                                             }
+                                        }
+                                        // Grand Tour: image-led collection; identity and exact rate follow the media.
+                                        Label {
+                                            objectName: "fleetCardIdentity"
+                                            text: vehicleCard.displayName
+                                            font.pixelSize: window.width < 1430 ? 16 : 18
+                                            font.family: designTokens.shellFontFamily
+                                            font.weight: Font.DemiBold
+                                            color: designTokens.cobaltInk
+                                            elide: Text.ElideRight
+                                            Layout.fillWidth: true
+                                        }
+                                        Label {
+                                            objectName: "fleetCardIdentityMeta"
+                                            text: vehicleCard.vehicleId + "  ·  " + vehicleCard.vehicleType
+                                            color: designTokens.cobaltMuted
+                                            font.pixelSize: 11
+                                            Layout.fillWidth: true
+                                            elide: Text.ElideRight
                                         }
                                         RowLayout {
                                             Layout.fillWidth: true
@@ -4835,6 +4836,9 @@ ApplicationWindow {
                     GridLayout {
                         objectName: "rentalContractWorkspace"
                         Layout.fillWidth: true
+                        // Grand Tour: contract detail on the left at desktop widths;
+                        // narrow single-column reading order remains register first.
+                        layoutDirection: rentalsPageScroll.narrowRentals ? Qt.LeftToRight : Qt.RightToLeft
                         columns: rentalsPageScroll.narrowRentals ? 1 : 2
                         rowSpacing: 12
                         columnSpacing: 12
@@ -5394,7 +5398,7 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 136
                                 radius: 10
-                                color: designTokens.cobaltMatte
+                                color: designTokens.grandTourNavy
                                  clip: true
                                  // R2 evergreen selected header; factual details
                                  // and guarded actions below remain on white.

@@ -4474,9 +4474,8 @@ int runNativeUiSmoke(
                 qCritical()<<"PA Fleet 003 protected source baseline mismatch";
                 app.exit(1062);return;
             }
-            // FEF composition: the actual card identifies the unit before media
-            // and presents the existing daily rate after it. Keep the photo region
-            // readable at both approved window sizes.
+            // Grand Tour composition: photo and disclosure precede identity and
+            // exact daily rate. Preserve the original minimum readable photo height.
             auto *firstCard=get("fleetGalleryCard");
             auto *cardIdentity=find(find,firstCard,"fleetCardIdentity");
             auto *cardMeta=find(find,firstCard,"fleetCardIdentityMeta");
@@ -4493,12 +4492,13 @@ int runNativeUiSmoke(
             if(!firstCard || !cardIdentity || !cardMeta || !cardMedia ||
                !cardStage || !cardDisclosure || !cardPrice || cardMedia->height()<108 ||
                cardStage->property("color").value<QColor>()!=
-                   (cardMedia->isVisible()?QColor("#E8EDF2"):QColor("#F5F7FA")) ||
+                   (cardMedia->isVisible()?QColor("#F0EEE9"):QColor("#F7F5F0")) ||
                cardIdentity->property("text").toString().isEmpty() ||
                cardMeta->property("text").toString().isEmpty() ||
+               bottomY(cardStage)>topY(cardIdentity)+1 ||
+               bottomY(cardDisclosure)>topY(cardIdentity)+1 ||
                bottomY(cardIdentity)>topY(cardMeta)+1 ||
-               bottomY(cardMeta)>topY(cardMedia)+1 ||
-               bottomY(cardDisclosure)>topY(cardPrice)+1 ||
+               bottomY(cardMeta)>topY(cardPrice)+1 ||
                bottomY(cardPrice)>bottomY(firstCard)+1) {
                 qCritical()<<"FEF catalogue identity/media/rate hierarchy clipped or out of order";
                 app.exit(1071);return;
@@ -4891,8 +4891,9 @@ int runNativeUiSmoke(
                  app.exit(1092);return;
              }
             if(qAbs(inspectorShare-0.31)>0.05 ||
+               inspectorRect.right()>recordsRect.left()+2 ||
                !recordsRect.contains(filterRect) ||
-               hero->property("color").value<QColor>()!=QColor("#262D38") ||
+               hero->property("color").value<QColor>()!=QColor("#17283A") ||
                 heroId->property("color").value<QColor>()!=QColor("#FFFFFF") ||
                 heroVehicle->property("color").value<QColor>()!=QColor("#C3CAD5") ||
                qAbs(bookedMetric->property("metricValue").toDouble()-
@@ -5293,12 +5294,12 @@ int runNativeUiSmoke(
             const auto heroTopLeft=hero->mapToScene(QPointF(0,0));
             const auto metricsTopLeft=metrics->mapToScene(QPointF(0,0));
             const auto availableTopLeft=availableCard->mapToScene(QPointF(0,0));
-            // Owner review: metrics must precede the editorial hero.
-            if(metrics->width()<800 || metricsTopLeft.y()+metrics->height()>heroTopLeft.y()+2 ||
+            // Grand Tour owner-approved direction: priority hero precedes metrics.
+            if(metrics->width()<800 || heroTopLeft.y()+hero->height()>metricsTopLeft.y()+2 ||
                availableTopLeft.y()<metricsTopLeft.y()-2 ||
                availableCard->width()<170 ||
                availableTopLeft.x()+availableCard->width()>window->width()-5 ||
-               hero->property("color").value<QColor>()!=QColor("#111318") ||
+               hero->property("color").value<QColor>()!=QColor("#17283A") ||
                qAbs(hero->width()-metrics->width())>4) {
                 qCritical()<<"R2 Overview KPI/hero layout or palette regression";
                 app.exit(1028);return;
@@ -5311,7 +5312,7 @@ int runNativeUiSmoke(
             const QRectF heroBounds=hero->mapRectToScene(
                 QRectF(0,0,hero->width(),hero->height()));
             if(qAbs(heroShare-0.42)>0.06 ||
-               heroPhotoBounds.center().x()>=heroBounds.center().x() ||
+               heroPhotoBounds.center().x()<=heroBounds.center().x() ||
                !heroBounds.contains(heroPhotoBounds) ||
                heroPhotoBox->width()<(compact?350:450) ||
                !readyChevron->property("assetReady").toBool() ||
@@ -5339,7 +5340,7 @@ int runNativeUiSmoke(
             if(donut->width()<290||recent->width()<440||
                hero->width()<430||ready->width()<290||
                heroTopLeft.x()<0||heroTopLeft.y()<0||
-               availabilityTopLeft.y()<heroTopLeft.y()+hero->height()-2||
+               availabilityTopLeft.y()<metricsTopLeft.y()+metrics->height()-2||
                qAbs(availabilityTopLeft.x()-heroTopLeft.x())>4||
                recentTopLeft.x()<0||recentTopLeft.y()<availabilityTopLeft.y()+donut->height()-2||
                readyTopLeft.x()<recentTopLeft.x()+recent->width()-2||
@@ -5566,7 +5567,7 @@ int runNativeUiSmoke(
             // reference's charcoal shell and white canvas from degenerating
             // into all-dark or earlier all-light variants.
             if(sidebar->property("color").value<QColor>()!=QColor("#101114") ||
-               window->color()!=QColor("#F5F7FA") ||
+               window->color()!=QColor("#F7F5F0") ||
                !overviewNav->property("currentWorkspace").toBool() ||
                overviewNav->property("feedbackSurface").value<QColor>()!=QColor("#25334A") ||
                newRental->property("feedbackSurface").value<QColor>()!=QColor("#174DAB") ||

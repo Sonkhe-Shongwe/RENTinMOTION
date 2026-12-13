@@ -40,6 +40,8 @@ RowLayout {
                 ? workspaceHeader.tokens.pageHeadingSizeCompact
                 : (workspaceHeader.viewportHeight < 800 ? 28 : 34)
             font.weight: Font.DemiBold
+            // Existing system font, with a tighter editorial display rhythm.
+            font.letterSpacing: -0.5
             font.family: workspaceHeader.tokens.shellFontFamily
             color: workspaceHeader.tokens.pageHeading
             elide: Text.ElideRight
