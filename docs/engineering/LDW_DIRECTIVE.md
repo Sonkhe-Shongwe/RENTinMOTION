@@ -11,7 +11,7 @@ Keep a persistent, runnable native application available to the owner, with a lo
 | Mode | Purpose | Evidence and boundary |
 |---|---|---|
 | LIVE | Rapid visual and interaction iteration | Explicitly marked development preview; tentative changes do not earn formal acceptance. |
-| QA | Source-pinned integrated functionality, visual, performance and accessibility checks | Normal embedded build, applicable regression suite and actual physical evidence; no preview substitutions. |
+| QA | Source-pinned integrated functionality, visual, performance and accessibility checks | Normal embedded build, applicable regression suite and native evidence under the approved verification method; no preview substitutions. |
 | RELEASE | Reproducible clean/offline distribution and curated showcase | Existing separate owner approval; no new publication authority. |
 
 ## Persistent workspace design
@@ -30,11 +30,15 @@ Owner feedback -> focused source edit -> targeted local/hosted checks -> publish
 
 Apply the owner clarification in [AGENTS](../../AGENTS.md). Use the existing launcher directly from RIM-LDW: `python .\Source\tools\ldw.py --repo .\Source --workspace .\Workspace diagnostics` (or `mark-good`, `refresh`, `rollback`, `launch` as appropriate). The optional checkpoint 171 menu is not required. The initial demonstration is [historical verified evidence](LDW_OWNER_ACCEPTANCE_176.md); do not repeat it as routine setup. For ongoing review, inspect diagnostics and preserve the last-known-good revision until the owner explicitly reviews a replacement. A compatible refresh must retain the recorded executable identity; native or tool changes require a compatible rebuild. Source synchronization is user-triggered Git fetch through the existing launcher, not a manual archive download. Close the application before another action. Only use a manual transfer if no viable authorized route exists; explain why first. No new grants or acceptance changes.
 
-## Initial implementation sequence and exit criteria
+## Historical implementation sequence and exit criteria
 
 1. Inspect current engine/module, launch flags, resources, fixture isolation and local prerequisites. Choose the smallest reliable explicit preview mechanism; document compatible source/backend identification and failure behavior.
 2. Implement launcher and source synchronization, external QML preview (or justified equivalent), bounded refresh and rollback. Use the existing verified baseline as a reference; one-time bootstrap may require local tooling or a separately authorized QA kit. This directive does not authorize a new package, installation on owner's machine, paid tools or manual dispatch.
 3. Demonstrate two successive aesthetic-only changes in the same persistent workspace without downloading another full executable bundle or recompiling C++; verify correct native domain behavior, fallback/rollback and ordinary embedded launch unchanged. Use a targeted native regression test for the preview path and existing normal test inventory at milestone. Verify owner-local usability and report actual prerequisites/limitations. Until demonstrated, label LDW unimplemented or partially verified.
-4. Resume the deferred same-device comparison and original physical verification using the verified normal build. Existing E0-03, E4-01/02/03/04 and REL gates and original targets remain due; no repeated old-kit diagnostic series, no waivers, no points for infrastructure alone.
+4. Historical handoff: deferred E0/E4 QA was subsequently accepted under DEC-040 through DEC-043. Do not repeat it without a concrete affected regression. Release remains separate; follow live state.
 
 **Development must be continuous. Packaging must be purposeful.**
+
+## Frontend refinement after baseline acceptance
+
+Under DEC-044 preserve the accepted QA executable and source. Collect owner feedback, make only specific authorized changes in LIVE, synchronize and refresh, verify affected functionality, and review the revised UI before candidate promotion. Do not automatically reopen unaffected acceptance or silently transfer acceptance to changed behavior. Local release preparation may continue against the pinned baseline; publication remains separately gated. No speculative redesign or recurring downloads.

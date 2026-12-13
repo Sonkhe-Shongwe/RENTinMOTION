@@ -8,7 +8,7 @@ RENTinMOTION is a local fictional vehicle rental portfolio application developed
 
 ## REL-01 | Windows portable candidate (pending)
 
-Use the existing QA executable and installed Qt 6.10.2 MinGW kit with the [candidate staging script](../../tools/Prepare-RentalStudio-ReleaseCandidate.ps1). Newly prepared, unexecuted recipe: check source/digest and CMake cache, stage a unique local folder, deploy Qt/compiler runtime and protected fictional fixtures, copy asset notices, generate per-file hashes and run the existing eight packaged functional checks on a separate copy with a system-only PATH. No LIVE/QA changes. No new build/download. Do not distribute before completing rights and notices. If a tool or dependency is missing, return the error rather than install or download.
+Use the existing QA executable and installed Qt 6.10.2 MinGW kit with the [candidate staging script](../../tools/Prepare-RentalStudio-ReleaseCandidate.ps1). Newly prepared, unexecuted recipe: check source/digest and CMake cache, stage a unique local folder, deploy Qt/compiler runtime and protected fictional fixtures, copy asset notices, generate per-file hashes and run the existing eight packaged functional checks on a separate copy with a system-only PATH. No LIVE/QA changes. No new build/download for the pinned baseline. If changes are promoted later, reconcile source and build identity. Do not distribute before completing rights and notices. If a tool or dependency is missing, return the error rather than install or download.
 
 Clean offline acceptance: use an available clean Windows x64 environment without development Qt/compiler dependencies, disconnected from network, verify staged hashes, run the checker and launch the demo. Record environment and results. If no such environment is available, report the limitation for an explicit owner decision; the same-machine relocated check is not clean offline certification.
 
@@ -20,4 +20,4 @@ Use current run 149 [Windows screenshots](https://github.com/Sonkhe-Shongwe/Rent
 
 ## REL-03 | Publication (pending)
 
-Obtain explicit final identity and exact curated release authorization after REL-01/02. No public showcase edits, tags/releases or distribution until approved. No new hosted kit, manual CI or spend. After publication independently verify exact target, content, links and release. Optional micro-refinements follow roadmap completion.
+Obtain explicit final identity and exact curated release authorization after REL-01/02. No public showcase edits, tags/releases or distribution until approved. No new hosted kit, manual CI or spend. After publication independently verify exact target, content, links and release. Owner intends frontend feedback before publication. Follow DEC-044 and LDW; preserve the accepted candidate, collect feedback now, implement specific authorized changes in LIVE, verify affected behavior, and reconcile candidate/media identity before release. No publication or new scope inferred.

@@ -53,3 +53,7 @@ Parent `053f9d7420ad39f2c1d0a1b1f47a1d1f258c0ac3`. DEC-042 explicitly revises on
 ## 189 | Final development acceptance and release preparation (2026-12-13)
 
 Parent `f02ee07d9800678ee00e35ab741f5f05e42ab163`. DEC-043 owner approves visual/integrated baseline; [evidence](E4_FINAL_ACCEPTANCE_189.json) combines owner review and run 149 regression/capture metadata. Accept E4-03/04 +4, E4 10/10, overall 97/100. Freeze application source; revised acceptance limitations preserved. [Release candidate draft](RELEASE_CANDIDATE_189.md), local package recipe, 131/70 catalogue provenance metadata/path review and current media pointers prepared. REL checks pending actual verification and separate publication authorization. No application changes or new kit, cost, installation or publication. Run 155 in progress at inspection; targeted checks/derived report parity verified, full local validator unavailable. New package recipe not executed.
+
+## 190 | Documentation health and frontend continuity (2026-12-13)
+
+Parent `0187b3b9d0fa02201e3dee5f22025e63a653288f`. [Audit](DOCUMENT_AUDIT_190.md): reconcile accepted E4 and revised methods, update release/frontend routing under DEC-044, distinguish historical media, fix double-escaped history regexes. Preserve accepted application source and progress register, 97/100, E4 10/10, REL 0/3. No application changes, packaging execution, publication or new grant. Full checkout validator unavailable (DNS).

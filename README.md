@@ -1,12 +1,12 @@
-# RENTinMOTION development | Rental Studio 2.0 baseline
+# RENTinMOTION development | Native rental portfolio
 
-This development repository preserves the operational Rental Studio 2.0 application below while refining the selected Cobalt Quiet Luxury direction under the provisional RENTinMOTION brand. [Current development handoff](START_HERE.md) · [Documentation and audit](docs/engineering/CONTINUATION_HEALTH_AUDIT.md) · [Native D2 laboratory](docs/design/system/d2-native-v01/README.md). The existing app and walkthrough below are the baseline, not the new final interface or release. The curated showcase is separate.
+This repository contains the owner-accepted native Cobalt development baseline under the provisional RENTinMOTION brand. Local release preparation and owner frontend review precede publication. [Start here](START_HERE.md) · [Release candidate](docs/engineering/RELEASE_CANDIDATE_189.md) · [Live frontend workflow](docs/engineering/LDW_DIRECTIVE.md). The curated showcase remains separate. Historical media below does not depict the accepted current interface.
 
 Rental Studio is a Windows desktop app for managing vehicle rentals. Check fleet availability, prepare a quote, confirm a booking, and check the vehicle back in. The rental register keeps active contracts and return history in one place.
 
 [Build from source](#build-from-source) · [Screenshots](docs/screenshots/README.md) · [Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md)
 
-## Demo
+## Historical demo (original interface)
 
 ![Rental Studio walkthrough showing a quote, booking, return and restored vehicle availability](docs/media/rental-walkthrough.webp)
 

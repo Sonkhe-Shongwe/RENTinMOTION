@@ -180,10 +180,10 @@ def validate(ref=None, write_progress=False):
             check(False, f"Invalid engineering JSON: {name}: {exc}")
     # Preserve historical gaps/order; reject duplicate numbered entries across archives.
     history_files = sorted(n for n in docs if re.fullmatch(
-        r"docs/engineering/CHECKPOINT_HISTORY(?:_THROUGH_\\d+|_\\d+_TO_\\d+)?\\.md", n))
+        r"docs/engineering/CHECKPOINT_HISTORY(?:_THROUGH_\d+|_\d+_TO_\d+)?\.md", n))
     checkpoint_owners = {}
     for name in history_files:
-        for number in re.findall(r"^## (\\d+) \\|", text(name), re.M):
+        for number in re.findall(r"^## (\d+) \|", text(name), re.M):
             check(number not in checkpoint_owners,
                   f"Duplicate checkpoint {number}: {name} and {checkpoint_owners.get(number)}")
             checkpoint_owners[number] = name

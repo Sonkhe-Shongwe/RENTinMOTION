@@ -1,6 +1,8 @@
-# E4 | Practical native acceptance checklist
+# E4 | Accepted native review method (reference)
 
 Follow [DEC-040 and DEC-042](DECISION_REGISTER.md) and [live state](../../CONTINUATION_STATE.json). The approved practical methods replace the blocked physical performance measurements for E0-03/E4-01 and only numerical viewport/work-area and contrast verification for E4-02. Original instrumented checklist and all evidence remain in the [checkpoint 184 version](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/5a42e9f9ca93030392b784649902775f35409164/docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md). No ETW, WPR, PresentMon, repeated startup boot series, new downloads or OS policy changes required for this revised method. No actual physical latency/FPS claim.
+
+E4 was accepted under DEC-040 through DEC-043. [Final evidence](E4_FINAL_ACCEPTANCE_189.json) records closure. This is a reference for affected future regressions, not a new owner task. Follow live state for release preparation.
 
 ## Use the existing QA build
 

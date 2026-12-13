@@ -4,32 +4,29 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e4-final-accepted-release-prep-189",
-  "last_verified_parent": "f02ee07d9800678ee00e35ab741f5f05e42ab163",
+  "checkpoint": "document-health-release-frontend-190",
+  "last_verified_parent": "0187b3b9d0fa02201e3dee5f22025e63a653288f",
   "updated": "2026-12-13",
   "next_task": {
     "id": "REL-01",
-    "action": "Use existing pinned QA build and local release candidate staging recipe; run relocated packaged checks, establish clean offline evidence or explicitly record unavailable environment, and complete redistribution notices. Verify current run 149 media and release documentation in parallel. No new kit, cost or public showcase edits.",
+    "action": "Preserve the accepted QA baseline. Prepare local portable candidate and outstanding offline/notice evidence; collect owner frontend feedback now, implement specific authorized requests through LDW with affected checks, and reconcile candidate/media identity before promotion. No publication before explicit owner approval after review.",
     "owner_action_required": true
   },
   "blockers": [
-    "REL-01 actual portable package staging and clean offline acceptance not executed; final dependency/application/asset notices and rights review due.",
-    "REL-02 current media bytes and final showcase documentation verification due; draft and artifact pointers prepared.",
-    "REL-03 separate final identity and publication authorization; no public showcase changes."
+    "REL-01 local portable packaging, clean offline verification and redistribution/rights evidence outstanding.",
+    "REL-02 current media bytes and final showcase documentation verification outstanding.",
+    "Owner intends frontend review; no specific change requested yet. REL-03 publication remains unauthorized."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
-    "overall_percentage_points": 4,
-    "phase_percentage_points": 40,
-    "accepted_checks": [
-      "E4-03",
-      "E4-04"
-    ]
+    "overall_percentage_points": 0,
+    "phase_percentage_points": 0,
+    "accepted_checks": []
   },
   "latest_application_evidence": "docs/engineering/E4_FINAL_ACCEPTANCE_189.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-043",
+    "decision_id": "DEC-044",
     "contract": "docs/engineering/RELEASE_CANDIDATE_189.md"
   },
   "governance": "AGENTS.md",
@@ -42,11 +39,10 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
-      "docs/engineering/E4_FINAL_ACCEPTANCE_189.json",
       "docs/engineering/RELEASE_CANDIDATE_189.md",
       "tools/Prepare-RentalStudio-ReleaseCandidate.ps1",
-      "docs/ASSET_CREDITS.md",
-      "docs/engineering/E4_INSPECTOR_CACHE_VERIFICATION_183.json"
+      "docs/engineering/E4_FINAL_ACCEPTANCE_189.json",
+      "docs/ASSET_CREDITS.md"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -68,12 +64,11 @@
   "documentation": {
     "map": "docs/engineering/DOCUMENTATION_MAP.md",
     "validator": "docs/engineering/validate_documentation.py",
-    "latest_audit": "docs/engineering/DOCUMENT_AUDIT_180.md"
+    "latest_audit": "docs/engineering/DOCUMENT_AUDIT_190.md"
   },
   "open_continuity_items": [
-    "E4 complete per DEC-043; accepted source frozen. Release preparation only; optional micro-refinement after roadmap completion.",
-    "Owner requires all local projects and associated workspaces under their existing Github Projects directory. Corrected LDW workspace nested in RIM-LDW; preserve older copies until separately verified and authorized for cleanup.",
-    "Checkpoint 166 historical kit artifact expires 2026-12-16T09:42:31Z; DEC-037 consumed."
+    "Accepted source bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1 remains pinned. Frontend feedback pending; use LIVE for owner-directed revisions. Reconcile release candidate identity before promotion.",
+    "Preserve existing Github Projects/RIM-LDW layout and old copies until separately authorized cleanup."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",
