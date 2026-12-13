@@ -4,17 +4,17 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "e4-inspector-native-verified-physical-handoff-164",
-  "last_verified_parent": "b72174b193f7f17cce9cfed739e50a03b9347f68",
+  "checkpoint": "e4-inspector-one-time-qa-kit-165",
+  "last_verified_parent": "99c811e5eed6325c584a1933a2a87be4c5ea5ae4",
   "updated": "2026-12-13",
   "next_task": {
     "id": "E4-01",
-    "action": "Obtain an exact-source local Windows build of checkpoint 163 or explicit owner authorization for one new temporary verified QA kit. Compare representative owner-local inspector diagnostics against the recorded prior build and obtain actual presentation/input/startup evidence under existing physical runbook; E4-02 and E4-03 remain separate. Hosted diagnostic benefit inconclusive; do not optimize blindly from idle-inclusive Qt intervals.",
-    "owner_action_required": true
+    "action": "Verify the first automatic push run for the DEC-037 one-time Windows QA kit. Inspect exact-source baseline preflight, native suites, relocation, staging and artifact upload; independently download and verify archive and executable before owner handoff. Do not replay grant or rerun. Actual physical performance/accessibility and visual acceptance remain separate.",
+    "owner_action_required": false
   },
   "blockers": [
-    "Current source 163 native tests and sampled visuals verified; no controlled evidence of performance improvement. Owner-local candidate is superseded; no new kit authorization.",
-    "E0-03/E4-01 actual process-to-visible/input/presentation and E4-02 real scaling/accessibility evidence outstanding. E4-03/E4-04 and REL separate."
+    "Current source 163 native regression verified, hosted comparison inconclusive. DEC-037 grants one exact-parent automatic Windows upload; availability and independent verification pending.",
+    "Actual process-to-visible/input/presentation and real scaling/accessibility evidence outstanding. E4-03/E4-04 and release separate."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -25,7 +25,7 @@
   "latest_application_evidence": "docs/engineering/E4_VERIFICATION_163.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-036",
+    "decision_id": "DEC-037",
     "contract": "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md"
   },
   "governance": "AGENTS.md",
@@ -42,7 +42,8 @@
       "docs/engineering/E4_PHYSICAL_OWNER_RUNBOOK.md",
       "docs/engineering/E0_RUNTIME_PROBE.md",
       "docs/engineering/E0_FOUNDATION.md",
-      "docs/engineering/E1_QA_KIT_VERIFICATION_160.json"
+      "docs/engineering/E1_QA_KIT_VERIFICATION_160.json",
+      ".github/workflows/native.yml"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -67,8 +68,8 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_153.md"
   },
   "open_continuity_items": [
-    "DEC-034 consumed; checkpoint 160 kit historical only. Owner diagnostic series completed on its application source 157; no repeats of old-kit startup diagnostics required.",
-    "Run 130 verified successful for source 163; no new QA kit uploaded. Exact-source local build or new explicit one-time grant required. No inferred physical or final acceptance."
+    "DEC-037 authorized and consumed by this publication attempt; no retry or manual dispatch. Prior DEC-034 consumed, old kit historical only.",
+    "Run 131 at checkpoint 164 in progress at inspection; source 163 verified by run 130. No additional old-kit diagnostic restarts required."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",

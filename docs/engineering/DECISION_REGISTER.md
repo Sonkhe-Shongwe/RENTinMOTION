@@ -128,3 +128,11 @@ Owner explicit approval on 2026-12-13, in response to the remaining E1 checklist
 > i approve all of the other next
 
 Interpret as acceptance of remaining E1-01/03/04/05 (shell/navigation/adaptive, Vehicles, Rentals/booking/return, integrated workspace states/keyboard/regression). Existing [native verification](E1_REFINEMENT_VERIFICATION_157.json) and [verified kit](E1_QA_KIT_VERIFICATION_160.json) substantiate implementation/behavior; no claim of individually observed owner trials or screenshots beyond supplied Overview. Award +14 points, E1 18/18, overall 84/100. E0-03/E4-01/E4-02 physical evidence remains due under DEC-027. E4-03 is a separate approval not listed in the E1 checklist, E4-04 final integrated acceptance and release remain separate. No final brand, new kit, scope/weight or spending authorization. Proceed to [physical verification](E4_PHYSICAL_OWNER_RUNBOOK.md) using already verified kit.
+
+## DEC-037 | One temporary Windows QA kit for verified checkpoint 163 (checkpoint 165)
+
+Owner explicit approval, 2026-12-13:
+
+> I authorize one new temporary Windows QA kit for the verified checkpoint 163 application through automatic GitHub CI, preserving R0 and all existing approval boundaries. Proceed.
+
+Authorize one automatic Windows main push with before SHA `99c811e5eed6325c584a1933a2a87be4c5ea5ae4`, first run attempt only, verified application baseline `b72174b193f7f17cce9cfed739e50a03b9347f68` ([run 130 evidence](E4_VERIFICATION_163.json)). Three-day retention; reuse the relocated and functional-tested executable, existing fictional fixtures, notices, launcher and diagnostic runner. Conditional checkout depth four retains the two-parent baseline; ancestry and exact documentation/workflow path allowlist enforced before compilation. No application source change. Grant consumed by publication attempt; no recurring upload, retry, manual dispatch, additional cost, release or installer. Independently verify archive and executable before delivery. No physical acceptance, weight or final approval changes. [Physical runbook](E4_PHYSICAL_OWNER_RUNBOOK.md).
