@@ -212,3 +212,12 @@ Owner explicitly stated on 2026-12-13:
 > I approve the refined Grand Tour direction. Proceed with Macro 2 native implementation, preserving all existing functionality and acceptance requirements.
 
 Authorize isolated native Grand Tour transformation under the existing aesthetic excellence plan, using actual QML/C++ controllers and original assets. Exact prior visual composition assertions that contradict the approved design may be replaced with equally specific new candidate assertions; preserve all functional, state, data, accessibility, geometry safety, performance and regression obligations and existing test inventory. Candidate D and its original tests remain intact on main pending verified integration and owner aesthetic approval. [Draft PR #2](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/pull/2) contains the first slice; [branch-local record](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/56e7e5e746c8b624fd8275d3c7f41acb86292243/docs/design/concepts/grandtour-197/NATIVE_EXPERIMENT.md) records scope and limitations. No final brand, formal FEF adoption, new asset rights, spending, manual CI, QA kit, weight, release or showcase authority. No new points.
+
+
+## DEC-050 | Owner approves verified Grand Tour for controlled main integration (checkpoint 206)
+
+Owner explicitly stated on 2026-12-13:
+
+> I approve the verified Grand Tour candidate f193ec2 for controlled integration into main under DEC-049, preserving existing functionality, acceptance requirements and release boundaries.
+
+Accept Grand Tour aesthetic direction and integrate exact reviewed source `f193ec2c414690b495eb270d8f0933621a201e46` (five QML blobs and native smoke test blob), with [review evidence](GRAND_TOUR_REVIEW_205.json) and [experiment record](../design/concepts/grandtour-197/NATIVE_EXPERIMENT.md). Both hosted OS passed 155/155 on run 49157105411 attempt 2. Owner approval is not new owner-local interaction or physical performance testing. Preserve Candidate D at 1980d9320688e23c6deb9c42d940ba25c3ebbe77, prior acceptance and failure evidence, current main governance, data/rights and release boundaries. Scoped normal main commit reuses exact reviewed blobs, preserves experiment branch/PR history; reconcile main automatic CI before release preparation. No new weights, earned points, manual CI, QA kit, final brand, formal FEF adoption, spend, showcase edits, distribution or publication authorized. REL-01/02 pending; REL-03 separately gated.

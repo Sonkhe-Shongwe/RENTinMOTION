@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "checkpoint": 205,
+  "source": "f193ec2c414690b495eb270d8f0933621a201e46",
+  "run_id": 49157105411,
+  "run_attempt": 2,
+  "decision": "DEC-050",
+  "date": "2026-12-13",
+  "review_record": "docs/design/concepts/grandtour-197/NATIVE_EXPERIMENT.md",
+  "review_record_source": "571653a2a6c0d45680616a6dd25c5fe4ca251055",
+  "prior_accepted_source": "1980d9320688e23c6deb9c42d940ba25c3ebbe77",
+  "source_blobs": {
+    "spikes/qtquick_p2/DesignTokens.qml": "42c7f58b899cc69570feba84b81f71a26c51595a",
+    "spikes/qtquick_p2/Main.qml": "0dae7cb80b4b6a3999b24eee69c155eb0660dce0",
+    "spikes/qtquick_p2/WorkspaceHeader.qml": "35209d328cc3e28f58db71af8d1ee89819f44d4a",
+    "spikes/qtquick_p2/WorkspaceNavButton.qml": "d7dd70b761e764296f51c1a673143d469dfca3ab",
+    "spikes/qtquick_p2/WorkspaceSidebar.qml": "84d8b16d90b2797bc3b0573712504d20ac8d8ba9",
+    "spikes/qtquick_p2/native_ui_smoke.cpp": "b2b002afd26bf20b0f59b69f5822cd4f27d7e55c"
+  },
+  "regression": {
+    "windows": {
+      "job": 151217103307,
+      "result": "success",
+      "native_ctests": "155/155",
+      "inventory": "success",
+      "screenshots": "success",
+      "walkthrough": "success",
+      "relocation": "success"
+    },
+    "linux": {
+      "job": 151223193721,
+      "result": "success",
+      "native_ctests": "155/155",
+      "inventory": "success",
+      "screenshots": "success"
+    }
+  },
+  "artifacts": {
+    "windows_screenshots": {
+      "id": 16695070396,
+      "sha256": "137b9bcb6aab51b4f8d53f94e1602a3f29912f293d86a3e3e7d36f3016a0a363"
+    },
+    "linux_screenshots": {
+      "id": 16695945015,
+      "sha256": "990fb954ea39846a184b222279e549aa193a496d50371b1040ec013c80d722f8"
+    },
+    "journey_frames": {
+      "id": 16694656491,
+      "sha256": "d8ee4b4955e2a286988cde4e4958bdad80d30d66a4f33f34e2715502fcf123b7"
+    }
+  },
+  "artifact_method": "Both screenshot archives matched SHA-256, ZIP CRC and decoded 65 PNGs each; sampled matched viewport reviews in experiment record.",
+  "integration": {
+    "method": "Exact reviewed blobs transferred onto verified main parent, not blanket branch merge.",
+    "parent": "49d012f2adda6f45cb7457f69cd7b363b60a4f4a",
+    "application_blob_count": 6,
+    "main_ci": "pending"
+  },
+  "limitations": [
+    "Original Linux install HTTP 403 and earlier unidentified Windows assertion preserved; retry passed.",
+    "Owner aesthetic approval is not new physical or owner-local practical testing.",
+    "Existing heterogeneous photo framing and idle inspector space remain trade-offs.",
+    "Full documentation validator unavailable; targeted checks only."
+  ]
+}
