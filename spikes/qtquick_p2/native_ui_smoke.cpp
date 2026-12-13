@@ -4543,13 +4543,27 @@ int runNativeUiSmoke(
             const qreal inspectorShare=inspector->width()/
                 (gallery->width()+inspector->width());
             const qreal expectedInspectorShare=std::max<qreal>(320,0.28*(gallery->width()+inspector->width()))/(gallery->width()+inspector->width());
+            // Geometry is a stable operational contract, independent of palette.
             if(qAbs(inspectorShare-expectedInspectorShare)>0.025 ||
-               inspector->property("color").value<QColor>()!=QColor("#111318") ||
-               rate->property("color").value<QColor>()!=QColor("#F1F5F9") ||
                hero->width()<inspector->width()-45 ||
                !hero->isVisible() || !detailsHeading->isVisible()) {
-                qCritical()<<"Cobalt Fleet gallery-first geometry or graphite inspector missing"
+                qCritical()<<"Cobalt Fleet gallery-first geometry or selected details missing"
                            <<inspectorShare<<hero->width()<<inspector->width();
+                app.exit(1071);return;
+            }
+            // FEF Pilot 01 Editorial Cobalt visual contract, owner-authorized
+            // for this isolated experiment only. Main retains its graphite
+            // inspector (#111318) and light rate (#F1F5F9) assertions.
+            // Assert exact candidate colors, not either palette or self-derived
+            // expectations; retain the dark photo-stage assertion above.
+            const QColor inspectorSurface=inspector->property("color").value<QColor>();
+            const QColor rateInk=rate->property("color").value<QColor>();
+            const QColor rateSurface=rateBand->property("color").value<QColor>();
+            if(inspectorSurface!=QColor("#FFFFFF") ||
+               rateInk!=QColor("#111318") ||
+               rateSurface!=QColor("#EDF3FF")) {
+                qCritical()<<"FEF Pilot 01 Editorial Cobalt visual contract mismatch"
+                           <<inspectorSurface<<rateInk<<rateSurface;
                 app.exit(1071);return;
             }
             // At the compact desktop target, two fully legible photo-led
