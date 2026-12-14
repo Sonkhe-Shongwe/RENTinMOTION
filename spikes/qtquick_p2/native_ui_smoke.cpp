@@ -4713,10 +4713,15 @@ int runNativeUiSmoke(
             };
             auto *cobaltCardPhoto=get("vehicleCardPhoto");
             auto *cobaltInspectorPhoto=get("fleetInspectorPhoto");
+            // Royal Graphite deliberately crops the previews; the original
+            // uncropped reference remains reachable via the full-photo viewer.
+            auto *fullReferenceAction=get("fleetViewFullPhotoButton");
             if(!cobaltCardPhoto || !cobaltInspectorPhoto ||
-               cobaltCardPhoto->property("fillMode").toInt()!=1 ||
-               cobaltInspectorPhoto->property("fillMode").toInt()!=1) {
-                qCritical()<<"E1 Fleet reference containment failed";
+               cobaltCardPhoto->property("fillMode").toInt()!=2 ||
+               cobaltInspectorPhoto->property("fillMode").toInt()!=2 ||
+               !fullReferenceAction || !fullReferenceAction->isVisible() ||
+               !fullReferenceAction->isEnabled()) {
+                qCritical()<<"Royal Graphite Fleet reference preview or full-reference access failed";
                 app.exit(1100);return;
             }
             if(!capture("gallery")) {
@@ -5356,16 +5361,16 @@ int runNativeUiSmoke(
                photoBounds.bottom()>bounds(review).top() ||
                qAbs(heroBounds.width()-photoBounds.width())>2 ||
                photoBounds.width()<(compact?440:600) ||
-               !readyChevron->property("assetReady").toBool() ||
-               readyChevron->property("iconName").toString()!="chevron-right" ||
-               !activeChevron->property("assetReady").toBool() ||
-               activeChevron->property("iconName").toString()!="chevron-right" ||
+               !readyChevron->isVisible() || readyChevron->width()<12 ||
+               readyChevron->property("kind").toString()!="right" ||
+               !activeChevron->isVisible() || activeChevron->width()<12 ||
+               activeChevron->property("kind").toString()!="right" ||
                !activeAction->isVisible() || activeAction->height()<43 ||
                !recent->mapRectToScene(QRectF(0,0,recent->width(),recent->height()))
                    .contains(activeAction->mapRectToScene(
                        QRectF(0,0,activeAction->width(),activeAction->height()))) ||
-               !readyFleetActionIcon->property("assetReady").toBool() ||
-               readyFleetActionIcon->property("iconName").toString()!="chevron-right" ||
+               !readyFleetActionIcon->isVisible() || readyFleetActionIcon->width()<12 ||
+               readyFleetActionIcon->property("kind").toString()!="right" ||
                !readyFleetAction->isVisible() || !readyFleetAction->isEnabled() ||
                readyFleetAction->height()<43 ||
                !ready->mapRectToScene(QRectF(0,0,ready->width(),ready->height()))
@@ -6502,7 +6507,7 @@ int runNativeUiSmoke(
                expected->property("text").toString()!="2026-10-30" ||
                actual->property("text").toString()!="Not returned"||
                total->property("text").toString()!="R 1,400.00"||
-               !status->property("text").toString().contains("Active") ||
+               !status->isVisible() || status->property("text").toString()!="Active" ||
                !close->hasActiveFocus()) {
                 qCritical()<<"P6-K active modal dates/rate/keyboard focus missing"
                            <<"dialog"<<dialog<<"start"<<start<<"expected"<<expected
@@ -6611,7 +6616,7 @@ int runNativeUiSmoke(
             status=find(find,root,"rentalDetailStatus");
             if(!actual||!status ||
                actual->property("text").toString()!="2026-10-22"||
-               !status->property("text").toString().contains("Returned")) {
+               !status->isVisible() || status->property("text").toString()!="Returned") {
                 qCritical()<<"P6-K returned contract actual date/status incorrect";
                 app.exit(569);return;
             }
@@ -7507,11 +7512,20 @@ int runNativeUiSmoke(
                     app.exit(858);return;
                 }
             }
+            // Verify actual keyboard reveal in the page viewport before
+            // activating the guarded destructive action; never bypass its dialog.
+            remove->forceActiveFocus(Qt::TabFocusReason);
+            QCoreApplication::processEvents();
+            QTest::qWait(120);
+            auto *page=window->findChild<QQuickItem*>("rentalsPageScroll");
             const QPointF pos=remove->mapToScene(QPointF(0,0));
-            if(pos.x()<0 || pos.y()<0 ||
+            const QRectF actionBounds=remove->mapRectToScene(QRectF(0,0,remove->width(),remove->height()));
+            if(!page || !remove->isVisible() || !remove->isEnabled() || !remove->hasActiveFocus() ||
+               !page->mapRectToScene(QRectF(0,0,page->width(),page->height())).adjusted(-1,-1,1,1).contains(actionBounds) ||
+               pos.x()<0 || pos.y()<0 ||
                pos.x()+remove->width()>window->width()-2 ||
                pos.y()+remove->height()>window->height()-2) {
-                qCritical()<<"P6-C destructive action clipped"<<pos;
+                qCritical()<<"P6-C destructive action clipped after keyboard reveal"<<pos;
                 app.exit(419);return;
             }
             press(remove);

@@ -1122,7 +1122,7 @@ ApplicationWindow {
             const selected = fleet.selectedVisibleIndex()
             const row = selected >= 0 ? selected : Math.max(0,view.currentIndex)
             const columns = window.gallery
-                ? Math.max(1,Math.round(galleryView.width/galleryView.cellWidth)) : 1
+                ? galleryView.collectionColumns : 1
             if(row < columns)
                 focusEnabled(window.gallery ? fleetGalleryToggle : fleetTableToggle)
             else
@@ -2136,13 +2136,20 @@ ApplicationWindow {
                                     if (!galleryView.visible || !window.gallery || fleet.selectedId === "")
                                         return
                                     const selectedIndex = fleet.selectedVisibleIndex()
-                                    if (selectedIndex >= 0)
-                                        galleryView.positionViewAtIndex(selectedIndex, GridView.Contain)
+                                    if (selectedIndex >= 0) {
+                                        // A responsive reflow must not crop the first row
+                                        // when the first two rows actually fit.
+                                        if (selectedIndex < 2 * galleryView.collectionColumns &&
+                                                galleryView.height >= 2 * galleryView.cellHeight)
+                                            galleryView.positionViewAtBeginning()
+                                        else
+                                            galleryView.positionViewAtIndex(selectedIndex, GridView.Contain)
+                                    }
                                 })
                                 cellWidth: (width - 5) / collectionColumns
                                 // A single actual result earns a larger reference stage.
                                 cellHeight: featuredResult ? 336 : Math.max(199,
-                                    Math.min(258, Math.round(cellWidth * 0.61) + 64))
+                                    Math.min(window.height < 800 ? 236 : 258, Math.round(cellWidth * 0.61) + 64))
                                 ScrollBar.vertical: StudioScrollBar {}
                                 Column {
                                     objectName: "fleetGalleryEmpty"
@@ -2684,7 +2691,7 @@ ApplicationWindow {
                             // Keep the owner's wide hero and larger price while
                             // fitting the genuine history-removal notice inside
                             // the inspector instead of clipping it at 860px.
-                            spacing: window.height < 800 ? 5 : 7
+                            spacing: window.height < 800 ? 5 : 6
                             RowLayout {
                                 Label {
                                     text: "Vehicle details"
@@ -3365,7 +3372,11 @@ ApplicationWindow {
                         if (contentY !== bounded)
                             contentY = bounded
                     }
-                    onContentHeightChanged: clampScrollPosition()
+                    onContentHeightChanged: {
+                        clampScrollPosition()
+                        if (visible && window.workspace === 2)
+                            Qt.callLater(revealFocusedControl)
+                    }
                     onHeightChanged: {
                         clampScrollPosition()
                         if (visible && window.workspace === 2)

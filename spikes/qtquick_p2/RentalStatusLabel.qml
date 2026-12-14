@@ -7,6 +7,8 @@ import QtQuick.Layouts
 Rectangle {
     id: pill
     property string statusValue: ""
+    // Expose the actual rendered label to native accessibility/QA consumers.
+    readonly property alias text: statusText.text
     readonly property bool activeRental: statusValue === "Active"
     DesignTokens { id: tokens }
     implicitWidth: badgeContent.implicitWidth + 18
@@ -27,6 +29,7 @@ Rectangle {
             color: pill.activeRental ? tokens.activeDot : tokens.neutralDot
         }
         Label {
+            id: statusText
             text: pill.statusValue
             color: pill.activeRental ? tokens.activeInk : tokens.overviewMuted
             font.pixelSize: 11
