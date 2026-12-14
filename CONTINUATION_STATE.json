@@ -4,8 +4,8 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "ldw-toolchain-recovery-219",
-  "last_verified_parent": "9a9fa3a9d7819016c7436047a19613649716dbf5",
+  "checkpoint": "royal-graphite-existing-workspace-launcher-220",
+  "last_verified_parent": "f8d2d411a7a98cf4a9dafc8e3624dcd68edc3eeb",
   "updated": "2026-12-14",
   "next_task": {
     "id": "REL-01",
@@ -13,7 +13,7 @@
     "owner_action_required": true
   },
   "blockers": [
-    "Royal Graphite passed both native suites; owner-local build blocked by tool discovery, repaired launcher published pending actual Windows review and owner visual acceptance.",
+    "Owner-local MinGW resource compilation failed on spaced paths. Candidate 220 isolates icon compilation and reuses existing review folders; actual Windows MinGW launch and owner visual acceptance remain pending.",
     "REL-01: source-pinned local QA executable, adapted staging recipe, portable package, clean offline and redistribution/rights evidence outstanding.",
     "REL-02: final candidate media and showcase documentation verification outstanding. Preliminary Grand Tour media is not final release evidence. REL-03 publication unauthorized."
   ],
@@ -77,15 +77,15 @@
   "active_workstream": {
     "id": "ROYAL-GRAPHITE",
     "mode": "branch_experiment",
-    "status": "native_verified_local_toolchain_recovery",
+    "status": "native_verified_parent_local_resource_recovery",
     "priority": "Complete Codex engineering and acceptance before release; unweighted.",
     "branch": "integration/royal-graphite",
     "pr_number": 3,
     "record": "docs/engineering/ROYAL_GRAPHITE_NATIVE_VERIFICATION_218.json",
-    "branch_record": "https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/8ed54987abe7d3d6ee2ab4e8f042c5705238eb41/docs/engineering/ROYAL_GRAPHITE_RECOVERY_217.md",
+    "branch_record": "https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/7e4ab06cee8103ae7243e65109bc7895b0e8d196/docs/engineering/ROYAL_GRAPHITE_LAUNCHER_220.md",
     "branch_record_kind": "branch_local_record",
     "approval": "DEC-051",
-    "action": "Run repaired main LDW tools against exact verified PR #3 checkout using prior Grand Tour toolchain cache. Complete practical owner review; resolve concrete defects only. Explicit owner visual acceptance before promotion.",
+    "action": "Resolve live PR #3 and exact 220 automatic CI; use existing Source-RoyalGraphite-QA checkout and its RENTinMOTION.cmd to sync/build/launch without creating review folders. Verify actual MinGW build and owner experience; fix concrete defects, obtain explicit visual acceptance before promotion.",
     "owner_action_required": true
   }
 }
