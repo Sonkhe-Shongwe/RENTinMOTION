@@ -1,0 +1,63 @@
+{
+  "checkpoint": 221,
+  "recorded": "2026-12-14",
+  "source": "7e4ab06cee8103ae7243e65109bc7895b0e8d196",
+  "run_id": 49383028484,
+  "run_number": 201,
+  "conclusion": "success",
+  "candidate_accepted": false,
+  "platforms": [
+    {
+      "platform": "Linux GCC Qt 6.8.3",
+      "job_id": 151986518092,
+      "source_log_confirmed": true,
+      "build": "success",
+      "inventory": "success",
+      "passed": 155,
+      "total": 155,
+      "screenshots": "success"
+    },
+    {
+      "platform": "Windows MSVC Qt 6.8.3",
+      "job_id": 151986518797,
+      "source_log_confirmed": true,
+      "build": "success",
+      "inventory": "success",
+      "passed": 155,
+      "total": 155,
+      "screenshots": "success",
+      "walkthrough": "success",
+      "relocation": "success",
+      "hosted_diagnostic": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16806611449,
+      "name": "rental-studio-e0-hosted-diagnostic",
+      "sha256": "bd4c579e9622b3633cd1bfd49e0abcfebcec863ea20513d86876b277b5bd509d"
+    },
+    {
+      "id": 16806350955,
+      "name": "rental-studio-linux-screenshots",
+      "sha256": "970c6f296e853fa009ee96d91e26860c0965a37b4854b0b6b1e5cb3eb58fd57b"
+    },
+    {
+      "id": 16806296253,
+      "name": "rental-studio-portfolio-journey-frames",
+      "sha256": "615de3d74aa865b14a089b15a1c12461b7e9bff58c97571d9127b8e7c7539760"
+    },
+    {
+      "id": 16805776414,
+      "name": "rental-studio-windows-screenshots",
+      "sha256": "3b08cdb03999d1746a637c1dda56dc32e1e4595f369c11c2daca4fcac8b761fb"
+    }
+  ],
+  "artifact_validation": "GitHub metadata only; archives not retrieved or independently hash-checked in this checkpoint.",
+  "limitations": [
+    "Hosted MSVC does not execute the MinGW-specific resource path; actual owner-local MinGW launch remains unverified.",
+    "No new physical, motion, aesthetic acceptance or release.",
+    "Existing local unpublished work is not remotely observable; clean fast-forward required."
+  ],
+  "progress_delta": 0
+}
