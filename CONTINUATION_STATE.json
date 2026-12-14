@@ -4,8 +4,8 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "royal-graphite-native-verified-owner-launch-221",
-  "last_verified_parent": "d876c4bee4315d97351ee18772f6f08ec770c442",
+  "checkpoint": "royal-graphite-compact-windows-build-222",
+  "last_verified_parent": "86a6d65b9a30b89e70ddf0330d89c6981f478fa0",
   "updated": "2026-12-14",
   "next_task": {
     "id": "REL-01",
@@ -13,7 +13,7 @@
     "owner_action_required": true
   },
   "blockers": [
-    "Candidate 220 passed fresh hosted Linux/MSVC native verification; actual owner-local MinGW launch and visual acceptance remain pending.",
+    "Owner-local candidate 220 MinGW compilation failed opening a generated dependency file after CMake path-length warnings. Compact Windows build allocator published on candidate 222; actual launch and owner visual acceptance pending.",
     "REL-01: source-pinned local QA executable, adapted staging recipe, portable package, clean offline and redistribution/rights evidence outstanding.",
     "REL-02: final candidate media and showcase documentation verification outstanding. Preliminary Grand Tour media is not final release evidence. REL-03 publication unauthorized."
   ],
@@ -77,15 +77,15 @@
   "active_workstream": {
     "id": "ROYAL-GRAPHITE",
     "mode": "branch_experiment",
-    "status": "native_verified_owner_local_launch_pending",
+    "status": "compact_build_path_recovery_pending_native_verification",
     "priority": "Complete Codex engineering and acceptance before release; unweighted.",
     "branch": "integration/royal-graphite",
     "pr_number": 3,
     "record": "docs/engineering/ROYAL_GRAPHITE_NATIVE_VERIFICATION_221.json",
-    "branch_record": "https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/7e4ab06cee8103ae7243e65109bc7895b0e8d196/docs/engineering/ROYAL_GRAPHITE_LAUNCHER_220.md",
+    "branch_record": "https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/9cd2595d8eff03d4e1e8a1698285cd34f50b7b41/docs/engineering/ROYAL_GRAPHITE_BUILD_PATH_222.md",
     "branch_record_kind": "branch_local_record",
     "approval": "DEC-051",
-    "action": "Use existing Source-RoyalGraphite-QA checkout: clean fast-forward to verified candidate 220, then launch RENTinMOTION.cmd in place. Confirm real MinGW build and practical owner review; address concrete defects only. Explicit owner visual acceptance before promotion.",
+    "action": "Use existing Source-RoyalGraphite-QA RENTinMOTION.cmd to synchronize candidate 222 and compile in compact b/<12 hex> directory. Preserve failed 220 build. Reconcile automatic CI and actual MinGW launch; explicit owner acceptance before promotion.",
     "owner_action_required": true
   }
 }
