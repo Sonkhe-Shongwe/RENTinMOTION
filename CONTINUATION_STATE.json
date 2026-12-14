@@ -4,8 +4,8 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "royal-graphite-final-regression-batch-215",
-  "last_verified_parent": "24bdda9406fd9e1423d69919b76a08dd5e7ba029",
+  "checkpoint": "royal-graphite-keyboard-reflow-216",
+  "last_verified_parent": "c58d93c5b2dbeadde7a3a619d04a6ccf13da19a6",
   "updated": "2026-12-14",
   "next_task": {
     "id": "REL-01",
@@ -13,7 +13,7 @@
     "owner_action_required": true
   },
   "blockers": [
-    "Royal Graphite final regression batch 215 native verification pending; owner visual acceptance required before promotion. Accepted main preserved.",
+    "Royal Graphite keyboard reflow correction 216 native verification pending; owner visual acceptance required before promotion. Accepted main preserved.",
     "REL-01: source-pinned local QA executable, adapted staging recipe, portable package, clean offline and redistribution/rights evidence outstanding.",
     "REL-02: final candidate media and showcase documentation verification outstanding. Preliminary Grand Tour media is not final release evidence. REL-03 publication unauthorized."
   ],
@@ -82,10 +82,10 @@
     "branch": "integration/royal-graphite",
     "pr_number": 3,
     "record": "docs/engineering/ROYAL_GRAPHITE_RECOVERY_213.md",
-    "branch_record": "https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/a994532a765d10e096d55c3a224b9d3e3ca6526a/docs/engineering/ROYAL_GRAPHITE_RECOVERY_215.md",
+    "branch_record": "https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/95954e3b612ba7258d7da6c6e9df17d6307c212f/docs/engineering/ROYAL_GRAPHITE_RECOVERY_216.md",
     "branch_record_kind": "branch_local_record",
     "approval": "DEC-051",
-    "action": "Resolve live PR #3 head and its exact automatic CI, read latest branch-local record via PR, reconcile remaining failures and rendered evidence before owner visual acceptance and promotion.",
+    "action": "Resolve live PR #3 and exact checkpoint 216 CI, reconcile sole remaining keyboard regression and rendered evidence before owner visual acceptance and promotion.",
     "owner_action_required": false
   }
 }
