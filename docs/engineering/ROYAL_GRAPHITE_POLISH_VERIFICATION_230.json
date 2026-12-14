@@ -1,0 +1,119 @@
+{
+  "checkpoint": 230,
+  "recorded": "2026-12-15",
+  "source": "35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df",
+  "run_id": 49405833213,
+  "run_number": 212,
+  "conclusion": "success",
+  "platforms": [
+    {
+      "platform": "Linux GCC Qt 6.8.3",
+      "job_id": 152067646583,
+      "passed": 155,
+      "total": 155,
+      "build": "success",
+      "inventory": "success",
+      "screenshots": "success"
+    },
+    {
+      "platform": "Windows MSVC Qt 6.8.3",
+      "job_id": 152067647147,
+      "passed": 155,
+      "total": 155,
+      "build": "success",
+      "inventory": "success",
+      "screenshots": "success",
+      "walkthrough": "success",
+      "relocation": "success",
+      "hosted_diagnostic": "success"
+    }
+  ],
+  "windows_screenshot_archive": {
+    "artifact_id": 16816092090,
+    "sha256": "4b515c34d4b86ddfff0ae7d6c1bdf53f9c8244930ce68d0846091e4220331f3f",
+    "bytes": 20789527,
+    "digest_independently_matched": true,
+    "location": "GitHub Actions run artifact; bytes acquired and inspected in session, not checked into repository"
+  },
+  "other_artifacts": [
+    {
+      "id": 16815329116,
+      "name": "rental-studio-linux-screenshots",
+      "sha256": "1b3e3ecf405831d88bcd9f4a17f5c11c63b71cc91d862495095ddfd9e8b940e2"
+    },
+    {
+      "id": 16816306777,
+      "name": "rental-studio-portfolio-journey-frames",
+      "sha256": "ff7c8d8290e89feb948480eabc669465ebb019804bf823d8a9bd5ec805e1ed60"
+    },
+    {
+      "id": 16817825392,
+      "name": "rental-studio-e0-hosted-diagnostic",
+      "sha256": "bcd4270b547f2401ab52fb606cc9b5b5cfcf3f0c1f0c965c6c6b7c2338159dda"
+    }
+  ],
+  "reviewed_windows_captures": [
+    {
+      "file": "catalogue-qt-overview-1500x860.png",
+      "size": [
+        1500,
+        860
+      ],
+      "sha256": "d5033f085ca85b95160bc18f6566ba7b8c71969b3dc2b45ae625625d30121601"
+    },
+    {
+      "file": "catalogue-qt-overview-1280x720.png",
+      "size": [
+        1280,
+        720
+      ],
+      "sha256": "5e3eaeb439a4ee54a375286bc347f7499dabdea0781be58e6a00818b3b0b0a0f"
+    },
+    {
+      "file": "e1-overview-minimum-1280x720.png",
+      "size": [
+        1024,
+        660
+      ],
+      "sha256": "07aa00f461aa76bf47a5961f5ff3daed01bddffda57c2c6ca364da560d9e1d61"
+    },
+    {
+      "file": "catalogue-qt-fleet-all-1500x860.png",
+      "sha256": "575182541df331c4f889ce72013843c0cd9222b342911a49fb652242141b421d"
+    },
+    {
+      "file": "catalogue-qt-rentals-1500x860.png",
+      "sha256": "5aeff874f9358ccb34609daa79e2e50b1e24c46a843294261ae34f6853a4219f"
+    },
+    {
+      "file": "e4-primary-reservationDialog.png",
+      "sha256": "bdaa1ec5317c3a4a67086690ac61d359d58cfb5dfdf4beb46c79958b5f8d23ff"
+    },
+    {
+      "file": "e4-primary-reportDialog.png",
+      "sha256": "42f355b81be7c3455af9e4ea4e7b0a86d703c0210e8ddefd4d765e8d2369642c"
+    },
+    {
+      "file": "e4-primary-operationsDialog.png",
+      "sha256": "80ef13ce766e573b08fec602cf4544aac862381ef9bba774c5adc4a792d186a2"
+    },
+    {
+      "file": "pa-shell-001-real-booking-dialog-1280x720.png",
+      "sha256": "73f433a162a47f11365b3ab6dd91a80aaa528af58c6670d0218478ca50686aed"
+    }
+  ],
+  "findings": [
+    "Native extended geometry assertions passed under existing suite; actual numeric scene log values not printed in successful CTest job logs.",
+    "Overview captures at all three sizes show aligned right column and visible right-side clearance, no evident content overlap; minimum capture uses smaller test fixture, not the 131-vehicle catalogue.",
+    "Representative Fleet, Rentals, reservation, reports, operations and booking screenshots reviewed in montage; normal mode wording and sample/reset/persistence/financial disclosures retained. Generated customer fixture names and isolated lab are intentionally not renamed.",
+    "No additional correction indicated by automated tests and inspected captures; owner final presentation review pending."
+  ],
+  "limitations": [
+    "Active scrollbar not visibly present in reviewed Overview captures; clearance threshold verified by existing native test, not an independent active-scroll visual measurement.",
+    "Other artifact bytes not independently retrieved.",
+    "No new owner-local, clean offline, physical or release acceptance.",
+    "Python documentation validator not executed; connector scope and pointer checks used."
+  ],
+  "progress_delta": 0,
+  "release_authorized": false
+}

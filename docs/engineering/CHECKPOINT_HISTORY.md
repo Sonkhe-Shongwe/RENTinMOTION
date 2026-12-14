@@ -13,3 +13,7 @@ Historical only. Current status: [START_HERE](../../START_HERE.md) and [continua
 ## 229 | Royal Graphite professional presentation implementation (2026-12-15)
 
 [Main integration CI](ROYAL_GRAPHITE_MAIN_CI_229.json) passed both native platforms. [DEC-053 polish implementation](ROYAL_GRAPHITE_POLISH_229.md) reserves Overview scrollbar clearance, aligns header and content and refines normal product wording while retaining sample, persistence, financial and reference-image disclosures. Existing native tests extended; exact new CI, render review and owner acceptance pending. No weighted or release change.
+
+## 230 | Royal Graphite polish verification (2026-12-15)
+
+[Exact native and visual verification](ROYAL_GRAPHITE_POLISH_VERIFICATION_230.json): run 212 passed 155/155 on each hosted OS. Windows screenshot archive digest independently matched; representative actual captures inspected at wide, normal and minimum Overview sizes and across core screens/dialogs. Owner final presentation review remains; no new weighted points or release authority. Raw successful geometry log values not surfaced; no new physical/offline claim.

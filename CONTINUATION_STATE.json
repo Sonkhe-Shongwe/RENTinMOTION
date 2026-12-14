@@ -4,8 +4,8 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "royal-graphite-professional-polish-229",
-  "last_verified_parent": "437226b8810da9e9dba22b78048735d3a48bd28a",
+  "checkpoint": "royal-graphite-polish-verified-230",
+  "last_verified_parent": "35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df",
   "updated": "2026-12-15",
   "next_task": {
     "id": "REL-01",
@@ -13,7 +13,7 @@
     "owner_action_required": true
   },
   "blockers": [
-    "Royal Graphite main CI passed. DEC-053 focused source and native regression changes published; reconcile exact new automatic CI, actual renders and owner review before release packaging.",
+    "DEC-053 exact polish source passed both native suites and representative Windows capture inspection. Owner final presentation review remains before release packaging.",
     "REL-01: final polished source-pinned QA executable, adapted staging recipe, portable package, clean offline and redistribution/rights evidence outstanding.",
     "REL-02: final candidate media and showcase documentation verification outstanding. Preliminary Grand Tour media is not final release evidence. REL-03 publication unauthorized."
   ],
@@ -23,7 +23,7 @@
     "phase_percentage_points": 0,
     "accepted_checks": []
   },
-  "latest_application_evidence": "docs/engineering/ROYAL_GRAPHITE_MAIN_CI_229.json",
+  "latest_application_evidence": "docs/engineering/ROYAL_GRAPHITE_POLISH_VERIFICATION_230.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
     "decision_id": "DEC-053",
@@ -39,7 +39,7 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
-      "docs/engineering/ROYAL_GRAPHITE_MAIN_CI_229.json",
+      "docs/engineering/ROYAL_GRAPHITE_POLISH_VERIFICATION_230.json",
       "docs/engineering/ROYAL_GRAPHITE_POLISH_229.md",
       "docs/engineering/ROYAL_GRAPHITE_RELEASE_POLISH.md"
     ],
@@ -48,7 +48,7 @@
       "docs/qa/ACCEPTANCE_REGISTER.md",
       "docs/engineering/DECISION_REGISTER.md"
     ],
-    "retrieval_rule": "Verify exact polish commit CI, native geometry and rendered representative screens; preserve prior baselines and release hold."
+    "retrieval_rule": "Reuse exact verified polish source and captured images; obtain owner presentation review, then proceed to REL-01/02 under existing gates."
   },
   "reference_manifest": "docs/engineering/REFERENCE_MANIFEST.json",
   "historical_state": {
@@ -77,11 +77,11 @@
   "active_workstream": {
     "id": "ROYAL-GRAPHITE",
     "mode": "main_planning",
-    "status": "professional_polish_implemented_verification_pending",
-    "priority": "Complete DEC-053 verification and owner presentation review before release; unweighted.",
-    "record": "docs/engineering/ROYAL_GRAPHITE_POLISH_229.md",
+    "status": "professional_polish_verified_owner_review_pending",
+    "priority": "Obtain final presentation review, then proceed to source-pinned release preparation; unweighted.",
+    "record": "docs/engineering/ROYAL_GRAPHITE_POLISH_VERIFICATION_230.json",
     "approval": "DEC-053",
-    "action": "Reconcile exact automatic main CI and RG-POL-01 geometry/captures at wide, normal and minimum sizes; inspect representative screens and dialogs, fix actual defects only, then obtain required owner review. Reuse LDW; no new downloads.",
-    "owner_action_required": false
+    "action": "Present exact Windows captures to owner; obtain final presentation approval before final package/media identity. No repeat native CI or download required merely to inspect captures.",
+    "owner_action_required": true
   }
 }
