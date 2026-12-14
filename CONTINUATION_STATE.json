@@ -4,8 +4,8 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "royal-graphite-document-health-227",
-  "last_verified_parent": "d53446d385e3c2adb281cc8b347ee75ceba4192b",
+  "checkpoint": "royal-graphite-promoted-228",
+  "last_verified_parent": "19f827abd397e5fa78125d484132dc7322faa5bc",
   "updated": "2026-12-14",
   "next_task": {
     "id": "REL-01",
@@ -13,7 +13,7 @@
     "owner_action_required": true
   },
   "blockers": [
-    "Staged Royal Graphite passed exact integrated native CI. Controlled promotion remains pending after owner-requested documentation audit; owner presentation fixes follow before release packaging.",
+    "Royal Graphite promoted with exact staged application and current documentation preserved. Reconcile automatic main CI before DEC-053 polish; owner review of affected presentation remains pending.",
     "REL-01: final polished source-pinned QA executable, adapted staging recipe, portable package, clean offline and redistribution/rights evidence outstanding.",
     "REL-02: final candidate media and showcase documentation verification outstanding. Preliminary Grand Tour media is not final release evidence. REL-03 publication unauthorized."
   ],
@@ -23,11 +23,11 @@
     "phase_percentage_points": 0,
     "accepted_checks": []
   },
-  "latest_application_evidence": "docs/engineering/GRAND_TOUR_INTEGRATION_207.json",
+  "latest_application_evidence": "docs/engineering/ROYAL_GRAPHITE_INTEGRATION_VERIFIED_227.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-052",
-    "contract": "docs/design/AESTHETIC_EXCELLENCE_PLAN.md"
+    "decision_id": "DEC-053",
+    "contract": "docs/engineering/ROYAL_GRAPHITE_RELEASE_POLISH.md"
   },
   "governance": "AGENTS.md",
   "execution_directive": "docs/engineering/RAPID_DIRECTIVE.md",
@@ -39,16 +39,16 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/engineering/ROYAL_GRAPHITE_PROMOTION_228.json",
       "docs/engineering/ROYAL_GRAPHITE_INTEGRATION_VERIFIED_227.json",
-      "docs/engineering/ROYAL_GRAPHITE_RELEASE_POLISH.md",
-      "docs/engineering/ROYAL_GRAPHITE_LOCAL_HASH_225.json"
+      "docs/engineering/ROYAL_GRAPHITE_RELEASE_POLISH.md"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
       "docs/qa/ACCEPTANCE_REGISTER.md",
       "docs/engineering/DECISION_REGISTER.md"
     ],
-    "retrieval_rule": "Read live main governance; follow active workstream to live PR and exact CI. Preserve accepted baseline and release hold."
+    "retrieval_rule": "Verify main HEAD and exact automatic main CI; then execute DEC-053 polish. Preserve accepted historical baselines and release hold."
   },
   "reference_manifest": "docs/engineering/REFERENCE_MANIFEST.json",
   "historical_state": {
@@ -66,7 +66,7 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_227.md"
   },
   "open_continuity_items": [
-    "Grand Tour owner approved; exact reviewed source f193ec2c414690b495eb270d8f0933621a201e46. Preserve Candidate D 1980d9320688e23c6deb9c42d940ba25c3ebbe77 and DEC-043 historical QA build; do not use their package/media as final Grand Tour evidence.",
+    "Grand Tour fallback preserved at 19f827abd397e5fa78125d484132dc7322faa5bc; Candidate D 1980d9320688e23c6deb9c42d940ba25c3ebbe77 and DEC-043 historical QA build retained. Royal Graphite staged source d6c323c1c770bc6663d094868187c68bfde3fe49 is the exact promoted application; final polish/package/media still pending.",
     "Preserve existing Github Projects/RIM-LDW layout, experiment branch and old copies until separately authorized cleanup.",
     "Preliminary Grand Tour showcase montage from run 179 is draft only; integrated run 181 artifact pointers preserved in latest evidence. Historical packaging tool remains pinned to DEC-043; no final package generated."
   ],
@@ -76,16 +76,12 @@
   ],
   "active_workstream": {
     "id": "ROYAL-GRAPHITE",
-    "mode": "branch_experiment",
-    "status": "integrated_ci_verified_promotion_pending",
-    "priority": "Complete Codex engineering and acceptance before release; unweighted.",
-    "branch": "integration/royal-graphite",
-    "pr_number": 3,
-    "record": "docs/engineering/ROYAL_GRAPHITE_INTEGRATION_VERIFIED_227.json",
-    "branch_record": "https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/d6c323c1c770bc6663d094868187c68bfde3fe49/docs/engineering/ROYAL_GRAPHITE_INTEGRATION_226.json",
-    "branch_record_kind": "branch_local_record",
-    "approval": "DEC-052",
-    "action": "Reconcile docs-only main delta with exact verified staged candidate, promote under DEC-052 preserving all current documentation and reviewed source; reconcile main CI, then implement DEC-053 professional polish. No repeat owner build for docs-only changes.",
+    "mode": "main_planning",
+    "status": "promoted_main_ci_pending",
+    "priority": "Reconcile automatic main CI, then complete DEC-053 professional polish before release; unweighted.",
+    "record": "docs/engineering/ROYAL_GRAPHITE_RELEASE_POLISH.md",
+    "approval": "DEC-053",
+    "action": "Verify automatic CI for promotion commit; if successful, implement Overview scrollbar gutter and professional product language as one focused package. No repeat owner build for docs-only changes.",
     "owner_action_required": false
   }
 }

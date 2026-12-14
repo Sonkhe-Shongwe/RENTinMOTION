@@ -2,198 +2,233 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// Direction A: compact readiness readout. The authoritative C++ snapshot
-// supplies the numerator, denominator and all due/contract summaries.
-Rectangle {
+ColumnLayout {
     id: panel
     objectName: "overviewAvailabilityPanel"
+    property bool compact: false
     property int total: 0
     property int available: 0
+    property int cars: 0
+    property int motorcycles: 0
     property int rented: 0
     property int retired: 0
     property int maintenance: 0
-    property int carCount: 0
-    property int motorcycleCount: 0
     property int dueToday: 0
     property int history: 0
-    property string oldestOverdueId: ""
+    property int activeRentals: 0
+    property string bookedValue: "Unavailable"
     property bool fleetSnapshotAvailable: true
     property bool rentalSnapshotAvailable: true
-    property real bookedValue: 0
-    property bool compact: false
     readonly property real availableShare: fleetSnapshotAvailable && total > 0
-        ? Math.max(0, Math.min(1, available / total)) : 0
+        ? Math.min(1, Math.max(0, available / total)) : 0
     readonly property int availablePercent: Math.round(100 * availableShare)
-    Layout.fillWidth: true
-    Layout.minimumWidth: 290
-    radius: 10
-    color: colors.surface
-    border.width: 1
-    border.color: colors.cobaltBorder
-    Accessible.role: Accessible.StaticText
-    Accessible.name: !fleetSnapshotAvailable ? "Fleet readiness unavailable" : "Fleet readiness: " + availablePercent + "%; " +
-        available + " available, " + rented + " rented of " + total + (retired > 0 ? ", " + retired + " retired" : "") + (maintenance > 0 ? ", " + maintenance + " maintenance" : "")
+
     DesignTokens { id: colors }
-    GridLayout {
-        id: readinessGrid
-        anchors.fill: parent
-        anchors.margins: 10
-        columns: panel.width < 900 ? 1 : 2
-        rowSpacing: 5
-        columnSpacing: 14
-        // Explicit budgets avoid a Rectangle's zero implicit width
-        // collapsing the operational snapshot beside a filling RowLayout.
-        readonly property real usableWidth: Math.max(0, width - (columns === 2 ? columnSpacing : 0))
-        readonly property real snapshotWidth: columns === 2 ? Math.round(usableWidth * 0.40) : usableWidth
-        readonly property real readinessWidth: columns === 2 ? usableWidth - snapshotWidth : usableWidth
+    Layout.fillWidth: true
+    spacing: compact ? 6 : 12
+
+    Rectangle {
+        id: feature
+        objectName: "overviewReadinessContent"
+        Layout.fillWidth: true
+        implicitHeight: Math.max(panel.compact ? 144 : 176,
+                                 featureContent.implicitHeight + (panel.compact ? 24 : 36))
+        radius: 10
+        border.color: colors.shellSelectedBorder
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: colors.materialLight }
+            GradientStop { position: 1; color: colors.materialDark }
+        }
+
         RowLayout {
-            objectName: "overviewReadinessContent"
-            Layout.minimumWidth: readinessGrid.readinessWidth
-            Layout.preferredWidth: readinessGrid.readinessWidth
-            Layout.maximumWidth: readinessGrid.readinessWidth
-            spacing: 10
-            Item {
-                Layout.preferredHeight: 66
-                Layout.preferredWidth: 70
-                Canvas {
-                    id: availabilityRing
-                    objectName: "overviewAvailabilityRing"
-                    anchors.fill: parent
-                    readonly property real share: panel.availableShare
-                    onShareChanged: requestPaint()
-                    Component.onCompleted: requestPaint()
-                    onPaint: {
-                        const ctx = getContext("2d")
-                        ctx.clearRect(0, 0, width, height)
-                        const radius = Math.min(width, height) / 2 - 6
-                        ctx.lineWidth = 6
-                        ctx.lineCap = "round"
-                        ctx.strokeStyle = "#DCE0E5"
-                        ctx.beginPath()
-                        ctx.arc(width/2, height/2, radius, 0, 2 * Math.PI)
-                        ctx.stroke()
-                        if (share > 0) {
-                            ctx.strokeStyle = "#176348"
+            id: featureContent
+            anchors.fill: parent
+            anchors.margins: panel.compact ? 14 : 20
+            spacing: panel.compact ? 12 : 20
+
+            ColumnLayout {
+                objectName: "overviewAvailableCard"
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                spacing: 3
+
+                Label {
+                    text: "Available vehicles"
+                    color: colors.inverseMuted
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                }
+                Label {
+                    objectName: "overviewMetricValue"
+                    Layout.fillWidth: true
+                    text: panel.fleetSnapshotAvailable ? String(panel.available) : "Unavailable"
+                    color: colors.whiteMetal
+                    font.features: colors.numericFeatures
+                    font.pixelSize: panel.fleetSnapshotAvailable ? (panel.compact ? 49 : 61) : 19
+                    font.letterSpacing: panel.fleetSnapshotAvailable ? -1.5 : 0
+                    font.weight: Font.Medium
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 15
+                    Accessible.name: panel.fleetSnapshotAvailable ? text + " available vehicles" : "Fleet records unavailable"
+                }
+                Label {
+                    objectName: "overviewTotalCard"
+                    Layout.fillWidth: true
+                    visible: panel.fleetSnapshotAvailable
+                    text: panel.total + " total  \u00b7  " + panel.rented + " rented"
+                    color: colors.whiteMetal
+                    font.features: colors.numericFeatures
+                    font.pixelSize: 12
+                    wrapMode: Text.WordWrap
+                    Accessible.name: panel.total + " total vehicles, " + panel.rented + " currently rented"
+                }
+                Label {
+                    objectName: "overviewVehicleComposition"
+                    Layout.fillWidth: true
+                    text: panel.fleetSnapshotAvailable
+                        ? panel.cars + " cars \u00b7 " + panel.motorcycles + " motorcycles"
+                          + (panel.maintenance > 0 ? "\n" + panel.maintenance + " in maintenance" : "")
+                          + (panel.retired > 0 ? "\n" + panel.retired + " retired" : "")
+                        : "Fleet records unavailable"
+                    color: colors.inverseMuted
+                    font.features: colors.numericFeatures
+                    font.pixelSize: 11
+                    wrapMode: Text.WordWrap
+                }
+            }
+
+            Rectangle {
+                Layout.alignment: Qt.AlignVCenter
+                implicitWidth: 1
+                implicitHeight: panel.compact ? 76 : 96
+                color: colors.shellSelectedBorder
+                Accessible.ignored: true
+            }
+
+            ColumnLayout {
+                Layout.alignment: Qt.AlignVCenter
+                Layout.preferredWidth: panel.compact ? 110 : 145
+                spacing: 7
+
+                Item {
+                    Layout.alignment: Qt.AlignHCenter
+                    implicitWidth: panel.compact ? 90 : 104
+                    implicitHeight: implicitWidth
+
+                    Canvas {
+                        id: availabilityRing
+                        objectName: "overviewAvailabilityTrack"
+                        readonly property real fraction: panel.availableShare
+                        anchors.fill: parent
+                        Accessible.ignored: true
+                        onFractionChanged: requestPaint()
+                        onWidthChanged: requestPaint()
+                        onHeightChanged: requestPaint()
+                        onPaint: {
+                            const ctx = getContext("2d")
+                            const center = width / 2
+                            const edge = center - 6
+                            const start = -Math.PI / 2
+                            const cycle = Math.PI * 2
+                            ctx.clearRect(0, 0, width, height)
                             ctx.beginPath()
-                            ctx.arc(width/2, height/2, radius,
-                                -Math.PI / 2, -Math.PI / 2 + share * 2 * Math.PI)
+                            ctx.arc(center, center, edge - 6, 0, cycle)
+                            ctx.lineWidth = 1
+                            ctx.strokeStyle = "#39393E"
                             ctx.stroke()
+                            ctx.beginPath()
+                            ctx.arc(center, center, edge, 0, cycle)
+                            ctx.lineWidth = 4
+                            ctx.strokeStyle = "#505057"
+                            ctx.stroke()
+                            if (fraction > 0) {
+                                ctx.beginPath()
+                                ctx.arc(center, center, edge, start, start + cycle * fraction)
+                                ctx.strokeStyle = colors.successDot
+                                ctx.stroke()
+                            }
                         }
                     }
-                }
-                Label {
-                    objectName: "overviewAvailablePercent"
-                    anchors.centerIn: parent
-                    text: panel.fleetSnapshotAvailable ? panel.availablePercent + "%" : "—"
-                    font.pixelSize: 19
-                    font.family: colors.shellFontFamily
-                    font.weight: Font.DemiBold
-                    color: colors.cobaltSuccess
-                    Accessible.name: panel.fleetSnapshotAvailable ? text + " of the fleet available" : "Fleet availability unavailable"
-                }
-            }
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 3
-                Label {
-                    text: "Fleet readiness"
-                    color: colors.cobaltInk
-                    font.family: colors.shellFontFamily
-                    font.pixelSize: 16
-                    font.letterSpacing: 0
-                    font.weight: Font.DemiBold
-                }
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 10
-                    radius: 5
-                    color: "#DCE3EA"
-                    clip: true
-                    Row {
-                        anchors.fill: parent
-                        Rectangle { width: parent.width * panel.availableShare; height: parent.height; color: colors.cobaltSuccess }
-                        Rectangle { width: panel.fleetSnapshotAvailable && panel.total > 0 ? parent.width * panel.rented / panel.total : 0; height: parent.height; color: colors.cobaltAccent }
-                        Rectangle { width: panel.fleetSnapshotAvailable && panel.total > 0 ? parent.width * panel.maintenance / panel.total : 0; height: parent.height; color: colors.cobaltWarning }
+
+                    Label {
+                        objectName: "overviewAvailablePercent"
+                        anchors.centerIn: parent
+                        text: panel.fleetSnapshotAvailable ? panel.availablePercent + "%" : "\u2014"
+                        color: colors.whiteMetal
+                        font.features: colors.numericFeatures
+                        font.pixelSize: panel.compact ? 24 : 29
+                        font.letterSpacing: -0.7
+                        font.weight: Font.Medium
+                        Accessible.name: panel.fleetSnapshotAvailable
+                            ? text + " of the fleet available" : "Fleet availability unavailable"
                     }
                 }
+
                 Label {
-                    text: panel.fleetSnapshotAvailable
-                        ? panel.available + " available · " + panel.rented + " rented" +
-                          (panel.retired > 0 ? " · " + panel.retired + " retired" : "") +
-                          (panel.maintenance > 0 ? " · " + panel.maintenance + " maintenance" : "")
-                        : "Fleet records unavailable"
-                    font.pixelSize: 12
-                    color: colors.cobaltInk
-                    Layout.fillWidth: true
-                    elide: Text.ElideRight
+                    Layout.alignment: Qt.AlignHCenter
+                    text: "Fleet readiness"
+                    color: colors.inverseMuted
+                    font.pixelSize: 11
+                    font.weight: Font.Medium
                 }
             }
         }
-        Rectangle {
-            objectName: "overviewOperationalSnapshot"
-            Layout.minimumWidth: readinessGrid.snapshotWidth
-            Layout.preferredWidth: readinessGrid.snapshotWidth
-            Layout.maximumWidth: readinessGrid.snapshotWidth
-            Layout.minimumHeight: snapshotContent.implicitHeight + 12
-            Layout.preferredHeight: snapshotContent.implicitHeight + 12
-            radius: 7
-            color: "#F0F4F7"
-            border.color: colors.cobaltBorder
-            ColumnLayout {
-                id: snapshotContent
-                anchors.fill: parent
-                anchors.margins: 6
-                spacing: 2
-            Label {
-                objectName: "overviewSnapshotHeading"
-                text: "Operational snapshot"
-                color: colors.cobaltMuted
-                font.pixelSize: 11
-                font.weight: Font.DemiBold
-                font.letterSpacing: 0.3
-            }
-            Label {
-                objectName: "overviewSnapshotFleetCount"
-                text: panel.fleetSnapshotAvailable
-                    ? panel.carCount + " cars · " + panel.motorcycleCount + " motorcycles · " + panel.total + " total"
-                    : "Fleet snapshot unavailable"
-                color: colors.cobaltInk
-                font.pixelSize: 11
-                Layout.fillWidth: true
-                elide: Text.ElideRight
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                Label {
-                    objectName: "overviewDueTodayText"
-                    text: panel.rentalSnapshotAvailable ? "Due today: " + panel.dueToday : "Due data unavailable"
-                    color: colors.cobaltInk
-                    font.pixelSize: 11
-                    font.weight: Font.DemiBold
-                }
-                Label {
-                    objectName: "overviewHistoryText"
-                    text: panel.rentalSnapshotAvailable ? "Returned or archived: " + panel.history : ""
-                    color: colors.cobaltInk
-                    font.pixelSize: 11
-                    font.weight: Font.DemiBold
-                    Layout.fillWidth: true
-                    elide: Text.ElideRight
-                }
-            }
-            Label {
-                objectName: "overviewOldestOverdueText"
-                text: !panel.rentalSnapshotAvailable ? "Rental snapshot is unavailable"
-                    : panel.oldestOverdueId !== "" ? "Oldest overdue contract: " + panel.oldestOverdueId
-                    : "No overdue returns need attention"
-                font.pixelSize: 10
-                font.weight: Font.DemiBold
-                color: !panel.rentalSnapshotAvailable || panel.oldestOverdueId !== "" ? colors.cobaltWarning : colors.cobaltSuccess
-                Layout.fillWidth: true
-                elide: Text.ElideRight
-                Accessible.name: text
-            }
-            }
+    }
+
+    RowLayout {
+        objectName: "overviewMetricGrid"
+        Layout.fillWidth: true
+        spacing: 16
+
+        OverviewMetricCard {
+            objectName: "overviewActiveCard"
+            metricLabel: "Active rentals"
+            value: panel.rentalSnapshotAvailable ? String(panel.activeRentals) : "Unavailable"
+            note: "Confirmed contracts"
+            compact: panel.compact
         }
+        OverviewMetricCard {
+            objectName: "overviewValueCard"
+            metricLabel: "Active booked value"
+            value: panel.rentalSnapshotAvailable && panel.bookedValue !== "Unavailable"
+                ? "R " + panel.bookedValue : "Unavailable"
+            compact: panel.compact
+        }
+    }
+
+    RowLayout {
+        objectName: "overviewOperationalSnapshot"
+        Layout.fillWidth: true
+        Layout.rightMargin: 5
+        spacing: 8
+
+        Label {
+            objectName: "overviewDueTodayText"
+            Layout.fillWidth: true
+            text: panel.rentalSnapshotAvailable ? "Due today: " + panel.dueToday : "Due data unavailable"
+            color: colors.overviewInk
+            font.features: colors.numericFeatures
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
+        }
+        Label {
+            objectName: "overviewHistoryText"
+            visible: panel.rentalSnapshotAvailable
+            text: "Returned or archived: " + panel.history
+            color: colors.overviewMuted
+            font.features: colors.numericFeatures
+            font.pixelSize: 12
+            horizontalAlignment: Text.AlignRight
+        }
+    }
+
+    Label {
+        objectName: "overviewDemoDisclosure"
+        Layout.fillWidth: true
+        text: "Booked value reflects contract totals, not collected payments."
+        color: colors.overviewMuted
+        font.pixelSize: 11
+        wrapMode: Text.WordWrap
     }
 }

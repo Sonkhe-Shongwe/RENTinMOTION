@@ -10,6 +10,7 @@ Label {
     Layout.fillWidth: true
     wrapMode: Text.WordWrap
     color: emphasized ? tokens.navy : tokens.ink
-    font.bold: emphasized
+    font.pixelSize: 12
+    font.weight: emphasized ? Font.DemiBold : Font.Normal
     Accessible.name: text
 }

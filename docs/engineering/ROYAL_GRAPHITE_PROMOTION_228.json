@@ -1,0 +1,19 @@
+{
+  "checkpoint": 228,
+  "recorded": "2026-12-14",
+  "approval": "DEC-052",
+  "main_parent": "19f827abd397e5fa78125d484132dc7322faa5bc",
+  "verified_candidate": "d6c323c1c770bc6663d094868187c68bfde3fe49",
+  "common_ancestor": "d53446d385e3c2adb281cc8b347ee75ceba4192b",
+  "verified_run_id": 49398426997,
+  "verification_record": "docs/engineering/ROYAL_GRAPHITE_INTEGRATION_VERIFIED_227.json",
+  "candidate_delta_paths": 56,
+  "main_document_delta_paths": 15,
+  "overlapping_paths": 0,
+  "method": "Full recursive path/mode/type/blob comparison of both parents against common ancestor, preserving every candidate path and every main documentation change except the intentionally updated state and history; two-parent merge commit, non-force ref update with expected main parent.",
+  "application_edits": 0,
+  "main_ci": "pending reconciliation",
+  "documentation_validation": "Full tree union and changed state JSON, pointer, progress and history checks via connector; Python validator not executed in this environment.",
+  "progress_delta": 0,
+  "release_authorized": false
+}

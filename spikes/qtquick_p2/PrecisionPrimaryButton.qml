@@ -16,11 +16,12 @@ Button {
     Layout.preferredHeight: 44
     activeFocusOnTab: true
     hoverEnabled: true
+    HoverHandler { enabled: action.enabled; cursorShape: Qt.PointingHandCursor }
     readonly property int hoverFeedbackMs: motionPolicy.reducedMotion ? 0 : colors.hoverFeedbackMs
     readonly property int pressFeedbackMs: motionPolicy.reducedMotion ? 0 : colors.pressFeedbackMs
     readonly property color feedbackSurface: !action.enabled ? colors.disabledSurface :
-        action.down ? colors.shellActionPressed :
-        action.hovered ? colors.shellActionHover : colors.shellAction
+        action.down ? colors.feedbackPressed :
+        action.hovered ? colors.overviewHover : colors.whiteMetal
     Accessible.role: Accessible.Button
     Accessible.name: "New rental"
     Accessible.description: "Opens vehicle selection, customer details and booking review"
@@ -39,28 +40,38 @@ Button {
                 easing.type: Easing.OutCubic
             }
         }
-        border.width: action.activeFocus ? colors.focusWidth : 1
-        border.color: action.activeFocus ? colors.shellFocus : colors.shellActionBorder
+        border.width: action.visualFocus ? 2 : 1
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 3
+            color: "transparent"
+            radius: 4
+            border.color: "#363634"
+            visible: action.visualFocus
+        }
+        border.color: action.visualFocus ? colors.navFocus : colors.metalEdge
     }
     contentItem: Item {
-        R2LucideIcon {
+        SidebarGlyph {
             objectName: "sidebarNewRentalIcon"
-            iconName: "plus"
-            tone: "inverse"
+            kind: "add"
+            glyphColor: colors.overviewInk
+            Accessible.ignored: true
             opacity: action.enabled ? 1 : 0.45
-            width: 19
-            height: 19
+            width: 22
+            height: 22
             x: 12 + ((parent.width - width) / 2 - 12) * action.compactProgress
             y: (parent.height - height) / 2
         }
         Text {
+            objectName: "primaryActionLabel"
             visible: action.compactProgress < 0.70
             opacity: Math.max(0, 1 - 1.6 * action.compactProgress)
             text: action.text
             x: 42
             width: Math.max(0, parent.width - x - 6)
             height: parent.height
-            color: action.enabled ? "#FFFFFF" : colors.disabledInk
+            color: action.enabled ? colors.overviewInk : colors.disabledInk
             font.pixelSize: 14
             font.family: colors.shellFontFamily
             font.weight: Font.DemiBold

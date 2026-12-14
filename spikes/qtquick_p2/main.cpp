@@ -8,6 +8,7 @@
 #include <QFileInfo>
 #include <QUrl>
 #include <QGuiApplication>
+#include <QIcon>
 #include <QFontDatabase>
 #include <QFontInfo>
 #include <QScreen>
@@ -83,6 +84,8 @@ static bool readFile(const QString &path, QByteArray *bytes) {
 int main(int argc, char *argv[]) {
     QElapsedTimer startupClock; startupClock.start();
     QGuiApplication app(argc, argv);
+    QGuiApplication::setApplicationDisplayName(QStringLiteral("RENTinMOTION"));
+    QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/rim-brand/app-icon-dark.svg")));
     QCoreApplication::setApplicationName("RentalStudioP2Spike");
     QCommandLineParser parser;
     registerLaunchOptions(parser);

@@ -17,37 +17,46 @@ Button {
     signal selected(string id)
     objectName: "editorialReadyVehicle"
     Layout.fillWidth: true
-    Layout.minimumHeight: compact ? 61 : 70
+    Layout.minimumHeight: compact ? 57 : 66
+    DesignTokens { id: colors }
     padding: 0
     hoverEnabled: true
+    HoverHandler { enabled: card.enabled; cursorShape: Qt.PointingHandCursor }
     activeFocusOnTab: true
     Accessible.name: "View available " + vehicleName + ", " + vehicleId +
                      ", rate R " + dailyRateText + " per day"
     Accessible.description: "Open the real Fleet view and select this vehicle"
     onClicked: selected(vehicleId)
     background: Rectangle {
-        color: card.activeFocus ? "#EDF3FF" :
-               card.hovered ? "#F5F7FA" : "#FFFFFF"
-        radius: 9
-        border.color: card.activeFocus ? "#111318" : "transparent"
-        border.width: card.activeFocus ? 3 : 1
+        color: card.down ? colors.feedbackPressed : card.hovered ? colors.overviewHover : "transparent"
+        border.color: colors.overviewInk
+        border.width: card.visualFocus ? 2 : 0
+        Behavior on color {
+            enabled: !motionPolicy.reducedMotion
+            ColorAnimation { duration: card.down ? colors.pressFeedbackMs : colors.hoverFeedbackMs; easing.type: Easing.OutCubic }
+        }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: 1
+            color: colors.overviewRule
+            visible: !card.visualFocus
+        }
     }
     contentItem: RowLayout {
         spacing: 12
         Rectangle {
-            Layout.preferredWidth: card.compact ? 69 : 84
-            Layout.preferredHeight: card.compact ? 49 : 58
-            radius: 9
-            color: "#262D38"
+            Layout.preferredWidth: card.compact ? 74 : 89
+            Layout.preferredHeight: card.compact ? 43 : 52
+            color: colors.grandTourPhotoMatte
             clip: true
             Image {
                 id: photo
                 anchors.fill: parent
-                anchors.margins: 3
                 source: card.hasPhoto
                     ? "image://fleetphotos/" + card.vehicleId +
                       "?v=" + card.photoRevision : ""
-                fillMode: Image.PreserveAspectFit
+                fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 smooth: true
                 visible: card.hasPhoto && status === Image.Ready
@@ -60,24 +69,24 @@ Button {
                 visible: !photo.visible
             }
             Label {
-                anchors.top: parent.top
+                anchors.bottom: parent.bottom
                 anchors.left: parent.left
-                anchors.margins: 5
+                anchors.margins: 2
                 visible: photo.visible
-                text: "REFERENCE"
+                text: "Reference"
                 font.pixelSize: 8
-                font.bold: true
-                color: "#111318"
+                font.weight: Font.Medium
+                color: colors.overviewInk
                 padding: 2
-                background: Rectangle { radius: 3; color: "#F6F8FA" }
+                background: Rectangle { radius: 3; color: colors.whiteMetal }
             }
         }
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 3
+            spacing: 2
             Label {
                 text: card.vehicleName
-                color: "#111318"
+                color: colors.overviewInk
                 font.pixelSize: 14
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
@@ -85,22 +94,25 @@ Button {
             }
             Label {
                 text: card.vehicleId + "  ·  Available"
-                color: "#176348"
+                color: colors.overviewMuted
                 font.pixelSize: 11
                 Layout.fillWidth: true
                 elide: Text.ElideRight
             }
-            Label {
-                text: "R " + card.dailyRateText + " / day"
-                color: "#111318"
-                font.pixelSize: 12
-                font.weight: Font.DemiBold
-            }
         }
-        R2LucideIcon {
+        Label {
+            text: "R " + card.dailyRateText + " / day"
+            color: colors.overviewInk
+            font.features: colors.numericFeatures
+            font.weight: Font.Medium
+            font.pixelSize: 11
+            elide: Text.ElideRight
+            Layout.maximumWidth: card.width * 0.35
+        }
+        SidebarGlyph {
             objectName: "overviewReadyChevron"
-            iconName: "chevron-right"
-            tone: "emerald"
+            kind: "right"
+            glyphColor: colors.overviewMuted
             Layout.preferredWidth: 18
             Layout.preferredHeight: 18
             Layout.alignment: Qt.AlignVCenter

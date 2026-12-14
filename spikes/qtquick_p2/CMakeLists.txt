@@ -34,6 +34,16 @@ qt_add_executable(rental_studio_qtquick_spike main.cpp
 target_link_libraries(rental_studio_qtquick_spike
     PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::QuickDialogs2 Qt6::Test Qt6::Sql)
 if(WIN32)
+    enable_language(RC)
+    if(MINGW)
+        include("${CMAKE_CURRENT_SOURCE_DIR}/WindowsBrandIcon.cmake")
+        rim_add_mingw_brand_icon(rental_studio_qtquick_spike)
+    else()
+        target_sources(rental_studio_qtquick_spike PRIVATE WindowsBrandIcon.rc)
+        target_include_directories(rental_studio_qtquick_spike PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/assets/brand")
+        set_property(SOURCE WindowsBrandIcon.rc APPEND PROPERTY OBJECT_DEPENDS
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/brand/RENTinMOTION-dark.ico")
+    endif()
     target_link_libraries(rental_studio_qtquick_spike PRIVATE user32)
 endif()
 # The three original fixture images are part of approved_model_references below.
@@ -83,11 +93,16 @@ find_package(Qt6 6.5 COMPONENTS Svg QUIET)
 if(TARGET Qt6::Svg)
     target_link_libraries(rental_studio_qtquick_spike PRIVATE Qt6::Svg)
 endif()
-# Bundle original provisional brand reference without editing its bytes.
-qt_add_resources(rental_studio_qtquick_spike "rim_original_brand"
+# Production brand vectors supplied for the experimental Qt Quick candidate.
+set(RIM_BRAND_ASSETS "${CMAKE_CURRENT_SOURCE_DIR}/assets/brand")
+qt_add_resources(rental_studio_qtquick_spike "rim_brand"
     PREFIX "/rim-brand"
-    BASE "${PROJECT_SOURCE_DIR}/docs/design/brand/references"
-    FILES "${PROJECT_SOURCE_DIR}/docs/design/brand/references/rent_in_motion_precision_in_every_mile.png")
+    BASE "${RIM_BRAND_ASSETS}"
+    FILES
+        "${RIM_BRAND_ASSETS}/stacked-sidebar.svg"
+        "${RIM_BRAND_ASSETS}/lockup-sidebar.svg"
+        "${RIM_BRAND_ASSETS}/symbol-dark.svg"
+        "${RIM_BRAND_ASSETS}/app-icon-dark.svg")
 # R0 portfolio: embedded fingerprint-guarded demo and optional local CC0 photos.
 qt_add_resources(rental_studio_qtquick_spike "portfolio_seed"
     PREFIX "/portfolio-demo"
@@ -167,5 +182,5 @@ qt_add_qml_module(rental_studio_qtquick_spike
     VERSION 1.0
     QML_FILES Main.qml WorkspaceSidebar.qml WorkspaceHeader.qml DesignTokens.qml PrecisionPrimaryButton.qml OverviewAvailabilityPanel.qml FleetStatusPill.qml FocusFrame.qml DangerButton.qml VehicleSilhouette.qml WorkspaceNavButton.qml SidebarGlyph.qml R2LucideIcon.qml FleetAddDialog.qml FleetRemoveDialog.qml P6ArchivedDeleteDialog.qml
               AccessibleTextField.qml DomainMessage.qml RentalStatusLabel.qml
-              ConfirmActionDialog.qml OverviewMetricCard.qml EditorialVehiclePreview.qml P7FictionalSqlLab.qml P7LabSnapshotCard.qml)
+              ConfirmActionDialog.qml StudioDialog.qml StudioButton.qml StudioComboBox.qml StudioSpinBox.qml OverviewMetricCard.qml EditorialVehiclePreview.qml P7FictionalSqlLab.qml P7LabSnapshotCard.qml)
 include("${CMAKE_CURRENT_SOURCE_DIR}/NativeTests.cmake")

@@ -31,7 +31,7 @@ if(BUILD_TESTING)
         add_test(NAME rental_studio_pa_fleet_003_${SIZE}
             COMMAND rental_studio_qtquick_spike ${PA_FLEET_ARGS})
         set_tests_properties(rental_studio_pa_fleet_003_${SIZE}
-            PROPERTIES ENVIRONMENT "QT_QUICK_BACKEND=software" TIMEOUT 65)
+            PROPERTIES ENVIRONMENT "QT_QUICK_BACKEND=software;QT_FORCE_STDERR_LOGGING=1" TIMEOUT 65)
     endforeach()
     # Phase 1D: real Rentals QML hierarchy, screenshot and fixture integrity.
     foreach(SIZE wide compact)
@@ -323,7 +323,7 @@ if(BUILD_TESTING)
     set_tests_properties(
         rental_studio_ux_ctrl_003_wide
         rental_studio_ux_ctrl_003_compact PROPERTIES
-        ENVIRONMENT "QT_QUICK_BACKEND=software" TIMEOUT 70)
+        ENVIRONMENT "QT_QUICK_BACKEND=software;QT_FORCE_STDERR_LOGGING=1" TIMEOUT 70)
     # P6-K: purpose-limited native contract detail dialog, true actual dates,
     # hidden-selection guards, modal Escape/focus and no accidental writes.
     add_test(NAME rental_studio_p6_contract_detail_wide
@@ -333,7 +333,7 @@ if(BUILD_TESTING)
     set_tests_properties(
         rental_studio_p6_contract_detail_wide
         rental_studio_p6_contract_detail_compact
-        PROPERTIES ENVIRONMENT "QT_QUICK_BACKEND=software" TIMEOUT 60)
+        PROPERTIES ENVIRONMENT "QT_QUICK_BACKEND=software;QT_FORCE_STDERR_LOGGING=1" TIMEOUT 60)
     # P6-J: genuine Qt window recent-contract read model and hidden-history
     # read-only routing at two sizes with source byte nonmutation.
     add_test(NAME rental_studio_p6_recent_activity_wide

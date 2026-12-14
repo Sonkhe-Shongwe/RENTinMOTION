@@ -26,12 +26,13 @@ Button {
     text: modelData === "Fleet" ? "Vehicles" : modelData
     activeFocusOnTab: true
     hoverEnabled: true
+    HoverHandler { enabled: nav.enabled; cursorShape: Qt.PointingHandCursor }
     readonly property int hoverFeedbackMs: motionPolicy.reducedMotion ? 0 : colors.hoverFeedbackMs
     readonly property int pressFeedbackMs: motionPolicy.reducedMotion ? 0 : colors.pressFeedbackMs
     readonly property color feedbackSurface:
-        nav.currentWorkspace ? (nav.down ? colors.shellSelectedPressed : colors.shellSelected) :
-        nav.down ? colors.shellNavPressed :
-        nav.hovered ? colors.shellHover : "transparent"
+        nav.currentWorkspace ? (nav.down ? colors.shellSelectedPressed : nav.hovered ? colors.navPressed : colors.navSelected) :
+        nav.down ? colors.navPressed :
+        nav.hovered ? colors.navHover : "transparent"
     ToolTip.visible: nav.sidebarCollapsed && nav.hovered
     ToolTip.text: nav.text
     Accessible.role: Accessible.RadioButton
@@ -79,24 +80,24 @@ Button {
         // hover and press feedback is gently blended on the dark shell.
         color: nav.feedbackSurface
         Behavior on color {
-            enabled: !motionPolicy.reducedMotion && !nav.currentWorkspace
+            enabled: !motionPolicy.reducedMotion
             ColorAnimation {
                 duration: nav.down ? nav.pressFeedbackMs : nav.hoverFeedbackMs
                 easing.type: Easing.OutCubic
             }
         }
-        border.width: nav.activeFocus ? colors.focusWidth :
+        border.width: nav.visualFocus ? 2 :
                       (nav.currentWorkspace ? 1 : 0)
-        border.color: nav.activeFocus ? colors.shellFocus :
-                      colors.shellSelectedBorder
+        border.color: nav.visualFocus ? colors.navFocus : colors.shellSelectedBorder
         Rectangle {
             visible: nav.currentWorkspace
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            width: 3
-            height: 24
-            radius: 2
-            color: colors.shellFocus
+            anchors.leftMargin: 1
+            width: 2
+            height: 18
+            radius: 1
+            color: colors.navFocus
         }
     }
     contentItem: Item {
@@ -106,8 +107,8 @@ Button {
             iconName: nav.modelData === "Fleet" ? "car-front" :
                       nav.modelData === "Rentals" ? "clipboard-list" : "layout-grid"
             tone: "inverse"
-            width: 22
-            height: 22
+            width: 18
+            height: 18
             x: 12 + ((parent.width - width) / 2 - 12) * nav.collapseProgress
             y: (parent.height - height) / 2
         }

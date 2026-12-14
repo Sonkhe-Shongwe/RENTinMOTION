@@ -5,3 +5,7 @@ Historical only. Current status: [START_HERE](../../START_HERE.md) and [continua
 ## 227 | Documentation health and integrated Royal Graphite verification (2026-12-14)
 
 [Audit](DOCUMENT_AUDIT_227.md) reconciles the full structural documentation inventory, archives historical PR text and recent history, updates live routing and records owner-directed polish under DEC-053. [Integrated native evidence](ROYAL_GRAPHITE_INTEGRATION_VERIFIED_227.json): exact staged candidate passed Linux and Windows 155/155 each. [Polish contract](ROYAL_GRAPHITE_RELEASE_POLISH.md) records Overview scrollbar clearance and professional product language. Application source unchanged; promotion remains next, release gated, 97/100 unchanged. Connector-equivalent structural checks performed; Python validator and external URLs/anchors not independently executed/verified.
+
+## 228 | Royal Graphite controlled promotion (2026-12-14)
+
+[Promotion record](ROYAL_GRAPHITE_PROMOTION_228.json): DEC-052 exact staged application integrated with checkpoint 227 documentation using a two-parent commit. Full tree comparison found 56 candidate changes, 15 independent main documentation changes and no overlap. Prior main and candidate preserved; no application edits or new accepted points. Main automatic CI reconciliation precedes [DEC-053 polish](ROYAL_GRAPHITE_RELEASE_POLISH.md). Release remains gated.

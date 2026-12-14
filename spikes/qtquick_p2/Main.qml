@@ -11,43 +11,164 @@ ApplicationWindow {
     title: p7SqlLabEnabled ? "RENTinMOTION · SQLite Lab" : "RENTinMOTION"
 
     DesignTokens { id: designTokens }
+    palette.window: designTokens.overviewPaper
+    palette.windowText: designTokens.overviewInk
+    palette.base: designTokens.surface
+    palette.text: designTokens.overviewInk
+    palette.button: designTokens.quietSurface
+    palette.buttonText: designTokens.overviewInk
+    palette.highlight: designTokens.cobaltAccent
+    palette.highlightedText: designTokens.surface
+    palette.mid: designTokens.cobaltBorder
+    font.family: designTokens.shellFontFamily
+    font.pixelSize: 13
 
-    component StudioOperationButton: Button {
-        id: command
-        property bool primaryCommand: false
-        DesignTokens { id: commandTokens }
-        implicitHeight: 44
-        // Measure the full unelided label independently of the content item's assigned width.
-        readonly property real requiredCommandWidth: Math.max(108, Math.ceil(commandMetrics.advanceWidth) + 32)
-        implicitWidth: requiredCommandWidth
-        Layout.minimumWidth: requiredCommandWidth
-        TextMetrics { id: commandMetrics; text: command.text; font: commandText.font }
+    component StudioScrollBar: ScrollBar {
+        id: scrollHandle
         hoverEnabled: true
-        activeFocusOnTab: true
-        padding: 12
+        padding: 4
+        minimumSize: 0.09
+        implicitWidth: 13
+        policy: ScrollBar.AsNeeded
+        contentItem: Rectangle {
+            implicitWidth: 4
+            implicitHeight: 24
+            radius: 2
+            color: scrollHandle.pressed ? designTokens.selectionInk :
+                scrollHandle.hovered ? designTokens.overviewMuted : designTokens.neutralDot
+            opacity: scrollHandle.size <= 0 || scrollHandle.size >= 0.992 ? 0
+                : scrollHandle.active || scrollHandle.hovered ? 0.9 : 0.26
+            Behavior on opacity {
+                enabled: !window.reducedMotion
+                NumberAnimation { duration: designTokens.scrollFeedbackMs; easing.type: Easing.OutCubic }
+            }
+        }
+    }
+
+    component SegmentStrip: Item {
+        id: strip
+        default property alias segments: segmentTrack.data
+        implicitHeight: segmentTrack.implicitHeight
+        implicitWidth: segmentTrack.implicitWidth + 8
+        Layout.minimumWidth: implicitWidth
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.topMargin: 5
+            anchors.bottomMargin: 5
+            radius: designTokens.controlRadius + 1
+            color: designTokens.quietSurface
+            border.color: designTokens.overviewRule
+        }
+
+        RowLayout {
+            id: segmentTrack
+            anchors.fill: parent
+            anchors.leftMargin: 4
+            anchors.rightMargin: 4
+            spacing: 1
+        }
+    }
+
+    component LedgerFilter: Button {
+        id: filter
+        required property bool selected
+        hoverEnabled: true
+        implicitHeight: 44
+        Layout.minimumHeight: 44
+        leftPadding: 12
+        rightPadding: 12
+        HoverHandler { enabled: filter.enabled; cursorShape: Qt.PointingHandCursor }
         background: Rectangle {
-            radius: 6
-            color: !command.enabled ? commandTokens.cobaltDisabled :
-                   command.primaryCommand ?
-                       (command.down ? commandTokens.cobaltPressed :
-                        command.hovered ? commandTokens.cobaltHover : commandTokens.cobaltAccent) :
-                       (command.down ? commandTokens.cobaltSelection :
-                        command.hovered ? commandTokens.canvas : commandTokens.surface)
-            border.color: command.activeFocus ? commandTokens.cobaltInk : commandTokens.cobaltBorder
-            border.width: command.activeFocus ? commandTokens.focusWidth : 1
+            anchors.fill: parent
+            anchors.topMargin: 9
+            anchors.bottomMargin: 9
+            radius: 5
+            color: !filter.enabled ? designTokens.disabledSurface
+                : filter.down ? designTokens.feedbackPressed
+                : filter.selected ? (filter.hovered ? designTokens.whiteMetal : designTokens.surface)
+                : filter.hovered ? designTokens.feedbackPressed : "transparent"
+            border.width: filter.visualFocus ? 2 : filter.selected ? 1 : 0
+            border.color: filter.visualFocus ? designTokens.selectionInk : designTokens.metalEdge
+            Behavior on color {
+                enabled: !window.reducedMotion
+                ColorAnimation {
+                    duration: filter.down ? designTokens.pressFeedbackMs : designTokens.hoverFeedbackMs
+                    easing.type: Easing.OutCubic
+                }
+            }
         }
         contentItem: Text {
-            id: commandText
-            text: command.text
-            font.pixelSize: 13
-            font.weight: Font.DemiBold
-            color: !command.enabled ? commandTokens.disabledInk :
-                   command.primaryCommand ? "#FFFFFF" : commandTokens.cobaltInk
-            horizontalAlignment: Text.AlignHCenter
+            text: filter.text
+            color: !filter.enabled ? designTokens.disabledInk
+                : filter.selected ? designTokens.overviewInk : designTokens.overviewMuted
+            font.family: designTokens.shellFontFamily
+            font.pixelSize: 12
+            font.weight: filter.selected ? Font.DemiBold : Font.Medium
             verticalAlignment: Text.AlignVCenter
+            horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
         }
     }
+
+    component OverviewAction: Button {
+        id: action
+        property bool onGraphite: false
+        property bool emphasized: false
+        property string chevronName: ""
+        property bool tertiary: false
+        Layout.minimumHeight: 44
+        activeFocusOnTab: true
+        hoverEnabled: true
+        leftPadding: emphasized ? 12 : 9
+        rightPadding: leftPadding
+        opacity: enabled ? 1 : 0.55
+        HoverHandler { enabled: action.enabled; cursorShape: Qt.PointingHandCursor }
+
+        background: Rectangle {
+            radius: designTokens.controlRadius
+            color: action.emphasized
+                ? (action.down ? designTokens.feedbackPressed : action.hovered ? designTokens.overviewHover : designTokens.whiteMetal)
+                : action.onGraphite
+                  ? (action.down ? "#353639" : action.hovered ? "#292A2C" : "transparent")
+                  : (action.down ? designTokens.feedbackPressed : action.hovered ? designTokens.overviewHover
+                      : action.tertiary ? "transparent" : designTokens.surface)
+            border.width: action.visualFocus ? 2 : action.emphasized || action.tertiary ? 0 : 1
+            border.color: action.visualFocus
+                ? (action.onGraphite && !action.emphasized ? designTokens.whiteMetal : designTokens.overviewMuted)
+                : action.onGraphite ? "#55565A" : designTokens.overviewRule
+            Behavior on color {
+                enabled: !window.reducedMotion
+                ColorAnimation {
+                    duration: action.down ? designTokens.pressFeedbackMs : designTokens.hoverFeedbackMs
+                    easing.type: Easing.OutCubic
+                }
+            }
+        }
+
+        contentItem: RowLayout {
+            spacing: 4
+            Label {
+                text: action.text
+                color: action.onGraphite && !action.emphasized ? designTokens.whiteMetal : designTokens.overviewInk
+                font.pixelSize: 12
+                font.weight: Font.DemiBold
+                verticalAlignment: Text.AlignVCenter
+            }
+            SidebarGlyph {
+                objectName: action.chevronName
+                visible: action.chevronName !== ""
+                kind: "right"
+                glyphColor: action.onGraphite && !action.emphasized
+                    ? designTokens.whiteMetal : designTokens.overviewMuted
+                Layout.preferredWidth: 13
+                Layout.preferredHeight: 13
+                Accessible.ignored: true
+            }
+        }
+    }
+
+    component StudioOperationButton: StudioButton { baseWidth: 108 }
 
     component StudioPhotoButton: Button {
         id: photoCommand
@@ -57,13 +178,21 @@ ApplicationWindow {
         implicitWidth: Math.max(62, Math.ceil(photoCommandMetrics.advanceWidth) + 16)
         TextMetrics { id: photoCommandMetrics; text: photoCommand.text; font: photoCommandText.font }
         hoverEnabled: true
+        HoverHandler { enabled: photoCommand.enabled; cursorShape: Qt.PointingHandCursor }
         activeFocusOnTab: true
         padding: 5
         background: Rectangle {
             radius: 5
             color: photoCommand.commandSurface
-            border.color: photoCommand.activeFocus ? designTokens.shellFocus : designTokens.shellSelectedBorder
-            border.width: photoCommand.activeFocus ? designTokens.focusWidth : 1
+            border.color: photoCommand.visualFocus ? designTokens.shellFocus : designTokens.shellSelectedBorder
+            border.width: photoCommand.visualFocus ? 2 : 1
+            Behavior on color {
+                enabled: !window.reducedMotion
+                ColorAnimation {
+                    duration: photoCommand.down ? designTokens.pressFeedbackMs : designTokens.hoverFeedbackMs
+                    easing.type: Easing.OutCubic
+                }
+            }
         }
         contentItem: Text {
             id: photoCommandText
@@ -79,46 +208,6 @@ ApplicationWindow {
 
     // Native ComboBox behavior and popup are retained; only the closed field
     // uses the same accessible surface as the other operations controls.
-    component StudioOperationCombo: ComboBox {
-        implicitHeight: 44
-        Layout.minimumHeight: 44
-        hoverEnabled: true
-        background: Rectangle {
-            radius: 6
-            color: !parent.enabled ? designTokens.disabledSurface : designTokens.surface
-            border.width: parent.activeFocus ? designTokens.focusWidth : 1
-            border.color: parent.activeFocus ? designTokens.cobaltAccent : "#788492"
-        }
-    }
-
-    component StudioOperationHeader: Rectangle {
-        id: studioHeader
-        property string heading: ""
-        property string eyebrow: "RENTINMOTION  /  WORKSPACE TOOLS"
-        implicitHeight: 70
-        color: designTokens.grandTourNavy
-        radius: 8
-        ColumnLayout {
-            anchors.fill: parent
-            anchors.margins: 12
-            spacing: 3
-            Label {
-                text: studioHeader.eyebrow
-                color: "#A9C8FF"
-                font.pixelSize: 10
-                font.letterSpacing: 1.1
-                font.weight: Font.DemiBold
-            }
-            Label {
-                text: studioHeader.heading
-                color: "#FFFFFF"
-                font.pixelSize: 23
-                font.weight: Font.DemiBold
-                Layout.fillWidth: true
-                elide: Text.ElideRight
-            }
-        }
-    }
     // Keep the native Windows titlebar to preserve window accessibility.
     // MotionPolicy is C++-owned; no OS rules or filesystem access in QML.
     readonly property bool reducedMotion: motionPolicy.reducedMotion
@@ -152,7 +241,7 @@ ApplicationWindow {
         id: workspaceArrival
         target: workspacePages
         property: "opacity"
-        from: 0.72
+        from: 0.88
         to: 1.0
         duration: window.workspaceArrivalMs
         easing.type: Easing.OutCubic
@@ -270,7 +359,7 @@ ApplicationWindow {
         })
     }
 
-    color: canvas
+    color: designTokens.overviewPaper
     // Keep the C++ photo store authoritative. This function is exercised in
     // real native QML tests, not merely by staging Add Vehicle media.
     function applySelectedFleetPhoto(fileUrl) {
@@ -350,20 +439,11 @@ ApplicationWindow {
         return restored
     }
 
-    Dialog {
+    StudioDialog {
         id: fleetRestorePhotoDialog
         objectName: "fleetRestorePhotoDialog"
         title: "Restore default image?"
         padding: 14
-        background: Rectangle {
-            color: designTokens.surface
-            radius: 10
-            border.color: designTokens.cobaltBorder
-        }
-        header: StudioOperationHeader {
-            heading: fleetRestorePhotoDialog.title
-            eyebrow: "RENTINMOTION  /  VEHICLE IMAGERY"
-        }
         modal: true
         focus: true
         width: Math.min(420, parent ? parent.width - 48 : 400)
@@ -421,20 +501,11 @@ ApplicationWindow {
 
     // Show the FULL reference image without Gallery/Inspector cropping.
     // This is a reversible inspection aid, not a newly licensed photo.
-    Dialog {
+    StudioDialog {
         id: fleetFullPhotoDialog
         objectName: "fleetFullPhotoDialog"
         title: "Full reference image"
         padding: 14
-        background: Rectangle {
-            color: designTokens.surface
-            radius: 10
-            border.color: designTokens.cobaltBorder
-        }
-        header: StudioOperationHeader {
-            heading: fleetFullPhotoDialog.title
-            eyebrow: "RENTINMOTION  /  VEHICLE IMAGERY"
-        }
         modal: true
         focus: true
         standardButtons: Dialog.NoButton
@@ -547,7 +618,7 @@ ApplicationWindow {
         if (view.count === 0)
             return
         const columns = window.gallery
-                      ? Math.max(1, Math.round(galleryView.width / galleryView.cellWidth))
+                      ? galleryView.collectionColumns
                       : 1
         const selected = fleet.selectedVisibleIndex()
         // When a previous selection is filtered out, restart on the first
@@ -672,8 +743,15 @@ ApplicationWindow {
     // A vertical transition must reveal its destination inside Rentals.
     // No global pixel-distance navigation search is performed.
     function revealRentalFocus(item) {
-        if (window.workspace !== 2 || !rentalsPageScroll.visible) return
-        const top = item.mapToItem(rentalPageContent,0,0).y
+        if (window.workspace !== 2 || !rentalsPageScroll.visible ||
+                !item || !item.visible || !item.enabled)
+            return
+        let ancestor = item
+        while (ancestor && ancestor !== rentalPageContent)
+            ancestor = ancestor.parent
+        if (!ancestor)
+            return
+        const top = item.mapToItem(rentalsPageScroll.contentItem,0,0).y
         const bottom = top + item.height
         const page = rentalsPageScroll
         const maxY = Math.max(0,page.contentHeight-page.height)
@@ -1044,7 +1122,7 @@ ApplicationWindow {
             const selected = fleet.selectedVisibleIndex()
             const row = selected >= 0 ? selected : Math.max(0,view.currentIndex)
             const columns = window.gallery
-                ? Math.max(1,Math.round(galleryView.width/galleryView.cellWidth)) : 1
+                ? galleryView.collectionColumns : 1
             if(row < columns)
                 focusEnabled(window.gallery ? fleetGalleryToggle : fleetTableToggle)
             else
@@ -1062,6 +1140,13 @@ ApplicationWindow {
     readonly property bool canDismissSelection:
         (window.workspace === 1 && fleet.selectedId !== "") ||
         (window.workspace === 2 && rentalsModel.selectedRentalId !== "")
+    function openFleetSearch() {
+        window.workspace = 1
+        Qt.callLater(function() {
+            if (window.workspace === 1 && search.visible)
+                search.forceActiveFocus(Qt.ShortcutFocusReason)
+        })
+    }
     // Windows-standard search route: useful from Overview and Rentals without
     // requiring pointer navigation. Never steal keyboard input from a modal.
     Shortcut {
@@ -1070,13 +1155,7 @@ ApplicationWindow {
                  !returnConfirmation.visible && !archiveConfirmation.visible &&
                  !archivedDeleteDialog.visible && !contractDetailsDialog.visible &&
                  !fleetAddDialog.visible && !fleetRemoveDialog.visible && !fleetEditDialog.visible
-        onActivated: {
-            window.workspace = 1
-            Qt.callLater(function() {
-                if (window.workspace === 1 && search.visible)
-                    search.forceActiveFocus(Qt.ShortcutFocusReason)
-            })
-        }
+        onActivated: window.openFleetSearch()
     }
     Shortcut {
         sequence: "Escape"
@@ -1144,6 +1223,7 @@ ApplicationWindow {
             returnLookupFocus: function() { return window.focusReturnLookup() }
             onToggleRequested: window.sidebarCollapsed = !window.sidebarCollapsed
             onNewRentalRequested: window.beginNewRental(true)
+            onSearchRequested: window.openFleetSearch()
             onWorkspaceRequested: (index) => { window.workspace = index }
             onEnterContentRequested: (index) => { window.enterWorkspaceContent(index) }
         }
@@ -1152,10 +1232,15 @@ ApplicationWindow {
             Layout.fillHeight: true
             Layout.fillWidth: true
             // Reclaim heading whitespace for the wide horizontal shell.
-            Layout.margins: appSidebar.horizontalNavigation || window.height < 800 ? 14 : 20
-            spacing: appSidebar.horizontalNavigation ? 8 : window.height < 800 ? 9 : 12
+            Layout.margins: window.width < 1150 ? 17 : window.width < 1430 ? 26 : 38
+            Layout.topMargin: appSidebar.horizontalNavigation ? 22 : Layout.margins
+            Layout.bottomMargin: appSidebar.horizontalNavigation ? 15 : Layout.margins
+            spacing: window.height < 800 ? 10 : 13
 
             WorkspaceHeader {
+                readonly property int overviewInset: Math.max(0, Math.round((workspacePages.width - 1446) / 2))
+                Layout.leftMargin: window.workspace === 0 ? overviewInset : 0
+                Layout.rightMargin: window.workspace === 0 ? overviewInset + 6 : 0
                 // LDW review marker follows the native opt-in window title; normal QA unchanged.
                 livePreview: window.title.endsWith(" | LIVE fictional preview")
                 tokens: designTokens
@@ -1168,7 +1253,12 @@ ApplicationWindow {
                 vehicleCount: fleet.totalCount
                 inkColor: window.ink
             }
-            Rectangle { Layout.fillWidth: true; height: 1; color: designTokens.border }
+            Rectangle {
+                visible: window.workspace === 3
+                Layout.fillWidth: true
+                height: 1
+                color: designTokens.border
+            }
             RowLayout {
                 objectName: "primaryReadUnavailableNotice"
                 visible: primarySqliteWorkspace &&
@@ -1207,727 +1297,583 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
-                    readonly property bool narrowOverview: width < 900
+                    readonly property bool narrowOverview: width < 800
+                    readonly property bool shortOverview: window.height < 800
+                    readonly property int gutter: narrowOverview ? 20 : width < 1080 ? 24 : 36
+                    readonly property real spreadWidth: Math.min(width - 6, 1440)
+                    readonly property int leadWidth: narrowOverview ? spreadWidth
+                        : Math.round((spreadWidth - gutter) * 0.56)
+                    readonly property real sideWidth: narrowOverview ? spreadWidth
+                        : spreadWidth - gutter - leadWidth
                     contentWidth: width
-                    contentHeight: overviewContent.implicitHeight
+                    contentHeight: overviewContent.implicitHeight + 8
                     boundsBehavior: Flickable.StopAtBounds
-                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                    flickDeceleration: designTokens.scrollDeceleration
+                    ScrollBar.vertical: StudioScrollBar { policy: ScrollBar.AsNeeded }
+
+                    function clampScrollPosition() {
+                        const bounded = Math.max(0, Math.min(contentY, contentHeight - height))
+                        if (contentY !== bounded)
+                            contentY = bounded
+                    }
+                    onContentHeightChanged: clampScrollPosition()
+                    onHeightChanged: clampScrollPosition()
+
+                    function reveal(item) {
+                        if (!item || !item.visible)
+                            return
+                        const top = item.mapToItem(contentItem, 0, 0).y
+                        const bottom = top + item.height
+                        let next = contentY
+                        if (top < contentY)
+                            next = top - 8
+                        else if (bottom > contentY + height)
+                            next = bottom - height + 8
+                        contentY = Math.max(0, Math.min(next, contentHeight - height))
+                    }
+
                     ColumnLayout {
                         id: overviewContent
-                        width: overviewScroll.width
-                        // Top navigation consumes vertical space; reclaim it in
-                        // the page rhythm without shrinking action hit targets.
-                        spacing: appSidebar.horizontalNavigation ? 8 : window.height < 800 ? 10 : 12
-                    GridLayout {
-                        objectName: "overviewHeroGrid"
-                        Layout.fillWidth: true
-                        columns: 1
-                        columnSpacing: 12
-                        rowSpacing: 12
-                    Rectangle {
-                        id: editorialOverviewHero
-                        objectName: "editorialOverviewHero"
-                        property var overduePreview: rentalsModel.oldestOverduePreview
-                        readonly property bool needsAttention:
-                            rentalsModel.snapshotAvailable &&
-                            rentalsModel.oldestOverdueRentalId !== ""
-                        // Reference imagery follows verified C++ selection, never a mockup ID.
-                        readonly property string featuredVehicleId: needsAttention
-                            ? (overduePreview && overduePreview.vehicleId
-                               ? overduePreview.vehicleId : "")
-                            : (fleet.availableHighlights.length > 0
-                               ? fleet.availableHighlights[0].vehicleId : "")
-                        Layout.fillWidth: true
-                        Layout.minimumWidth: 0
-                        Layout.preferredHeight: overviewScroll.narrowOverview ? 204 :
-                            (appSidebar.horizontalNavigation || window.height < 800 ? 184 : 208)
-                        color: designTokens.grandTourNavy
-                        border.color: designTokens.grandTourNavy
-                        border.width: 1
-                        radius: 10
-                        clip: true
-                        Accessible.role: Accessible.Grouping
-                        Accessible.name: !rentalsModel.snapshotAvailable
-                            ? "Overview: rental snapshot unavailable"
-                            : needsAttention
-                            ? "Return exception for contract " + rentalsModel.oldestOverdueRentalId
-                            : "Overview: no overdue returns"
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.leftMargin: 12
-                            anchors.rightMargin: 20
-                            anchors.topMargin: appSidebar.horizontalNavigation || window.height < 800 ? 10 : 16
-                            anchors.bottomMargin: appSidebar.horizontalNavigation || window.height < 800 ? 10 : 16
-                            spacing: 20
-                            // Grand Tour: editorial priority copy precedes reference media.
-                            layoutDirection: Qt.LeftToRight
-                            ColumnLayout {
-                                Layout.fillWidth: true
-                                Layout.minimumWidth: 0
-                                spacing: 5
-                                Label {
-                                    text: !rentalsModel.snapshotAvailable
-                                        ? "RENTAL SNAPSHOT UNAVAILABLE"
-                                        : editorialOverviewHero.needsAttention
-                                        ? "01 / PRIORITY ACTION"
-                                        : "FLEET OPERATIONS  ·  LIVE SNAPSHOT"
-                                    color: editorialOverviewHero.needsAttention ? "#A9C8FF" : "#CBD5E1"
-                                    font.pixelSize: 11
-                                    font.letterSpacing: 1
-                                    font.weight: Font.DemiBold
-                                }
-                                Label {
-                                    objectName: "overviewPriorityTitle"
-                                    text: !rentalsModel.snapshotAvailable
-                                        ? "Rental records cannot be verified."
-                                        : editorialOverviewHero.needsAttention
-                                        ? (rentalsModel.overdueCount === 1 ? "1 overdue rental." : rentalsModel.overdueCount + " rentals need attention.")
-                                        : "Fleet status at a glance."
-                                    font.pixelSize: !editorialOverviewHero.needsAttention
-                                        ? (overviewScroll.narrowOverview ? 21 : (window.height < 800 ? 24 : 27))
-                                        : (overviewScroll.narrowOverview ? 27 : (window.height < 800 ? 30 : 36))
-                                    lineHeight: 1.0
-                                    font.weight: Font.DemiBold
-                                    color: "#FFFFFF"
-                                    Layout.fillWidth: true
-                                    wrapMode: Text.WordWrap
-                                }
-                                Label {
-                                    text: !rentalsModel.snapshotAvailable
-                                        ? "Check the read-only rental source before acting"
-                                        : editorialOverviewHero.needsAttention
-                                        ? (fleet.vehicleNames[editorialOverviewHero.overduePreview.vehicleId] ||
-                                           ("Vehicle " + editorialOverviewHero.overduePreview.vehicleId)) +
-                                          "  ·  " + editorialOverviewHero.overduePreview.rentalId +
-                                          " / " + editorialOverviewHero.overduePreview.vehicleId
-                                        : !fleet.snapshotAvailable ? "Fleet records unavailable" : fleet.availableCount + " vehicles ready for the next rental"
-                                    color: "#F1F5F9"
-                                    font.pixelSize: 14
-                                    font.weight: Font.DemiBold
-                                    Layout.fillWidth: true
-                                    elide: Text.ElideRight
-                                }
-                                Label {
-                                    text: !rentalsModel.snapshotAvailable
-                                        ? "Fleet availability remains independently readable"
-                                        : editorialOverviewHero.needsAttention
-                                        ? "Expected return: " +
-                                          editorialOverviewHero.overduePreview.expectedReturnDate
-                                        : "Current fleet and confirmed rental records"
-                                    color: "#CBD5E1"
-                                    font.pixelSize: 12
-                                    Layout.fillWidth: true
-                                    elide: Text.ElideRight
-                                }
-                                Item { Layout.fillHeight: true }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 12
-                        Button {
-                            id: overviewOverdueAction
-                            objectName: "overviewReviewOverdue"
-                            text: !rentalsModel.snapshotAvailable ? "Rental records unavailable"
-                                : rentalsModel.oldestOverdueRentalId !== ""
-                                ? "Review rental " + rentalsModel.oldestOverdueRentalId
-                                : "No overdue returns"
-                            Layout.minimumHeight: 44
-                            enabled: editorialOverviewHero.needsAttention
-                            visible: enabled
-                            hoverEnabled: true
-                            background: Rectangle {
-                                radius: 6
-                                color: !overviewOverdueAction.enabled
-                                    ? designTokens.cobaltDisabled
-                                    : overviewOverdueAction.down ? designTokens.cobaltPressed
-                                    : overviewOverdueAction.hovered
-                                      ? designTokens.cobaltHover : designTokens.cobaltAccent
-                                border.color: overviewOverdueAction.activeFocus ? "#FFFFFF" : "transparent"
-                                border.width: overviewOverdueAction.activeFocus ? 3 : 1
-                            }
-                            contentItem: Text {
-                                text: overviewOverdueAction.text
-                                color: overviewOverdueAction.enabled
-                                    ? "#FFFFFF" : designTokens.cobaltMuted
-                                font.bold: true
-                                verticalAlignment: Text.AlignVCenter
-                                horizontalAlignment: Text.AlignHCenter
-                            }
-                            activeFocusOnTab: true
-                            onActiveFocusChanged: {
-                                if (activeFocus) window.lastOverviewQuickFocus = 2
-                            }
-                            Keys.onPressed: (event) => window.overviewQuickKey(event,2)
-                            Accessible.name: "Review oldest overdue rental"
-                            Accessible.description: "Select the oldest overdue active rental without changing its record"
-                            onClicked: {
-                                if (!rentalsModel.selectOldestOverdue())
-                                    return
-                                window.workspace = 2
-                                Qt.callLater(function() {
-                                    if (window.workspace !== 2)
-                                        return
-                                    rentalList.currentIndex = rentalsModel.selectedRow
-                                    rentalList.positionViewAtIndex(rentalsModel.selectedRow, ListView.Contain)
-                                    rentalList.forceActiveFocus(Qt.TabFocusReason)
-                                })
-                            }
-                        }
-                        Button {
-                            id: overviewFleetButton
-                            objectName: "overviewOpenFleet"
-                            text: "Browse fleet"
-                            Layout.minimumHeight: 44
-                            hoverEnabled: true
-                            background: Rectangle {
-                                radius: 6
-                                color: overviewFleetButton.hovered
-                                       ? "#34445B" : "#232B36"
-                                border.color: overviewFleetButton.activeFocus ? "#A9C8FF" : "#66758A"
-                                border.width: overviewFleetButton.activeFocus ? 3 : 1
-                            }
-                            contentItem: Text {
-                                text: overviewFleetButton.text
-                                color: "#FFFFFF"
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-                            activeFocusOnTab: true
-                            onActiveFocusChanged: {
-                                if (activeFocus) window.lastOverviewQuickFocus = 1
-                            }
-                            Keys.onPressed: (event) => window.overviewQuickKey(event,1)
-                            Accessible.name: "Browse fleet"
-                            Accessible.description: "Open Fleet and focus its search field without changing records or selection"
-                            onClicked: {
-                                window.workspace = 1
-                                // The source Overview action is hidden after routing.
-                                // Arrive at a useful, visible Fleet keyboard target.
-                                // Preserve the current Gallery/Table mode, filters,
-                                // selected C++ vehicle ID and source records.
-                                Qt.callLater(function() {
-                                    if (window.workspace === 1 &&
-                                            search.visible && search.enabled)
-                                        search.forceActiveFocus(Qt.TabFocusReason)
-                                })
-                            }
-                        }
-                    }
-                            }
-                            Item {
-                                id: overviewHeroPhotoBox
-                                objectName: "overviewHeroPhotoBox"
-                                Layout.preferredWidth: Math.max(250, editorialOverviewHero.width * (overviewScroll.narrowOverview ? 0.40 : 0.42))
-                                Layout.minimumWidth: 180
-                                Layout.fillHeight: true
-                                Rectangle {
-                                    anchors.fill: parent
-                                    radius: 10
-                                    color: "#1B222C"
-                                    border.color: "#394554"
-                                    clip: true
-                                    Image {
-                                        id: overviewHeroPhoto
-                                        objectName: "overviewHeroPhoto"
-                                        anchors.fill: parent
-                                        anchors.margins: 1
-                                        source: editorialOverviewHero.featuredVehicleId !== "" &&
-                                                fleetPhotos.revision >= 0 &&
-                                                fleetPhotos.hasPhoto(editorialOverviewHero.featuredVehicleId)
-                                            ? "image://fleetphotos/" +
-                                              editorialOverviewHero.featuredVehicleId +
-                                              "?v=" + fleetPhotos.revision : ""
-                                        asynchronous: true
-                                        // Preserve the full model reference inside the approved matte.
-                                        fillMode: Image.PreserveAspectFit
-                                        visible: status === Image.Ready && source !== ""
-                                        Accessible.ignored: true
-                                    }
-                                    VehicleSilhouette {
-                                        anchors.centerIn: parent
-                                        scale: window.height < 800 ? 0.8 : 1.1
-                                        vehicleType: "Car"
-                                        visible: !overviewHeroPhoto.visible
-                                    }
-                                    Label {
-                                        visible: overviewHeroPhoto.visible
-                                        anchors.top: parent.top
-                                        anchors.left: parent.left
-                                        anchors.margins: 8
-                                        text: "MODEL REFERENCE / NOT A UNIT PHOTO"
-                                        font.pixelSize: 9
-                                        font.weight: Font.DemiBold
-                                        color: "#17324D"
-                                        padding: 4
-                                        background: Rectangle {
-                                            color: "#F6F8FA"
-                                            radius: 5
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    }
-                    Rectangle {
-                        objectName: "overviewMetricStrip"
-                        Layout.fillWidth: true
-                        implicitHeight: metricGrid.implicitHeight + 2
-                        color: "transparent"
-                        radius: 0
-                        clip: true
-                    GridLayout {
-                        id: metricGrid
-                        objectName: "overviewMetricGrid"
-                        anchors.fill: parent
-                        anchors.margins: 1
-                        columns: overviewScroll.narrowOverview ? 2 : 4
-                        rowSpacing: 8
-                        columnSpacing: 8
-                        OverviewMetricCard {
-                            objectName: "overviewTotalCard"
-                            metricLabel: "Total vehicles"
-                            value: fleet.snapshotAvailable ? String(fleet.totalCount) : "Unavailable"
-                            note: fleet.snapshotAvailable ? fleet.carCount + " cars · " + fleet.motorcycleCount + " motorcycles" : "Fleet read unavailable"
-                            metricIcon: "car-front"
-                            accent: designTokens.cobaltInk
-                            // Match the proven compact typography to the tighter
-                            // horizontal-shell card; leave four pixels extra for desktop font metrics.
-                            compact: appSidebar.horizontalNavigation || window.height < 800
-                            Layout.preferredHeight: appSidebar.horizontalNavigation ? 84 : window.height < 800 ? 80 : 91
-                        }
-                        OverviewMetricCard {
-                            objectName: "overviewAvailableCard"
-                            metricLabel: "Available vehicles"
-                            value: fleet.snapshotAvailable ? String(fleet.availableCount) : "Unavailable"
-                            note: !fleet.snapshotAvailable ? "Fleet read unavailable" : fleet.totalCount > 0
-                                ? Math.round(100 * fleet.availableCount / fleet.totalCount) +
-                                  "% of fleet ready"
-                                : "No fleet vehicles"
-                            metricIcon: "layers"
-                            accent: designTokens.cobaltAccent
-                            // Match the proven compact typography to the tighter
-                            // horizontal-shell card; leave four pixels extra for desktop font metrics.
-                            compact: appSidebar.horizontalNavigation || window.height < 800
-                            Layout.preferredHeight: appSidebar.horizontalNavigation ? 84 : window.height < 800 ? 80 : 91
-                        }
-                        OverviewMetricCard {
-                            objectName: "overviewActiveCard"
-                            metricLabel: "Active rentals"
-                            value: rentalsModel.snapshotAvailable ? String(rentalsModel.activeCount) : "Unavailable"
-                            note: "Confirmed contracts"
-                            metricIcon: "key-round"
-                            accent: designTokens.cobaltInk
-                            // Match the proven compact typography to the tighter
-                            // horizontal-shell card; leave four pixels extra for desktop font metrics.
-                            compact: appSidebar.horizontalNavigation || window.height < 800
-                            Layout.preferredHeight: appSidebar.horizontalNavigation ? 84 : window.height < 800 ? 80 : 91
-                        }
-                        OverviewMetricCard {
-                            objectName: "overviewValueCard"
-                            metricLabel: "Active booked value"
-                            value: rentalsModel.snapshotAvailable ? (rentalsModel.activeBookedValueText === "Unavailable" ? "Unavailable" : "R " + rentalsModel.activeBookedValueText) : "Unavailable"
-                            note: "Contract value, not payments"
-                            metricIcon: "database"
-                            accent: designTokens.cobaltAccent
-                            // Match the proven compact typography to the tighter
-                            // horizontal-shell card; leave four pixels extra for desktop font metrics.
-                            compact: appSidebar.horizontalNavigation || window.height < 800
-                            Layout.preferredHeight: appSidebar.horizontalNavigation ? 84 : window.height < 800 ? 80 : 91
-                        }
-                    }
-                    }
-                        OverviewAvailabilityPanel {
-                            objectName: "overviewAvailabilityPanel"
+                        x: Math.round((overviewScroll.width - width - 6) / 2)
+                        width: overviewScroll.spreadWidth
+                        spacing: overviewScroll.shortOverview ? 15 : 18
+
+                        GridLayout {
+                            objectName: "overviewHeroGrid"
                             Layout.fillWidth: true
-                            Layout.minimumWidth: 290
-                            Layout.preferredHeight: overviewScroll.narrowOverview ? 174 : (window.height < 800 ? 96 : 104)
-                            total: fleet.totalCount
-                            available: fleet.availableCount
-                            rented: fleet.rentedCount
-                            retired: fleet.retiredCount
-                             maintenance: fleet.maintenanceCount
-                            carCount: fleet.carCount
-                            motorcycleCount: fleet.motorcycleCount
-                            dueToday: rentalsModel.dueTodayCount
-                            history: rentalsModel.historyCount
-                            oldestOverdueId: rentalsModel.oldestOverdueRentalId
-                            fleetSnapshotAvailable: fleet.snapshotAvailable
-                            rentalSnapshotAvailable: rentalsModel.snapshotAvailable
-                            bookedValue: rentalsModel.activeBookedValue
-                            compact: window.height < 800
-                        }
-                    Label {
-                        objectName: "overviewDemoDisclosure"
-                        text: "Booked value reflects contract totals, not collected payments."
-                        color: designTokens.cobaltMuted; wrapMode: Text.WordWrap
-                    }
-                    GridLayout {
-                        id: overviewInsightGrid
-                        objectName: "overviewInsightGrid"
-                        Layout.fillWidth: true
-                        columns: overviewScroll.narrowOverview ? 1 : 2
-                        columnSpacing: 12
-                        rowSpacing: 12
-                    Rectangle {
-                        objectName: "overviewRecentPanel"
-                        Layout.alignment: Qt.AlignTop
-                        Layout.fillWidth: true
-                        Layout.minimumWidth: 0
-                        Layout.preferredWidth: overviewScroll.narrowOverview ? overviewScroll.width : (overviewScroll.width - 12) * 0.60
-                        Layout.maximumWidth: Layout.preferredWidth
-                        Layout.preferredHeight: Math.max(184, recentContent.implicitHeight + 24)
-                        clip: true
-                        radius: 10
-                        color: "white"
-                        border.color: designTokens.cobaltBorder
-                        ColumnLayout {
-                            id: recentContent
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            anchors.margins: 12
-                            spacing: 4
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 10
-                                Label {
-                                    text: "Recent contracts"
-                                    font.pixelSize: 20
-                                    font.weight: Font.DemiBold
-                                    color: designTokens.cobaltInk
-                                    Layout.fillWidth: true
+                            columns: overviewScroll.narrowOverview ? 1 : 2
+                            columnSpacing: overviewScroll.gutter
+                            rowSpacing: 22
+
+                            Rectangle {
+                                id: editorialOverviewHero
+                                objectName: "editorialOverviewHero"
+                                readonly property var overduePreview: rentalsModel.oldestOverduePreview
+                                readonly property bool needsAttention: rentalsModel.snapshotAvailable &&
+                                    rentalsModel.oldestOverdueRentalId !== ""
+                                readonly property string featuredVehicleId: needsAttention
+                                    ? (overduePreview.vehicleId || "")
+                                    : (fleet.availableHighlights.length
+                                       ? fleet.availableHighlights[0].vehicleId : "")
+                                readonly property string featuredName: fleet.vehicleNames[featuredVehicleId] ||
+                                    (featuredVehicleId ? "Vehicle " + featuredVehicleId : "")
+                                Layout.preferredWidth: overviewScroll.leadWidth
+                                Layout.maximumWidth: overviewScroll.leadWidth
+                                Layout.preferredHeight: dispatchContent.implicitHeight
+                                Layout.alignment: Qt.AlignTop
+                                color: designTokens.overviewGraphite
+                                gradient: Gradient {
+                                    GradientStop { position: 0; color: designTokens.materialLight }
+                                    GradientStop { position: 1; color: designTokens.materialDark }
                                 }
-                        Button {
-                            id: overviewActiveButton
-                            objectName: "overviewOpenActive"
-                            enabled: rentalsModel.snapshotAvailable
-                            text: "VIEW ACTIVE"
-                            Layout.minimumHeight: 44
-                            Layout.preferredWidth: 127
-                            hoverEnabled: true
-                            background: Rectangle {
-                                radius: 6
-                                color: overviewActiveButton.hovered ? designTokens.cobaltSelection : "transparent"
-                                border.color: overviewActiveButton.activeFocus ? designTokens.cobaltAccent : "transparent"
-                                border.width: overviewActiveButton.activeFocus ? 3 : 0
-                            }
-                            // Use the bundled vector icon.
-                            contentItem: RowLayout {
-                                spacing: 3
-                                Item { Layout.fillWidth: true }
-                                Text {
-                                    text: overviewActiveButton.text
-                                    color: overviewActiveButton.enabled ? designTokens.cobaltAccent : designTokens.cobaltMuted
-                                    font.pixelSize: 11
-                                    font.weight: Font.DemiBold
-                                    Layout.alignment: Qt.AlignVCenter
-                                }
-                                R2LucideIcon {
-                                    objectName: "overviewActiveChevron"
-                                    iconName: "chevron-right"
-                                    tone: "emerald"
-                                    Layout.preferredWidth: 15
-                                    Layout.preferredHeight: 15
-                                    Layout.alignment: Qt.AlignVCenter
-                                    Accessible.ignored: true
-                                }
-                                Item { Layout.fillWidth: true }
-                            }
-                            activeFocusOnTab: true
-                            onActiveFocusChanged: {
-                                if (activeFocus) window.lastOverviewQuickFocus = 0
-                            }
-                            Keys.onPressed: (event) => window.overviewQuickKey(event,0)
-                            Accessible.name: "Review active rentals"
-                            Accessible.description: "Open the existing Active filter without modifying a contract"
-                            onClicked: {
-                                rentalsModel.statusFilter = "Active"
-                                window.workspace = 2
-                                Qt.callLater(function() {
-                                    if (window.workspace === 2) {
-                                        const activeFilter = rentalStatusRepeater.itemAt(1)
-                                        if (activeFilter)
-                                            activeFilter.forceActiveFocus(Qt.TabFocusReason)
-                                    }
-                                })
-                            }
-                        }
-                            }
-                            Label {
-                                text: "Ordered by start date · Booked amounts are not payments."
-                                font.pixelSize: 11
-                                color: designTokens.cobaltMuted
-                                Layout.fillWidth: true
-                                wrapMode: Text.WordWrap
-                            }
-                            Label {
-                                objectName: "overviewRecentEmpty"
-                                visible: !rentalsModel.snapshotAvailable || rentalsModel.recentActivities.length === 0
-                                text: rentalsModel.snapshotAvailable ? "No rental contracts yet." : "Rental records unavailable."
-                                color: designTokens.cobaltMuted
-                                Accessible.name: text
-                            }
-                            Repeater {
-                                id: overviewRecentRepeater
-                                model: rentalsModel.snapshotAvailable ? rentalsModel.recentActivities : []
-                                delegate: Button {
-                                    required property var modelData
-                                    required property int index
-                                    objectName: "overviewRecentRow" + index
-                                    activeFocusOnTab: true
-                                    Keys.onPressed: (event) => window.overviewRecentKey(event,index)
-                                    Layout.fillWidth: true
-                                    Layout.minimumWidth: 0
-                                    Layout.minimumHeight: window.height < 800 ? 48 : 55
-                                    hoverEnabled: true
-                                    background: Rectangle {
-                                        radius: 4
-                                        color: parent.activeFocus ? designTokens.cobaltSelection :
-                                               parent.hovered ? designTokens.cobaltSelection : designTokens.canvas
-                                        border.color: parent.activeFocus ? designTokens.cobaltAccent : "transparent"
-                                        border.width: parent.activeFocus ? 2 : 0
-                                    }
-                                    contentItem: RowLayout {
-                                        spacing: 9
-                                        Label {
-                                            text: modelData.rentalId
-                                            font.pixelSize: 13
-                                            font.weight: Font.DemiBold
-                                            color: designTokens.cobaltInk
-                                            Layout.preferredWidth: 50
+                                clip: true
+                                Accessible.role: Accessible.Grouping
+                                Accessible.name: !rentalsModel.snapshotAvailable
+                                    ? "Rental snapshot unavailable"
+                                    : needsAttention ? "Return exception for contract " + rentalsModel.oldestOverdueRentalId
+                                    : "No overdue returns"
+
+                                ColumnLayout {
+                                    id: dispatchContent
+                                    width: parent.width
+                                    spacing: 0
+                                    Rectangle {
+                                        objectName: "overviewHeroPhotoBox"
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: overviewScroll.shortOverview
+                                            ? Math.min(247, width * 0.45) : Math.min(322, width * 0.45)
+                                        color: designTokens.cobaltMatte
+                                        clip: true
+                                        Image {
+                                            id: overviewHeroPhoto
+                                            objectName: "overviewHeroPhoto"
+                                            anchors.fill: parent
+                                            source: editorialOverviewHero.featuredVehicleId !== "" &&
+                                                    fleetPhotos.revision >= 0 &&
+                                                    fleetPhotos.hasPhoto(editorialOverviewHero.featuredVehicleId)
+                                                ? "image://fleetphotos/" + editorialOverviewHero.featuredVehicleId +
+                                                  "?v=" + fleetPhotos.revision : ""
+                                            asynchronous: true
+                                            fillMode: overviewScroll.narrowOverview ? Image.PreserveAspectFit : Image.PreserveAspectCrop
+                                            visible: status === Image.Ready && source !== ""
+                                            Accessible.ignored: true
                                         }
+                                        VehicleSilhouette {
+                                            anchors.centerIn: parent
+                                            vehicleType: editorialOverviewHero.needsAttention || !fleet.availableHighlights.length
+                                                ? "Car" : fleet.availableHighlights[0].vehicleType
+                                            visible: !overviewHeroPhoto.visible
+                                        }
+                                        Label {
+                                            visible: overviewHeroPhoto.visible
+                                            anchors.right: parent.right
+                                            anchors.bottom: parent.bottom
+                                            anchors.margins: 10
+                                            text: "Model reference · not a unit photo"
+                                            color: designTokens.whiteMetal
+                                            font.pixelSize: 11
+                                            padding: 5
+                                            background: Rectangle { color: designTokens.photoLabel; radius: 3 }
+                                        }
+                                    }
+
+                                    Rectangle {
+                                        Layout.fillWidth: true
+                                        implicitHeight: 1
+                                        color: designTokens.shellSelectedBorder
+                                    }
+                                    RowLayout {
+                                        Layout.fillWidth: true
+                                        Layout.leftMargin: overviewScroll.shortOverview ? 14 : 20
+                                        Layout.rightMargin: Layout.leftMargin
+                                        Layout.topMargin: overviewScroll.shortOverview ? 10 : 13
+                                        Layout.bottomMargin: Layout.topMargin
+                                        spacing: 12
+
                                         ColumnLayout {
                                             Layout.fillWidth: true
                                             Layout.minimumWidth: 0
                                             spacing: 3
+                                            RowLayout {
+                                                Layout.fillWidth: true
+                                                spacing: 7
+                                                Rectangle {
+                                                    visible: editorialOverviewHero.needsAttention
+                                                    implicitWidth: 6
+                                                    implicitHeight: 6
+                                                    radius: 3
+                                                    color: designTokens.warningOnDark
+                                                }
+                                                Label {
+                                                    objectName: "overviewPriorityTitle"
+                                                    Layout.fillWidth: true
+                                                    text: !rentalsModel.snapshotAvailable ? "Rental records unavailable"
+                                                        : editorialOverviewHero.needsAttention
+                                                          ? (rentalsModel.overdueCount === 1 ? "1 overdue return"
+                                                             : rentalsModel.overdueCount + " overdue returns")
+                                                          : "No overdue returns"
+                                                    color: editorialOverviewHero.needsAttention ? designTokens.warningOnDark : designTokens.inverseMuted
+                                                    font.pixelSize: 12
+                                                    font.weight: Font.DemiBold
+                                                    elide: Text.ElideRight
+                                                }
+                                            }
                                             Label {
-                                                objectName: "overviewRecentVehicleName" + index
-                                                text: fleet.vehicleNames[modelData.vehicleId] ||
-                                                      ("Vehicle " + modelData.vehicleId)
+                                                Layout.fillWidth: true
+                                                text: editorialOverviewHero.featuredName ||
+                                                      (fleet.snapshotAvailable ? "Fleet status" : "Fleet records unavailable")
+                                                font.pixelSize: overviewScroll.shortOverview ? 28 : 34
+                                                font.letterSpacing: -0.8
+                                                font.weight: Font.DemiBold
+                                                color: designTokens.whiteMetal
+                                                elide: Text.ElideRight
+                                            }
+                                            Label {
+                                                objectName: "overviewOldestOverdueText"
+                                                Layout.fillWidth: true
+                                                text: editorialOverviewHero.needsAttention
+                                                    ? editorialOverviewHero.overduePreview.rentalId + "  /  " +
+                                                      editorialOverviewHero.featuredVehicleId + "  ·  Due " +
+                                                      editorialOverviewHero.overduePreview.expectedReturnDate
+                                                    : editorialOverviewHero.featuredVehicleId
+                                                visible: text !== ""
                                                 font.pixelSize: 12
-                                                font.weight: Font.DemiBold
-                                                color: designTokens.cobaltInk
-                                                Layout.fillWidth: true
-                                                elide: Text.ElideRight
-                                            }
-                                            Label {
-                                                text: "Started " + modelData.startDate
-                                                font.pixelSize: 11
-                                                color: designTokens.cobaltMuted
-                                                Layout.fillWidth: true
-                                                elide: Text.ElideRight
+                                                color: designTokens.inverseMuted
+                                                wrapMode: Text.Wrap
                                             }
                                         }
-                                        Rectangle {
-                                            Layout.preferredWidth: 84
-                                            Layout.preferredHeight: 25
-                                            radius: 13
-                                            color: modelData.status === "Active" ? designTokens.cobaltSuccessSoft :
-                                                   modelData.status === "Returned" ? "#EAF1FF" :
-                                                   designTokens.quietSurface
-                                            Label {
-                                                anchors.centerIn: parent
-                                                text: modelData.status.toUpperCase()
-                                                font.pixelSize: 10
-                                                font.weight: Font.DemiBold
-                                                color: modelData.status === "Active" ? designTokens.cobaltSuccess :
-                                                       modelData.status === "Returned" ?
-                                                       designTokens.rented : ink
+                                        OverviewAction {
+                                            id: overviewOverdueAction
+                                            chevronName: "overviewReviewChevron"
+                                            objectName: "overviewReviewOverdue"
+                                            Layout.preferredWidth: Math.min(144, editorialOverviewHero.width * 0.32)
+                                            text: "Review rental"
+                                            enabled: editorialOverviewHero.needsAttention
+                                            visible: enabled
+                                            onGraphite: true
+                                            emphasized: true
+                                            onActiveFocusChanged: {
+                                                if (activeFocus) {
+                                                    window.lastOverviewQuickFocus = 2
+                                                    overviewScroll.reveal(overviewOverdueAction)
+                                                }
+                                            }
+                                            Keys.onPressed: (event) => window.overviewQuickKey(event, 2)
+                                            Accessible.name: "Review oldest overdue rental " + rentalsModel.oldestOverdueRentalId
+                                            Accessible.description: "Select the oldest overdue active rental without changing its record"
+                                            onClicked: {
+                                                if (!rentalsModel.selectOldestOverdue())
+                                                    return
+                                                window.workspace = 2
+                                                Qt.callLater(function() {
+                                                    if (window.workspace !== 2)
+                                                        return
+                                                    rentalList.currentIndex = rentalsModel.selectedRow
+                                                    rentalList.positionViewAtIndex(rentalsModel.selectedRow, ListView.Contain)
+                                                    rentalList.forceActiveFocus(Qt.TabFocusReason)
+                                                })
                                             }
                                         }
-                                        Label {
-                                            objectName: "overviewRecentAmount" + index
-                                            // Group only the visible contract amount;
-                                            // the spoken accessible rental-row name
-                                            // and authoritative C++ money stay unchanged.
-                                            text: window.exactMoney(rentalsModel.amountText(modelData.rentalId,false))
-                                            color: designTokens.cobaltInk
-                                            font.pixelSize: 13
-                                            font.weight: Font.DemiBold
-                                            Layout.preferredWidth: 108
-                                            horizontalAlignment: Text.AlignRight
-                                            elide: Text.ElideRight
-                                        }
-                                    }
-                                    text: modelData.rentalId + "  ·  " + modelData.vehicleId +
-                                          "  ·  " + modelData.startDate + "  ·  " + modelData.status +
-                                          "  ·  R " + rentalsModel.amountText(modelData.rentalId,false)
-                                    Accessible.name: "Review rental " + modelData.rentalId +
-                                                     ", " + (fleet.vehicleNames[modelData.vehicleId] ||
-                                                       ("Vehicle " + modelData.vehicleId)) +
-                                                     ", vehicle ID " + modelData.vehicleId +
-                                                     ", started " + modelData.startDate +
-                                                     ", " + modelData.status +
-                                                     ", booked value R " +
-                                                     rentalsModel.amountText(modelData.rentalId,false)
-                                    Accessible.description: "View contract in Rentals without changing it"
-                                    onActiveFocusChanged: {
-                                        if (activeFocus) {
-                                            const top = mapToItem(overviewContent, 0, 0).y
-                                            overviewScroll.contentY = Math.max(0,
-                                                Math.min(top - 18,
-                                                    overviewScroll.contentHeight - overviewScroll.height))
-                                        }
-                                    }
-                                    onClicked: {
-                                        if (!rentalsModel.locateById(modelData.rentalId))
-                                            return
-                                        window.workspace = 2
-                                        Qt.callLater(function() {
-                                            if (window.workspace === 2 && rentalsModel.selectedRow >= 0) {
-                                                rentalList.currentIndex = rentalsModel.selectedRow
-                                                rentalList.positionViewAtIndex(rentalsModel.selectedRow,
-                                                                               ListView.Contain)
-                                                rentalList.forceActiveFocus(Qt.TabFocusReason)
-                                            }
-                                        })
                                     }
                                 }
                             }
-                        }
-                    }
-                    Rectangle {
-                        objectName: "overviewReadyPanel"
-                        Layout.alignment: Qt.AlignTop
-                        Layout.fillWidth: true
-                        Layout.minimumWidth: 0
-                        Layout.preferredWidth: overviewScroll.narrowOverview ? overviewScroll.width : (overviewScroll.width - 12) * 0.40
-                        Layout.maximumWidth: Layout.preferredWidth
-                        Layout.preferredHeight: Math.max(184, readyContent.implicitHeight + 24)
-                        radius: 10
-                        color: "white"
-                        border.color: designTokens.cobaltBorder
-                        clip: true
-                        ColumnLayout {
-                            id: readyContent
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            anchors.margins: 12
-                            spacing: 3
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 6
-                                Label {
-                                    text: "Ready for the road"
-                                    font.pixelSize: 20
-                                    font.weight: Font.DemiBold
-                                    color: designTokens.cobaltInk
+
+                            ColumnLayout {
+                                objectName: "overviewFleetStatus"
+                                Layout.preferredWidth: overviewScroll.sideWidth
+                                Layout.maximumWidth: overviewScroll.sideWidth
+                                Layout.alignment: Qt.AlignTop
+                                spacing: overviewScroll.shortOverview ? 8 : 12
+
+                                RowLayout {
                                     Layout.fillWidth: true
-                                    elide: Text.ElideRight
-                                }
-                                Button {
-                                    id: overviewReadyFleetAction
-                                    objectName: "overviewReadyFleetAction"
-                                    text: "SEE FLEET"
-                                    Layout.preferredWidth: 108
-                                    Layout.minimumHeight: 44
-                                    activeFocusOnTab: true
-                                    hoverEnabled: true
-                                    padding: 0
-                                    Accessible.name: "See all fleet vehicles"
-                                    Accessible.description: "Open Fleet gallery without changing any vehicle record"
-                                    background: Rectangle {
-                                        radius: 6
-                                        color: overviewReadyFleetAction.hovered
-                                            ? designTokens.cobaltSelection : "transparent"
-                                        border.width: overviewReadyFleetAction.activeFocus ? 2 : 0
-                                        border.color: overviewReadyFleetAction.activeFocus
-                                            ? designTokens.cobaltAccent : "transparent"
+                                    Label {
+                                        Layout.fillWidth: true
+                                        text: "Fleet status"
+                                        color: designTokens.overviewInk
+                                        font.pixelSize: overviewScroll.shortOverview ? 21 : 23
+                                        font.letterSpacing: -0.6
+                                        font.weight: Font.DemiBold
+                                        Accessible.role: Accessible.Heading
                                     }
-                                    contentItem: RowLayout {
-                                        spacing: 3
-                                        Item { Layout.fillWidth: true }
-                                        Text {
-                                            text: overviewReadyFleetAction.text
-                                            color: designTokens.cobaltAccent
-                                            font.pixelSize: 11
-                                            font.weight: Font.DemiBold
-                                            Layout.alignment: Qt.AlignVCenter
+                                    OverviewAction {
+                                        id: overviewFleetButton
+                                        objectName: "overviewOpenFleet"
+                                        chevronName: "overviewBrowseChevron"
+                                        tertiary: true
+                                        text: "Search fleet"
+                                        onActiveFocusChanged: {
+                                            if (activeFocus) {
+                                                window.lastOverviewQuickFocus = 1
+                                                overviewScroll.reveal(overviewFleetButton)
+                                            }
                                         }
-                                        R2LucideIcon {
-                                            objectName: "overviewReadyFleetActionChevron"
-                                            iconName: "chevron-right"
-                                            tone: "emerald"
-                                            Layout.preferredWidth: 15
-                                            Layout.preferredHeight: 15
-                                            Layout.alignment: Qt.AlignVCenter
-                                            Accessible.ignored: true
+                                        Keys.onPressed: (event) => window.overviewQuickKey(event, 1)
+                                        Accessible.name: "Browse fleet"
+                                        Accessible.description: "Open Fleet and focus its search field without changing records or selection"
+                                        onClicked: {
+                                            window.workspace = 1
+                                            // The source Overview action is hidden after routing.
+                                            // Arrive at a useful, visible Fleet keyboard target.
+                                            // Preserve the current Gallery/Table mode, filters,
+                                            // selected C++ vehicle ID and source records.
+                                            Qt.callLater(function() {
+                                                if (window.workspace === 1 &&
+                                                        search.visible && search.enabled)
+                                                    search.forceActiveFocus(Qt.TabFocusReason)
+                                            })
                                         }
-                                        Item { Layout.fillWidth: true }
-                                    }
-                                    onClicked: {
-                                        window.gallery = true
-                                        window.workspace = 1
-                                        // A visible Fleet focus target after keyboard routing.
-                                        Qt.callLater(function() {
-                                            if (window.workspace === 1)
-                                                fleetStatusCombo.forceActiveFocus(Qt.TabFocusReason)
-                                        })
                                     }
                                 }
-                            }
-                            Rectangle {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 1
-                                color: designTokens.cobaltBorder
-                            }
-                            Label {
-                                text: fleet.snapshotAvailable ? "No vehicles currently available." : "Fleet records unavailable."
-                                visible: fleet.availableHighlights.length === 0
-                                color: designTokens.cobaltMuted
-                                font.pixelSize: 12
-                            }
-                            Repeater {
-                                id: overviewReadyRepeater
-                                model: fleet.availableHighlights
-                                delegate: EditorialVehiclePreview {
-                                    objectName: "overviewReadyVehicle" + index
-                                    vehicleId: modelData.vehicleId
-                                    vehicleName: modelData.displayName
-                                    vehicleType: modelData.vehicleType
-                                    dailyRate: modelData.dailyRate
-                                    dailyRateText: modelData.dailyRateText
-                                    photoRevision: fleetPhotos.revision
-                                    hasPhoto: fleetPhotos.revision >= 0 &&
-                                              fleetPhotos.hasPhoto(modelData.vehicleId)
-                                    compact: window.height < 800
-                                    onSelected: (vehicleId) => {
-                                        fleet.query = ""
-                                        fleet.status = "All"
-                                        window.gallery = true
-                                        fleet.selectById(vehicleId)
-                                        window.workspace = 1
-                                        // The clicked Overview preview becomes hidden
-                                        // on route. Move keyboard focus onto the
-                                        // same C++ selected Fleet gallery record.
-                                        Qt.callLater(function() {
-                                            if (window.workspace !== 1 || !window.gallery)
-                                                return
-                                            const selectedRow = fleet.selectedVisibleIndex()
-                                            if (selectedRow < 0)
-                                                return
-                                            galleryView.currentIndex = selectedRow
-                                            galleryView.positionViewAtIndex(
-                                                selectedRow, GridView.Contain)
-                                            galleryView.forceActiveFocus(Qt.TabFocusReason)
-                                        })
-                                    }
+                                OverviewAvailabilityPanel {
+                                    compact: overviewScroll.shortOverview
+                                    total: fleet.totalCount
+                                    available: fleet.availableCount
+                                    cars: fleet.carCount
+                                    motorcycles: fleet.motorcycleCount
+                                    rented: fleet.rentedCount
+                                    retired: fleet.retiredCount
+                                    maintenance: fleet.maintenanceCount
+                                    dueToday: rentalsModel.dueTodayCount
+                                    history: rentalsModel.historyCount
+                                    activeRentals: rentalsModel.activeCount
+                                    bookedValue: rentalsModel.activeBookedValueText
+                                    fleetSnapshotAvailable: fleet.snapshotAvailable
+                                    rentalSnapshotAvailable: rentalsModel.snapshotAvailable
                                 }
-                            }
-                            Item { Layout.fillHeight: true }
-                            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: designTokens.cobaltBorder }
-                            Label {
-                                text: !fleet.snapshotAvailable ? "Fleet records unavailable" : Math.min(2, fleet.availableCount) + " shown · " +
-                                      fleet.availableCount + " currently available"
-                                color: designTokens.cobaltMuted
-                                font.pixelSize: 11
-                                Layout.fillWidth: true
-                                elide: Text.ElideRight
                             }
                         }
-                    }
-                    }
+
+                        GridLayout {
+                            objectName: "overviewInsightGrid"
+                            Layout.fillWidth: true
+                            columns: overviewScroll.narrowOverview ? 1 : 2
+                            columnSpacing: overviewScroll.gutter
+                            rowSpacing: overviewScroll.gutter
+
+                            ColumnLayout {
+                                objectName: "overviewRecentPanel"
+                                Layout.preferredWidth: overviewScroll.leadWidth
+                                Layout.maximumWidth: overviewScroll.leadWidth
+                                Layout.alignment: Qt.AlignTop
+                                spacing: 0
+                                Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: designTokens.overviewRule }
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    Label {
+                                        Layout.fillWidth: true
+                                        text: "Recent contracts"
+                                        color: designTokens.overviewInk
+                                        font.pixelSize: 23
+                                        font.letterSpacing: -0.6
+                                        font.weight: Font.DemiBold
+                                        Accessible.role: Accessible.Heading
+                                    }
+                                    OverviewAction {
+                                        id: overviewActiveButton
+                                        objectName: "overviewOpenActive"
+                                        text: "View active"
+                                        chevronName: "overviewActiveChevron"
+                                        tertiary: true
+                                        enabled: rentalsModel.snapshotAvailable
+                                        onActiveFocusChanged: {
+                                            if (activeFocus) {
+                                                window.lastOverviewQuickFocus = 0
+                                                overviewScroll.reveal(overviewActiveButton)
+                                            }
+                                        }
+                                        Keys.onPressed: (event) => window.overviewQuickKey(event, 0)
+                                        Accessible.name: "Review active rentals"
+                                        Accessible.description: "Open the existing Active filter without modifying a contract"
+                                        onClicked: {
+                                            rentalsModel.statusFilter = "Active"
+                                            window.workspace = 2
+                                            Qt.callLater(function() {
+                                                if (window.workspace === 2) {
+                                                    const activeFilter = rentalStatusRepeater.itemAt(1)
+                                                    if (activeFilter)
+                                                        activeFilter.forceActiveFocus(Qt.TabFocusReason)
+                                                }
+                                            })
+                                        }
+                                    }
+                                }
+                                Label {
+                                    objectName: "overviewRecentEmpty"
+                                    visible: !rentalsModel.snapshotAvailable || rentalsModel.recentActivities.length === 0
+                                    text: rentalsModel.snapshotAvailable ? "No rental contracts yet." : "Rental records unavailable."
+                                    color: designTokens.overviewMuted
+                                    Layout.topMargin: 8
+                                }
+                                Repeater {
+                                    id: overviewRecentRepeater
+                                    model: rentalsModel.snapshotAvailable ? rentalsModel.recentActivities : []
+                                    delegate: Button {
+                                        id: contract
+                                        required property var modelData
+                                        required property int index
+                                        readonly property string vehicleName: fleet.vehicleNames[modelData.vehicleId] ||
+                                            ("Vehicle " + modelData.vehicleId)
+                                        readonly property string amount: window.exactMoney(rentalsModel.amountText(modelData.rentalId, false))
+                                        objectName: "overviewRecentRow" + index
+                                        Layout.fillWidth: true
+                                        Layout.minimumHeight: overviewScroll.shortOverview ? 49 : 56
+                                        hoverEnabled: true
+                                        HoverHandler { cursorShape: Qt.PointingHandCursor }
+                                        activeFocusOnTab: true
+                                        padding: 0
+                                        rightPadding: 2
+                                        text: modelData.rentalId + " · " + vehicleName + " · " + modelData.startDate +
+                                              " · " + modelData.status + " · " + amount
+                                        Accessible.name: "Review rental " + modelData.rentalId + ", " + vehicleName +
+                                            ", vehicle ID " + modelData.vehicleId + ", started " + modelData.startDate +
+                                            ", " + modelData.status + ", booked value " + amount
+                                        Accessible.description: "View contract in Rentals without changing it"
+                                        Keys.onPressed: (event) => window.overviewRecentKey(event, index)
+                                        onActiveFocusChanged: if (activeFocus) overviewScroll.reveal(contract)
+                                        background: Rectangle {
+                                            color: contract.down ? designTokens.feedbackPressed : contract.hovered ? designTokens.overviewHover : "transparent"
+                                            border.width: contract.visualFocus ? 2 : 0
+                                            border.color: designTokens.overviewInk
+                                            Behavior on color {
+                                                enabled: !window.reducedMotion
+                                                ColorAnimation { duration: contract.down ? designTokens.pressFeedbackMs : designTokens.hoverFeedbackMs; easing.type: Easing.OutCubic }
+                                            }
+                                            Rectangle {
+                                                anchors.left: parent.left
+                                                anchors.right: parent.right
+                                                height: 1
+                                                color: designTokens.overviewRule
+                                                visible: !contract.visualFocus
+                                            }
+                                        }
+                                        contentItem: RowLayout {
+                                            spacing: 12
+                                            Label {
+                                                text: contract.modelData.rentalId
+                                                color: designTokens.overviewMuted
+                                                font.features: designTokens.numericFeatures
+                                                font.pixelSize: 11
+                                                Layout.leftMargin: 6
+                                                Layout.preferredWidth: 42
+                                            }
+                                            ColumnLayout {
+                                                Layout.fillWidth: true
+                                                Layout.minimumWidth: 0
+                                                spacing: 2
+                                                Label {
+                                                    objectName: "overviewRecentVehicleName" + contract.index
+                                                    text: contract.vehicleName
+                                                    color: designTokens.overviewInk
+                                                    font.pixelSize: 14
+                                                    font.weight: Font.DemiBold
+                                                    Layout.fillWidth: true
+                                                    elide: Text.ElideRight
+                                                }
+                                                Label {
+                                                    text: "Started " + contract.modelData.startDate
+                                                    color: designTokens.overviewMuted
+                                                    font.pixelSize: 11
+                                                    Layout.fillWidth: true
+                                                    elide: Text.ElideRight
+                                                }
+                                            }
+                                            RowLayout {
+                                                Layout.preferredWidth: 74
+                                                spacing: 5
+                                                Rectangle {
+                                                    implicitWidth: 5
+                                                    implicitHeight: 5
+                                                    radius: 3
+                                                    color: contract.modelData.status === "Active"
+                                                        ? designTokens.activeDot : designTokens.neutralDot
+                                                }
+                                                Label {
+                                                    text: contract.modelData.status
+                                                    color: designTokens.overviewInk
+                                                    font.pixelSize: 11
+                                                    elide: Text.ElideRight
+                                                    Layout.fillWidth: true
+                                                }
+                                            }
+                                            Label {
+                                                objectName: "overviewRecentAmount" + contract.index
+                                                text: contract.amount
+                                                color: designTokens.overviewInk
+                                                font.features: designTokens.numericFeatures
+                                                font.pixelSize: 12
+                                                Layout.rightMargin: 6
+                                                Layout.preferredWidth: Math.min(implicitWidth, contract.width * 0.28)
+                                                horizontalAlignment: Text.AlignRight
+                                                elide: Text.ElideRight
+                                            }
+                                            SidebarGlyph {
+                                                kind: "right"
+                                                glyphColor: designTokens.overviewMuted
+                                                Layout.preferredWidth: 18
+                                                Layout.preferredHeight: 18
+                                                Accessible.ignored: true
+                                            }
+                                        }
+                                        onClicked: {
+                                            if (!rentalsModel.locateById(modelData.rentalId))
+                                                return
+                                            window.workspace = 2
+                                            Qt.callLater(function() {
+                                                if (window.workspace === 2 && rentalsModel.selectedRow >= 0) {
+                                                    rentalList.currentIndex = rentalsModel.selectedRow
+                                                    rentalList.positionViewAtIndex(rentalsModel.selectedRow,
+                                                                                   ListView.Contain)
+                                                    rentalList.forceActiveFocus(Qt.TabFocusReason)
+                                                }
+                                            })
+                                        }
+                                    }
+                                }
+                                Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: designTokens.overviewRule }
+                                Label {
+                                    text: "Ordered by start date"
+                                    color: designTokens.overviewMuted
+                                    font.pixelSize: 11
+                                    Layout.topMargin: 7
+                                }
+                            }
+
+                            ColumnLayout {
+                                objectName: "overviewReadyPanel"
+                                Layout.preferredWidth: overviewScroll.sideWidth
+                                Layout.maximumWidth: overviewScroll.sideWidth
+                                Layout.alignment: Qt.AlignTop
+                                spacing: 0
+                                Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: designTokens.overviewRule }
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    Label {
+                                        Layout.fillWidth: true
+                                        text: "Available vehicles"
+                                        color: designTokens.overviewInk
+                                        font.pixelSize: 23
+                                        font.letterSpacing: -0.6
+                                        font.weight: Font.DemiBold
+                                        elide: Text.ElideRight
+                                        Accessible.role: Accessible.Heading
+                                    }
+                                    OverviewAction {
+                                        id: overviewReadyFleetAction
+                                        objectName: "overviewReadyFleetAction"
+                                        text: "See fleet"
+                                        chevronName: "overviewReadyFleetActionChevron"
+                                        tertiary: true
+                                        onActiveFocusChanged: if (activeFocus) overviewScroll.reveal(overviewReadyFleetAction)
+                                        Accessible.name: "See all fleet vehicles"
+                                        Accessible.description: "Open Fleet gallery without changing any vehicle record"
+                                        onClicked: {
+                                            window.gallery = true
+                                            window.workspace = 1
+                                            // A visible Fleet focus target after keyboard routing.
+                                            Qt.callLater(function() {
+                                                if (window.workspace === 1)
+                                                    fleetStatusCombo.forceActiveFocus(Qt.TabFocusReason)
+                                            })
+                                        }
+                                    }
+                                }
+                                Label {
+                                    text: fleet.snapshotAvailable ? "No vehicles currently available." : "Fleet records unavailable."
+                                    visible: fleet.availableHighlights.length === 0
+                                    color: designTokens.overviewMuted
+                                    Layout.topMargin: 8
+                                }
+                                Repeater {
+                                    id: overviewReadyRepeater
+                                    model: fleet.availableHighlights
+                                    delegate: EditorialVehiclePreview {
+                                        id: readyPreview
+                                        objectName: "overviewReadyVehicle" + index
+                                        vehicleId: modelData.vehicleId
+                                        vehicleName: modelData.displayName
+                                        vehicleType: modelData.vehicleType
+                                        dailyRate: modelData.dailyRate
+                                        dailyRateText: modelData.dailyRateText
+                                        photoRevision: fleetPhotos.revision
+                                        hasPhoto: fleetPhotos.revision >= 0 &&
+                                                  fleetPhotos.hasPhoto(modelData.vehicleId)
+                                        compact: window.height < 800
+                                        onActiveFocusChanged: if (activeFocus) overviewScroll.reveal(readyPreview)
+                                        onSelected: (vehicleId) => {
+                                            fleet.query = ""
+                                            fleet.status = "All"
+                                            window.gallery = true
+                                            fleet.selectById(vehicleId)
+                                            window.workspace = 1
+                                            // The clicked Overview preview becomes hidden
+                                            // on route. Move keyboard focus onto the
+                                            // same C++ selected Fleet gallery record.
+                                            Qt.callLater(function() {
+                                                if (window.workspace !== 1 || !window.gallery)
+                                                    return
+                                                const selectedRow = fleet.selectedVisibleIndex()
+                                                if (selectedRow < 0)
+                                                    return
+                                                galleryView.currentIndex = selectedRow
+                                                galleryView.positionViewAtIndex(
+                                                    selectedRow, GridView.Contain)
+                                                galleryView.forceActiveFocus(Qt.TabFocusReason)
+                                            })
+                                        }
+                                    }
+                                }
+                                Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: designTokens.overviewRule }
+                                Label {
+                                    objectName: "overviewReadyCount"
+                                    visible: fleet.availableHighlights.length > 0
+                                    text: fleet.availableHighlights.length + " shown · " + fleet.availableCount + " currently available"
+                                    color: designTokens.overviewMuted
+                                    font.pixelSize: 11
+                                    Layout.topMargin: 7
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -1945,7 +1891,7 @@ ApplicationWindow {
                     objectName: "fleetWorkspaceRow"
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    spacing: 12
+                    spacing: window.width < 1150 ? 14 : 24
                     readonly property bool narrowFleet: width < 900
                     ColumnLayout {
                         Layout.fillWidth: true; Layout.fillHeight: true
@@ -1958,18 +1904,12 @@ ApplicationWindow {
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 6
-                                ComboBox {
+                                StudioComboBox {
                                     id: fleetStatusCombo
                                     objectName: "fleetStatusCombo"
                                     activeFocusOnTab: true
                                     Layout.preferredWidth: fleetWorkspaceRow.narrowFleet ? 108 : 138
                                     Layout.minimumHeight: 44
-                                    background: Rectangle {
-                                        radius: 6
-                                        color: "#FFFFFF"
-                                        border.color: fleetStatusCombo.activeFocus ? designTokens.cobaltAccent : "#788492"
-                                        border.width: fleetStatusCombo.activeFocus ? 3 : 1
-                                    }
                                     model: operationsActions.supported ? ["All", "Available", "Rented", "Maintenance", "Retired"] : primarySqliteWorkspace ? ["All", "Available", "Rented", "Retired"] : ["All", "Available", "Rented"]
                                     Connections {
                                         target: fleet
@@ -1994,18 +1934,12 @@ ApplicationWindow {
                                     Accessible.name: "Filter fleet status"
                                     onActivated: fleet.status = currentText
                                 }
-                                ComboBox {
+                                StudioComboBox {
                                     id: fleetSortCombo
                                     objectName: "fleetSortCombo"
                                     activeFocusOnTab: true
                                     Layout.preferredWidth: fleetWorkspaceRow.narrowFleet ? 90 : 116
                                     Layout.minimumHeight: 44
-                                    background: Rectangle {
-                                        radius: 6
-                                        color: "#FFFFFF"
-                                        border.color: fleetSortCombo.activeFocus ? designTokens.cobaltAccent : "#788492"
-                                        border.width: fleetSortCombo.activeFocus ? 3 : 1
-                                    }
                                     model: ["Name", "Rate"]
                                     Keys.priority: Keys.BeforeItem
                                     Keys.onPressed: (event) => {
@@ -2020,27 +1954,16 @@ ApplicationWindow {
                                     }
                                     Accessible.name: "Sort fleet"
                                     onActivated: fleet.sortBy = currentText
-                                }                                AccessibleTextField {
+                                }
+                                AccessibleTextField {
                                     id: search
                                     fieldPurpose: "Search fleet"
                                     objectName: "fleetSearchField"
                                     Layout.fillWidth: true
                                     Layout.minimumWidth: fleetWorkspaceRow.narrowFleet ? 104 : 150
                                     placeholderText: "Search make, model or vehicle ID"
-                                    leftPadding: 36
-                                    background: Rectangle {
-                                        radius: 9
-                                        color: designTokens.surface
-                                        border.color: search.activeFocus ? designTokens.cobaltAccent : designTokens.inputBorder
-                                        border.width: search.activeFocus ? 3 : 1
-                                        SidebarGlyph {
-                                            kind: "search"
-                                            glyphColor: designTokens.ink
-                                            width: 17; height: 17
-                                            x: 11
-                                            anchors.verticalCenter: parent.verticalCenter
-                                        }
-                                    }
+                                    leadingIcon: "search"
+                                    shortcutHint: "Ctrl F"
                                     text: fleet.query
                                     onTextEdited: fleet.query = text
                                     Keys.onPressed: (event) => {
@@ -2066,7 +1989,7 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 Label {
                                     objectName: "fleetCollectionHeading"
-                                    text: fleetWorkspaceRow.narrowFleet ? "Fleet" : "Fleet catalogue"
+                                    text: "Vehicles"
                                     Layout.minimumWidth: 0
                                     elide: Text.ElideRight
                                     color: designTokens.cobaltInk
@@ -2075,136 +1998,63 @@ ApplicationWindow {
                                 }
                                 Label {
                                     objectName: "fleetShownCount"
-                                    text: "(" + (window.gallery ? galleryView.count : tableView.count) + " shown)"
+                                    text: (window.gallery ? galleryView.count : tableView.count) + " shown"
                                     color: designTokens.cobaltMuted
                                     font.pixelSize: 12
                                 }
                                 Item { Layout.fillWidth: true }
-                                RowLayout {
-                                    // Badges duplicate the authoritative Fleet
-                                    // snapshot and must not force gallery overflow.
-                                    visible: fleet.snapshotAvailable && window.width >= 1650
-                                    spacing: 6
-                                    Layout.preferredWidth: visible ? implicitWidth : 0
-                                    Rectangle {
-                                        implicitWidth: 102
-                                        implicitHeight: 27
-                                        radius: 13
-                                        color: designTokens.cobaltSuccessSoft
-                                        Label {
-                                            anchors.centerIn: parent
-                                            text: fleet.availableCount + " AVAILABLE"
-                                            color: designTokens.cobaltSuccess
-                                            font.pixelSize: 10
-                                            font.weight: Font.DemiBold
-                                            Accessible.name: fleet.availableCount + " fleet vehicles available"
+                                SegmentStrip {
+                                    LedgerFilter {
+                                        id: fleetGalleryToggle
+                                        objectName: "fleetGalleryToggle"
+                                        text: "Gallery"
+                                        Keys.onPressed: (event) => window.fleetViewToggleKey(event,true)
+                                        property bool visuallySelected: window.gallery
+                                        Layout.minimumHeight: 44
+                                        Layout.preferredWidth: fleetWorkspaceRow.narrowFleet ? 76 : 102
+                                        hoverEnabled: true
+                                        selected: window.gallery
+                                        onClicked: {
+                                            window.gallery = true
+                                            galleryView.forceActiveFocus(Qt.OtherFocusReason)
                                         }
+                                        Accessible.role: Accessible.RadioButton
+                                        Accessible.name: "Fleet gallery view"
+                                        Accessible.checkable: true
+                                        Accessible.checked: window.gallery
+                                        Accessible.description: "Choose the vehicle gallery presentation"
                                     }
-                                    Rectangle {
-                                        implicitWidth: 88
-                                        implicitHeight: 27
-                                        radius: 13
-                                        color: "#EAF1FF"
-                                        Label {
-                                            anchors.centerIn: parent
-                                            text: fleet.rentedCount + " RENTED"
-                                            color: designTokens.rented
-                                            font.pixelSize: 10
-                                            font.weight: Font.DemiBold
-                                            Accessible.name: fleet.rentedCount + " vehicles rented"
+                                    LedgerFilter {
+                                        id: fleetTableToggle
+                                        objectName: "fleetTableToggle"
+                                        text: "Table"
+                                        Keys.onPressed: (event) => window.fleetViewToggleKey(event,false)
+                                        property bool visuallySelected: !window.gallery
+                                        Layout.minimumHeight: 44
+                                        Layout.preferredWidth: fleetWorkspaceRow.narrowFleet ? 68 : 94
+                                        hoverEnabled: true
+                                        selected: !window.gallery
+                                        onClicked: {
+                                            window.gallery = false
+                                            tableView.forceActiveFocus(Qt.OtherFocusReason)
                                         }
+                                        Accessible.role: Accessible.RadioButton
+                                        Accessible.name: "Fleet table view"
+                                        Accessible.checkable: true
+                                        Accessible.checked: !window.gallery
+                                        Accessible.description: "Choose the vehicle table presentation"
                                     }
                                 }
-                                Button {
-                                    id: fleetGalleryToggle
-                                    objectName: "fleetGalleryToggle"
-                                    text: "Gallery"
-                                    Keys.onPressed: (event) => window.fleetViewToggleKey(event,true)
-                                    property bool visuallySelected: window.gallery
-                                    Layout.minimumHeight: 44
-                                    Layout.preferredWidth: fleetWorkspaceRow.narrowFleet ? 76 : 102
-                                    hoverEnabled: true
-                                    background: Rectangle {
-                                        radius: 6
-                                        color: window.gallery ? designTokens.cobaltSelection :
-                                               (parent.hovered ? designTokens.cobaltSelection : "#FFFFFF")
-                                        border.width: window.gallery || parent.activeFocus ? 2 : 1
-                                        border.color: parent.activeFocus ? designTokens.cobaltAccent : window.gallery ? designTokens.cobaltAccent : designTokens.cobaltBorder
-                                    }
-                                    contentItem: Text {
-                                        text: parent.text
-                                        color: designTokens.cobaltInk
-                                        font.bold: window.gallery
-                                        horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
-                                    onClicked: {
-                                        window.gallery = true
-                                        galleryView.forceActiveFocus(Qt.OtherFocusReason)
-                                    }
-                                    Accessible.role: Accessible.RadioButton
-                                    Accessible.name: "Fleet gallery view"
-                                    Accessible.checkable: true
-                                    Accessible.checked: window.gallery
-                                    Accessible.description: "Choose the vehicle gallery presentation"
-                                }
-                                Button {
-                                    id: fleetTableToggle
-                                    objectName: "fleetTableToggle"
-                                    text: "Table"
-                                    Keys.onPressed: (event) => window.fleetViewToggleKey(event,false)
-                                    property bool visuallySelected: !window.gallery
-                                    Layout.minimumHeight: 44
-                                    Layout.preferredWidth: fleetWorkspaceRow.narrowFleet ? 68 : 94
-                                    hoverEnabled: true
-                                    background: Rectangle {
-                                        radius: 6
-                                        color: !window.gallery ? designTokens.cobaltSelection :
-                                               (parent.hovered ? designTokens.cobaltSelection : "#FFFFFF")
-                                        border.width: !window.gallery || parent.activeFocus ? 2 : 1
-                                        border.color: parent.activeFocus ? designTokens.cobaltAccent : !window.gallery ? designTokens.cobaltAccent : designTokens.cobaltBorder
-                                    }
-                                    contentItem: Text {
-                                        text: parent.text
-                                        color: designTokens.cobaltInk
-                                        font.bold: !window.gallery
-                                        horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
-                                    onClicked: {
-                                        window.gallery = false
-                                        tableView.forceActiveFocus(Qt.OtherFocusReason)
-                                    }
-                                    Accessible.role: Accessible.RadioButton
-                                    Accessible.name: "Fleet table view"
-                                    Accessible.checkable: true
-                                    Accessible.checked: !window.gallery
-                                    Accessible.description: "Choose the vehicle table presentation"
-                                }
-                                Item { Layout.fillWidth: true }
-                                Button {
+                                StudioOperationButton {
                                     id: fleetAddButton
                                     objectName: "fleetAddButton"
                                     text: "Add vehicle"
+                                    Layout.leftMargin: 9
+                                    primaryCommand: true
                                     Layout.minimumHeight: 44
                                     Layout.preferredWidth: fleetWorkspaceRow.narrowFleet ? 96 : 124
                                     hoverEnabled: true
                                     enabled: fleetAdmin.canAdd && fleet.snapshotAvailable
-                                    background: Rectangle {
-                                        radius: 6
-                                        color: !fleetAddButton.enabled ? designTokens.disabledSurface :
-                                               fleetAddButton.hovered || fleetAddButton.down ?
-                                               designTokens.cobaltSelection : designTokens.surface
-                                        border.width: fleetAddButton.activeFocus ? 3 : 1
-                                        border.color: fleetAddButton.activeFocus ? designTokens.cobaltAccent : designTokens.cobaltBorder
-                                    }
-                                    contentItem: Text {
-                                        text: fleetAddButton.text
-                                        font.bold: true
-                                        color: fleetAddButton.enabled ? navy : designTokens.disabledInk
-                                        horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
                                     activeFocusOnTab: true
                                     Accessible.name: "Add a car or motorcycle"
                                     Accessible.description: fleetAdmin.canAdd
@@ -2223,10 +2073,10 @@ ApplicationWindow {
                                 elide: Text.ElideRight
                                 text: !fleet.snapshotAvailable ? "Fleet records unavailable. Reopen the workspace to retry." : fleet.totalCount === 0
                                     ? "No fleet vehicles"
-                                    : "Fleet snapshot: " + fleet.carCount + " cars · " +
-                                      fleet.motorcycleCount + " motorcycles · " +
-                                      fleet.rentedCount + " of " + fleet.totalCount +
-                                      " currently rented" + (fleet.retiredCount > 0 ? " · " + fleet.retiredCount + " retired" : "") + (fleet.maintenanceCount > 0 ? " · " + fleet.maintenanceCount + " maintenance" : "")
+                                    : fleet.carCount + " cars · " + fleet.motorcycleCount + " motorcycles  /  " +
+                                      fleet.availableCount + " available · " + fleet.rentedCount + " rented" +
+                                      (fleet.retiredCount > 0 ? " · " + fleet.retiredCount + " retired" : "") +
+                                      (fleet.maintenanceCount > 0 ? " · " + fleet.maintenanceCount + " in maintenance" : "")
                                 Accessible.name: text
                                 Accessible.description: "Current rental occupancy, not historical fleet utilisation or collected revenue"
                             }
@@ -2238,20 +2088,28 @@ ApplicationWindow {
                             }
                         }
 
+                        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: designTokens.overviewRule }
                         StackLayout {
                             Layout.fillWidth: true; Layout.fillHeight: true
                             currentIndex: window.gallery ? 0 : 1
                             GridView {
                                 id: galleryView
+                                property bool keyboardCursor: false
                                 objectName: "fleetGallery"
                                 clip: true
                                 activeFocusOnTab: true
                                 keyNavigationEnabled: false
                                 Accessible.name: "Fleet Gallery. Arrow keys change vehicles."
                                 Accessible.role: Accessible.List
-                                Keys.onPressed: (event) => window.handleVehicleArrow(event)
+                                boundsBehavior: Flickable.StopAtBounds
+                                flickDeceleration: designTokens.scrollDeceleration
+                                Keys.onPressed: (event) => {
+                                    keyboardCursor = true
+                                    window.handleVehicleArrow(event)
+                                }
                                 onActiveFocusChanged: {
                                     if (activeFocus) {
+                                        keyboardCursor = true
                                         const selected = fleet.selectedVisibleIndex()
                                         currentIndex = selected >= 0 ? selected : 0
                                         if (selected === 0) {
@@ -2270,16 +2128,36 @@ ApplicationWindow {
                                     if (galleryView.count > 0 && galleryView.currentIndex <= 0)
                                         galleryView.positionViewAtBeginning()
                                 })
-                                // Use actual gallery width, including space recovered by
-                                // the horizontal wide shell. Compact remains two columns.
-                                readonly property bool featuredResult: fleetWorkspacePage.dockedBooking && count === 1
+                                // Let the contact sheet make room for the selected-vehicle inspector.
+                                readonly property bool featuredResult: count === 1
                                 readonly property int collectionColumns: featuredResult ? 1 :
-                                    window.width < 1430 ? 2 : width >= 960 ? 4 : 3
-                                cellWidth: width / collectionColumns
+                                    width >= 1000 ? 4 : width >= 690 ? 3 : width >= 414 ? 2 : 1
+                                onCollectionColumnsChanged: Qt.callLater(function() {
+                                    if (!galleryView.visible || !window.gallery || fleet.selectedId === "")
+                                        return
+                                    const selectedIndex = fleet.selectedVisibleIndex()
+                                    if (selectedIndex >= 0) {
+                                        // A responsive reflow must not crop the first row
+                                        // when the first two rows actually fit.
+                                        if (selectedIndex < 2 * galleryView.collectionColumns &&
+                                                galleryView.height >= 2 * galleryView.cellHeight)
+                                            galleryView.positionViewAtBeginning()
+                                        else
+                                            galleryView.positionViewAtIndex(selectedIndex, GridView.Contain)
+                                    }
+                                })
+                                cellWidth: (width - 5) / collectionColumns
                                 // A single actual result earns a larger reference stage.
-                                cellHeight: featuredResult ? 360 : window.height < 800 ? 232 :
-                                    Math.max(232, Math.min(252, Math.floor(height / 2)))
-                                ScrollBar.vertical: ScrollBar {}
+                                readonly property int preferredCellHeight: Math.max(199,
+                                    Math.min(window.height < 800 ? 236 : 258, Math.round(cellWidth * 0.61) + 64))
+                                // Use two complete readable rows where the actual
+                                // wide selected viewport has room; do not shrink
+                                // below the existing 232px two-row target.
+                                cellHeight: featuredResult ? 336 :
+                                    (fleet.selectedId !== "" && height >= 464
+                                        ? Math.min(preferredCellHeight, Math.floor(height / 2))
+                                        : preferredCellHeight)
+                                ScrollBar.vertical: StudioScrollBar {}
                                 Column {
                                     objectName: "fleetGalleryEmpty"
                                     anchors.centerIn: parent
@@ -2333,8 +2211,9 @@ ApplicationWindow {
                                     width: galleryView.featuredResult
                                         ? Math.min(600, galleryView.cellWidth - 12)
                                         : galleryView.cellWidth - 12
-                                    height: galleryView.featuredResult ? 346 : window.height < 800 ? 224 :
-                                        galleryView.cellHeight - 8
+                                    height: galleryView.cellHeight - 10
+                                    padding: 7
+                                    readonly property bool isSelected: fleet.selectedId === vehicleId
                                     activeFocusOnTab: false
                                     Accessible.role: Accessible.ListItem
                                     Accessible.name: (fleet.selectedId === vehicleId ? "Selected vehicle " : "Vehicle ")
@@ -2342,39 +2221,40 @@ ApplicationWindow {
                                                     + (retired ? ", retired" : maintenance ? ", maintenance" : available ? ", available" : ", rented")
                                                     + ", daily rate R " + dailyRateText
                                     hoverEnabled: true
+                                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                                    onPressed: galleryView.keyboardCursor = false
                                     onClicked: {
                                         galleryView.currentIndex = index
                                         fleet.selectById(vehicleId)
                                         galleryView.forceActiveFocus(Qt.MouseFocusReason)
+                                        galleryView.keyboardCursor = false
                                     }
                                     background: FocusFrame {
                                         hovered: vehicleCard.hovered
-                                        cornerRadius: 6
+                                        pressed: vehicleCard.down
+                                        selectionMarker: false
+                                        cornerRadius: designTokens.controlRadius
                                         cobaltStyle: true
+                                        idleSurface: designTokens.surface
                                         objectName: "fleetGalleryFocus"
-                                        keyboardFocused: galleryView.activeFocus &&
+                                        keyboardFocused: galleryView.keyboardCursor && galleryView.activeFocus &&
                                                          galleryView.currentIndex === vehicleCard.index
-                                        selected: fleet.selectedId === vehicleCard.vehicleId
+                                        selected: vehicleCard.isSelected
                                     }
                                     contentItem: ColumnLayout {
-                                        spacing: window.height < 800 || galleryView.cellHeight < 244 ? 3 : 5
-                                        anchors.margins: window.height < 800 || galleryView.cellHeight < 244 ? 6 : 10
+                                        spacing: 3
                                         Rectangle {
                                             Layout.fillWidth: true
-                                            // Reserve a 21px disclosure footer independently of the photo.
-                                            // Compact photo height must remain >=108px.
-                                            Layout.minimumHeight: 129
-                                            Layout.preferredHeight: galleryView.featuredResult ? 244 :
-                                                window.height < 800 || galleryView.cellHeight < 244 ? 133 : 146
+                                            Layout.minimumHeight: 100
+                                            Layout.fillHeight: true
                                             objectName: "fleetCardMediaStage"
                                             color: cardPhoto.visible ? designTokens.grandTourPhotoMatte : designTokens.canvas
-                                            radius: 5
+                                            radius: 0
                                             clip: true
                                             Image {
                                                 id: cardPhoto
                                                 objectName: "vehicleCardPhoto"
                                                 anchors.fill: parent
-                                                anchors.bottomMargin: 21
                                                 // A source is not a decoded image; fallback stays visible until Ready.
 
                                                 readonly property bool photoAvailable:
@@ -2391,7 +2271,7 @@ ApplicationWindow {
 
                                                 visible: photoAvailable && status === Image.Ready
                                                 // Keep the entire reference inside its approved matte.
-                                                fillMode: Image.PreserveAspectFit
+                                                fillMode: galleryView.featuredResult ? Image.PreserveAspectFit : Image.PreserveAspectCrop
                                                 cache: false
                                                 Accessible.name: "Illustrative photo for " + vehicleCard.displayName
                                             }
@@ -2431,37 +2311,68 @@ ApplicationWindow {
                                                     radius: 5
                                                 }
                                             }
+                                            Rectangle {
+                                                anchors.right: parent.right
+                                                anchors.top: parent.top
+                                                anchors.margins: 7
+                                                width: 28
+                                                height: 28
+                                                radius: 14
+                                                color: designTokens.whiteMetal
+                                                border.color: designTokens.metalEdge
+                                                opacity: vehicleCard.isSelected ? 1 : 0
+                                                visible: opacity > 0
+                                                Accessible.ignored: true
+                                                Behavior on opacity {
+                                                    enabled: !window.reducedMotion
+                                                    NumberAnimation {
+                                                        duration: designTokens.hoverFeedbackMs
+                                                        easing.type: Easing.OutCubic
+                                                    }
+                                                }
+                                                SidebarGlyph {
+                                                    anchors.centerIn: parent
+                                                    width: 22
+                                                    height: 22
+                                                    glyphColor: designTokens.selectionInk
+                                                    kind: "tick"
+                                                    Accessible.ignored: true
+                                                }
+                                            }
                                             // Every card must state whether its media is a decoded
                                             // reference picture or neutral non-photographic artwork.
                                             // A loading/failed image never masquerades as a photo.
                                             Label {
                                                 objectName: "fleetGalleryMediaStatus"
                                                 anchors.left: parent.left
-                                                anchors.right: parent.right
                                                 anchors.bottom: parent.bottom
-                                                height: 21
-                                                leftPadding: 7
+                                                anchors.margins: 6
+                                                height: 20
+                                                leftPadding: 6
+                                                rightPadding: 6
                                                 verticalAlignment: Text.AlignVCenter
                                                 font.pixelSize: 10
-                                                font.bold: true
+                                                font.weight: Font.Medium
                                                 text: cardPhoto.visible ? "Reference image" :
                                                     cardPhoto.status === Image.Loading ? "Loading image" :
                                                     cardPhoto.photoAvailable && cardPhoto.status === Image.Error ? "Image unavailable" : "Illustration"
-                                                color: "#465363"
+                                                color: designTokens.whiteMetal
                                                 Accessible.name: text
                                                 Accessible.description: cardPhoto.visible
                                                     ? "Illustrative reference only, not the actual rental vehicle"
                                                     : "Generic vehicle artwork; no photograph is displayed"
                                                 background: Rectangle {
-                                                    color: designTokens.grandTourPhotoMatte
+                                                    color: designTokens.photoLabel
+                                                    radius: 4
                                                 }
                                             }
                                         }
-                                        // Grand Tour: image-led collection; identity and exact rate follow the media.
+                                        // Identity and exact rate follow the media.
                                         Label {
                                             objectName: "fleetCardIdentity"
+                                            Layout.topMargin: 3
                                             text: vehicleCard.displayName
-                                            font.pixelSize: window.width < 1430 ? 16 : 18
+                                            font.pixelSize: galleryView.cellWidth >= 290 ? 19 : 16
                                             font.family: designTokens.shellFontFamily
                                             font.weight: Font.DemiBold
                                             color: designTokens.cobaltInk
@@ -2470,6 +2381,7 @@ ApplicationWindow {
                                         }
                                         Label {
                                             objectName: "fleetCardIdentityMeta"
+                                            font.features: designTokens.numericFeatures
                                             text: vehicleCard.vehicleId + "  ·  " + vehicleCard.vehicleType
                                             color: designTokens.cobaltMuted
                                             font.pixelSize: 11
@@ -2485,8 +2397,8 @@ ApplicationWindow {
                                                 // C++ continues to own the daily rate.
                                                 text: window.exactMoney(vehicleCard.dailyRateText)
                                                 color: designTokens.cobaltInk
-                                                // Consistent numerals support price comparison across cards.
-                                                font.pixelSize: 16
+                                                font.features: designTokens.numericFeatures
+                                                font.pixelSize: 12
                                                 font.weight: Font.DemiBold
                                             }
                                             Label {
@@ -2507,30 +2419,35 @@ ApplicationWindow {
                             }
                             ListView {
                                 id: tableView
+                                property bool keyboardCursor: false
                                 objectName: "fleetTable"
                                 clip: true
                                 activeFocusOnTab: true
                                 keyNavigationEnabled: false
                                 Accessible.name: "Fleet Table. Up and Down select vehicles."
                                 Accessible.role: Accessible.List
-                                Keys.onPressed: (event) => window.handleVehicleArrow(event)
+                                boundsBehavior: Flickable.StopAtBounds
+                                flickDeceleration: designTokens.scrollDeceleration
+                                Keys.onPressed: (event) => {
+                                    keyboardCursor = true
+                                    window.handleVehicleArrow(event)
+                                }
                                 onActiveFocusChanged: {
                                     if (activeFocus) {
+                                        keyboardCursor = true
                                         const selected = fleet.selectedVisibleIndex()
                                         currentIndex = selected >= 0 ? selected : 0
                                     }
                                 }
                                 model: fleet.visibleModel
-                                spacing: 6
+                                spacing: 0
                                 // Column headers are part of the real scroll view,
                                 // never an invented spreadsheet or separate screen.
                                 header: Rectangle {
                                     objectName: "fleetTableHeader"
                                     width: tableView.width
                                     height: 42
-                                    radius: 6
                                     color: designTokens.quietSurface
-                                    border.color: designTokens.cobaltBorder
                                     RowLayout {
                                         anchors.fill: parent
                                         anchors.margins: 12
@@ -2568,7 +2485,7 @@ ApplicationWindow {
                                         }
                                     }
                                 }
-                                ScrollBar.vertical: ScrollBar {}
+                                ScrollBar.vertical: StudioScrollBar {}
                                 Column {
                                     objectName: "fleetTableEmpty"
                                     anchors.centerIn: parent
@@ -2625,10 +2542,13 @@ ApplicationWindow {
                                     rightPadding: 12
                                     activeFocusOnTab: false
                                     hoverEnabled: true
+                                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                                    onPressed: tableView.keyboardCursor = false
                                     onClicked: {
                                         tableView.currentIndex = index
                                         fleet.selectById(vehicleId)
                                         tableView.forceActiveFocus(Qt.MouseFocusReason)
+                                        tableView.keyboardCursor = false
                                     }
                                     Accessible.role: Accessible.ListItem
                                     Accessible.name: (fleet.selectedId === vehicleId ? "Selected vehicle " : "Vehicle ")
@@ -2637,10 +2557,13 @@ ApplicationWindow {
                                                     + ", daily rate R " + dailyRateText
                                     background: FocusFrame {
                                         hovered: vehicleRow.hovered
+                                        pressed: vehicleRow.down
                                         objectName: "fleetTableFocus"
                                         cobaltStyle: true
-                                        cornerRadius: 6
-                                        keyboardFocused: tableView.activeFocus &&
+                                        cornerRadius: 0
+                                        ruled: true
+                                        idleSurface: "transparent"
+                                        keyboardFocused: tableView.keyboardCursor && tableView.activeFocus &&
                                                          tableView.currentIndex === vehicleRow.index
                                         selected: fleet.selectedId === vehicleRow.vehicleId
                                     }
@@ -2691,6 +2614,7 @@ ApplicationWindow {
                     Rectangle {
                         id: vehicleInspectorPanel
                         objectName: "vehicleInspector"
+                        visible: fleet.selectedId !== ""
                         // Owner-directed catalogue-first layout, preserve the tested minimum inspector width.
                         Layout.preferredWidth: Math.max(320,
                             (fleetWorkspaceRow.width - fleetWorkspaceRow.spacing) * 0.28)
@@ -2699,9 +2623,32 @@ ApplicationWindow {
                         Layout.fillHeight: true
                         color: designTokens.surface
                         border.color: designTokens.cobaltBorder
-                        radius: 8
+                        radius: 0
                         Flickable {
                             id: fleetInspectorScroll
+                            onVisibleChanged: {
+                                inspectorArrival.stop()
+                                opacity = 1
+                                if (visible && !window.reducedMotion) inspectorArrival.start()
+                            }
+                            NumberAnimation {
+                                id: inspectorArrival
+                                target: fleetInspectorScroll
+                                property: "opacity"
+                                from: 0.86
+                                to: 1
+                                duration: designTokens.inspectorArrivalMs
+                                easing.type: Easing.OutCubic
+                            }
+                            Connections {
+                                target: window
+                                function onReducedMotionChanged() {
+                                    if (window.reducedMotion) {
+                                        inspectorArrival.stop()
+                                        fleetInspectorScroll.opacity = 1
+                                    }
+                                }
+                            }
                             objectName: "fleetInspectorScroll"
                             anchors.fill: parent
                             clip: true
@@ -2710,9 +2657,16 @@ ApplicationWindow {
                             contentWidth: width
                             contentHeight: scrollEnabled ? Math.max(height, fleetInspectorContent.implicitHeight + 2 * inset) : height
                             boundsBehavior: Flickable.StopAtBounds
+                            flickDeceleration: designTokens.scrollDeceleration
                             interactive: scrollEnabled
-                            ScrollBar.vertical: ScrollBar { policy: fleetInspectorScroll.scrollEnabled ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
-                            onContentHeightChanged: contentY = Math.min(contentY, Math.max(0, contentHeight - height))
+                            ScrollBar.vertical: StudioScrollBar { policy: fleetInspectorScroll.scrollEnabled ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
+                            function clampScrollPosition() {
+                                const bounded = Math.max(0, Math.min(contentY, contentHeight - height))
+                                if (contentY !== bounded)
+                                    contentY = bounded
+                            }
+                            onContentHeightChanged: clampScrollPosition()
+                            onHeightChanged: clampScrollPosition()
                             Connections {
                                 target: window
                                 function onActiveFocusItemChanged() {
@@ -2726,11 +2680,13 @@ ApplicationWindow {
                                         return
                                     const top = focused.mapToItem(fleetInspectorScroll.contentItem, 0, 0).y
                                     const bottom = top + focused.height
-                                    if (top < fleetInspectorScroll.contentY)
-                                        fleetInspectorScroll.contentY = Math.max(0, top - 8)
-                                    else if (bottom > fleetInspectorScroll.contentY + fleetInspectorScroll.height)
-                                        fleetInspectorScroll.contentY = Math.min(fleetInspectorScroll.contentHeight - fleetInspectorScroll.height,
-                                            bottom - fleetInspectorScroll.height + 8)
+                                    let next = fleetInspectorScroll.contentY
+                                    if (top < next)
+                                        next = top - 8
+                                    else if (bottom > next + fleetInspectorScroll.height)
+                                        next = bottom - fleetInspectorScroll.height + 8
+                                    fleetInspectorScroll.contentY = Math.max(0, Math.min(next,
+                                        fleetInspectorScroll.contentHeight - fleetInspectorScroll.height))
                                 }
                             }
                             ColumnLayout {
@@ -2742,13 +2698,13 @@ ApplicationWindow {
                             // Keep the owner's wide hero and larger price while
                             // fitting the genuine history-removal notice inside
                             // the inspector instead of clipping it at 860px.
-                            spacing: window.height < 800 ? 5 : 7
+                            spacing: window.height < 800 ? 5 : 6
                             RowLayout {
                                 Label {
-                                    text: fleet.selectedId === "" ? "VEHICLE INSPECTOR" : "SELECTED VEHICLE"
+                                    text: "Vehicle details"
                                     color: designTokens.cobaltAccent
-                                    font.pixelSize: 11
-                                    font.letterSpacing: 1.1
+                                    font.pixelSize: 19
+                                    font.letterSpacing: -0.3
                                     font.weight: Font.DemiBold
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
@@ -2763,63 +2719,24 @@ ApplicationWindow {
                                     Layout.preferredHeight: 36
                                     activeFocusOnTab: true
                                     hoverEnabled: true
+                                    HoverHandler { cursorShape: Qt.PointingHandCursor }
                                     Accessible.name: "Close selected vehicle details"
                                     Accessible.description: "Clear the Fleet selection without changing any vehicle record"
                                     background: Rectangle {
-                                        radius: 9
-                                        color: fleetInspectorCloseButton.hovered
-                                            ? "#34445B" : "#232B36"
-                                        border.width: fleetInspectorCloseButton.activeFocus
-                                            ? designTokens.focusWidth : 1
-                                        border.color: fleetInspectorCloseButton.activeFocus
-                                            ? "#A9C8FF" : "#66758A"
+                                        radius: designTokens.controlRadius
+                                        color: fleetInspectorCloseButton.down ? designTokens.feedbackPressed
+                                            : fleetInspectorCloseButton.hovered ? designTokens.overviewHover : "transparent"
+                                        border.width: fleetInspectorCloseButton.visualFocus ? 2 : 1
+                                        border.color: fleetInspectorCloseButton.visualFocus
+                                            ? designTokens.overviewInk : designTokens.overviewRule
                                     }
-                                    contentItem: Item {
-                                        R2LucideIcon {
-                                            objectName: "fleetInspectorCloseIcon"
-                                            anchors.centerIn: parent
-                                            iconName: "x"
-                                            tone: "inverse"
-                                            width: 18
-                                            height: 18
-                                        }
+                                    contentItem: SidebarGlyph {
+                                        objectName: "fleetInspectorCloseIcon"
+                                        kind: "close"
+                                        glyphColor: designTokens.overviewInk
+                                        Accessible.ignored: true
                                     }
                                     onClicked: fleet.clearSelection()
-                                }
-                            }
-                            Rectangle {
-                                objectName: "fleetInspectorEmptyArt"
-                                visible: fleet.selectedId === ""
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 112
-                                color: designTokens.cobaltMatte
-                                radius: 6
-                                ColumnLayout {
-                                    anchors.fill: parent
-                                    anchors.margins: 13
-                                    spacing: 4
-                                    Label {
-                                        text: "RENTAL WORKFLOW"
-                                        color: designTokens.shellMuted
-                                        font.pixelSize: 10
-                                        font.letterSpacing: 1.0
-                                        font.weight: Font.DemiBold
-                                    }
-                                    Label {
-                                        text: "Choose with confidence"
-                                        color: "#FFFFFF"
-                                        font.pixelSize: window.height < 800 ? 19 : 21
-                                        font.weight: Font.DemiBold
-                                        Layout.fillWidth: true
-                                        wrapMode: Text.WordWrap
-                                    }
-                                    Label {
-                                        text: "Compare rates and availability before booking."
-                                        color: "#C3CAD5"
-                                        font.pixelSize: 12
-                                        Layout.fillWidth: true
-                                        wrapMode: Text.WordWrap
-                                    }
                                 }
                             }
                             Rectangle {
@@ -2830,11 +2747,15 @@ ApplicationWindow {
                                 // Keep the full caption above the media at both window sizes.
                                 // Preserve the previous photo-region height rather than shrinking it.
                                 readonly property real captionHeight: Math.ceil(
-                                    fleetSelectedHeroCaption.y + fleetSelectedHeroCaption.implicitHeight + 8)
-                                Layout.preferredHeight: captionHeight + (window.height < 800 ? 123 : 149)
-                                Layout.minimumHeight: captionHeight + (window.height < 800 ? 123 : 141)
+                                    fleetSelectedHeroCaption.implicitHeight + 18)
+                                Layout.preferredHeight: captionHeight + (window.height < 800 ? 155 : 194)
+                                Layout.minimumHeight: captionHeight + (window.height < 800 ? 155 : 184)
                                 color: designTokens.cobaltMatte
-                                radius: 10
+                                gradient: Gradient {
+                                    GradientStop { position: 0; color: designTokens.materialLight }
+                                    GradientStop { position: 1; color: designTokens.materialDark }
+                                }
+                                radius: designTokens.imageRadius
                                 clip: true
                                 Accessible.role: Accessible.Grouping
                                 Accessible.name: "Selected " + fleet.selectedName +
@@ -2842,17 +2763,16 @@ ApplicationWindow {
                                                  (fleet.selectedRetired ? "retired" : fleet.selectedMaintenance ? "maintenance" : fleet.selectedAvailable ? "available" : "rented")
                                 Rectangle {
                                     anchors.fill: parent
-                                    anchors.topMargin: fleetInspectorHero.captionHeight
+                                    anchors.bottomMargin: fleetInspectorHero.captionHeight
                                     objectName: "fleetInspectorMediaStage"
-                                    color: inspectorPhoto.visible ? "#E6EAF0" : designTokens.canvas
-                                    radius: 10
+                                    color: designTokens.grandTourPhotoMatte
                                     z: 0
                                 }
                                 Column {
                                     id: fleetSelectedHeroCaption
                                     objectName: "fleetSelectedHeroCaption"
                                     x: 14
-                                    y: 8
+                                    y: parent.height - implicitHeight - 9
                                     width: parent.width - 28
                                     height: implicitHeight
                                     spacing: 2
@@ -2862,7 +2782,8 @@ ApplicationWindow {
                                         width: parent.width
                                         text: fleet.selectedName
                                         color: "#FFFFFF"
-                                        font.pixelSize: window.height < 800 ? 18 : 22
+                                        font.pixelSize: window.height < 800 ? 22 : 26
+                                        font.letterSpacing: -0.3
                                         font.weight: Font.DemiBold
                                         elide: Text.ElideRight
                                     }
@@ -2880,7 +2801,7 @@ ApplicationWindow {
                                     id: inspectorPhoto
                                     objectName: "fleetInspectorPhoto"
                                     anchors.fill: parent
-                                    anchors.topMargin: fleetInspectorHero.captionHeight
+                                    anchors.bottomMargin: fleetInspectorHero.captionHeight
                                     // Resolve availability, credit and restore state together.
                                     readonly property var photoDetails:
                                         fleetPhotos.revision >= 0 && fleet.selectedId !== ""
@@ -2901,7 +2822,7 @@ ApplicationWindow {
                                     // Bound the compact preview texture, not the full-photo viewer.
                                     // Fixed dimensions avoid new requests during layout changes.
                                     sourceSize: Qt.size(640, 480)
-                                    fillMode: Image.PreserveAspectFit
+                                    fillMode: Image.PreserveAspectCrop
                                     cache: false
                                     Accessible.name: "Illustrative model photo for " + fleet.selectedName
                                     Accessible.description: "Reference picture only, not the actual rental vehicle"
@@ -2916,7 +2837,7 @@ ApplicationWindow {
                                 }
                                 Label {
                                     objectName: "fleetInspectorFallbackModelLabel"
-                                    anchors.bottom: parent.bottom
+                                    anchors.bottom: inspectorPhoto.bottom
                                     anchors.horizontalCenter: parent.horizontalCenter
                                     anchors.bottomMargin: 4
                                     visible: !inspectorPhoto.visible &&
@@ -2946,8 +2867,9 @@ ApplicationWindow {
                                     anchors.top: parent.top
                                     anchors.left: parent.left
                                     anchors.margins: 6
-                                    anchors.topMargin: fleetInspectorHero.captionHeight + 7
+                                    anchors.topMargin: 7
                                     font.pixelSize: 10
+                                    padding: 4
                                     text: inspectorPhoto.visible ? "Reference image" :
                                           inspectorPhoto.status === Image.Loading ? "Loading image" :
                                           inspectorPhoto.photoAvailable && inspectorPhoto.status === Image.Error ? "Image unavailable" : "Illustration"
@@ -2973,7 +2895,7 @@ ApplicationWindow {
                                     // when a disposable custom photo is present.
                                     // Keep both read-only/photo actions reachable.
                                     anchors.left: parent.left
-                                    anchors.bottom: parent.bottom
+                                    anchors.bottom: inspectorPhoto.bottom
                                     anchors.margins: 6
                                     height: window.height < 800 ? 27 : 30
                                     z: 2
@@ -2992,7 +2914,7 @@ ApplicationWindow {
                                     anchors.top: parent.top
                                     anchors.right: parent.right
                                     anchors.margins: 6
-                                    anchors.topMargin: fleetInspectorHero.captionHeight + 7
+                                    anchors.topMargin: 7
                                     z: 2
                                     visible: (!persistentFictionalDemo || primarySqliteWorkspace)
                                     activeFocusOnTab: true
@@ -3043,126 +2965,10 @@ ApplicationWindow {
                                 Accessible.name: text
                                 Accessible.description: "Exact source-backed image credit. " + text
                             }
-                            // Selection context is in the dark photographic header.
-                            // The neutral empty selection remains explicit and honest.
-                            Label {
-                                visible: fleet.selectedId === ""
-                                text: "Select a vehicle"
-                                color: designTokens.cobaltInk
-                                font.pixelSize: window.height < 800 ? 23 : 28
-                                font.weight: Font.DemiBold
-                                Layout.fillWidth: true
-                            }
-                            Label {
-                                objectName: "fleetInspectorEmptyDescription"
-                                // The wide editorial summary already explains
-                                // the selection action. Keep this help for the
-                                // compact inspector where the guide is hidden.
-                                visible: fleet.selectedId === "" && window.height < 800
-                                text: "Choose a Gallery card or Table row to see verified vehicle details."
-                                color: designTokens.cobaltMuted
-                                Layout.fillWidth: true
-                                wrapMode: Text.WordWrap
-                            }
-                            // Honest, source-backed wide Fleet empty state.
-                            // Never preselect an item or fabricate specifications.
-                            Rectangle {
-                                objectName: "fleetInspectorEmptyGuide"
-                                visible: fleet.snapshotAvailable && fleet.selectedId === "" && window.height >= 800
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 120
-                                radius: 8
-                                color: "#F1F4F8"
-                                border.color: designTokens.cobaltBorder
-                                border.width: 1
-                                Accessible.role: Accessible.Grouping
-                                Accessible.name: "Fleet summary, " +
-                                    fleet.totalCount + " vehicles, " +
-                                    fleet.availableCount + " available"
-                                ColumnLayout {
-                                    anchors.fill: parent
-                                    anchors.margins: 12
-                                    spacing: 5
-                                    Label {
-                                        text: "FLEET SUMMARY"
-                                        color: designTokens.cobaltMuted
-                                        font.pixelSize: 10
-                                        font.weight: Font.DemiBold
-                                        font.letterSpacing: 0.6
-                                    }
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: 12
-                                        ColumnLayout {
-                                            Layout.fillWidth: true
-                                            spacing: 1
-                                            Label {
-                                                objectName: "fleetInspectorEmptyTotal"
-                                                text: String(fleet.totalCount)
-                                                color: designTokens.cobaltInk
-                                                font.pixelSize: 22
-                                                font.weight: Font.DemiBold
-                                            }
-                                            Label {
-                                                text: "Vehicles in fleet"
-                                                color: designTokens.cobaltMuted
-                                                font.pixelSize: 11
-                                            }
-                                        }
-                                        Rectangle {
-                                            Layout.preferredWidth: 1
-                                            Layout.fillHeight: true
-                                            color: designTokens.cobaltBorder
-                                        }
-                                        ColumnLayout {
-                                            Layout.fillWidth: true
-                                            spacing: 1
-                                            Label {
-                                                objectName: "fleetInspectorEmptyAvailable"
-                                                text: String(fleet.availableCount)
-                                                color: designTokens.cobaltSuccess
-                                                font.pixelSize: 22
-                                                font.weight: Font.DemiBold
-                                            }
-                                            Label {
-                                                text: "Available to rent"
-                                                color: designTokens.cobaltMuted
-                                                font.pixelSize: 11
-                                            }
-                                        }
-                                    }
-                                    Rectangle {
-                                        id: fleetAvailableTrack
-                                        objectName: "fleetAvailableTrack"
-                                        Layout.fillWidth: true
-                                        Layout.preferredHeight: 6
-                                        radius: 3
-                                        color: designTokens.cobaltBorder
-                                        visible: fleet.totalCount > 0
-                                        Accessible.role: Accessible.Indicator
-                                        Accessible.name: fleet.availableCount + " of " + fleet.totalCount + " vehicles available"
-                                        Rectangle {
-                                            objectName: "fleetAvailableFill"
-                                            height: parent.height
-                                            width: parent.width * (fleet.totalCount > 0 ? Math.max(0, Math.min(1, fleet.availableCount / fleet.totalCount)) : 0)
-                                            radius: parent.radius
-                                            color: designTokens.cobaltSuccess
-                                        }
-                                    }
-                                    Label {
-                                        objectName: "fleetSummaryInstruction"
-                                        text: "Select to view rental details."
-                                        color: designTokens.cobaltMuted
-                                        font.pixelSize: 11
-                                        Layout.fillWidth: true
-                                        elide: Text.ElideRight
-                                    }
-                                }
-                            }
                             Label {
                                 objectName: "fleetInspectorDetailsHeading"
                                 visible: fleet.selectedId !== ""
-                                text: "VEHICLE DETAILS"
+                                text: "Specifications"
                                 color: designTokens.cobaltMuted
                                 font.pixelSize: window.height < 800 ? 11 : 12
                                 font.weight: Font.DemiBold
@@ -3206,9 +3012,9 @@ ApplicationWindow {
                                 visible: fleet.selectedId !== ""
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: window.height < 800 ? 60 : 72
-                                radius: 8
-                                color: "#EDF3FF"
-                                border.color: "#C6D5ED"
+                                radius: designTokens.controlRadius
+                                color: designTokens.quietSurface
+                                border.color: designTokens.overviewRule
                                 RowLayout {
                                     anchors.fill: parent
                                     anchors.margins: 11
@@ -3217,7 +3023,7 @@ ApplicationWindow {
                                         Layout.fillWidth: true
                                         spacing: 1
                                         Label {
-                                            text: "DAILY RENTAL RATE"
+                                            text: "Daily rental rate"
                                             color: designTokens.cobaltMuted
                                             font.pixelSize: 10
                                             font.weight: Font.DemiBold
@@ -3225,6 +3031,7 @@ ApplicationWindow {
                                         Label {
                                             objectName: "fleetInspectorRateValue"
                                             text: window.exactMoney(fleet.selectedRate)
+                                            font.features: designTokens.numericFeatures
                                             color: designTokens.cobaltInk
                                             font.pixelSize: window.height < 800 ? 23 : 30
                                             font.weight: Font.DemiBold
@@ -3266,8 +3073,10 @@ ApplicationWindow {
                                 visible: !fleetWorkspacePage.dockedBooking
                                 spacing: 0
                                 // Reparent the same control, not a second booking command.
-                            Button {
+                            StudioButton {
                                 id: bookSelectedFleetButton
+                                primaryCommand: true
+                                baseWidth: 180
                                 objectName: "fleetBookSelectedButton"
                                 parent: fleetWorkspacePage.dockedBooking ? fleetBookingDockRow : fleetInlineBookingSlot
                                 Layout.fillWidth: !fleetWorkspacePage.dockedBooking
@@ -3275,21 +3084,6 @@ ApplicationWindow {
                                 Layout.minimumHeight: 44
                                 text: "Book selected vehicle"
                                 hoverEnabled: true
-                                background: Rectangle {
-                                    radius: 6
-                                    color: !bookSelectedFleetButton.enabled ? "#E0E3E9" :
-                                           bookSelectedFleetButton.down ? designTokens.cobaltPressed :
-                                           bookSelectedFleetButton.hovered ? designTokens.cobaltHover : designTokens.cobaltAccent
-                                    border.width: bookSelectedFleetButton.activeFocus ? 3 : 0
-                                    border.color: designTokens.cobaltInk
-                                }
-                                contentItem: Text {
-                                    text: bookSelectedFleetButton.text
-                                    font.bold: true
-                                    color: bookSelectedFleetButton.enabled ? "#FFFFFF" : designTokens.cobaltMuted
-                                    horizontalAlignment: Text.AlignHCenter
-                                    verticalAlignment: Text.AlignVCenter
-                                }
                                 enabled: fleet.selectedId !== "" && fleet.selectedAvailable
                                 activeFocusOnTab: true
                                 Accessible.name: "Create rental for selected available vehicle"
@@ -3313,7 +3107,7 @@ ApplicationWindow {
                                 hoverEnabled: true
                                 background: Rectangle {
                                     radius: 6
-                                    color: fleetEditButton.hovered && fleetEditButton.enabled ? "#E4ECFA" : "#F1F4F8"
+                                    color: fleetEditButton.hovered && fleetEditButton.enabled ? "#E3E4DC" : "#EFEEE6"
                                     border.color: fleetEditButton.activeFocus ? designTokens.cobaltInk : designTokens.inputBorder
                                     border.width: fleetEditButton.activeFocus ? 3 : 1
                                 }
@@ -3336,8 +3130,23 @@ ApplicationWindow {
                                 visible: primarySqliteWorkspace && fleet.editMessage !== ""
                                 text: fleet.editMessage
                             }
+                            // Explain a blocked action before its disabled control,
+                            // keeping the reason above the lower scroll boundary.
+                            Label {
+                                objectName: "fleetRentalHistoryHint"
+                                visible: fleet.selectedId !== "" &&
+                                         fleet.selectedAvailable &&
+                                         fleetRemove.hasRentalHistory(fleet.selectedId)
+                                text: "Removal blocked: rental history still references this vehicle."
+                                color: designTokens.cobaltMuted
+                                wrapMode: Text.WordWrap
+                                font.pixelSize: 12
+                                Layout.fillWidth: true
+                                Accessible.name: text
+                            }
                             DangerButton {
                                 id: removeSelectedFleetButton
+                                quiet: true
                                 objectName: "fleetRemoveSelectedButton"
                                 Layout.fillWidth: true
                                 Layout.minimumHeight: 44
@@ -3362,18 +3171,6 @@ ApplicationWindow {
                                     fleetRemoveDialog.open()
                                 }
                             }
-                            Label {
-                                objectName: "fleetRentalHistoryHint"
-                                visible: fleet.selectedId !== "" &&
-                                         fleet.selectedAvailable &&
-                                         fleetRemove.hasRentalHistory(fleet.selectedId)
-                                text: "Removal blocked: rental history still references this vehicle."
-                                color: designTokens.cobaltMuted
-                                wrapMode: Text.WordWrap
-                                font.pixelSize: 12
-                                Layout.fillWidth: true
-                                Accessible.name: text
-                            }
                             DomainMessage {
                                 objectName: "fleetRemoveMessage"
                                 color: designTokens.cobaltInk
@@ -3389,7 +3186,7 @@ ApplicationWindow {
                         command: fleetAdmin
                         focusReturn: fleetAddButton
                     }
-                    Dialog {
+                    StudioDialog {
                         id: fleetEditDialog
                         objectName: "fleetEditDialog"
                         anchors.centerIn: parent
@@ -3437,7 +3234,7 @@ ApplicationWindow {
                             AccessibleTextField { id: editRate; objectName: "fleetEditRate"; fieldPurpose: "Daily rental rate in rand"; Layout.fillWidth: true }
                             RowLayout {
                                 Label { text: fleetEditDialog.review.kind === "Motorcycle" ? "Engine capacity (cc)" : "Doors" }
-                                SpinBox {
+                                StudioSpinBox {
                                     id: editSpec
                                     objectName: "fleetEditSpec"
                                     from: fleetEditDialog.review.kind === "Motorcycle" ? 50 : 2
@@ -3449,7 +3246,7 @@ ApplicationWindow {
                             DomainMessage { Layout.fillWidth: true; text: fleet.editMessage }
                             RowLayout {
                                 Layout.fillWidth: true
-                                Button { text: "Cancel"; onClicked: fleetEditDialog.close() }
+                                StudioButton { text: "Cancel"; onClicked: fleetEditDialog.close() }
                                 Item { Layout.fillWidth: true }
                                 Button {
                                     objectName: "fleetEditSave"
@@ -3500,7 +3297,7 @@ ApplicationWindow {
                 Rectangle {
                     id: fleetBookingDock
                     objectName: "grandTourFleetBookingDock"
-                    visible: fleetWorkspacePage.dockedBooking
+                    visible: fleetWorkspacePage.dockedBooking && fleet.selectedId !== ""
                     Layout.fillWidth: true
                     Layout.preferredHeight: 58
                     radius: 8
@@ -3567,24 +3364,32 @@ ApplicationWindow {
                     contentHeight: rentalPageContent.implicitHeight
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
-                    ScrollBar.vertical: ScrollBar {
+                    flickDeceleration: designTokens.scrollDeceleration
+                    ScrollBar.vertical: StudioScrollBar {
                         objectName: "rentalsPageScrollBar"
-                        policy: ScrollBar.AlwaysOn
+                        policy: ScrollBar.AsNeeded
                     }
-                    // In the stacked layout, ordinary Tab focus and modal
-                    // focus restoration must reveal offscreen controls too.
-                    // Restrict this to descendants of the page, not sidebar
-                    // navigation or modal overlay items.
+                    // A short desktop can scroll even with side-by-side panels.
+                    // Ordinary Tab and modal restoration must reveal the real
+                    // focused control in either layout, never the sidebar or modal.
                     function revealFocusedControl() {
-                        if (!narrowRentals || window.workspace !== 2 || !visible)
-                            return
-                        const focused = window.activeFocusItem
-                        let ancestor = focused
-                        while (ancestor && ancestor !== rentalPageContent)
-                            ancestor = ancestor.parent
-                        if (!focused || !ancestor || !focused.visible || !focused.enabled)
-                            return
-                        window.revealRentalFocus(focused)
+                        if (window.workspace === 2 && visible)
+                            window.revealRentalFocus(window.activeFocusItem)
+                    }
+                    function clampScrollPosition() {
+                        const bounded = Math.max(0, Math.min(contentY, contentHeight - height))
+                        if (contentY !== bounded)
+                            contentY = bounded
+                    }
+                    onContentHeightChanged: {
+                        clampScrollPosition()
+                        if (visible && window.workspace === 2)
+                            Qt.callLater(revealFocusedControl)
+                    }
+                    onHeightChanged: {
+                        clampScrollPosition()
+                        if (visible && window.workspace === 2)
+                            Qt.callLater(revealFocusedControl)
                     }
                     Connections {
                         target: window
@@ -3595,13 +3400,13 @@ ApplicationWindow {
                         }
                     }
                     onNarrowRentalsChanged: {
-                        if (narrowRentals)
+                        if (visible && window.workspace === 2)
                             Qt.callLater(revealFocusedControl)
                     }
                     ColumnLayout {
                         id: rentalPageContent
-                        width: Math.max(0, rentalsPageScroll.width - 18)
-                        spacing: window.height < 800 ? 8 : 10
+                        width: Math.max(0, rentalsPageScroll.width - 7)
+                        spacing: window.height < 800 ? 12 : 16
                     // Keep a quiet persistence notice and the source-backed booking
                     // feedback; the create command now belongs to the register header.
                     RowLayout {
@@ -3774,7 +3579,7 @@ ApplicationWindow {
                             }
                         }
                     }
-                    Dialog {
+                    StudioDialog {
                         id: reservationDialog
                         objectName: "reservationDialog"
                         parent: Overlay.overlay
@@ -3785,14 +3590,6 @@ ApplicationWindow {
                         modal: true
                         focus: true
                         padding: 14
-                        background: Rectangle {
-                            color: designTokens.surface
-                            border.color: designTokens.cobaltBorder
-                            radius: 10
-                        }
-                        header: StudioOperationHeader {
-                            heading: reservationDialog.title
-                        }
                         standardButtons: Dialog.NoButton
                         closePolicy: Popup.CloseOnEscape
                         readonly property string selectedId: reservationPicker.currentValue || ""
@@ -3846,9 +3643,10 @@ ApplicationWindow {
                             objectName: "reservationFormScroll"
                             clip: true
                             boundsBehavior: Flickable.StopAtBounds
+                            flickDeceleration: designTokens.scrollDeceleration
                             contentWidth: width
                             contentHeight: Math.max(height, reservationFormContent.implicitHeight + 8)
-                            ScrollBar.vertical: ScrollBar {
+                            ScrollBar.vertical: StudioScrollBar {
                                 policy: reservationFormScroll.contentHeight > reservationFormScroll.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
                             }
                             onContentHeightChanged: contentY = Math.max(0, Math.min(contentY, contentHeight - height))
@@ -3887,7 +3685,7 @@ ApplicationWindow {
                                     onClicked: { reservationDialog.pendingAction="";reservationActions.refresh() }
                                 }
                                 Label { visible: !reservationActions.available; text: "Reservation records unavailable."; color: designTokens.cobaltMuted }
-                                StudioOperationCombo {
+                                StudioComboBox {
                                     id: reservationProfile
                                     objectName: "reservationProfile"
                                     Layout.fillWidth: true
@@ -3952,7 +3750,7 @@ ApplicationWindow {
                                 }
                                 DomainMessage { Layout.fillWidth: true; text: reservationActions.message }
                                 Label { text: "RESERVATION RECORDS"; font.weight: Font.DemiBold; color: designTokens.cobaltInk }
-                                StudioOperationCombo {
+                                StudioComboBox {
                                     id: reservationPicker
                                     displayText: currentIndex >= 0 ? currentText : "Select reservation"
                                     objectName: "reservationPicker"
@@ -3976,7 +3774,7 @@ ApplicationWindow {
                                         "Select a reservation to review its details."
                                     color: designTokens.cobaltInk
                                 }
-                                StudioOperationCombo {
+                                StudioComboBox {
                                     id: reservationCondition
                                     displayText: currentIndex >= 0 ? currentText : "Select checkout condition"
                                     objectName: "reservationInspectionCondition"
@@ -4020,7 +3818,7 @@ ApplicationWindow {
                             }
                         }
                     }
-                    Dialog {
+                    StudioDialog {
                         id: reportDialog
                         objectName: "reportDialog"
                         parent: Overlay.overlay
@@ -4031,14 +3829,6 @@ ApplicationWindow {
                         modal: true
                         focus: true
                         padding: 14
-                        background: Rectangle {
-                            color: designTokens.surface
-                            border.color: designTokens.cobaltBorder
-                            radius: 10
-                        }
-                        header: StudioOperationHeader {
-                            heading: reportDialog.title
-                        }
                         standardButtons: Dialog.NoButton
                         closePolicy: Popup.CloseOnEscape
                         onOpened: {
@@ -4063,14 +3853,14 @@ ApplicationWindow {
                             }
                             RowLayout {
                                 Layout.fillWidth: true
-                                StudioOperationCombo {
+                                StudioComboBox {
                                     id: reportKind; objectName: "reportKind"
                                     Accessible.name: "Report dataset"
                                     Layout.fillWidth: true
                                     model: ["RENTALS","RESERVATIONS","MAINTENANCE"]
                                     onCurrentIndexChanged: reportActions.invalidate()
                                 }
-                                StudioOperationCombo {
+                                StudioComboBox {
                                     id: reportStatus; objectName: "reportStatus"
                                     Accessible.name: "Report status"
                                     Layout.fillWidth: true
@@ -4109,7 +3899,7 @@ ApplicationWindow {
                                 Layout.fillWidth: true; Layout.fillHeight: true
                                 clip: true; spacing: 6
                                 model: reportActions.rows
-                                ScrollBar.vertical: ScrollBar {}
+                                ScrollBar.vertical: StudioScrollBar {}
                                 delegate: Rectangle {
                                     required property var modelData
                                     width: reportRows.width
@@ -4151,7 +3941,7 @@ ApplicationWindow {
                             RowLayout {
                                 Layout.fillWidth: true
                                 Label { text: "Fleet view"; color: designTokens.cobaltInk }
-                                StudioOperationCombo {
+                                StudioComboBox {
                                     id: reportFleetView; objectName: "reportFleetView"
                                     Accessible.name: "Preferred Fleet view"; model: ["Gallery","Table"]
                                 }
@@ -4165,7 +3955,7 @@ ApplicationWindow {
                             }
                         }
                     }
-                    Dialog {
+                    StudioDialog {
                         id: operationsDialog
                         objectName: "operationsDialog"
                         parent: Overlay.overlay
@@ -4176,14 +3966,6 @@ ApplicationWindow {
                         modal: true
                         focus: true
                         padding: 14
-                        background: Rectangle {
-                            color: designTokens.surface
-                            border.color: designTokens.cobaltBorder
-                            radius: 10
-                        }
-                        header: StudioOperationHeader {
-                            heading: operationsDialog.title
-                        }
                         standardButtons: Dialog.NoButton
                         closePolicy: Popup.CloseOnEscape
                         property string pending: ""
@@ -4238,9 +4020,10 @@ ApplicationWindow {
                             objectName: "operationsFormScroll"
                             clip: true
                             boundsBehavior: Flickable.StopAtBounds
+                            flickDeceleration: designTokens.scrollDeceleration
                             contentWidth: width
                             contentHeight: Math.max(height, operationsFormContent.implicitHeight + 8)
-                            ScrollBar.vertical: ScrollBar {
+                            ScrollBar.vertical: StudioScrollBar {
                                 policy: operationsFormScroll.contentHeight > operationsFormScroll.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
                             }
                             onContentHeightChanged: contentY = Math.max(0, Math.min(contentY, contentHeight - height))
@@ -4277,7 +4060,7 @@ ApplicationWindow {
                                 }
                                 Label { visible: !operationsActions.available; text: "Operations data unavailable."; color: designTokens.cobaltWarning }
                                 Label { text: "RENTAL EXTENSION"; font.weight: Font.DemiBold; color: designTokens.cobaltInk }
-                                StudioOperationCombo {
+                                StudioComboBox {
                                     id: extensionRental
                                     displayText: currentIndex >= 0 ? currentText : "Select active rental"
                                     objectName: "extensionRental"
@@ -4321,7 +4104,7 @@ ApplicationWindow {
                                     Layout.fillWidth: true
                                     onTextChanged: operationsDialog.pending=""
                                 }
-                                StudioOperationCombo {
+                                StudioComboBox {
                                     id: maintenanceReason
                                     displayText: currentIndex >= 0 ? currentText : "Select maintenance reason"
                                     objectName: "maintenanceReason"
@@ -4363,7 +4146,7 @@ ApplicationWindow {
                                 }
                                 DomainMessage { Layout.fillWidth: true; text: operationsActions.message }
                                 Label { text: "MAINTENANCE RECORDS"; font.weight: Font.DemiBold; color: designTokens.cobaltInk }
-                                StudioOperationCombo {
+                                StudioComboBox {
                                     id: maintenancePicker
                                     displayText: currentIndex >= 0 ? currentText : "Select maintenance record"
                                     objectName: "maintenancePicker"
@@ -4404,7 +4187,7 @@ ApplicationWindow {
                             }
                         }
                     }
-                    Dialog {
+                    StudioDialog {
                         id: bookingDialog
                         objectName: "rentalBookingDialog"
                         title: "New rental"
@@ -4412,37 +4195,8 @@ ApplicationWindow {
                         focus: true
                         parent: Overlay.overlay
                         anchors.centerIn: Overlay.overlay
-                        width: Math.min(970, window.width - 64)
+                        width: Math.min(940, window.width - 64)
                         padding: 18
-                        background: Rectangle {
-                            radius: 12
-                            color: designTokens.surface
-                            border.color: designTokens.cobaltBorder
-                        }
-                        header: Item {
-                            implicitHeight: 76
-                            ColumnLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: 18
-                                anchors.rightMargin: 18
-                                anchors.topMargin: 14
-                                anchors.bottomMargin: 6
-                                spacing: 3
-                                Label {
-                                    text: "RENTINMOTION  /  RENTAL OPERATIONS"
-                                    font.pixelSize: 10
-                                    font.letterSpacing: 1.3
-                                    font.weight: Font.DemiBold
-                                    color: designTokens.cobaltAccent
-                                }
-                                Label {
-                                    text: bookingDialog.title
-                                    font.pixelSize: 29
-                                    font.weight: Font.DemiBold
-                                    color: designTokens.cobaltInk
-                                }
-                            }
-                        }
                         standardButtons: Dialog.NoButton
                         closePolicy: Popup.CloseOnEscape
                         onOpened: {
@@ -4466,34 +4220,6 @@ ApplicationWindow {
                         }
                         contentItem: ColumnLayout {
                             spacing: 12
-                            RowLayout {
-                                Layout.fillWidth: true
-                                Label {
-                                    text: "01 / DETAILS"
-                                    font.weight: Font.DemiBold
-                                    font.pixelSize: 11
-                                    color: designTokens.cobaltAccent
-                                    Layout.fillWidth: true
-                                }
-                                Label {
-                                    text: "02 / REVIEW"
-                                    font.weight: Font.DemiBold
-                                    font.pixelSize: 11
-                                    color: bookingActions.canConfirm ? designTokens.cobaltAccent : designTokens.cobaltMuted
-                                    Layout.fillWidth: true
-                                }
-                                Label {
-                                    text: "03 / CONFIRM"
-                                    font.weight: Font.DemiBold
-                                    font.pixelSize: 11
-                                    color: designTokens.cobaltMuted
-                                }
-                            }
-                            Rectangle {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 1
-                                color: designTokens.cobaltBorder
-                            }
                             GridLayout {
                                 objectName: "bookingWorkSurface"
                                 Layout.fillWidth: true
@@ -4508,13 +4234,13 @@ ApplicationWindow {
                                     Layout.minimumWidth: 360
                                     spacing: 8
                                     Label {
-                                        text: "Booking details"
+                                        text: "Vehicle and duration"
                                         color: designTokens.cobaltInk
                                         font.pixelSize: 21
                                         font.weight: Font.DemiBold
                                     }
                                     Label {
-                                        text: "No booking is created until you confirm the rental."
+                                        text: "The rental is saved when you confirm the quote."
                                         color: designTokens.cobaltMuted
                                         Layout.fillWidth: true
                                         wrapMode: Text.WordWrap
@@ -4531,7 +4257,7 @@ ApplicationWindow {
                                     onTextEdited: bookingActions.discardPreview()
                                 }
                                 Label { text: "Days"; color: designTokens.cobaltInk }
-                                SpinBox {
+                                StudioSpinBox {
                                     id: bookingDays
                                     objectName: "bookingDays"
                                     from: 1; to: 365; value: 2
@@ -4540,27 +4266,15 @@ ApplicationWindow {
                                     onValueModified: bookingActions.discardPreview()
                                 }
                             }
-                            Button {
+                            StudioButton {
                                 id: bookingPreviewButton
+                                baseWidth: 115
                                 objectName: "bookingPreviewButton"
                                 enabled: !primarySqliteWorkspace || (fleet.snapshotAvailable && rentalsModel.snapshotAvailable)
                                 text: bookingActions.needsFreshQuote ? "Refresh quote" : "Preview quote"
                                 Layout.fillWidth: true
                                 Layout.minimumHeight: 44
                                 hoverEnabled: true
-                                background: Rectangle {
-                                    radius: 6
-                                    color: bookingPreviewButton.hovered ? designTokens.cobaltSelection : "#FFFFFF"
-                                    border.color: bookingPreviewButton.activeFocus ? designTokens.cobaltInk : designTokens.cobaltAccent
-                                    border.width: bookingPreviewButton.activeFocus ? 3 : 1
-                                }
-                                contentItem: Text {
-                                    text: bookingPreviewButton.text
-                                    color: designTokens.cobaltAccent
-                                    font.bold: true
-                                    horizontalAlignment: Text.AlignHCenter
-                                    verticalAlignment: Text.AlignVCenter
-                                }
                                 activeFocusOnTab: true
                                 Accessible.name: bookingActions.needsFreshQuote
                                     ? "Refresh outdated rental quote" : "Preview quote"
@@ -4582,23 +4296,27 @@ ApplicationWindow {
                                       : "Use sample contact details for this booking."
                                 color: designTokens.cobaltMuted; wrapMode: Text.WordWrap
                             }
-                            AccessibleTextField {
-                                id: bookingCustomer
-                                    cobaltStyle: true
-                                fieldPurpose: "Customer name"
-                                objectName: "bookingCustomer"
+                            RowLayout {
                                 Layout.fillWidth: true
-                                placeholderText: "Customer name"
-                                enabled: !persistentFictionalDemo
-                            }
-                            AccessibleTextField {
-                                id: bookingPhone
-                                    cobaltStyle: true
-                                fieldPurpose: "Contact number"
-                                objectName: "bookingPhone"
-                                Layout.fillWidth: true
-                                placeholderText: "Contact number"
-                                enabled: !persistentFictionalDemo
+                                spacing: 10
+                                AccessibleTextField {
+                                    id: bookingCustomer
+                                        cobaltStyle: true
+                                    fieldPurpose: "Customer name"
+                                    objectName: "bookingCustomer"
+                                    Layout.fillWidth: true
+                                    placeholderText: "Customer name"
+                                    enabled: !persistentFictionalDemo
+                                }
+                                AccessibleTextField {
+                                    id: bookingPhone
+                                        cobaltStyle: true
+                                    fieldPurpose: "Contact number"
+                                    objectName: "bookingPhone"
+                                    Layout.fillWidth: true
+                                    placeholderText: "Contact number"
+                                    enabled: !persistentFictionalDemo
+                                }
                             }
                             Label {
                                 visible: operationsActions.supported
@@ -4606,7 +4324,7 @@ ApplicationWindow {
                                 color: designTokens.cobaltInk
                                 font.weight: Font.DemiBold
                             }
-                            ComboBox {
+                            StudioComboBox {
                                 id: bookingCondition
                                 objectName: "bookingInspectionCondition"
                                 visible: operationsActions.supported
@@ -4623,11 +4341,15 @@ ApplicationWindow {
                                     Layout.fillWidth: true
                                     Layout.alignment: Qt.AlignTop
                                     Layout.preferredWidth: 320
-                                    Layout.minimumWidth: 250
+                                    Layout.minimumWidth: 260
                                     implicitHeight: quotePanelContent.implicitHeight + 24
-                                    color: designTokens.grandTourNavy
-                                    border.color: "#303846"
-                                    radius: 10
+                                    color: designTokens.materialDark
+                                    radius: designTokens.controlRadius
+                                    border.color: designTokens.shellSelectedBorder
+                                    gradient: Gradient {
+                                        GradientStop { position: 0; color: designTokens.materialLight }
+                                        GradientStop { position: 1; color: designTokens.materialDark }
+                                    }
                                     readonly property string vehicleKey: bookingVehicleId.text.trim().toUpperCase()
                                     readonly property string modelName: fleet.vehicleNames[vehicleKey] || ""
                                     ColumnLayout {
@@ -4639,8 +4361,9 @@ ApplicationWindow {
                                         spacing: 8
                                         Rectangle {
                                             Layout.fillWidth: true
-                                            Layout.preferredHeight: window.height < 740 ? 100 : 126
-                                            color: "#262D38"
+                                            visible: bookingReferencePhoto.photoReady
+                                            Layout.preferredHeight: window.height < 740 ? 137 : 172
+                                            color: designTokens.shellSelectedBorder
                                             radius: 6
                                             clip: true
                                             Image {
@@ -4652,9 +4375,10 @@ ApplicationWindow {
                                                         fleetPhotos.hasPhoto(bookingQuoteCard.vehicleKey)
                                                     ? "image://fleetphotos/" + bookingQuoteCard.vehicleKey +
                                                       "?v=" + fleetPhotos.revision : ""
-                                                fillMode: Image.PreserveAspectFit
+                                                fillMode: Image.PreserveAspectCrop
                                                 asynchronous: true
-                                                visible: source !== "" && status === Image.Ready
+                                                readonly property bool photoReady: status === Image.Ready && source.toString() !== ""
+                                                visible: photoReady
                                                 Accessible.ignored: true
                                             }
                                             Label {
@@ -4666,44 +4390,95 @@ ApplicationWindow {
                                                     : "Reference photo unavailable"
                                                 horizontalAlignment: Text.AlignHCenter
                                                 wrapMode: Text.WordWrap
-                                                color: "#C3CAD5"
+                                                color: designTokens.inverseMuted
                                             }
                                         }
                                         Label {
                                             visible: bookingReferencePhoto.visible
-                                            text: "MODEL REFERENCE · NOT A UNIT PHOTO"
+                                            text: "Model reference · not a unit photo"
                                             font.pixelSize: 9
-                                            color: "#C3CAD5"
+                                            color: designTokens.inverseMuted
                                             Layout.fillWidth: true
                                             wrapMode: Text.WordWrap
                                         }
                                         Label {
-                                            text: bookingActions.canConfirm ? "02 / REVIEWED QUOTE" : "01 / QUOTE PREVIEW"
+                                            text: bookingActions.canConfirm ? "Quote ready" : "Quote preview"
                                             font.pixelSize: 10
                                             font.letterSpacing: 1
                                             font.weight: Font.DemiBold
-                                            color: "#A9C8FF"
+                                            color: bookingActions.canConfirm ? "#C8D9BA" : "#D2D0C6"
                                         }
                                         Label {
                                             objectName: "bookingReferenceName"
                                             text: bookingQuoteCard.modelName !== "" ? bookingQuoteCard.modelName : "Vehicle not selected"
                                             color: "#FFFFFF"
-                                            font.pixelSize: 22
+                                            font.pixelSize: 26
+                                            font.letterSpacing: -0.5
                                             font.weight: Font.DemiBold
                                             Layout.fillWidth: true
                                             wrapMode: Text.WordWrap
                                         }
-                                        DomainMessage {
+                                        ColumnLayout {
                                             objectName: "bookingQuoteSummary"
-                                            emphasized: bookingActions.canConfirm
-                                            color: "#F1F5F9"
-                                            text: bookingActions.quoteSummary !== ""
+                                            id: quoteDisplay
+                                            Layout.fillWidth: true
+                                            spacing: 5
+                                            readonly property string text: bookingActions.quoteSummary !== ""
                                                 ? bookingActions.quoteSummary
                                                 : "Enter a vehicle and duration, then preview the current quote."
+                                            // Format the existing display snapshot. All review and
+                                            // confirmation still use the original controller quote.
+                                            readonly property var lines: text.match(/^(.+) \| (\d+ days) \| R ([\d.]+)\/day \| Total R ([\d.]+) \| Return (\d{4}-\d{2}-\d{2})$/)
+                                            Accessible.name: text
+                                            Label {
+                                                visible: !quoteDisplay.lines
+                                                Layout.fillWidth: true
+                                                color: designTokens.whiteMetal
+                                                text: quoteDisplay.text
+                                                wrapMode: Text.WordWrap
+                                            }
+                                            Label {
+                                                visible: !!quoteDisplay.lines
+                                                Layout.fillWidth: true
+                                                text: visible ? quoteDisplay.lines[2] + " · " +
+                                                    window.exactMoney(quoteDisplay.lines[3]) + " per day" : ""
+                                                color: designTokens.inverseMuted
+                                                font.pixelSize: 12
+                                            }
+                                            Label {
+                                                visible: !!quoteDisplay.lines
+                                                Layout.fillWidth: true
+                                                text: visible ? "Expected return  " + quoteDisplay.lines[5] : ""
+                                                color: designTokens.inverseMuted
+                                                font.pixelSize: 12
+                                            }
+                                            Rectangle {
+                                                Layout.fillWidth: true
+                                                Layout.topMargin: 3
+                                                implicitHeight: 1
+                                                visible: !!quoteDisplay.lines
+                                                color: designTokens.shellSelectedBorder
+                                            }
+                                            RowLayout {
+                                                Layout.fillWidth: true
+                                                visible: !!quoteDisplay.lines
+                                                Label {
+                                                    Layout.fillWidth: true
+                                                    text: "Booked total"
+                                                    color: designTokens.inverseMuted
+                                                    font.pixelSize: 12
+                                                }
+                                                Label {
+                                                    text: quoteDisplay.lines ? window.exactMoney(quoteDisplay.lines[4]) : ""
+                                                    color: designTokens.whiteMetal
+                                                    font.pixelSize: 25
+                                                    font.weight: Font.DemiBold
+                                                }
+                                            }
                                         }
                                         Label {
                                             text: "Booked value · not a payment"
-                                            color: "#C3CAD5"
+                                            color: designTokens.inverseMuted
                                             font.pixelSize: 11
                                             Layout.fillWidth: true
                                             wrapMode: Text.WordWrap
@@ -4718,52 +4493,28 @@ ApplicationWindow {
                             }
                             RowLayout {
                                 Layout.fillWidth: true
-                                Button {
+                                StudioButton {
                                     id: bookingCancelButton
+                                    baseWidth: 104
                                     objectName: "bookingCancelButton"
                                     text: "Cancel"
                                     Layout.minimumWidth: 104
                                     Layout.minimumHeight: 44
                                     hoverEnabled: true
-                                    background: Rectangle {
-                                        radius: 6
-                                        color: bookingCancelButton.hovered ? ice : "#FFFFFF"
-                                        border.color: bookingCancelButton.activeFocus ? navy : designTokens.cobaltBorder
-                                        border.width: bookingCancelButton.activeFocus ? 3 : 1
-                                    }
-                                    contentItem: Text {
-                                        text: bookingCancelButton.text
-                                        color: designTokens.cobaltInk
-                                        horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
                                     activeFocusOnTab: true
                                     onClicked: bookingDialog.close()
                                 }
                                 Item { Layout.fillWidth: true }
-                                Button {
+                                StudioButton {
                                     id: bookingConfirmButton
+                                    primaryCommand: true
+                                    baseWidth: 168
                                     objectName: "bookingConfirmButton"
                                     text: "Confirm booking"
                                     Layout.minimumWidth: 168
                                     Layout.minimumHeight: 44
                                     enabled: bookingActions.canConfirm && (!operationsActions.supported || bookingCondition.currentIndex>=0) && (!primarySqliteWorkspace || (fleet.snapshotAvailable && rentalsModel.snapshotAvailable))
                                     hoverEnabled: true
-                                    background: Rectangle {
-                                        radius: 6
-                                        color: !bookingConfirmButton.enabled ? designTokens.cobaltDisabled :
-                                               bookingConfirmButton.down ? designTokens.cobaltPressed :
-                                               bookingConfirmButton.hovered ? designTokens.cobaltHover : designTokens.cobaltAccent
-                                        border.color: designTokens.cobaltInk
-                                        border.width: bookingConfirmButton.activeFocus ? 3 : 0
-                                    }
-                                    contentItem: Text {
-                                        text: bookingConfirmButton.text
-                                        font.bold: true
-                                        color: bookingConfirmButton.enabled ? "#FFFFFF" : ink
-                                        horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
                                     activeFocusOnTab: true
                                     onClicked: {
                                         const name=persistentFictionalDemo ? "Fictional Demo Session" : bookingCustomer.text
@@ -4873,88 +4624,44 @@ ApplicationWindow {
                     // rental ID lookup have separate, predictable rows.
                     // This is presentation only. C++ still owns all filters,
                     // record selection, persisted operations and validation.
-                    Rectangle {
-                        objectName: "rentalSummaryStrip"
-                        Layout.fillWidth: true
-                        implicitHeight: rentalSummaryGrid.implicitHeight + 2
-                        color: "transparent"
-                        radius: 0
-                        clip: true
                     GridLayout {
-                        id: rentalSummaryGrid
                         objectName: "rentalEditorialSummary"
-                        anchors.fill: parent
-                        anchors.margins: 1
-                        columns: rentalsPageScroll.narrowRentals ? 2 : 4
-                        rowSpacing: 8
-                        columnSpacing: 8
+                        Layout.fillWidth: true
+                        columns: rentalPageContent.width < 670 ? 2 : 4
+                        columnSpacing: 18
+                        rowSpacing: 4
                         Repeater {
                             model: [
-                                { id: "rentalMetricActive", label: "ACTIVE CONTRACTS", count: rentalsModel.activeCount, tint: designTokens.cobaltAccent, money: false, icon: "key-round" },
-                                { id: "rentalMetricOverdue", label: "OVERDUE RETURNS", count: rentalsModel.overdueCount, tint: designTokens.cobaltWarning, money: false, icon: "clock-3" },
-                                { id: "rentalMetricHistory", label: "RETURNED / ARCHIVED", count: rentalsModel.historyCount, tint: designTokens.cobaltInk, money: false, icon: "layers" },
-                                { id: "rentalMetricBookedValue", label: "ACTIVE BOOKED VALUE", count: rentalsModel.activeBookedValue, tint: designTokens.cobaltAccent, money: true, icon: "database" }
+                                { id: "rentalMetricActive", label: "Active contracts", count: rentalsModel.activeCount },
+                                { id: "rentalMetricOverdue", label: "Overdue returns", count: rentalsModel.overdueCount,
+                                  urgent: rentalsModel.overdueCount > 0 },
+                                { id: "rentalMetricHistory", label: "Returned or archived", count: rentalsModel.historyCount },
+                                { id: "rentalMetricBookedValue", label: "Active booked value", count: rentalsModel.activeBookedValue, money: true }
                             ]
-                            delegate: Rectangle {
+                            delegate: OverviewMetricCard {
                                 required property var modelData
                                 objectName: modelData.id
                                 readonly property double metricValue: modelData.count
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: window.height < 800 ? 66 : 74
-                                radius: 8
-                                color: designTokens.surface
-                                border.width: 1
-                                border.color: designTokens.cobaltBorder
-                                Accessible.role: Accessible.StaticText
-                                Accessible.name: modelData.label + ": " +
-                                    (!rentalsModel.snapshotAvailable ? "Unavailable" :
-                                     (modelData.money ? window.exactMoney(rentalsModel.activeBookedValueText)
-                                                      : String(modelData.count)))
-                                ColumnLayout {
-                                    anchors.fill: parent
-                                    anchors.margins: window.height < 800 ? 8 : 10
-                                    spacing: 3
-                                    RowLayout {
-                                        Layout.fillWidth: true
-                                        spacing: 8
-                                        Label {
-                                            text: modelData.label
-                                            color: designTokens.secondaryText
-                                            font.pixelSize: window.height < 800 ? 11 : 12
-                                            font.weight: Font.DemiBold
-                                            Layout.fillWidth: true
-                                            elide: Text.ElideRight
-                                        }
-                                        
-                                    }
-                                    Label {
-                                        text: !rentalsModel.snapshotAvailable ? "Unavailable" :
-                                            modelData.money
-                                                ? window.exactMoney(rentalsModel.activeBookedValueText)
-                                                : String(modelData.count)
-                                        color: modelData.tint
-                                        font.family: designTokens.shellFontFamily
-                                        font.pixelSize: !rentalsModel.snapshotAvailable ? 14 : (window.height < 800 ? 26 : 32)
-                                        font.weight: Font.DemiBold
-                                        Layout.fillWidth: true
-                                        elide: Text.ElideRight
-                                    }
-                                }
+                                metricLabel: modelData.label
+                                value: !rentalsModel.snapshotAvailable ? "Unavailable"
+                                    : modelData.money
+                                      ? (rentalsModel.activeBookedValueText === "Unavailable"
+                                         ? "Unavailable" : "R " + rentalsModel.activeBookedValueText)
+                                      : String(modelData.count)
+                                accent: modelData.urgent ? designTokens.cobaltWarning : designTokens.overviewInk
+                                compact: window.height < 800
                             }
                         }
-                    }
                     }
                     GridLayout {
                         objectName: "rentalContractWorkspace"
                         Layout.fillWidth: true
-                        // Grand Tour: contract detail on the left at desktop widths;
-                        // narrow single-column reading order remains register first.
-                        layoutDirection: rentalsPageScroll.narrowRentals ? Qt.LeftToRight : Qt.RightToLeft
                         columns: rentalsPageScroll.narrowRentals ? 1 : 2
                         rowSpacing: 12
-                        columnSpacing: 12
+                        columnSpacing: 24
                         ColumnLayout {
                             objectName: "rentalRegisterColumn"
+                            Layout.alignment: Qt.AlignTop
                             Layout.fillWidth: true
                             Layout.minimumWidth: 0
                             spacing: window.height < 800 ? 8 : 10
@@ -4971,45 +4678,26 @@ ApplicationWindow {
                         // UX-S1 native focus/scroll constraints require
                         // >=160px visible list and >=90px compact-page range.
                         // Measured c14b12ce 470/520 broke both on Linux/Windows.
-                        Layout.preferredHeight: rentalsPageScroll.narrowRentals
-                            ? (sparseRegister ? 420 : 580)
-                            : window.height < 800
-                            ? (sparseRegister ? 605 : 620)
-                            : (sparseRegister ? 495 : 510)
+                        Layout.preferredHeight: sparseRegister ? registerContent.implicitHeight + 16
+                            : (window.height < 800 ? 484 : 552)
                         // Keep tested scroll and ListView geometry, while the
                         // white surface ends with the final displayed contract.
-                        color: sparseRegister ? designTokens.canvas : designTokens.surface
-                        radius: 10
-                        border.color: sparseRegister ? "transparent" : designTokens.cobaltBorder
-                        border.width: sparseRegister ? 0 : 1
-                        Rectangle {
-                            id: rentalSparseSurface
-                            objectName: "rentalSparseSurface"
-                            visible: rentalRecordsPanel.sparseRegister
-                            anchors.top: parent.top
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            height: Math.min(parent.height,
-                                Math.max(0, 14 + rentalSelectionRow.y +
-                                    rentalSelectionRow.height + 14))
-                            color: designTokens.surface
-                            radius: 10
-                            border.color: designTokens.cobaltBorder
-                            border.width: 1
-                            Accessible.ignored: true
-                        }
+                        color: "transparent"
+                        border.width: 0
                         ColumnLayout {
+                            id: registerContent
                             anchors.fill: parent
-                            anchors.margins: 14
-                            spacing: 10
-                            z: 1
+                            anchors.bottomMargin: 16
+                            spacing: 6
+                            Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: designTokens.overviewRule }
                             RowLayout {
                                 Layout.fillWidth: true
                                 Label {
                                     objectName: "rentalSectionHeading"
-                                    text: "Contract Register"
+                                    text: "Contract register"
                                     color: designTokens.cobaltInk
-                                    font.pixelSize: window.height < 800 ? 20 : 24
+                                    font.pixelSize: window.height < 800 ? 23 : 27
+                                    font.letterSpacing: -0.5
                                     font.weight: Font.DemiBold
                                 }
                                 Item { Layout.fillWidth: true }
@@ -5027,82 +4715,59 @@ ApplicationWindow {
                     Rectangle {
                         objectName: "rentalFilterPanel"
                         Layout.fillWidth: true
-                        implicitHeight: rentalToolbar.implicitHeight + 10
-                        radius: 6
-                        color: "#F0F3F7"
-                        border.width: 1
-                        border.color: designTokens.cobaltBorder
+                        implicitHeight: rentalToolbar.implicitHeight + 12
+                        color: designTokens.surface
+                        border.color: designTokens.overviewRule
+                        radius: designTokens.panelRadius
                     ColumnLayout {
                         id: rentalToolbar
                         objectName: "rentalToolbar"
                         anchors.fill: parent
-                        anchors.margins: 5
-                        spacing: 4
-                        
+                        anchors.margins: 6
+                        anchors.leftMargin: 12
+                        spacing: 2
+
                         RowLayout {
                             objectName: "rentalStatusRow"
                             Layout.fillWidth: true
                             spacing: 8
                             Label {
                                 text: "Status"
+                                Layout.preferredWidth: 78
                                 color: designTokens.cobaltMuted
                                 font.pixelSize: 12
                                 Accessible.name: "Filter rentals by status"
                             }
-                            Repeater {
-                                // History remains a combined view; Returned
-                                // and Archived have distinct C++ lifecycle filters.
-                                model: ["All", "Active", "Returned", "Archived", "History"]
-                                id: rentalStatusRepeater
-                                delegate: Button {
-                                    required property string modelData
-                                    required property int index
-                                    objectName: "rentalFilter" + modelData
-                                    text: modelData
-                                    activeFocusOnTab: true
-                                    hoverEnabled: true
-                                    Keys.onPressed: (event) => window.rentalStatusKey(event,index)
-                                    onActiveFocusChanged: {
-                                        if (activeFocus) window.lastRentalStatusFocus = index
-                                    }
-                                    Layout.minimumHeight: 44
-                                    Accessible.role: Accessible.RadioButton
-                                    Accessible.name: modelData + " rentals"
-                                    Accessible.checkable: true
-                                    Accessible.checked: rentalsModel.statusFilter === modelData
-                                    Accessible.description: "Filter rentals by lifecycle status"
-                                    onClicked: rentalsModel.statusFilter = modelData
-                                    background: Rectangle {
-                                        radius: 6
-                                        color: rentalsModel.statusFilter === parent.modelData ? designTokens.cobaltSelection :
-                                               parent.hovered ? designTokens.quietSurface : designTokens.canvas
-                                        border.width: parent.activeFocus ? designTokens.focusWidth :
-                                                      (rentalsModel.statusFilter === parent.modelData ? 1 : 0)
-                                        border.color: parent.activeFocus ? designTokens.cobaltInk : designTokens.cobaltAccent
-                                    }
-                                    contentItem: Text {
-                                        text: parent.text
-                                        color: rentalsModel.statusFilter === parent.modelData ? designTokens.cobaltAccent : designTokens.cobaltInk
-                                        horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignVCenter
-                                        font.bold: rentalsModel.statusFilter === parent.modelData
+                            SegmentStrip {
+                                Repeater {
+                                    // History remains a combined view; Returned
+                                    // and Archived have distinct C++ lifecycle filters.
+                                    model: ["All", "Active", "Returned", "Archived", "History"]
+                                    id: rentalStatusRepeater
+                                    delegate: LedgerFilter {
+                                        selected: rentalsModel.statusFilter === modelData
+                                        required property string modelData
+                                        required property int index
+                                        objectName: "rentalFilter" + modelData
+                                        text: modelData
+                                        activeFocusOnTab: true
+                                        hoverEnabled: true
+                                        Keys.onPressed: (event) => window.rentalStatusKey(event,index)
+                                        onActiveFocusChanged: {
+                                            if (activeFocus) window.lastRentalStatusFocus = index
+                                        }
+                                        Layout.minimumHeight: 44
+                                        Accessible.role: Accessible.RadioButton
+                                        Accessible.name: modelData + " rentals"
+                                        Accessible.checkable: true
+                                        Accessible.checked: rentalsModel.statusFilter === modelData
+                                        Accessible.description: "Filter rentals by lifecycle status"
+                                        onClicked: rentalsModel.statusFilter = modelData
+
                                     }
                                 }
                             }
                             Item { Layout.fillWidth: true }
-                            Label {
-                                // Keep the source-backed count visible for
-                                // operators and native filter/keyboard tests.
-                                // Compact wording avoids squeezing five filters.
-                                objectName: "rentalVisibleCount"
-                                text: window.height < 800
-                                    ? rentalsModel.count + " matching"
-                                    : rentalsModel.count + (rentalsModel.count === 1
-                                          ? " matching contract" : " matching contracts")
-                                color: designTokens.cobaltMuted
-                                font.pixelSize: window.height < 800 ? 10 : 12
-                                Accessible.name: text
-                            }
                         }
                         // Status above; due timing and ID lookup share a
                         // second toolbar line, retaining native tab/focus order.
@@ -5116,50 +4781,39 @@ ApplicationWindow {
                             spacing: 8
                             Label {
                                 text: "Return timing"
+                                Layout.preferredWidth: 78
                                 color: designTokens.cobaltMuted
                                 font.pixelSize: 12
                                 Accessible.name: "Filter active rentals by due date"
                             }
-                            Repeater {
-                                // Derived from typed C++ due state; selection only.
-                                model: [
-                                    { value: "Overdue", label: "Overdue" },
-                                    { value: "DueToday", label: "Due today" }
-                                ]
-                                id: rentalDueRepeater
-                                delegate: Button {
-                                    required property var modelData
-                                    required property int index
-                                    objectName: "rentalFilter" + modelData.value
-                                    text: modelData.label
-                                    activeFocusOnTab: true
-                                    hoverEnabled: true
-                                    Keys.onPressed: (event) => window.rentalDueKey(event,index)
-                                    onActiveFocusChanged: {
-                                        if (activeFocus) window.lastRentalDueFocus = index
-                                    }
-                                    Layout.minimumHeight: 44
-                                    Accessible.role: Accessible.RadioButton
-                                    Accessible.name: modelData.label + " rentals"
-                                    Accessible.checkable: true
-                                    Accessible.checked: rentalsModel.statusFilter === modelData.value
-                                    Accessible.description: "Filter active rentals by return timing, without changing records"
-                                    onClicked: rentalsModel.statusFilter = modelData.value
-                                    background: Rectangle {
-                                        radius: 6
-                                        color: rentalsModel.statusFilter === parent.modelData.value
-                                               ? designTokens.warningSurface :
-                                               parent.hovered ? designTokens.quietSurface : designTokens.canvas
-                                        border.width: parent.activeFocus ? designTokens.focusWidth :
-                                                      (rentalsModel.statusFilter === parent.modelData.value ? 1 : 0)
-                                        border.color: parent.activeFocus ? navy : designTokens.cobaltWarning
-                                    }
-                                    contentItem: Text {
-                                        text: parent.text
-                                        color: rentalsModel.statusFilter === parent.modelData.value ? designTokens.cobaltWarning : navy
-                                        horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignVCenter
-                                        font.bold: rentalsModel.statusFilter === parent.modelData.value
+                            SegmentStrip {
+                                Repeater {
+                                    // Derived from typed C++ due state; selection only.
+                                    model: [
+                                        { value: "Overdue", label: "Overdue" },
+                                        { value: "DueToday", label: "Due today" }
+                                    ]
+                                    id: rentalDueRepeater
+                                    delegate: LedgerFilter {
+                                        selected: rentalsModel.statusFilter === modelData.value
+                                        required property var modelData
+                                        required property int index
+                                        objectName: "rentalFilter" + modelData.value
+                                        text: modelData.label
+                                        activeFocusOnTab: true
+                                        hoverEnabled: true
+                                        Keys.onPressed: (event) => window.rentalDueKey(event,index)
+                                        onActiveFocusChanged: {
+                                            if (activeFocus) window.lastRentalDueFocus = index
+                                        }
+                                        Layout.minimumHeight: 44
+                                        Accessible.role: Accessible.RadioButton
+                                        Accessible.name: modelData.label + " rentals"
+                                        Accessible.checkable: true
+                                        Accessible.checked: rentalsModel.statusFilter === modelData.value
+                                        Accessible.description: "Filter active rentals by return timing, without changing records"
+                                        onClicked: rentalsModel.statusFilter = modelData.value
+
                                     }
                                 }
                             }
@@ -5201,20 +4855,14 @@ ApplicationWindow {
                                             event.accepted = true
                                     }
                                 }
-                                Button {
+                                StudioButton {
                                     id: rentalLookupButton
+                                    baseWidth: 62
                                     objectName: "rentalLookupButton"
                                     text: "Find"
                                     activeFocusOnTab: true
                                     Layout.minimumHeight: 44
                                     hoverEnabled: true
-                                    background: Rectangle {
-                                        radius: 6
-                                        color: parent.hovered ? designTokens.cobaltSelection : ice
-                                        border.width: parent.activeFocus
-                                                      ? designTokens.focusWidth : 1
-                                        border.color: parent.activeFocus ? navy : designTokens.cobaltBorder
-                                    }
                                     Keys.onPressed: (event) => {
                                         if (window.activateFocusedButton(event, rentalLookupButton))
                                             return
@@ -5262,6 +4910,10 @@ ApplicationWindow {
                                     Label { objectName: "rentalHeaderStatus"; text: "STATUS"; color: designTokens.cobaltMuted; font.pixelSize: 11; Layout.preferredWidth: 100; Layout.minimumWidth: 100; Layout.maximumWidth: 100 }
                                     Label { objectName: "rentalHeaderTiming"; text: "RETURN TIMING"; color: designTokens.cobaltMuted; font.pixelSize: 11; Layout.preferredWidth: 106; Layout.minimumWidth: 106; Layout.maximumWidth: 106; elide: Text.ElideRight }
                                     Label { objectName: "rentalHeaderValue"; text: "BOOKED VALUE"; color: designTokens.cobaltMuted; font.pixelSize: 11; Layout.preferredWidth: 112; Layout.minimumWidth: 112; Layout.maximumWidth: 112; horizontalAlignment: Text.AlignRight }
+                                    Item {
+                                        visible: rentalList.width >= 585
+                                        Layout.preferredWidth: 16
+                                    }
                                 }
                             }
                             Rectangle {
@@ -5277,23 +4929,28 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 Layout.fillHeight: !rentalRecordsPanel.sparseRegister
                                 Layout.preferredHeight:
-                                    rentalRecordsPanel.sparseRegister ? 166 : -1
+                                    rentalRecordsPanel.sparseRegister ? Math.max(104, rentalsModel.count * 52) : -1
                             ListView {
                                 id: rentalList
+                                property bool keyboardCursor: false
                                 objectName: "rentalList"
                                 anchors.fill: parent
                                 clip: true
-                                spacing: 7
+                                spacing: 0
                                 activeFocusOnTab: true
                                 keyNavigationEnabled: false
                                 // With a short list the wheel scrolls the page;
                                 // larger sets keep their own virtualized list scroll.
                                 interactive: rentalsModel.count > 4
-                                Keys.onPressed: (event) => window.handleRentalArrow(event)
+                                onActiveFocusChanged: if (activeFocus) keyboardCursor = true
+                                Keys.onPressed: (event) => {
+                                    keyboardCursor = true
+                                    window.handleRentalArrow(event)
+                                }
                                 model: primarySqliteWorkspace && !rentalsModel.snapshotAvailable ? null : rentalsModel
                                 Accessible.role: Accessible.List
                                 Accessible.name: "Rental records"
-                                ScrollBar.vertical: ScrollBar {}
+                                ScrollBar.vertical: StudioScrollBar {}
                                 delegate: Button {
                                     id: rentalRow
                                     objectName: "rentalRow"
@@ -5305,7 +4962,7 @@ ApplicationWindow {
                                     required property real total
                                     required property string totalText
                                     width: rentalList.width
-                                    height: 56
+                                    height: 52
                                     leftPadding: 10
                                     rightPadding: 10
                                     topPadding: 6
@@ -5314,6 +4971,8 @@ ApplicationWindow {
                                     // select records and rows remain pointer-clickable.
                                     activeFocusOnTab: false
                                     hoverEnabled: true
+                                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                                    onPressed: rentalList.keyboardCursor = false
                                     // Include all the visible record context and selection
                                     // in one spoken name; never expose customer PII here.
                                     Accessible.name: (rentalRow.rentalId === rentalsModel.selectedRentalId
@@ -5325,54 +4984,72 @@ ApplicationWindow {
                                     onClicked: rentalsModel.selectById(rentalId)
                                     background: FocusFrame {
                                         hovered: rentalRow.hovered
+                                        pressed: rentalRow.down
                                         objectName: "rentalRowFocus"
                                         cobaltStyle: true
-                                        cornerRadius: 4
-                                        idleSurface: designTokens.surface
-                                        keyboardFocused: rentalRow.activeFocus ||
-                                                         (rentalList.activeFocus &&
+                                        cornerRadius: designTokens.controlRadius
+                                        ruled: true
+                                        idleSurface: "transparent"
+                                        keyboardFocused: rentalRow.visualFocus ||
+                                                         (rentalList.keyboardCursor && rentalList.activeFocus &&
                                                           rentalList.currentIndex === index)
                                         selected: rentalRow.rentalId === rentalsModel.selectedRentalId
-                                        Rectangle {
-                                            objectName: "rentalSelectedRail"
-                                            visible: rentalRow.rentalId === rentalsModel.selectedRentalId
-                                            anchors.left: parent.left
-                                            anchors.top: parent.top
-                                            anchors.bottom: parent.bottom
-                                            width: 3
-                                            radius: 2
-                                            color: designTokens.cobaltAccent
-                                        }
                                     }
                                     contentItem: RowLayout {
                                         spacing: 12
                                         Label {
                                             objectName: "rentalCellId"
                                             text: rentalRow.rentalId
-                                            color: designTokens.cobaltInk; font.bold: true
+                                            font.features: designTokens.numericFeatures
+                                            font.pixelSize: 12
+                                            color: designTokens.cobaltInk
+                                            font.weight: Font.DemiBold
                                             Layout.preferredWidth: 74
                                             Layout.minimumWidth: 74
                                             Layout.maximumWidth: 74
                                         }
-                                        ColumnLayout {
+                                        RowLayout {
                                             objectName: "rentalCellVehicle"
                                             Layout.fillWidth: true
                                             Layout.minimumWidth: 80
-                                            spacing: 0
-                                            Label {
-                                                text: fleet.vehicleNames[rentalRow.vehicleId] ||
-                                                      ("Vehicle " + rentalRow.vehicleId)
-                                                color: designTokens.cobaltInk
-                                                font.pixelSize: 14
-                                                font.weight: Font.DemiBold
-                                                elide: Text.ElideRight
-                                                Layout.fillWidth: true
+                                            spacing: 8
+
+                                            Image {
+                                                id: rentalRowPhoto
+                                                readonly property bool hasReference: rentalList.width >= 670 &&
+                                                    fleetPhotos.revision >= 0 && fleetPhotos.hasPhoto(rentalRow.vehicleId)
+                                                source: hasReference ? "image://fleetphotos/" + rentalRow.vehicleId +
+                                                    "?v=" + fleetPhotos.revision : ""
+                                                Layout.preferredWidth: 50
+                                                Layout.preferredHeight: 31
+                                                fillMode: Image.PreserveAspectCrop
+                                                asynchronous: true
+                                                visible: hasReference && status === Image.Ready
+                                                Accessible.name: "Vehicle model reference"
+                                                ToolTip.visible: referenceHover.hovered
+                                                ToolTip.text: "Model reference, not a unit photo"
+                                                HoverHandler { id: referenceHover }
                                             }
-                                            Label {
-                                                text: rentalRow.vehicleId
-                                                color: designTokens.secondaryText
-                                                font.pixelSize: 10
+
+                                            ColumnLayout {
                                                 Layout.fillWidth: true
+                                                Layout.minimumWidth: 80
+                                                spacing: 0
+                                                Label {
+                                                    text: fleet.vehicleNames[rentalRow.vehicleId] ||
+                                                          ("Vehicle " + rentalRow.vehicleId)
+                                                    color: designTokens.cobaltInk
+                                                    font.pixelSize: 14
+                                                    font.weight: Font.DemiBold
+                                                    elide: Text.ElideRight
+                                                    Layout.fillWidth: true
+                                                }
+                                                Label {
+                                                    text: rentalRow.vehicleId
+                                                    color: designTokens.secondaryText
+                                                    font.pixelSize: 10
+                                                    Layout.fillWidth: true
+                                                }
                                             }
                                         }
                                         RentalStatusLabel {
@@ -5398,12 +5075,23 @@ ApplicationWindow {
                                         Label {
                                             objectName: "rentalCellValue"
                                             text: window.exactMoney(rentalRow.totalText)
-                                            color: designTokens.cobaltInk; font.bold: true
+                                            font.features: designTokens.numericFeatures
+                                            font.pixelSize: 13
+                                            color: designTokens.cobaltInk
+                                            font.weight: Font.DemiBold
                                             Layout.preferredWidth: 112
                                             Layout.minimumWidth: 112
                                             Layout.maximumWidth: 112
                                             horizontalAlignment: Text.AlignRight
                                             elide: Text.ElideLeft
+                                        }
+                                        SidebarGlyph {
+                                            visible: rentalList.width >= 585
+                                            Layout.preferredWidth: 16
+                                            Layout.preferredHeight: 18
+                                            kind: "right"
+                                            glyphColor: designTokens.overviewMuted
+                                            Accessible.ignored: true
                                         }
                                     }
                                 }
@@ -5491,146 +5179,182 @@ ApplicationWindow {
                         Layout.fillWidth: rentalsPageScroll.narrowRentals
                         Layout.preferredWidth: rentalsPageScroll.narrowRentals
                             ? rentalPageContent.width : Math.max(288,
-                            (rentalPageContent.width - 12) * 0.31)
+                            (rentalPageContent.width - 24) * 0.32)
                         Layout.maximumWidth: Layout.preferredWidth
-                        implicitHeight: rentalActionContent.implicitHeight + 28
-                        radius: 10
-                        color: designTokens.surface
-                        border.color: designTokens.cobaltBorder
-                        border.width: 1
+                        implicitHeight: rentalActionContent.implicitHeight + 12
+                        color: "transparent"
                         ColumnLayout {
                             id: rentalActionContent
                             anchors.fill: parent
-                            anchors.margins: 12
-                            spacing: 5
+                            anchors.bottomMargin: 12
+                            spacing: 7
+                            Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: designTokens.overviewRule }
+                            Label {
+                                text: "Contract details"
+                                Layout.fillWidth: true
+                                Layout.topMargin: 2
+                                font.pixelSize: window.height < 800 ? 23 : 27
+                                font.letterSpacing: -0.5
+                                font.weight: Font.DemiBold
+                                color: designTokens.overviewInk
+                                Accessible.role: Accessible.Heading
+                            }
+                            Rectangle {
+                                visible: rentalsModel.selectedRentalId === ""
+                                Layout.fillWidth: true
+                                Layout.bottomMargin: 4
+                                implicitHeight: unselectedContractText.implicitHeight + 24
+                                color: designTokens.surface
+                                border.color: designTokens.overviewRule
+                                radius: designTokens.controlRadius
+
+                                Label {
+                                    id: unselectedContractText
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors.leftMargin: 12
+                                    anchors.rightMargin: 12
+                                    text: "Select a contract to review its terms or locate an active rental below."
+                                    font.pixelSize: 13
+                                    wrapMode: Text.WordWrap
+                                    color: designTokens.overviewMuted
+                                }
+                            }
                             Rectangle {
                                 id: rentalInspectorHero
                                 objectName: "rentalInspectorHero"
+                                readonly property string selectedVehicleId: rentalsModel.selectedContract.vehicleId || ""
+                                visible: rentalsModel.selectedRentalId !== ""
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: 136
-                                radius: 10
-                                color: designTokens.grandTourNavy
-                                 clip: true
-                                 // R2 evergreen selected header; factual details
-                                 // and guarded actions below remain on white.
-                                readonly property string selectedVehicleId:
-                                    rentalsModel.selectedContract.vehicleId || ""
-                                Image {
-                                    id: rentalInspectorPhoto
-                                    objectName: "rentalInspectorPhoto"
-                                    anchors.right: parent.right
-                                    anchors.top: parent.top
-                                    anchors.margins: 10
-                                    width: 112
-                                    height: 94
-                                    clip: true
-                                    source: rentalInspectorHero.selectedVehicleId !== "" &&
-                                            fleetPhotos.revision >= 0 &&
-                                            fleetPhotos.hasPhoto(rentalInspectorHero.selectedVehicleId)
-                                        ? "image://fleetphotos/" +
-                                          rentalInspectorHero.selectedVehicleId +
-                                          "?v=" + fleetPhotos.revision : ""
-                                    asynchronous: true
-                                    fillMode: Image.PreserveAspectFit
-                                    visible: status === Image.Ready && source !== ""
-                                    Accessible.ignored: true
-                                }
-                                Rectangle {
-                                    id: rentalInspectorPhotoShade
-                                    objectName: "rentalInspectorPhotoShade"
-                                    anchors.fill: rentalInspectorPhoto
-                                    color: "transparent"
-                                    visible: rentalInspectorPhoto.visible
-                                    Accessible.ignored: true
+                                implicitHeight: contractCover.implicitHeight
+                                color: designTokens.overviewGraphite
+                                radius: designTokens.imageRadius
+                                gradient: Gradient {
+                                    GradientStop { position: 0; color: designTokens.materialLight }
+                                    GradientStop { position: 1; color: designTokens.materialDark }
                                 }
                                 ColumnLayout {
-                                    anchors.fill: parent
-                                    anchors.leftMargin: 12
-                                    anchors.topMargin: 10
-                                    anchors.rightMargin: rentalInspectorPhoto.visible ? 134 : 12
-                                    anchors.bottomMargin: 25
+                                    id: contractCover
+                                    width: parent.width
+                                    spacing: 0
+                                    Item {
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: window.height < 800 ? Math.min(117, width * 0.38) : Math.min(170, width * 0.46)
+                                        visible: rentalInspectorPhoto.photoReady
+                                        clip: true
+                                        Image {
+                                            id: rentalInspectorPhoto
+                                            objectName: "rentalInspectorPhoto"
+                                            anchors.fill: parent
+                                            source: rentalInspectorHero.selectedVehicleId !== "" &&
+                                                    fleetPhotos.revision >= 0 &&
+                                                    fleetPhotos.hasPhoto(rentalInspectorHero.selectedVehicleId)
+                                                ? "image://fleetphotos/" + rentalInspectorHero.selectedVehicleId +
+                                                  "?v=" + fleetPhotos.revision : ""
+                                            asynchronous: true
+                                            fillMode: Image.PreserveAspectCrop
+                                            readonly property bool photoReady: status === Image.Ready && source.toString() !== ""
+                                            visible: photoReady
+                                            Accessible.ignored: true
+                                        }
+                                        Label {
+                                            objectName: "rentalInspectorPhotoDisclosure"
+                                            text: "Model reference · not a unit photo"
+                                            anchors.right: parent.right
+                                            anchors.bottom: parent.bottom
+                                            anchors.margins: 7
+                                            padding: 4
+                                            color: designTokens.whiteMetal
+                                            font.pixelSize: 10
+                                            background: Rectangle { color: designTokens.overviewGraphite; radius: 3 }
+                                        }
+                                    }
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        Layout.margins: 12
+                                        spacing: 4
+                                        RowLayout {
+                                            Layout.fillWidth: true
+                                            Label {
+                                                objectName: "rentalInspectorId"
+                                                Layout.fillWidth: true
+                                                text: (rentalsModel.selectedContract.rentalId || "") + " / " + rentalInspectorHero.selectedVehicleId
+                                                color: designTokens.inverseMuted
+                                                font.features: designTokens.numericFeatures
+                                                font.pixelSize: 11
+                                                elide: Text.ElideRight
+                                            }
+                                            RentalStatusLabel {
+                                                objectName: "rentalInspectorStatus"
+                                                visible: rentalsModel.selectedContract.status !== undefined
+                                                statusValue: rentalsModel.selectedContract.status || ""
+                                            }
+                                        }
+                                        Label {
+                                            objectName: "rentalInspectorVehicle"
+                                            text: fleet.vehicleNames[rentalInspectorHero.selectedVehicleId] ||
+                                                  ("Vehicle " + rentalInspectorHero.selectedVehicleId)
+                                            color: designTokens.whiteMetal
+                                            font.pixelSize: 27
+                                            font.letterSpacing: -0.5
+                                            font.weight: Font.DemiBold
+                                            Layout.fillWidth: true
+                                            wrapMode: Text.WordWrap
+                                        }
+                                    }
+                                }
+                            }
+                            RowLayout {
+                                visible: rentalsModel.selectedRentalId !== ""
+                                Layout.fillWidth: true
+                                spacing: 10
+                                ColumnLayout {
+                                    Layout.fillWidth: true
                                     spacing: 2
                                     Label {
-                                        text: "SELECTED CONTRACT"
-                                        color: designTokens.shellMuted
-                                        font.pixelSize: 10
-                                        font.weight: Font.DemiBold
+                                        text: "Expected return"
+                                        color: designTokens.overviewMuted
+                                        font.pixelSize: 11
                                     }
                                     Label {
-                                        objectName: "rentalInspectorId"
-                                        text: rentalsModel.selectedContract.rentalId || "Select a contract"
-                                        color: "#FFFFFF"
-                                        font.pixelSize: rentalsModel.selectedContract.rentalId ? 30 : 22
-                                        font.weight: Font.DemiBold
-                                        Layout.fillWidth: true
-                                        elide: Text.ElideRight
-                                    }
-                                    RentalStatusLabel {
-                                        objectName: "rentalInspectorStatus"
-                                        visible: rentalsModel.selectedContract.status !== undefined
-                                        statusValue: rentalsModel.selectedContract.status || ""
+                                        objectName: "rentalInspectorDate"
+                                        text: rentalsModel.selectedContract.expectedReturnDate || "—"
+                                        color: designTokens.overviewInk
+                                        font.features: designTokens.numericFeatures
+                                        font.pixelSize: 13
                                     }
                                     Label {
-                                        objectName: "rentalInspectorVehicle"
-                                        text: rentalsModel.selectedContract.vehicleId !== undefined
-                                            ? ((fleet.vehicleNames[rentalsModel.selectedContract.vehicleId] ||
-                                               ("Vehicle " + rentalsModel.selectedContract.vehicleId)) +
-                                               " · " + rentalsModel.selectedContract.vehicleId)
-                                            : "Select a contract from the register"
-                                        color: designTokens.shellMuted
+                                        objectName: "rentalInspectorDueState"
+                                        visible: rentalsModel.selectedContract.dueState !== undefined
+                                        text: visible ? window.dueStateLabel(rentalsModel.selectedContract.dueState) : ""
+                                        color: rentalsModel.selectedContract.dueState === "Overdue" ||
+                                               rentalsModel.selectedContract.dueState === "DueToday"
+                                            ? designTokens.cobaltWarning : designTokens.overviewMuted
                                         font.pixelSize: 11
                                         font.weight: Font.DemiBold
+                                    }
+                                }
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    Layout.alignment: Qt.AlignTop
+                                    spacing: 2
+                                    Label {
+                                        text: "Booked value"
+                                        color: designTokens.overviewMuted
+                                        font.pixelSize: 11
+                                    }
+                                    Label {
+                                        objectName: "rentalInspectorValue"
                                         Layout.fillWidth: true
+                                        text: rentalsModel.selectedContract.total === undefined ? "—"
+                                            : window.exactMoney(rentalsModel.amountText(rentalsModel.selectedRentalId, false))
+                                        color: designTokens.overviewInk
+                                        font.pixelSize: 23
+                                        font.weight: Font.DemiBold
                                         elide: Text.ElideRight
                                     }
                                 }
-                                Label {
-                                    objectName: "rentalInspectorPhotoDisclosure"
-                                    text: "MODEL REFERENCE · NOT ACTUAL RENTAL UNIT"
-                                    visible: rentalInspectorPhoto.visible
-                                    anchors.left: parent.left
-                                    anchors.right: parent.right
-                                    anchors.bottom: parent.bottom
-                                    anchors.margins: 10
-                                    color: designTokens.shellMuted
-                                    font.pixelSize: 9
-                                    elide: Text.ElideRight
-                                }
-                            }
-                            Label {
-                                objectName: "rentalInspectorDate"
-                                text: rentalsModel.selectedContract.expectedReturnDate !== undefined
-                                    ? "Expected return · " +
-                                      rentalsModel.selectedContract.expectedReturnDate
-                                    : "No rental selected"
-                                color: designTokens.cobaltMuted
-                                font.pixelSize: 11
-                                Layout.fillWidth: true
-                            }
-                            Label {
-                                objectName: "rentalInspectorDueState"
-                                visible: rentalsModel.selectedContract.dueState !== undefined
-                                text: rentalsModel.selectedContract.dueState !== undefined
-                                    ? window.dueStateLabel(rentalsModel.selectedContract.dueState)
-                                    : ""
-                                color: rentalsModel.selectedContract.dueState === "Overdue" ||
-                                       rentalsModel.selectedContract.dueState === "DueToday"
-                                    ? designTokens.cobaltWarning : ink
-                                font.pixelSize: 11
-                                font.weight: Font.DemiBold
-                                Layout.fillWidth: true
-                                Accessible.name: text
-                            }
-                            Label {
-                                objectName: "rentalInspectorValue"
-                                text: rentalsModel.selectedContract.total !== undefined
-                                    ? "Booked value · " +
-                                      window.exactMoney(rentalsModel.amountText(rentalsModel.selectedContract.rentalId,false))
-                                    : "Contract values are not payments"
-                                color: designTokens.cobaltInk
-                                font.pixelSize: 14
-                                font.weight: Font.DemiBold
-                                Layout.fillWidth: true
                             }
                             Rectangle {
                                 Layout.fillWidth: true
@@ -5638,7 +5362,8 @@ ApplicationWindow {
                                 color: designTokens.cobaltBorder
                             }
                             Label {
-                                text: "CONTRACT ACTIONS"
+                                visible: rentalsModel.selectedRentalId !== ""
+                                text: "Actions"
                                 color: designTokens.cobaltInk
                                 font.pixelSize: 12
                                 font.weight: Font.DemiBold
@@ -5672,6 +5397,7 @@ Button {
                                         verticalAlignment: Text.AlignVCenter
                                         horizontalAlignment: Text.AlignHCenter
                                     }
+                                    visible: rentalsModel.selectedRentalId !== ""
                                     enabled: rentalsModel.selectedContract.rentalId !== undefined
                                     Accessible.name: "View selected rental contract details"
                                     Accessible.description: "Read-only dates, status, duration and booked amount. No customer contact."
@@ -5685,29 +5411,17 @@ Button {
                                             event.accepted = true
                                     }
                                 }
-                        Button {
+                        StudioButton {
                             id: returnSelectedButton
+                            primaryCommand: true
+                            baseWidth: 134
+                            visible: rentalsModel.selectedRentalId !== ""
                             objectName: "rentalReturnButton"
                             text: "Return selected rental"
                             activeFocusOnTab: true
                             hoverEnabled: true
                             Layout.minimumHeight: 44
                             Layout.fillWidth: true
-                            background: Rectangle {
-                                radius: 6
-                                color: !returnSelectedButton.enabled ? designTokens.cobaltDisabled :
-                                       returnSelectedButton.down ? designTokens.cobaltPressed :
-                                       returnSelectedButton.hovered ? designTokens.cobaltHover : designTokens.cobaltAccent
-                                border.color: returnSelectedButton.activeFocus ? designTokens.cobaltInk : designTokens.cobaltAccent
-                                border.width: returnSelectedButton.activeFocus ? designTokens.focusWidth : 0
-                            }
-                            contentItem: Text {
-                                text: returnSelectedButton.text
-                                color: returnSelectedButton.enabled ? "#FFFFFF" : designTokens.cobaltMuted
-                                font.weight: Font.DemiBold
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
                             onActiveFocusChanged: {
                                 if (activeFocus) window.lastRentalActionFocus = 1
                             }
@@ -5726,30 +5440,18 @@ Button {
                         // confirmations and keyboard focus handlers.
                         RowLayout {
                             objectName: "rentalRecordManagementRow"
+                            visible: rentalsModel.selectedRentalId !== ""
                             Layout.fillWidth: true
                             spacing: 8
-                        Button {
+                        StudioButton {
                             id: archiveActionButton
+                            baseWidth: 124
                             objectName: "rentalArchiveButton"
                             text: "Archive returned"
                             activeFocusOnTab: true
                             hoverEnabled: true
                             Layout.minimumHeight: 44
                             Layout.fillWidth: true
-                            background: Rectangle {
-                                radius: 6
-                                color: !archiveActionButton.enabled ? designTokens.cobaltDisabled :
-                                       archiveActionButton.hovered ? designTokens.cobaltSelection : designTokens.surface
-                                border.color: archiveActionButton.activeFocus ? navy : designTokens.cobaltBorder
-                                border.width: archiveActionButton.activeFocus ? designTokens.focusWidth : 1
-                            }
-                            contentItem: Text {
-                                text: archiveActionButton.text
-                                color: archiveActionButton.enabled ? navy : designTokens.cobaltMuted
-                                font.weight: Font.DemiBold
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
                             onActiveFocusChanged: {
                                 if (activeFocus) window.lastRentalActionFocus = 2
                             }
@@ -5765,6 +5467,7 @@ Button {
                         }
                         DangerButton {
                             id: deleteArchivedButton
+                            quiet: true
                             objectName: "rentalDeleteArchivedButton"
                             text: "Delete archived"
                             activeFocusOnTab: true
@@ -5825,8 +5528,9 @@ Button {
                                     event.accepted = true
                             }
                         }
-                        Button {
+                        StudioButton {
                             id: returnLookupButton
+                            baseWidth: 108
                             objectName: "returnLookupButton"
                             text: "Locate return"
                             activeFocusOnTab: true
@@ -5865,20 +5569,11 @@ Button {
                         }
                     }
                     }
-                    Dialog {
+                    StudioDialog {
                         id: contractDetailsDialog
                         objectName: "rentalContractDetailsDialog"
-                        // Keep the semantic title for assistive technology, but suppress
-                        // Qt's default small title bar. The approved contract card already
-                        // provides its own prominent RENTAL CONTRACT heading.
                         title: "Rental contract"
-                        header: Item {
-                            objectName: "rentalContractSuppressedDefaultHeader"
-                            implicitHeight: 0
-                            visible: false
-                        }
-                        width: Math.min(600, window.width - 48)
-                        height: Math.min(650, window.height - 64)
+                        width: Math.min(628, window.width - 48)
                         parent: Overlay.overlay
                         anchors.centerIn: Overlay.overlay
                         modal: true
@@ -5903,217 +5598,142 @@ Button {
                                     rentalList.forceActiveFocus(Qt.TabFocusReason)
                             })
                         }
-                        background: Rectangle {
-                            color: designTokens.surface
-                            radius: 10
-                            border.width: 1
-                            border.color: designTokens.cobaltBorder
-                        }
                         contentItem: ColumnLayout {
-                            spacing: 12
+                            spacing: 13
                             RowLayout {
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: 92
                                 spacing: 14
                                 ColumnLayout {
                                     Layout.fillWidth: true
-                                    spacing: 3
-                                    Label {
-                                        text: "RENTAL CONTRACT"
-                                        color: designTokens.cobaltMuted
-                                        font.pixelSize: 12
-                                        font.bold: true
-                                        Accessible.name: text
-                                    }
+                                    Layout.minimumWidth: 0
+                                    spacing: 2
                                     Label {
                                         objectName: "rentalDetailIdentity"
                                         text: rentalsModel.selectedContract.rentalId || "No contract"
-                                        color: designTokens.cobaltInk
-                                        font.pixelSize: 26
-                                        font.bold: true
+                                        color: designTokens.overviewInk
+                                        font.features: designTokens.numericFeatures
+                                        font.pixelSize: 13
                                         Accessible.name: "Rental ID: " + text
                                     }
                                     Label {
                                         objectName: "rentalDetailVehicle"
-                                        text: "Vehicle " +
-                                              (rentalsModel.selectedContract.vehicleId || "not selected")
-                                        color: designTokens.cobaltMuted
-                                        font.pixelSize: 14
-                                        Accessible.name: text
+                                        Layout.fillWidth: true
+                                        property string vehicleId: rentalsModel.selectedContract.vehicleId || ""
+                                        text: fleet.vehicleNames[vehicleId] || (vehicleId ? "Vehicle " + vehicleId : "No vehicle selected")
+                                        color: designTokens.overviewInk
+                                        font.pixelSize: 29
+                                        font.letterSpacing: -0.7
+                                        font.weight: Font.DemiBold
+                                        wrapMode: Text.WordWrap
+                                        Accessible.name: "Vehicle " + text + " " + vehicleId
+                                    }
+                                    Label {
+                                        visible: rentalsModel.selectedContract.vehicleId !== undefined
+                                        text: rentalsModel.selectedContract.vehicleId || ""
+                                        color: designTokens.overviewMuted
+                                        font.features: designTokens.numericFeatures
+                                        font.pixelSize: 11
                                     }
                                 }
                                 ColumnLayout {
-                                    spacing: 5
-                                    Layout.alignment: Qt.AlignTop
-                                    Rectangle {
+                                    spacing: 4
+                                    Layout.alignment: Qt.AlignVCenter
+                                    RentalStatusLabel {
+                                        objectName: "rentalDetailStatus"
                                         Layout.alignment: Qt.AlignRight
-                                        implicitWidth: Math.max(92, rentalDetailStatus.implicitWidth + 22)
-                                        implicitHeight: 30
-                                        radius: 15
-                                        color: rentalsModel.selectedContract.status === "Active" ? mint : ice
-                                        Label {
-                                            id: rentalDetailStatus
-                                            objectName: "rentalDetailStatus"
-                                            anchors.centerIn: parent
-                                            text: rentalsModel.selectedContract.status || "Unavailable"
-                                            color: text === "Active" ? teal : navy
-                                            font.pixelSize: 12
-                                            font.bold: true
-                                            Accessible.name: "Rental status: " + text
-                                        }
+                                        statusValue: rentalsModel.selectedContract.status || "Unavailable"
                                     }
-                                    Rectangle {
+                                    Label {
                                         objectName: "rentalDetailDueChip"
+                                        Layout.alignment: Qt.AlignRight
                                         visible: rentalsModel.selectedContract.dueState === "Overdue" ||
                                                  rentalsModel.selectedContract.dueState === "DueToday"
-                                        Layout.alignment: Qt.AlignRight
-                                        implicitWidth: Math.max(92, dueChipText.implicitWidth + 22)
-                                        implicitHeight: 28
-                                        radius: 10
-                                        color: designTokens.warningSurface
-                                        Label {
-                                            id: dueChipText
-                                            anchors.centerIn: parent
-                                            text: window.dueStateLabel(rentalsModel.selectedContract.dueState)
-                                            color: designTokens.cobaltWarning
-                                            font.bold: true
-                                            font.pixelSize: 12
-                                            Accessible.name: "Return timing: " + text
-                                        }
+                                        text: window.dueStateLabel(rentalsModel.selectedContract.dueState)
+                                        color: designTokens.cobaltWarning
+                                        font.pixelSize: 12
+                                        font.weight: Font.DemiBold
+                                        Accessible.name: "Return timing: " + text
                                     }
                                 }
-                            }
-                            Rectangle {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 1
-                                color: designTokens.cobaltBorder
                             }
                             GridLayout {
                                 objectName: "rentalDetailGrid"
                                 Layout.fillWidth: true
-                                columns: width < 460 ? 1 : 2
-                                columnSpacing: 12
-                                rowSpacing: 12
-                                Rectangle {
-                                    Layout.fillWidth: true
-                                    Layout.preferredHeight: 76
-                                    color: designTokens.canvas
-                                    radius: 10
-                                    ColumnLayout {
-                                        anchors.fill: parent
-                                        anchors.margins: 12
-                                        spacing: 4
-                                        Label { text: "Rental duration"; color: designTokens.cobaltMuted; font.pixelSize: 12 }
+                                columns: contractDetailsDialog.availableWidth < 430 ? 1 : 2
+                                columnSpacing: 20
+                                rowSpacing: 4
+                                Repeater {
+                                    model: [
+                                        { id: "rentalDetailDuration", label: "Rental duration",
+                                          value: String(rentalsModel.selectedContract.days || 0) + " days" },
+                                        { id: "rentalDetailRate", label: "Daily rate",
+                                          value: window.exactMoney(rentalsModel.amountText(rentalsModel.selectedContract.rentalId, true)) },
+                                        { id: "rentalDetailStart", label: "Start date",
+                                          value: rentalsModel.selectedContract.startDate || "Not recorded" },
+                                        { id: "rentalDetailExpected", label: "Expected return",
+                                          value: rentalsModel.selectedContract.expectedReturnDate || "Not recorded" },
+                                        { id: "rentalDetailActual", label: "Actual return",
+                                          value: rentalsModel.selectedContract.actualReturnDate || "Not returned" }
+                                    ]
+                                    delegate: ColumnLayout {
+                                        required property var modelData
+                                        Layout.fillWidth: true
+                                        Layout.preferredWidth: 1
+                                        spacing: 3
+                                        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: designTokens.overviewRule }
                                         Label {
-                                            objectName: "rentalDetailDuration"
-                                            text: String(rentalsModel.selectedContract.days || 0) + " days"
-                                            color: designTokens.cobaltInk; font.bold: true; font.pixelSize: 16
-                                            Accessible.name: "Rental duration: " + text
+                                            text: modelData.label
+                                            Layout.topMargin: 4
+                                            color: designTokens.overviewMuted
+                                            font.pixelSize: 12
                                         }
-                                    }
-                                }
-                                Rectangle {
-                                    Layout.fillWidth: true
-                                    Layout.preferredHeight: 76
-                                    color: designTokens.canvas
-                                    radius: 10
-                                    ColumnLayout {
-                                        anchors.fill: parent
-                                        anchors.margins: 12
-                                        spacing: 4
-                                        Label { text: "Daily rate"; color: designTokens.cobaltMuted; font.pixelSize: 12 }
                                         Label {
-                                            objectName: "rentalDetailRate"
-                                            text: window.exactMoney(rentalsModel.amountText(rentalsModel.selectedContract.rentalId,true))
-                                            color: designTokens.cobaltInk; font.bold: true; font.pixelSize: 16
-                                            Accessible.name: "Daily rate: " + text
+                                            objectName: modelData.id
+                                            text: modelData.value
+                                            Layout.bottomMargin: 5
+                                            color: designTokens.overviewInk
+                                            font.features: designTokens.numericFeatures
+                                            font.pixelSize: 15
+                                            Accessible.name: modelData.label + ": " + text
                                         }
-                                    }
-                                }
-                                Rectangle {
-                                    Layout.fillWidth: true
-                                    Layout.preferredHeight: 76
-                                    color: designTokens.canvas
-                                    radius: 10
-                                    ColumnLayout {
-                                        anchors.fill: parent
-                                        anchors.margins: 12
-                                        spacing: 4
-                                        Label { text: "Start date"; color: designTokens.cobaltMuted; font.pixelSize: 12 }
-                                        Label {
-                                            objectName: "rentalDetailStart"
-                                            text: rentalsModel.selectedContract.startDate || "Not recorded"
-                                            color: designTokens.cobaltInk; font.pixelSize: 16
-                                            Accessible.name: "Start date: " + text
-                                        }
-                                    }
-                                }
-                                Rectangle {
-                                    Layout.fillWidth: true
-                                    Layout.preferredHeight: 76
-                                    color: designTokens.canvas
-                                    radius: 10
-                                    ColumnLayout {
-                                        anchors.fill: parent
-                                        anchors.margins: 12
-                                        spacing: 4
-                                        Label { text: "Expected return"; color: designTokens.cobaltMuted; font.pixelSize: 12 }
-                                        Label {
-                                            objectName: "rentalDetailExpected"
-                                            text: rentalsModel.selectedContract.expectedReturnDate || "Not recorded"
-                                            color: designTokens.cobaltInk; font.pixelSize: 16
-                                            Accessible.name: "Expected return: " + text
-                                        }
-                                    }
-                                }
-                            }
-                            Rectangle {
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 68
-                                color: designTokens.canvas
-                                radius: 10
-                                ColumnLayout {
-                                    anchors.fill: parent
-                                    anchors.margins: 12
-                                    spacing: 3
-                                    Label { text: "Actual return"; color: designTokens.cobaltMuted; font.pixelSize: 12 }
-                                    Label {
-                                        objectName: "rentalDetailActual"
-                                        text: rentalsModel.selectedContract.actualReturnDate || "Not returned"
-                                        color: designTokens.cobaltInk; font.pixelSize: 16
-                                        Accessible.name: "Actual return: " + text
                                     }
                                 }
                             }
                             Rectangle {
                                 objectName: "rentalDetailTotalPanel"
                                 Layout.fillWidth: true
-                                Layout.preferredHeight: 110
-                                color: designTokens.cobaltSuccessSoft
-                                radius: 10
-                                ColumnLayout {
+                                implicitHeight: totalLine.implicitHeight + 24
+                                color: designTokens.overviewGraphite
+                                RowLayout {
+                                    id: totalLine
                                     anchors.fill: parent
-                                    anchors.margins: 14
-                                    spacing: 3
-                                    Label {
-                                        text: "BOOKED CONTRACT TOTAL"
-                                        color: designTokens.cobaltInk
-                                        font.pixelSize: 12
-                                        font.bold: true
+                                    anchors.margins: 12
+                                    spacing: 12
+                                    ColumnLayout {
+                                        Layout.fillWidth: true
+                                        spacing: 4
+                                        Label {
+                                            text: "Booked contract total"
+                                            color: designTokens.whiteMetal
+                                            font.pixelSize: 13
+                                            font.weight: Font.DemiBold
+                                        }
+                                        Label {
+                                            text: "Booked value, not a payment receipt"
+                                            color: designTokens.inverseMuted
+                                            font.pixelSize: 11
+                                            wrapMode: Text.WordWrap
+                                            Layout.fillWidth: true
+                                        }
                                     }
                                     Label {
                                         objectName: "rentalDetailTotal"
-                                        text: window.exactMoney(rentalsModel.amountText(rentalsModel.selectedContract.rentalId,false))
-                                        color: designTokens.cobaltInk
-                                        font.pixelSize: 26
-                                        font.bold: true
+                                        text: window.exactMoney(rentalsModel.amountText(rentalsModel.selectedContract.rentalId, false))
+                                        color: designTokens.whiteMetal
+                                        font.pixelSize: 28
+                                        font.letterSpacing: -0.5
+                                        font.weight: Font.DemiBold
                                         Accessible.name: "Booked contract total: " + text
-                                    }
-                                    Label {
-                                        text: "Booked value, not a payment receipt"
-                                        color: designTokens.cobaltMuted
-                                        font.pixelSize: 12
-                                        Accessible.name: text
                                     }
                                 }
                             }
@@ -6122,27 +5742,14 @@ Button {
                                 spacing: 12
                                 Label {
                                     Layout.fillWidth: true
-                                    text: "Read-only verified rental summary"
-                                    color: designTokens.cobaltMuted
+                                    text: "Read-only rental summary"
+                                    color: designTokens.overviewMuted
                                     font.pixelSize: 12
-                                    wrapMode: Text.WordWrap
-                                    Accessible.name: text
                                 }
-                                Button {
+                                StudioButton {
                                     id: detailsCloseButton
                                     objectName: "rentalDetailsClose"
                                     text: "Close"
-                                    Layout.minimumHeight: 44
-                                    activeFocusOnTab: true
-                                    hoverEnabled: true
-                                    background: Rectangle {
-                                        radius: 6
-                                        color: detailsCloseButton.hovered
-                                               ? designTokens.cobaltSelection : ice
-                                        border.width: detailsCloseButton.activeFocus ? 3 : 1
-                                        border.color: detailsCloseButton.activeFocus ? navy :
-                                                      designTokens.cobaltBorder
-                                    }
                                     Accessible.name: "Close rental contract details"
                                     onClicked: contractDetailsDialog.close()
                                 }
