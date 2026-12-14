@@ -59,18 +59,18 @@ Rectangle {
             objectName: "editorialBrandMark"
             Layout.fillWidth: !appSidebar.horizontalNavigation
             Layout.preferredWidth: appSidebar.horizontalNavigation ? 228 - 130 * appSidebar.shellProgress : -1
-            Layout.preferredHeight: appSidebar.horizontalNavigation ? 44 : 96
+            Layout.preferredHeight: appSidebar.horizontalNavigation ? 44 : 120 - 24 * appSidebar.shellProgress
             Layout.bottomMargin: appSidebar.horizontalNavigation ? 0 : 10
             clip: true
             Image {
                 objectName: "productionBrandLockup"
                 source: appSidebar.horizontalNavigation ? "qrc:/rim-brand/lockup-sidebar.svg"
                                                        : "qrc:/rim-brand/stacked-sidebar.svg"
-                width: appSidebar.horizontalNavigation ? 177 : Math.min(148, appSidebar.expandedWidth - 56)
+                width: appSidebar.horizontalNavigation ? Math.min(168, Math.max(1, parent.width - 60)) : Math.min(148, appSidebar.expandedWidth - 56)
                 height: width * (appSidebar.horizontalNavigation ? 110 / 824 : 292 / 660)
                 sourceSize.width: Math.ceil(width * Screen.devicePixelRatio)
                 x: appSidebar.horizontalNavigation ? 8 : (parent.width - width) / 2
-                y: appSidebar.horizontalNavigation ? (parent.height - height) / 2 : 13
+                y: appSidebar.horizontalNavigation ? (parent.height - height) / 2 : 45
                 visible: opacity > 0
                 opacity: Math.max(0, 1 - 2 * appSidebar.shellProgress)
                 fillMode: Image.PreserveAspectFit
