@@ -217,8 +217,9 @@ int runNativeUiSmoke(
             if(startupWindow->property("workspace").toInt()!=0 ||
                !portfolioTotal || !portfolioAvailable ||
                !portfolioActive || !portfolioBooked ||
-               portfolioTotal->property("value").toString()!="131" ||
-               portfolioAvailable->property("value").toString()!="130" ||
+               !portfolioAvailable->findChild<QQuickItem*>("overviewMetricValue") ||
+               portfolioTotal->property("text").toString()!=QStringLiteral("131 total  \u00b7  1 rented") ||
+               portfolioAvailable->findChild<QQuickItem*>("overviewMetricValue")->property("text").toString()!="130" ||
                portfolioActive->property("value").toString()!="1" ||
                std::abs(rentalModel.activeBookedValue()-1400.0)>0.01 ||
                portfolioBooked->property("value").toString()!="R 1400.00" ||
@@ -5231,7 +5232,9 @@ int runNativeUiSmoke(
             auto *total=get("overviewTotalCard");
             auto *availableCard=get("overviewAvailableCard");
             auto *metrics=get("overviewMetricGrid");
-            auto *active=get("overviewActiveCard");
+             auto *availableValue=availableCard ? availableCard->findChild<QQuickItem*>("overviewMetricValue") : nullptr;
+             auto *composition=get("overviewVehicleComposition");
+             auto *active=get("overviewActiveCard");
             auto *readiness=get("overviewAvailabilityPanel");
             auto *track=get("overviewAvailabilityTrack");
             auto *fleetStatusPanel=get("overviewFleetStatus");
@@ -5255,7 +5258,7 @@ int runNativeUiSmoke(
             auto *readyFleetActionIcon=get("overviewReadyFleetActionChevron");
             auto *fleetStatus=get("fleetStatusCombo");
             auto *disclosure=get("overviewDemoDisclosure");
-            if(!total||!availableCard||!metrics||!active||!readiness||!track||!fleetStatusPanel||
+            if(!total||!availableCard||!availableValue||!composition||!metrics||!active||!readiness||!track||!fleetStatusPanel||
                !percent||!value||!due||!history||!recent||!row||
                !activeAction||!fleetSearchAction||!fleetSearch||
                !activeChevron||!rentalActiveFilter||
@@ -5269,12 +5272,10 @@ int runNativeUiSmoke(
                 fleet.totalCount()>0
                   ? qRound(100.0*fleet.availableCount()/fleet.totalCount())
                   : 0)+QStringLiteral("%");
-            if(total->property("value").toString()!=QString::number(fleet.totalCount()) ||
-               availableCard->property("value").toString()!=
-                    QString::number(fleet.availableCount()) ||
-               total->property("note").toString()!=
-                    (QStringLiteral("%1 cars %2 %3 motorcycles").arg(fleet.carCount()).arg(QChar(0x00b7)).arg(fleet.motorcycleCount())) ||
-               due->property("text").toString()!=QStringLiteral("Due today: %1").arg(rentalModel.dueTodayCount()) ||
+            if(total->property("text").toString()!=QStringLiteral("%1 total  \u00b7  %2 rented").arg(fleet.totalCount()).arg(fleet.rentedCount()) ||
+                availableValue->property("text").toString()!=QString::number(fleet.availableCount()) ||
+                !composition->property("text").toString().startsWith(QStringLiteral("%1 cars \u00b7 %2 motorcycles").arg(fleet.carCount()).arg(fleet.motorcycleCount())) ||
+                due->property("text").toString()!=QStringLiteral("Due today: %1").arg(rentalModel.dueTodayCount()) ||
                history->property("text").toString()!=QStringLiteral("Returned or archived: %1").arg(rentalModel.historyCount()) ||
                active->property("value").toString()!=QString::number(rentalModel.activeCount()) ||
                readiness->property("total").toInt()!=fleet.totalCount() ||
@@ -5306,7 +5307,10 @@ int runNativeUiSmoke(
                 return outer.contains(meter) && outer.contains(notices) &&
                        meter.bottom()<=notices.top()+1 &&
                        meter.contains(bounds(track)) && meter.contains(bounds(percent)) &&
-                       track->width()>240 && track->height()>=4 &&
+                       track->width()>=90 && qAbs(track->width()-track->height())<=1 &&
+                        qAbs(track->property("fraction").toDouble() - (fleet.totalCount()>0 ? double(fleet.availableCount())/fleet.totalCount() : 0.0))<0.0001 &&
+                        meter.contains(bounds(availableCard)) && bounds(availableCard).contains(bounds(availableValue)) &&
+                        bounds(availableCard).contains(bounds(total)) && bounds(availableCard).contains(bounds(composition)) &&
                        due->isVisible() && history->isVisible() &&
                        notices.contains(bounds(due)) && notices.contains(bounds(history)) &&
                        due->width()>=due->implicitWidth() &&
@@ -5334,9 +5338,10 @@ int runNativeUiSmoke(
                qAbs(heroBounds.top()-statusBounds.top())>2 ||
                metricBounds.width()<360 || !statusBounds.contains(metricBounds) ||
                !statusBounds.contains(bounds(readiness)) ||
-               metricBounds.bottom()>bounds(readiness).top()+1 ||
-               !metricBounds.contains(bounds(availableCard)) ||
-               hero->property("color").value<QColor>()!=QColor("#1B1C1E")) {
+               !bounds(readiness).contains(metricBounds) ||
+                bounds(availableCard).bottom()>metricBounds.top()+1 ||
+                !metricBounds.contains(bounds(active)) || !metricBounds.contains(bounds(value)) ||
+                hero->property("color").value<QColor>()!=QColor("#18181B")) {
                 qCritical()<<"Overview exception / fleet split regression"
                            <<heroBounds<<statusBounds<<metricBounds;
                 app.exit(1028);return;
@@ -5407,16 +5412,13 @@ int runNativeUiSmoke(
                 }
             }
             // Check actual caption containment, not only outer card geometry.
-            for (QQuickItem *card : {total,availableCard,active,value}) {
+            for (QQuickItem *card : {active,value}) {
                 auto *note=card->findChild<QQuickItem*>("overviewMetricNote");
-                if(!note || !note->isVisible() ||
-                   !card->mapRectToScene(QRectF(0,0,card->width(),card->height()))
-                       .adjusted(-1,-1,1,1).contains(note->mapRectToScene(
-                           QRectF(0,0,note->width(),note->height())))) {
-                    qCritical()<<"Metric caption not contained"<<card->objectName()
-                               <<"card"<<card->mapRectToScene(QRectF(0,0,card->width(),card->height()))
-                               <<"caption"<<(note ? note->mapRectToScene(
-                                   QRectF(0,0,note->width(),note->height())) : QRectF());
+                auto *metricValue=card->findChild<QQuickItem*>("overviewMetricValue");
+                if(!metricValue || !metricValue->isVisible() || !bounds(card).adjusted(-1,-1,1,1).contains(bounds(metricValue)) ||
+                   !note || (card==active && !note->isVisible()) ||
+                   (note->isVisible() && !bounds(card).adjusted(-1,-1,1,1).contains(bounds(note)))) {
+                    qCritical()<<"Metric value or caption not contained"<<card->objectName();
                     app.exit(1023);return;
                 }
             }
@@ -5541,10 +5543,9 @@ int runNativeUiSmoke(
                 auto *insightGrid=get("overviewInsightGrid");
                 if(!scroll || !heroGrid || !insightGrid ||
                    !readinessGeometryOk() ||
-                   metrics->property("columns").toInt()!=2 ||
-                   heroGrid->property("columns").toInt()!=2 ||
-                   insightGrid->property("columns").toInt()!=2 ||
-                   bounds(hero).right()>=bounds(fleetStatusPanel).left() ||
+                   heroGrid->property("columns").toInt()!=(scroll->property("narrowOverview").toBool()?1:2) ||
+                   insightGrid->property("columns").toInt()!=heroGrid->property("columns").toInt() ||
+                   (scroll->property("narrowOverview").toBool() ? bounds(hero).bottom()>bounds(fleetStatusPanel).top()+1 : bounds(hero).right()>=bounds(fleetStatusPanel).left()) ||
                    !bounds(scroll).contains(bounds(review)) ||
                    !bounds(scroll).contains(bounds(disclosure)) ||
                    !window->grabWindow().save(QStringLiteral("e1-overview-minimum-%1.png").arg(size),"PNG")) {
@@ -5589,7 +5590,8 @@ int runNativeUiSmoke(
             auto *rentalsIcon=get("workspaceIconRentals");
             auto *decorativeWave=get("editorialSidebarWave");
             auto *brandMark=get("editorialBrandMark");
-            auto *brandArtwork=get("originalBrandArtwork");
+            auto *brandArtwork=get("productionBrandLockup");
+            auto *brandSymbol=get("productionBrandSymbol");
             auto *clockCard=get("editorialSidebarClock");
             auto *clockHour=get("editorialSidebarClockHour");
             auto *clockMinute=get("editorialSidebarClockMinute");
@@ -5601,7 +5603,7 @@ int runNativeUiSmoke(
             auto *dialog=window->findChild<QObject*>("rentalBookingDialog");
             if(!newRental||!logoActionIcon||!toggle||!sidebar||
                !overviewNav||!overviewIcon||!fleetIcon||!rentalsIcon||
-               !decorativeWave||!brandMark||!brandArtwork||!clockCard||!clockHour||
+               !decorativeWave||!brandMark||!brandArtwork||!brandSymbol||!clockCard||!clockHour||
                !clockMinute||!clockDate||!sessionLabel||
                !heading||!subtitle||!bookingField||!dialog||
                !newRental->isVisible()||!logoActionIcon->isVisible()||
@@ -5615,17 +5617,17 @@ int runNativeUiSmoke(
             // Real native Qt geometry and colour assertions prevent the
             // reference's charcoal shell and white canvas from degenerating
             // into all-dark or earlier all-light variants.
-            if(sidebar->property("color").value<QColor>()!=QColor("#101114") ||
-               window->color()!=QColor("#F5F4EF") ||
+            if(sidebar->property("color").value<QColor>()!=QColor("#0C0C0E") ||
+                window->color()!=QColor("#F5F5F6") ||
                !overviewNav->property("currentWorkspace").toBool() ||
-               overviewNav->property("feedbackSurface").value<QColor>()!=QColor("#2C2D30") ||
-               newRental->property("feedbackSurface").value<QColor>()!=QColor("#F1EFE7") ||
+               overviewNav->property("feedbackSurface").value<QColor>()!=QColor("#242427") ||
+                newRental->property("feedbackSurface").value<QColor>()!=QColor("#FAFAFB") ||
                !decorativeWave->isVisible()) {
                 qCritical()<<"Editorial Contrast hybrid shell or selected workspace absent";
                 app.exit(1012);return;
             }
             // Real Qt must decode the locally packaged vectors at both sizes.
-            for(QQuickItem *icon : {overviewIcon,fleetIcon,rentalsIcon,logoActionIcon}) {
+            for(QQuickItem *icon : {overviewIcon,fleetIcon,rentalsIcon}) {
                 if(!icon->property("assetReady").toBool()) {
                     qCritical()<<"R2 Lucide SVG could not decode"
                                <<icon->objectName()<<icon->property("assetUrl");
@@ -5635,7 +5637,7 @@ int runNativeUiSmoke(
             if(overviewIcon->property("iconName").toString()!="layout-grid" ||
                fleetIcon->property("iconName").toString()!="car-front" ||
                rentalsIcon->property("iconName").toString()!="clipboard-list" ||
-               logoActionIcon->property("iconName").toString()!="plus") {
+               logoActionIcon->property("kind").toString()!="add") {
                 qCritical()<<"R2 Lucide icon mapping regression";
                 app.exit(1015);return;
             }
@@ -5647,11 +5649,12 @@ int runNativeUiSmoke(
             };
             const QRectF shellBounds=sceneRect(sidebar);
             if(brandArtwork->property("status").toInt()!=1 ||
-               !brandArtwork->property("source").toString().contains("rent_in_motion_precision_in_every_mile.png") ||
+               !brandArtwork->property("source").toString().endsWith(compact?"stacked-sidebar.svg":"lockup-sidebar.svg") ||
                !shellBounds.contains(sceneRect(toggle)) ||
                !shellBounds.contains(sceneRect(brandMark)) ||
                !shellBounds.contains(sceneRect(newRental)) ||
-               sceneRect(brandMark).intersects(sceneRect(toggle))) {
+               !shellBounds.contains(sceneRect(brandArtwork)) ||
+                sceneRect(brandArtwork).intersects(sceneRect(toggle))) {
                 qCritical()<<"Editorial Contrast sidebar branding clips the toggle or action";
                 app.exit(1013);return;
             }
@@ -5746,7 +5749,7 @@ int runNativeUiSmoke(
             auto *quoteCard=get("bookingQuotePanel");
             auto *quoteSummary=get("bookingQuoteSummary");
             if(!form || !quoteCard || !quoteSummary ||
-               quoteCard->property("color").value<QColor>()!=QColor("#17283A") ||
+               quoteCard->property("color").value<QColor>()!=QColor("#171719") ||
                sceneRect(form).right()>sceneRect(quoteCard).left()+2 ||
                !sceneRect(quoteCard).adjusted(-2,-2,2,2).contains(sceneRect(quoteSummary)) ||
                !QRectF(0,0,window->width(),window->height()).contains(sceneRect(quoteCard))) {
@@ -5775,6 +5778,12 @@ int runNativeUiSmoke(
                !logoActionIcon->isVisible()) {
                 qCritical()<<"Precision Automotive icon-only New Rental missing";
                 app.exit(1008);return;
+            }
+            if(!brandSymbol->isVisible() || brandArtwork->isVisible() || brandSymbol->property("status").toInt()!=1 ||
+                !brandSymbol->property("source").toString().endsWith("symbol-dark.svg") ||
+                !sceneRect(sidebar).contains(sceneRect(brandSymbol)) || sceneRect(brandSymbol).intersects(sceneRect(toggle))) {
+                qCritical()<<"Collapsed production brand missing or clipped";
+                app.exit(1017);return;
             }
             if(clockCard->isVisible() || clockDate->isVisible()) {
                 qCritical()<<"R2 display clock visible in collapsed sidebar";
@@ -8530,10 +8539,10 @@ int runNativeUiSmoke(
             auto *overviewSurface=overviewNav
                 ? find(find,overviewNav,"workspaceNavFeedbackSurface") : nullptr;
             if (!primary || !primarySurface || !primaryLabel || !overviewNav || !overviewSurface ||
-                primary->property("hoverFeedbackMs").toInt()!=(reduce?0:120) ||
-                primary->property("pressFeedbackMs").toInt()!=(reduce?0:80) ||
-                overviewNav->property("hoverFeedbackMs").toInt()!=(reduce?0:120) ||
-                overviewNav->property("pressFeedbackMs").toInt()!=(reduce?0:80)) {
+                primary->property("hoverFeedbackMs").toInt()!=(reduce?0:130) ||
+                primary->property("pressFeedbackMs").toInt()!=(reduce?0:75) ||
+                overviewNav->property("hoverFeedbackMs").toInt()!=(reduce?0:130) ||
+                overviewNav->property("pressFeedbackMs").toInt()!=(reduce?0:75)) {
                 qCritical()<<"M2 feedback controls or motion policy missing";
                 m2Fail(304);return;
             }
@@ -8568,8 +8577,8 @@ int runNativeUiSmoke(
             const double hoverContrast=(qMax(backgroundLuminance,textLuminance)+0.05)/
                                        (qMin(backgroundLuminance,textLuminance)+0.05);
             if (!primary->property("hovered").toBool() ||
-                !labelInk.isValid() || labelInk!=QColor("#191A1B") ||
-                primaryHover!=QColor("#DEDBD2") ||
+                !labelInk.isValid() || labelInk!=QColor("#18181B") ||
+                primaryHover!=QColor("#EEEFF1") ||
                 hoverContrast<4.5) {
                 qCritical()<<"M2 primary hover token or text contrast invalid"
                            <<primaryHover<<labelInk<<hoverContrast;
@@ -8601,8 +8610,8 @@ int runNativeUiSmoke(
             QTest::mouseMove(window,center(overviewNav));
             QTest::qWait(reduce?10:160);
             if (!overviewNav->property("hovered").toBool() ||
-                overviewNav->property("feedbackSurface").value<QColor>()!=QColor("#222326") ||
-                paintedColor(overviewSurface)!=QColor("#222326")) {
+                overviewNav->property("feedbackSurface").value<QColor>()!=QColor("#1D1D20") ||
+                paintedColor(overviewSurface)!=QColor("#1D1D20")) {
                 qCritical()<<"M2 nav hover is not aligned to shell tokens";
                 m2Fail(308);return;
             }
@@ -8610,13 +8619,13 @@ int runNativeUiSmoke(
                               center(overviewNav));
             QCoreApplication::processEvents();
             if (!overviewNav->property("down").toBool() ||
-                overviewNav->property("feedbackSurface").value<QColor>()!=QColor("#353638") ||
+                overviewNav->property("feedbackSurface").value<QColor>()!=QColor("#303034") ||
                 window->property("workspace").toInt()!=1) {
                 qCritical()<<"M2 pressed feedback delayed selection or domain";
                 m2Fail(309);return;
             }
             // Allow software-QPA frame delivery to settle at the exact color.
-            const QColor expectedPress("#353638");
+            const QColor expectedPress("#303034");
             QColor observedPress=paintedColor(overviewSurface);
             if (!reduce) {
                 // The timeout is bounded; a stuck or inaccurate color fails.
