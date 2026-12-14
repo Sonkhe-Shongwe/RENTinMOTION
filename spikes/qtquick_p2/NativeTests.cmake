@@ -323,7 +323,7 @@ if(BUILD_TESTING)
     set_tests_properties(
         rental_studio_ux_ctrl_003_wide
         rental_studio_ux_ctrl_003_compact PROPERTIES
-        ENVIRONMENT "QT_QUICK_BACKEND=software" TIMEOUT 70)
+        ENVIRONMENT "QT_QUICK_BACKEND=software;QT_FORCE_STDERR_LOGGING=1" TIMEOUT 70)
     # P6-K: purpose-limited native contract detail dialog, true actual dates,
     # hidden-selection guards, modal Escape/focus and no accidental writes.
     add_test(NAME rental_studio_p6_contract_detail_wide

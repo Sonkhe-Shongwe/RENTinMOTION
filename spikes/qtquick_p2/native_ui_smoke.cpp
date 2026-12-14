@@ -6194,15 +6194,36 @@ int runNativeUiSmoke(
                 qCritical()<<"UX-CTRL-003 Gallery reentry lost Ford C002";
                 app.exit(946);return;
             }
-            key(Qt::Key_Down);
-            if(!gallery->hasActiveFocus() || fleet.selectedId()=="C002") {
-                qCritical()<<"UX-CTRL-003 Gallery inner Down did not change vehicle";
-                app.exit(947);return;
-            }
-            key(Qt::Key_Up);
-            if(!gallery->hasActiveFocus() || fleet.selectedId()!="C002") {
-                qCritical()<<"UX-CTRL-003 Gallery inner Up lost Ford";
-                app.exit(948);return;
+            // Repeat the same physical key round trip before and after layout
+            // polish. Keep the real selected-ID, focus and row assertions;
+            // record actual columns/width on every failed transition.
+            for(int round=0;round<3;++round) {
+                const int origin=fleet.selectedVisibleIndex();
+                const int columns=gallery->property("collectionColumns").toInt();
+                const int target=origin+columns;
+                const int count=gallery->property("count").toInt();
+                const qreal widthBefore=gallery->width();
+                key(Qt::Key_Down);
+                if(!gallery->hasActiveFocus() || fleet.selectedId()=="C002" ||
+                   target>=count || fleet.selectedVisibleIndex()!=target) {
+                    qCritical()<<"UX-CTRL-003 Gallery inner Down wrong vehicle"
+                               <<"round"<<round<<"origin"<<origin<<"target"<<target
+                               <<"row"<<fleet.selectedVisibleIndex()<<"ID"<<fleet.selectedId()
+                               <<"columns"<<columns<<gallery->property("collectionColumns")
+                               <<"width"<<widthBefore<<gallery->width()<<"count"<<count;
+                    app.exit(947);return;
+                }
+                key(Qt::Key_Up);
+                if(!gallery->hasActiveFocus() || fleet.selectedId()!="C002" ||
+                   fleet.selectedVisibleIndex()!=origin) {
+                    qCritical()<<"UX-CTRL-003 Gallery inner Up lost Ford"
+                               <<"round"<<round<<"origin"<<origin<<"row"<<fleet.selectedVisibleIndex()
+                               <<"ID"<<fleet.selectedId()<<"columns"<<columns
+                               <<gallery->property("collectionColumns")<<"width"<<widthBefore<<gallery->width()
+                               <<"focus"<<window->activeFocusItem();
+                    app.exit(948);return;
+                }
+                if(round==0) QTest::qWait(80);
             }
             tableChoice->forceActiveFocus(Qt::TabFocusReason);
             key(Qt::Key_Return);

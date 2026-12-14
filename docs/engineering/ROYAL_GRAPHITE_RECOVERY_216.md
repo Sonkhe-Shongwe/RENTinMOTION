@@ -1,0 +1,7 @@
+# Royal Graphite | keyboard reflow correction 216
+
+Parent `a994532a765d10e096d55c3a224b9d3e3ca6526a`; DEC-051, draft PR #3. No promotion authority implied.
+
+Exact [run 49363704434](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49363704434): Windows and Linux each built successfully, verified 155 tests, and passed 154/155. Tests 18, 81, 82 passed on both. Sole failing test 80 (UX-CTRL-003 compact) on both; Linux reported "Gallery inner Up lost Ford", Windows produced no diagnostic. Test 80 previously passed on 214 and failed on Windows at 212. A race between synchronous selection and later RowLayout polish is a plausible source-level cause, not a confirmed runtime trace.
+
+Implementation: use a shared catalogue/inspector width contract for RowLayout sizing and gallery column calculation, so directional movement cannot use a stale pre-selection column count. Preserve responsive breakpoints, stable C++ selection, actual keyboard focus, guards and exact fixtures. Add three real Down/Up round trips to the existing wide/compact test, with exact destination row, ID, focus and columns/width diagnostics before and after layout polish. Scope forced stderr logging to these tests too. All 155 test identities retained. Static checked edits only; native acceptance awaits ordinary automatic CI. No change to accepted main application or weights, no release. Full local validator and unpublished owner state unavailable.
