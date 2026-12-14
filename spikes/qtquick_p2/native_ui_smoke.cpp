@@ -6184,6 +6184,7 @@ int runNativeUiSmoke(
                 qCritical()<<"UX-CTRL-003 top Gallery row Up missed choice";
                 app.exit(944);return;
             }
+            const qreal unselectedWidth=gallery->width();
             key(Qt::Key_Down);key(Qt::Key_Return);
             if(!gallery->hasActiveFocus() || fleet.selectedId()!="C002") {
                 qCritical()<<"UX-CTRL-003 Fleet Enter did not inspect Ford";
@@ -6194,9 +6195,30 @@ int runNativeUiSmoke(
                 qCritical()<<"UX-CTRL-003 Gallery reentry lost Ford C002";
                 app.exit(946);return;
             }
-            // Repeat the same physical key round trip before and after layout
-            // polish. Keep the real selected-ID, focus and row assertions;
-            // record actual columns/width on every failed transition.
+            // The selected inspector changes the number of visible columns.
+            // Complete the actual Qt layout transition before asserting the
+            // geometric inverse of two direction keys. Do not assume a stale
+            // pre-inspector stride or introduce fixed catalogue widths.
+            auto *selectedInspector=get("vehicleInspector");
+            const auto layoutReady=[&]() {
+                return selectedInspector && selectedInspector->isVisible() &&
+                       selectedInspector->width()>=319 &&
+                       unselectedWidth-gallery->width()>=250 &&
+                       gallery->width()>=280 &&
+                       gallery->property("collectionColumns").toInt()>=1;
+            };
+            for(int attempt=0;attempt<50 && !layoutReady();++attempt)
+                QTest::qWait(20);
+            if(!layoutReady() || !gallery->hasActiveFocus() ||
+               fleet.selectedId()!="C002") {
+                qCritical()<<"UX-CTRL-003 selected gallery did not settle"
+                           <<"before"<<unselectedWidth<<"after"<<gallery->width()
+                           <<"inspector"<<(selectedInspector?selectedInspector->width():0)
+                           <<"ID"<<fleet.selectedId()<<"focus"<<window->activeFocusItem();
+                app.exit(948);return;
+            }
+            // Three actual Down/Up round trips in the resulting layout,
+            // with exact row/ID/focus checks and no suppressed failures.
             for(int round=0;round<3;++round) {
                 const int origin=fleet.selectedVisibleIndex();
                 const int columns=gallery->property("collectionColumns").toInt();

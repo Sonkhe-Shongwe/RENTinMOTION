@@ -1,0 +1,7 @@
+# Royal Graphite | targeted recovery 217
+
+Parent 95954e3b612ba7258d7da6c6e9df17d6307c212f; restores Main.qml byte-for-byte from a994532a765d10e096d55c3a224b9d3e3ca6526a (215). DEC-051 and draft PR #3 remain governing.
+
+Exact run [49366468882](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49366468882): both builds and inventory passed; both 149/155. Test 80 passed; six identical new failures 18,19,26,27,43,44. Fleet geometry reported gallery share 0.418301/0.426099 Linux, 0.438957/0.444444 Windows, selected inspector 292/320; Linux shell rail expansion and arrow/focus-edge assertions failed. Shared target width constraints introduced at 216 are rejected, not accepted progress.
+
+Recovery: restore exact 215 application QML (154/155 each, previous three failures passed). Retain 216's exact navigation round-trip assertions and scoped stderr logs, but test geometric Down/Up reversibility once the selection-triggered inspector reflow has actually settled. Bounded geometry predicate requires visible >=319px inspector, >=250px catalogue contraction, >=280px gallery, valid columns, original Ford ID and actual focus. No new application width constraints, no removed tests, no retry on failed assertions. This addresses test timing, not proof of a product fix under arbitrary rapid key input. All existing boundary, immediate selection, data and focus checks retained. Native results pending. No owner visual acceptance or promotion, no earned delta. Full local validator unavailable.

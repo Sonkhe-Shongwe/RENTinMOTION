@@ -1893,17 +1893,9 @@ ApplicationWindow {
                     Layout.fillHeight: true
                     spacing: window.width < 1150 ? 14 : 24
                     readonly property bool narrowFleet: width < 900
-                    // One settled width contract for both the RowLayout and
-                    // keyboard column math. Selection changes synchronously,
-                    // while Qt applies child layout geometry on a later polish.
-                    readonly property real inspectorWidth: Math.max(320, (width - spacing) * 0.28)
-                    readonly property real catalogueWidth: Math.max(360,
-                        width - (fleet.selectedId !== "" ? inspectorWidth + spacing : 0))
                     ColumnLayout {
                         Layout.fillWidth: true; Layout.fillHeight: true
                         Layout.minimumWidth: 360
-                        Layout.preferredWidth: fleetWorkspaceRow.catalogueWidth
-                        Layout.maximumWidth: fleetWorkspaceRow.catalogueWidth
                         spacing: 8
                         ColumnLayout {
                             objectName: "fleetToolbar"
@@ -2138,12 +2130,8 @@ ApplicationWindow {
                                 })
                                 // Let the contact sheet make room for the selected-vehicle inspector.
                                 readonly property bool featuredResult: count === 1
-                                // Derive columns from the shared target width,
-                                // not the previous frame's transient GridView width.
                                 readonly property int collectionColumns: featuredResult ? 1 :
-                                    fleetWorkspaceRow.catalogueWidth >= 1000 ? 4 :
-                                    fleetWorkspaceRow.catalogueWidth >= 690 ? 3 :
-                                    fleetWorkspaceRow.catalogueWidth >= 414 ? 2 : 1
+                                    width >= 1000 ? 4 : width >= 690 ? 3 : width >= 414 ? 2 : 1
                                 onCollectionColumnsChanged: Qt.callLater(function() {
                                     if (!galleryView.visible || !window.gallery || fleet.selectedId === "")
                                         return
@@ -2628,7 +2616,8 @@ ApplicationWindow {
                         objectName: "vehicleInspector"
                         visible: fleet.selectedId !== ""
                         // Owner-directed catalogue-first layout, preserve the tested minimum inspector width.
-                        Layout.preferredWidth: fleetWorkspaceRow.inspectorWidth
+                        Layout.preferredWidth: Math.max(320,
+                            (fleetWorkspaceRow.width - fleetWorkspaceRow.spacing) * 0.28)
                         Layout.minimumWidth: 320
                         Layout.maximumWidth: Layout.preferredWidth
                         Layout.fillHeight: true
