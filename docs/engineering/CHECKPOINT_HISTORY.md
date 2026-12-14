@@ -33,3 +33,7 @@ DEC-054 accepts final presentation at exact source 35ff3e7 and authorizes REL-01
 ## 234 | All eight local packaged functional checks passed (2026-12-15)
 
 [Owner screenshot evidence](ROYAL_GRAPHITE_PACKAGE_CHECKS_234.json) confirms unchanged eight-check batch passed on existing staged package using corrected process-local Qt verification environment. Both previous failures preserved. Parent post-check summary and exact hashes not yet visible; clean offline, redistribution/notices, durable media and publication remain pending. No weighted delta or new application changes.
+
+## 235 | Portable package identity verified (2026-12-15)
+
+[Owner receipt](ROYAL_GRAPHITE_PACKAGE_VERIFIED_235.json) confirms exact approved source, matching original/staged executable digests, 1446 manifest payload files and PASS_LOCAL_RELOCATED with 8/8 checks and parent post-check integrity. Release progress evidence and generated mirror reconciled; both launchers now serialize plain result strings, not PowerShell provider metadata. Prior package and failures retained. Clean offline, rights/notices and durable showcase media pending; no new accepted points, application changes or publication authority.

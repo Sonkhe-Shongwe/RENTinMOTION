@@ -49,7 +49,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "Packaged check failed; see $test. Original package and previous evidence retained." }
     $reports = @(Get-ChildItem -LiteralPath $test -Directory -Filter 'functional-check-evidence-*')
     if ($reports.Count -ne 1) { throw 'Expected exactly one new verification report.' }
-    $lines = @(Get-Content -LiteralPath (Join-Path $reports[0].FullName 'RESULTS.txt'))
+    $lines = @(Get-Content -LiteralPath (Join-Path $reports[0].FullName 'RESULTS.txt') | ForEach-Object { [string]$_ })
     if (@($lines | Where-Object {$_ -match '^.+: PASS$'}).Count -ne 8 -or $lines -notcontains 'FINAL: PASS - all eight checks exited 0') { throw 'Incomplete packaged results.' }
     Assert-Package $stage
     if ((Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $manifestHash) { throw 'Original manifest changed.' }

@@ -1,0 +1,33 @@
+{
+  "checkpoint": 235,
+  "recorded": "2026-12-15",
+  "source": "35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df",
+  "run_id": 49405833213,
+  "decision": "DEC-054",
+  "receipt": {
+    "source": "35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df",
+    "original_executable_sha256": "87e2c3836dc9bed3a85faafdad6abf51a4f6315e906425655af6e783abe3c51e",
+    "staged_executable_sha256": "87e2c3836dc9bed3a85faafdad6abf51a4f6315e906425655af6e783abe3c51e",
+    "manifest_sha256": "0d7cb834981913dba1dd92d5e16cc9a280e76e787f86c4c34a20faca477628ee",
+    "packaged_files": 1446,
+    "functional_checks_passed": 8,
+    "result": "PASS_LOCAL_RELOCATED"
+  },
+  "receipt_provenance": "Owner supplied compact JSON extracted from existing SUMMARY.json; exact values retained. No independent local bytes acquired.",
+  "prior_local_checks": "ROYAL_GRAPHITE_PACKAGE_CHECKS_234.json",
+  "verification_launcher_revision": "36c53fdc4516d0137aef7b3d512a882545fdafc6",
+  "candidate_directory": "RC-Work/ReleaseCandidate-20261215-003435-174edfa5/Package",
+  "verification_directory": "RC-Work/ReleaseCandidate-20261215-003435-174edfa5/Verification-Qt1x-cba12ed4",
+  "findings": [
+    "Original and staged executable digests match. Source equals approved application revision.",
+    "Successful parent receipt follows complete eight checks and revalidation of original staged inventory and manifest digest under the pinned script.",
+    "1446 manifest payload files; manifest file itself is additional.",
+    "Prior two failed attempts retained; no new compilation, deployment or repeat tests."
+  ],
+  "limitations": [
+    "Owner-reported local evidence; no independent file acquisition or clean offline Windows test.",
+    "No independent high-DPI certification or redistribution rights acceptance.",
+    "Final media prepared but not durably placed; publication separately gated."
+  ],
+  "progress_delta": 0
+}

@@ -114,7 +114,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Packaged functional check failed; evidence preserved.' }
     $reports = @(Get-ChildItem -LiteralPath $test -Directory -Filter 'functional-check-evidence-*')
     if ($reports.Count -ne 1) { throw 'Expected one packaged verification report.' }
-    $lines = @(Get-Content -LiteralPath (Join-Path $reports[0].FullName 'RESULTS.txt'))
+    $lines = @(Get-Content -LiteralPath (Join-Path $reports[0].FullName 'RESULTS.txt') | ForEach-Object { [string]$_ })
     if (@($lines | Where-Object {$_ -match '^.+: PASS$'}).Count -ne 8 -or $lines -notcontains 'FINAL: PASS - all eight checks exited 0') { throw 'Incomplete packaged results.' }
     # Verify the untouched package after checks on the separate verification copy.
     foreach ($entry in $entries) {
