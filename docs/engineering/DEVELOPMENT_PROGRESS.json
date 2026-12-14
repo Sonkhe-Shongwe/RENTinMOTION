@@ -370,7 +370,7 @@
           "weight": 1,
           "criterion": "Reproducible Windows package, asset/license compliance, existing local portable verification plus targeted verification of final distribution copy (DEC-055 revised method)",
           "status": "pending",
-          "evidence": "ROYAL_GRAPHITE_PACKAGE_VERIFIED_235.json: 8/8 and matching executable digests. DEC-055 replaces clean offline acceptance method; final pruned distribution copy, dependency/notice compliance and targeted verification pending. No clean offline certification."
+          "evidence": "ROYAL_GRAPHITE_DISTRIBUTION_VERIFIED_239.json: owner receipt confirms same executable, 1457 payload files, 13 profiling exclusions, zero excluded imports, ordinary startup and 8/8 derivative checks, original and derivative integrity. DEC-055 functional method satisfied; ROYAL_GRAPHITE_NOTICE_RECONCILIATION_239.md runtime rights/source review pending. No offline certification."
         },
         {
           "id": "REL-02",

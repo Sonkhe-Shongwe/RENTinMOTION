@@ -49,3 +49,7 @@ DEC-054 accepts final presentation at exact source 35ff3e7 and authorizes REL-01
 ## 238 | MIT approval and separate distribution preparation (2026-12-15)
 
 DEC-055 approves original-code MIT licence, separate profiling-pruned distribution copy and revised REL-01 local portable plus targeted distribution verification method. Versioned plan 0.3 to 0.4, weights 100/earned 97 unchanged. [Distribution route](ROYAL_GRAPHITE_DISTRIBUTION_238.md) preserves original tested package, adds exact upstream licence text references and prepares no-build local verification. Actual local execution and notice/source reconciliation pending; publication remains gated.
+
+## 239 | Separate distribution verified (2026-12-15)
+
+[Owner receipt](ROYAL_GRAPHITE_DISTRIBUTION_VERIFIED_239.json) confirms ordinary startup, 8/8 checks, same executable, 1457 payload files, 13 profiling exclusions and post-check original/derivative integrity. [Notice reconciliation](ROYAL_GRAPHITE_NOTICE_RECONCILIATION_239.md) records compiler match, Qt SBOM inventory, auxiliary provenance and four optional database driver client imports. DEC-055 functional method met; runtime licence/source review remains. No replay, new points or publication.

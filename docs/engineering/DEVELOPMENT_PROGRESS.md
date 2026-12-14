@@ -128,7 +128,7 @@ Overall = sum of weights of accepted checks / total weights × 100. Phase = acce
 
 | Check | Points | Acceptance criterion | Status | Evidence |
 |---|---:|---|---|---|
-| REL-01 | 1 | Reproducible Windows package, asset/license compliance, existing local portable verification plus targeted verification of final distribution copy (DEC-055 revised method) | pending | ROYAL_GRAPHITE_PACKAGE_VERIFIED_235.json: 8/8 and matching executable digests. DEC-055 replaces clean offline acceptance method; final pruned distribution copy, dependency/notice compliance and targeted verification pending. No clean offline certification. |
+| REL-01 | 1 | Reproducible Windows package, asset/license compliance, existing local portable verification plus targeted verification of final distribution copy (DEC-055 revised method) | pending | ROYAL_GRAPHITE_DISTRIBUTION_VERIFIED_239.json: owner receipt confirms same executable, 1457 payload files, 13 profiling exclusions, zero excluded imports, ordinary startup and 8/8 derivative checks, original and derivative integrity. DEC-055 functional method satisfied; ROYAL_GRAPHITE_NOTICE_RECONCILIATION_239.md runtime rights/source review pending. No offline certification. |
 | REL-02 | 1 | Release notes, showcase media and documentation verified | pending | ROYAL_GRAPHITE_RELEASE_MEDIA_231.json and ROYAL_GRAPHITE_SHOWCASE_231.md: exact approved source, four original PNGs and decoded 27-second native capture montage verified, draft updated. Local package identity confirmed at 235; durable media placement and final documentation verification pending. |
 | REL-03 | 1 | Owner authorizes publication; curated release verified | pending | Pending |
 
