@@ -84,6 +84,7 @@ ColumnLayout {
                     Accessible.name: panel.total + " total vehicles, " + panel.rented + " currently rented"
                 }
                 Label {
+                    objectName: "overviewVehicleComposition"
                     Layout.fillWidth: true
                     text: panel.fleetSnapshotAvailable
                         ? panel.cars + " cars \u00b7 " + panel.motorcycles + " motorcycles"
