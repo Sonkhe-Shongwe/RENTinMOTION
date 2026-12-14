@@ -179,7 +179,14 @@ inline int nativeRestartStage(const QString &stage,QQuickWindow &window,
     const auto metric=[&](const char *name,const QString &value) {
         QTest::qWait(100);
         auto *item=window.findChild<QObject*>(QString::fromLatin1(name));
-        const QString actual=item?item->property("value").toString():QStringLiteral("<missing>");
+        QString actual=item?item->property("value").toString():QStringLiteral("<missing>");
+        if(QString::fromLatin1(name)==QStringLiteral("overviewTotalCard") && value==QStringLiteral("Unavailable")) {
+            auto *composition=window.findChild<QQuickItem*>("overviewVehicleComposition");
+            auto *total=qobject_cast<QQuickItem*>(item);
+            actual=total && !total->isVisible() && composition && composition->isVisible() &&
+                composition->property("text").toString()==QStringLiteral("Fleet records unavailable")
+                ? QStringLiteral("Unavailable") : QStringLiteral("<incorrect unavailable state>");
+        }
         if(actual!=value)qCritical()<<"E2 bound metric mismatch"<<name<<actual<<value;
         return actual==value;
     };
@@ -215,7 +222,7 @@ inline int nativeRestartStage(const QString &stage,QQuickWindow &window,
     };
     QTest::qWait(650);
     auto *mode=window.findChild<QObject*>("sessionModeNotice");
-    if(!check(window.isVisible()&&mode&&mode->property("text").toString().contains("SQLITE")&&
+    if(!check(window.isVisible()&&mode&&mode->property("text").toString().contains("SQLite · Local records saved",Qt::CaseInsensitive)&&
               fleet.snapshotAvailable()&&rentals.snapshotAvailable(),"actual Cobalt window and SQLite disclosure"))return 830;
     if(stage=="seed") {
         if(!check(fleet.totalCount()==131&&fleet.availableCount()==130&&

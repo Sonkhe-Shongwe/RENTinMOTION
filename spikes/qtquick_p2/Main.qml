@@ -618,7 +618,7 @@ ApplicationWindow {
         if (view.count === 0)
             return
         const columns = window.gallery
-                      ? Math.max(1, Math.round(galleryView.width / galleryView.cellWidth))
+                      ? galleryView.collectionColumns
                       : 1
         const selected = fleet.selectedVisibleIndex()
         // When a previous selection is filtered out, restart on the first

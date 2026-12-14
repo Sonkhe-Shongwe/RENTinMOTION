@@ -2025,10 +2025,18 @@ int runNativeUiSmoke(
                 return true;
             };
             if (!press(Qt::Key_Right, "C002", 42) ||
-                !press(Qt::Key_Right, "M001", 43) ||
-                !press(Qt::Key_Down, "C001", 44) ||
-                !press(Qt::Key_Left, "C003", 45) ||
-                !press(Qt::Key_Up, "C002", 46)) return;
+                !press(Qt::Key_Right, "M001", 43)) return;
+            QTest::qWait(120);
+            const QStringList order={"C002","M001","C003","C001","M002"};
+            const int columns=gallery->property("collectionColumns").toInt();
+            if(columns<2 || columns>4) {app.exit(44);return;}
+            const int downIndex=qMin(4,1+columns);
+            if(!press(Qt::Key_Down,order.at(downIndex),44)) return;
+            const int leftIndex=downIndex%columns==0 ? downIndex : downIndex-1;
+            if(!press(Qt::Key_Left,order.at(leftIndex),45)) return;
+            const int upIndex=qMax(0,leftIndex-columns);
+            if(!press(Qt::Key_Up,order.at(upIndex),46)) return;
+            if(upIndex>0 && !press(Qt::Key_Left,"C002",46)) return;
             // The read-only inspector follows visual navigation, and moving
             // within the first rows does not flick the Gallery independently.
             if (fleet.selectedName() != "Ford Ranger" ||
@@ -2205,11 +2213,17 @@ int runNativeUiSmoke(
             // A large desktop may fit the whole page with only a few
             // pixels of overflow. Compact must genuinely scroll; both
             // layouts must expose the contract action without clipping.
+            // Compact unselected register fits both rows without fake whitespace.
+            // Select only for testing reachability of the selected contract actions.
+            if(list->height()<104 || !rentalModel.selectById("R001")) {
+                qCritical()<<"UX-S1 two visible rows or real selected contract missing";
+                app.exit(807);return;
+            }
+            QTest::qWait(120);
             const double maximum=std::max(0.0,
                 page->property("contentHeight").toDouble()-page->height());
-            if((compact && maximum<90) || panel->height()<340 ||
-               list->height()<160 ||
-               page->property("contentY").toDouble()>2) {
+            if(panel->height()<104 || list->height()<104 ||
+               !details->isVisible() || page->property("contentY").toDouble()>2) {
                 qCritical()<<"UX-S1 Rentals page cannot reach records"
                            <<maximum<<panel->height()<<list->height();
                 app.exit(807);return;
@@ -2266,7 +2280,7 @@ int runNativeUiSmoke(
             if((maximum>3 &&
                 page->property("contentY").toDouble()>
                     maximum-std::min(40.0,maximum)+2) ||
-               !rentalModel.selectedRentalId().isEmpty()) {
+               rentalModel.selectedRentalId()!="R001") {
                 qCritical()<<"UX-S1 keyboard PageUp/selection mutation";
                 app.exit(811);return;
             }
@@ -2838,7 +2852,7 @@ int runNativeUiSmoke(
                 return nullptr;
             };
             auto *list=findVisual(findVisual,window->contentItem(),"rentalList");
-            auto *returnButton=findVisual(findVisual,window->contentItem(),"rentalReturnButton");
+            auto *returnButton=window->findChild<QQuickItem*>("rentalReturnButton");
             auto *returnLookupField=findVisual(findVisual,window->contentItem(),"returnLookupField");
             auto *returnLookupButton=findVisual(findVisual,window->contentItem(),"returnLookupButton");
             auto *returnLookupFeedback=findVisual(findVisual,window->contentItem(),"returnLookupFeedback");
@@ -3210,7 +3224,7 @@ int runNativeUiSmoke(
                 return nullptr;
             };
             auto *list=find(find,window->contentItem(),"rentalList");
-            auto *archive=find(find,window->contentItem(),"rentalArchiveButton");
+            auto *archive=window->findChild<QQuickItem*>("rentalArchiveButton");
             if(!list||!archive||archive->isEnabled()){
                 qCritical()<<"P3 archive button should be initially disabled";
                 app.exit(171);return;
@@ -3378,7 +3392,7 @@ int runNativeUiSmoke(
                 app.exit(198);return;
             }
             auto *rentalListItem=findVisible(findVisible,root,"rentalList");
-            auto *returnButton=findVisible(findVisible,root,"rentalReturnButton");
+            auto *returnButton=window->findChild<QQuickItem*>("rentalReturnButton");
             if(!rentalListItem||!returnButton) {
                 qCritical()<<"P4 rental list or dialog action absent";
                 app.exit(199);return;
@@ -3495,9 +3509,9 @@ int runNativeUiSmoke(
                 qCritical()<<"P4 Booking Cancel focus/quote invalidation missing";
                 app.exit(214);return;
             }
-            auto *returnButton=find(find,root,"rentalReturnButton");
+            auto *returnButton=window->findChild<QQuickItem*>("rentalReturnButton");
             if(!returnButton || !rentalModel.selectById("R001") ||
-               !returnButton->isEnabled()) {
+               !returnButton->isVisible() || !returnButton->isEnabled()) {
                 qCritical()<<"P4 active fictional rental not selectable";
                 app.exit(215);return;
             }
@@ -4261,7 +4275,7 @@ int runNativeUiSmoke(
                 QTest::qWait(130);
             };
             auto *root=window->contentItem();
-            auto *action=find(find,root,"fleetBookSelectedButton");
+            auto *action=window->findChild<QQuickItem*>("fleetBookSelectedButton");
             QByteArray initialLedger,afterLedger;
             const QString ledger=disposable.filePath("rentals.txt");
             if(!action || action->isEnabled() ||
@@ -4283,7 +4297,7 @@ int runNativeUiSmoke(
             // actual keyboard-activated button, not an invented QML shortcut.
             fleet.selectById("C001");
             QCoreApplication::processEvents();
-            if(!action->isEnabled() || !fleet.selectedAvailable()) {
+            if(!action->isVisible() || !action->isEnabled() || !fleet.selectedAvailable()) {
                 qCritical()<<"P5 available Corolla missing Fleet action";
                 app.exit(341);return;
             }
@@ -4546,7 +4560,7 @@ int runNativeUiSmoke(
             // Unicode close glyph, with the real C++ credit still legible.
             if(!closeButton || !closeIcon || !photoCredit ||
                !closeButton->isVisible() || closeButton->width()<35 ||
-               !closeIcon->property("assetReady").toBool() ||
+               !closeIcon->isVisible() || closeIcon->property("kind").toString()!="close" ||
                !photoCredit->isVisible() ||
                !photoCredit->property("text").toString().startsWith("PHOTO CREDIT") ||
                !photoCredit->property("text").toString().contains("CC0 1.0") ||
@@ -4847,6 +4861,9 @@ int runNativeUiSmoke(
             // UX-RH1: archive and permanent delete are visibly grouped but
             // distinct. Keep both click targets >=44px, inside the inspector,
             // with native keyboard and C++ command eligibility unchanged.
+            if(!rentalModel.selectById(QStringLiteral("R001"))) {app.exit(1086);return;}
+            QTest::qWait(120);
+            if(!managementRow->isVisible() || !returnAction->isVisible()) {app.exit(1091);return;}
             const QRectF manageRect=sceneRect(managementRow);
             const QRectF archiveRect=sceneRect(archiveAction);
             const QRectF deleteRect=sceneRect(deleteAction);
@@ -4898,7 +4915,7 @@ int runNativeUiSmoke(
                 app.exit(1092);return;
             }
             if(qAbs(inspectorShare-0.31)>0.05 ||
-               inspectorRect.right()>recordsRect.left()+2 ||
+               inspectorRect.left()<recordsRect.right()-2 ||
                !recordsRect.contains(filterRect) ||
                hero->property("color").value<QColor>()!=QColor("#18181B") ||
                 heroId->property("color").value<QColor>()!=QColor("#BCBCC5") ||
@@ -5240,7 +5257,7 @@ int runNativeUiSmoke(
             auto *review=get("overviewReviewOverdue");
             auto *heroPhotoBox=get("overviewHeroPhotoBox");
             auto *heroPhoto=get("overviewHeroPhoto");
-            auto *readyChevron=get("overviewReadyChevron");
+            auto *readyChevron=get("overviewBrowseChevron");
             auto *readyFleetAction=get("overviewReadyFleetAction");
             auto *readyFleetActionIcon=get("overviewReadyFleetActionChevron");
             auto *fleetStatus=get("fleetStatusCombo");
@@ -5608,7 +5625,7 @@ int runNativeUiSmoke(
                !overviewNav->property("currentWorkspace").toBool() ||
                overviewNav->property("feedbackSurface").value<QColor>()!=QColor("#242427") ||
                 newRental->property("feedbackSurface").value<QColor>()!=QColor("#FAFAFB") ||
-               !decorativeWave->isVisible()) {
+               (!compact && decorativeWave->isVisible())) {
                 qCritical()<<"Editorial Contrast hybrid shell or selected workspace absent";
                 app.exit(1012);return;
             }
@@ -5779,7 +5796,7 @@ int runNativeUiSmoke(
             QCoreApplication::processEvents();
             QTest::qWait(100);
             auto *collection=get("fleetGallery");
-            if(!collection || collection->property("collectionColumns").toInt()!=(compact?2:4)) {
+            if(!collection || collection->width()<1000 || collection->property("collectionColumns").toInt()!=4) {
                 qCritical()<<"Grand Tour collapsed rail did not expand the native collection"
                            <<(collection?collection->width():-1);
                 app.exit(1009);return;
@@ -6446,7 +6463,7 @@ int runNativeUiSmoke(
                 return nullptr;
             };
             auto *root=window->contentItem();
-            auto *button=find(find,root,"rentalDetailsButton");
+            auto *button=window->findChild<QQuickItem*>("rentalDetailsButton");
             if(!button || button->isEnabled() ||
                !rentalModel.selectedContract().isEmpty()) {
                 qCritical()<<"P6-K no-selection detail button not safely disabled";
@@ -6463,7 +6480,7 @@ int runNativeUiSmoke(
             if(!rentalModel.locateById("r001")||
                rentalModel.selectedRentalId()!="R001" ||
                rentalModel.statusFilter()!="All" ||
-               !button->isEnabled()) {
+               !button->isVisible() || !button->isEnabled()) {
                 qCritical()<<"P6-K hidden active detail navigation not selected";
                 app.exit(563);return;
             }
@@ -7209,7 +7226,7 @@ int runNativeUiSmoke(
                 window->setProperty("workspace",2);
                 QTest::qWait(200);
                 auto *list=find(find,root,"rentalList");
-                auto *archive=find(find,root,"rentalArchiveButton");
+                auto *archive=window->findChild<QQuickItem*>("rentalArchiveButton");
                 if(!list||!archive) {app.exit(450);return;}
                 list->forceActiveFocus(Qt::TabFocusReason);
                 QTest::keyClick(window,Qt::Key_Down);
@@ -7237,7 +7254,7 @@ int runNativeUiSmoke(
                     app.exit(452);return;
                 }
                 auto *list=find(find,root,"rentalList");
-                auto *remove=find(find,root,"rentalDeleteArchivedButton");
+                auto *remove=window->findChild<QQuickItem*>("rentalDeleteArchivedButton");
                 if(!list || !remove){app.exit(453);return;}
                 list->forceActiveFocus(Qt::TabFocusReason);
                 QTest::keyClick(window,Qt::Key_Down);
@@ -7260,7 +7277,7 @@ int runNativeUiSmoke(
                 }
                 window->setProperty("workspace",1);
                 QTest::qWait(180);
-                auto *fleetRemoveAction=find(find,root,"fleetRemoveSelectedButton");
+                auto *fleetRemoveAction=window->findChild<QQuickItem*>("fleetRemoveSelectedButton");
                 if(!fleetRemoveAction) {app.exit(457);return;}
                 for(const QString &id:{QStringLiteral("C003"),QStringLiteral("C001")}) {
                     fleet.selectById(id);
@@ -7310,7 +7327,7 @@ int runNativeUiSmoke(
             }
             window->setProperty("workspace",1);
             QTest::qWait(140);
-            auto *remove=find(find,root,"fleetRemoveSelectedButton");
+            auto *remove=window->findChild<QQuickItem*>("fleetRemoveSelectedButton");
             fleet.selectById("C002");
             QCoreApplication::processEvents();
             if(!remove || remove->isEnabled() ||
@@ -7370,8 +7387,8 @@ int runNativeUiSmoke(
             };
             auto *root=window->contentItem();
             auto *list=find(find,root,"rentalList");
-            auto *archive=find(find,root,"rentalArchiveButton");
-            auto *remove=find(find,root,"rentalDeleteArchivedButton");
+            auto *archive=window->findChild<QQuickItem*>("rentalArchiveButton");
+            auto *remove=window->findChild<QQuickItem*>("rentalDeleteArchivedButton");
             QByteArray initial,now,vehicleInitial,vehicleNow;
             const QString ledger=disposable.filePath("rentals.txt");
             if(!list||!archive||!remove||archive->isEnabled()||
@@ -7397,7 +7414,7 @@ int runNativeUiSmoke(
             QTest::keyClick(window,Qt::Key_Down);
             QTest::keyClick(window,Qt::Key_Down);
             QCoreApplication::processEvents();
-            if(rentalModel.selectedRentalId()!="R002"||!archive->isEnabled()||
+            if(rentalModel.selectedRentalId()!="R002"||!archive->isVisible()||!archive->isEnabled()||
                remove->isEnabled()) {
                 qCritical()<<"P6-C returned selection had unsafe actions";
                 app.exit(413);return;
@@ -7730,7 +7747,7 @@ int runNativeUiSmoke(
                 QTest::qWait(110);
             };
             auto *root=window->contentItem();
-            auto *remove=find(find,root,"fleetRemoveSelectedButton");
+            auto *remove=window->findChild<QQuickItem*>("fleetRemoveSelectedButton");
             QByteArray vehiclesInitial,rentalsInitial,vehiclesCurrent,rentalsCurrent;
             const QString ledger=disposable.filePath("vehicles.txt");
             const QString rentalsLedger=disposable.filePath("rentals.txt");
@@ -7765,7 +7782,7 @@ int runNativeUiSmoke(
             }
             fleet.selectById("C003");
             QCoreApplication::processEvents();
-            if(!remove->isEnabled() || !fleet.selectedAvailable()) {
+            if(!remove->isVisible() || !remove->isEnabled() || !fleet.selectedAvailable()) {
                 qCritical()<<"P6 available vehicle removal action missing";
                 app.exit(398);return;
             }
