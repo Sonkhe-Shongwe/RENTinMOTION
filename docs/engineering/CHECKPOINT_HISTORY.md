@@ -103,3 +103,7 @@ Parent `6ae61b6ae524875a6c87f8e50e0c9dfdbe2e7db7`. [Integrated evidence](GRAND_T
 ## 213 | Royal Graphite continuation health (2026-12-14)
 
 Parent `6ce8c49b4c2d98abcd58c8c38f45887b9923f9d8`. [Recovery and audit](ROYAL_GRAPHITE_RECOVERY_213.md) consolidates checkpoints 208–212 and routes main to draft PR #3 under DEC-051. [Native evidence](ROYAL_GRAPHITE_VERIFICATION_213.json): run 49356634051, Windows 147/155, Linux 148/155; both builds passed, regressions remain. Accepted main application, progress and release hold unchanged. No application/test/workflow change, manual dispatch, release or new acceptance. Targeted documentation checks only.
+
+## 214 | Royal Graphite regression recovery (2026-12-14)
+
+Candidate [source checkpoint](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/commit/b0d83b09435af5a9ed0c05c1f3a7313eb4653a61) and [branch-local recovery record](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/b0d83b09435af5a9ed0c05c1f3a7313eb4653a61/docs/engineering/ROYAL_GRAPHITE_RECOVERY_214.md) preserve prior exact run evidence and correct compact Fleet layout, scroll reachability, native chevron/status checks and keyboard column routing. Automatic run 49361072912 observed in progress; Windows-only test 80 diagnostic unresolved. No accepted points or application changes on main, no promotion or release. Targeted path, JSON and commit-scope verification only; full checkout validator not executed.

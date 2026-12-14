@@ -4,8 +4,8 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "royal-graphite-continuation-health-213",
-  "last_verified_parent": "6ce8c49b4c2d98abcd58c8c38f45887b9923f9d8",
+  "checkpoint": "royal-graphite-regression-recovery-214",
+  "last_verified_parent": "a1245f0bf28a33f69051aeb0fe90fa94a1141391",
   "updated": "2026-12-14",
   "next_task": {
     "id": "REL-01",
@@ -13,7 +13,7 @@
     "owner_action_required": true
   },
   "blockers": [
-    "Royal Graphite candidate native regressions remain; active workstream precedes release. Accepted main preserved; no automatic promotion.",
+    "Royal Graphite checkpoint 214 candidate verification pending; remaining regressions and owner visual acceptance must be resolved before promotion. Accepted main preserved.",
     "REL-01: source-pinned local QA executable, adapted staging recipe, portable package, clean offline and redistribution/rights evidence outstanding.",
     "REL-02: final candidate media and showcase documentation verification outstanding. Preliminary Grand Tour media is not final release evidence. REL-03 publication unauthorized."
   ],
@@ -77,15 +77,15 @@
   "active_workstream": {
     "id": "ROYAL-GRAPHITE",
     "mode": "branch_experiment",
-    "status": "native_regression_recovery",
+    "status": "native_verification_pending",
     "priority": "Complete Codex engineering and acceptance before release; unweighted.",
     "branch": "integration/royal-graphite",
     "pr_number": 3,
     "record": "docs/engineering/ROYAL_GRAPHITE_RECOVERY_213.md",
-    "branch_record": "https://github.com/Sonkhe-Shongwe/RentalStudio-Development/pull/3",
-    "branch_record_kind": "interim_pr_body",
+    "branch_record": "https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/b0d83b09435af5a9ed0c05c1f3a7313eb4653a61/docs/engineering/ROYAL_GRAPHITE_RECOVERY_214.md",
+    "branch_record_kind": "branch_local_record",
     "approval": "DEC-051",
-    "action": "Resolve live PR and exact CI; fix confirmed failures in one batch. Archive branch-local record with next source checkpoint. Native and owner visual acceptance before promotion.",
+    "action": "Resolve live PR #3 and exact candidate CI (run 49361072912 observed in progress); reconcile all remaining regressions, rendered evidence and owner visual acceptance before promotion. Branch-local record is a pinned recovery starting point.",
     "owner_action_required": false
   }
 }
