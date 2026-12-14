@@ -1,4 +1,4 @@
-# Resume the existing staged package after the fixed-size screenshot failure.
+# Resume the existing staged package with a deterministic native test environment.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory=$true)][string]$CandidateRoot
@@ -26,7 +26,7 @@ function Assert-Package([string]$Folder) {
 }
 Assert-Package $stage
 $manifestHash = (Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash.ToLowerInvariant()
-$test = Join-Path $root ('Verification-100pct-' + [guid]::NewGuid().ToString('N').Substring(0,8))
+$test = Join-Path $root ('Verification-Qt1x-' + [guid]::NewGuid().ToString('N').Substring(0,8))
 Copy-Item -LiteralPath $stage -Destination $test -Recurse
 Assert-Package $test
 $oldPath = $env:Path
@@ -38,6 +38,13 @@ foreach ($name in $envNames) {
 }
 try {
     $env:Path = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\Wbem"
+    # Fixed-resolution native screenshot checks need a deterministic 1x Qt
+    # test process. The original CMD clears QT_SCALE_FACTOR but leaves this
+    # explicit Qt 6 high-DPI opt-out intact. Child QProcess instances inherit it.
+    # Match the existing native CTest software backend. No OS or app setting changes.
+    $env:QT_ENABLE_HIGHDPI_SCALING = '0'
+    $env:QT_QUICK_BACKEND = 'software'
+    Write-Host 'Verification only: Qt automatic DPI scaling disabled; software rendering.'
     & (Join-Path $test 'Check-Rental-Studio.cmd')
     if ($LASTEXITCODE -ne 0) { throw "Packaged check failed; see $test. Original package and previous evidence retained." }
     $reports = @(Get-ChildItem -LiteralPath $test -Directory -Filter 'functional-check-evidence-*')
@@ -46,7 +53,7 @@ try {
     if (@($lines | Where-Object {$_ -match '^.+: PASS$'}).Count -ne 8 -or $lines -notcontains 'FINAL: PASS - all eight checks exited 0') { throw 'Incomplete packaged results.' }
     Assert-Package $stage
     if ((Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash.ToLowerInvariant() -ne $manifestHash) { throw 'Original manifest changed.' }
-    $report = [ordered]@{source=$source;original_executable_sha256=$manifest.original_executable_sha256;staged_executable_sha256=$manifest.staged_executable_sha256;manifest_sha256=$manifestHash;packaged_files=@($manifest.files).Count;functional_checks_passed=8;result='PASS_LOCAL_RELOCATED';display_condition='Operator requested 100 percent Windows display scale; not independently certified';clean_windows_certified=$false;offline_certified=$false;publication_authorized=$false;results=$lines;verification_folder=$test}
+    $report = [ordered]@{source=$source;original_executable_sha256=$manifest.original_executable_sha256;staged_executable_sha256=$manifest.staged_executable_sha256;manifest_sha256=$manifestHash;packaged_files=@($manifest.files).Count;functional_checks_passed=8;result='PASS_LOCAL_RELOCATED';display_condition='Qt automatic DPI scaling disabled for tests; software backend; fixed-pixel assertions retained';native_display_scaling_certified=$false;clean_windows_certified=$false;offline_certified=$false;publication_authorized=$false;results=$lines;verification_folder=$test}
     $json = $report | ConvertTo-Json -Depth 5
     $json | Set-Content -LiteralPath (Join-Path $test 'SUMMARY.json') -Encoding UTF8
     $json

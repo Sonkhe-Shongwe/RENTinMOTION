@@ -25,3 +25,7 @@ DEC-054 accepts final presentation at exact source 35ff3e7 and authorizes REL-01
 ## 232 | Local package verification recovery (2026-12-15)
 
 [Recovery record](ROYAL_GRAPHITE_PACKAGE_RECOVERY_232.md): local package staged, first two checks passed; native journey reached final screenshot guard with scaled/clamped desktop geometry. Preserve failure, reuse package and executable, run unchanged checks at standard display scale. No accepted point or publication change.
+
+## 233 | Deterministic packaged verification environment (2026-12-15)
+
+[Second failure and test environment correction](ROYAL_GRAPHITE_QT_VERIFICATION_233.md): standard-display-scale attempt repeated identical effective geometry and screenshot failure after both functional stages passed. Initial and resume launchers explicitly establish Qt test-only 1x/software settings, retaining unchanged tests, original package and both failure records. Native execution pending; no weighted or publication change.

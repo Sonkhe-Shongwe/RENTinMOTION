@@ -83,7 +83,7 @@ foreach ($name in @('docs\ASSET_CREDITS.md','spikes\cobalt_d2\catalogue.json','s
   'UNPUBLISHED: final dependency/application licences, rights and clean offline verification pending.') |
     Set-Content -LiteralPath (Join-Path $stage 'README.txt') -Encoding UTF8
 $oldPath = $env:Path
-$envNames = @('QT_SCALE_FACTOR','QT_QPA_PLATFORM','QT_PLUGIN_PATH','QML_IMPORT_PATH','QML2_IMPORT_PATH','QT_QPA_PLATFORM_PLUGIN_PATH','QT_QUICK_BACKEND')
+$envNames = @('QT_SCALE_FACTOR','QT_SCREEN_SCALE_FACTORS','QT_ENABLE_HIGHDPI_SCALING','QT_SCALE_FACTOR_ROUNDING_POLICY','QT_QPA_PLATFORM','QT_PLUGIN_PATH','QML_IMPORT_PATH','QML2_IMPORT_PATH','QT_QPA_PLATFORM_PLUGIN_PATH','QT_QUICK_BACKEND')
 $saved = @{}
 foreach ($name in $envNames) {
     $saved[$name] = [Environment]::GetEnvironmentVariable($name,'Process')
@@ -103,6 +103,13 @@ try {
     $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $stage 'RELEASE_CANDIDATE_HASHES.json') -Encoding UTF8
     Copy-Item -LiteralPath $stage -Destination $test -Recurse
     $env:Path = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\Wbem"
+    # Fixed-resolution native screenshot checks need a deterministic 1x Qt
+    # test process. The original CMD clears QT_SCALE_FACTOR but leaves this
+    # explicit Qt 6 high-DPI opt-out intact. Child QProcess instances inherit it.
+    # Match the existing native CTest software backend. No OS or app setting changes.
+    $env:QT_ENABLE_HIGHDPI_SCALING = '0'
+    $env:QT_QUICK_BACKEND = 'software'
+    Write-Host 'Verification only: Qt automatic DPI scaling disabled; software rendering.'
     & (Join-Path $test 'Check-Rental-Studio.cmd')
     if ($LASTEXITCODE -ne 0) { throw 'Packaged functional check failed; evidence preserved.' }
     $reports = @(Get-ChildItem -LiteralPath $test -Directory -Filter 'functional-check-evidence-*')
@@ -114,7 +121,7 @@ try {
         $item = Join-Path $stage $entry.path
         if ((Get-Item -LiteralPath $item).Length -ne $entry.bytes -or (Get-FileHash -LiteralPath $item -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.sha256) { throw "Staged manifest mismatch: $($entry.path)" }
     }
-    $report = [ordered]@{source=$source;original_executable_sha256=$expected;staged_executable_sha256=$stagedHash;manifest_sha256=(Get-FileHash -LiteralPath (Join-Path $stage 'RELEASE_CANDIDATE_HASHES.json')).Hash.ToLowerInvariant();packaged_files=$entries.Count;functional_checks_passed=8;result='PASS_LOCAL_RELOCATED';clean_windows_certified=$false;offline_certified=$false;publication_authorized=$false;results=$lines}
+    $report = [ordered]@{source=$source;original_executable_sha256=$expected;staged_executable_sha256=$stagedHash;manifest_sha256=(Get-FileHash -LiteralPath (Join-Path $stage 'RELEASE_CANDIDATE_HASHES.json')).Hash.ToLowerInvariant();packaged_files=$entries.Count;functional_checks_passed=8;result='PASS_LOCAL_RELOCATED';display_condition='Qt automatic DPI scaling disabled for tests; software backend; fixed-pixel assertions retained';native_display_scaling_certified=$false;clean_windows_certified=$false;offline_certified=$false;publication_authorized=$false;results=$lines}
     $json = $report | ConvertTo-Json -Depth 5
     $json | Set-Content -LiteralPath (Join-Path $work 'SUMMARY.json') -Encoding UTF8
     Write-Host 'LOCAL RELEASE CANDIDATE VERIFIED; CLEAN/OFFLINE AND FINAL NOTICES PENDING.'
