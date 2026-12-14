@@ -1,0 +1,24 @@
+{
+  "checkpoint": 226,
+  "recorded": "2026-12-14",
+  "owner_decision": "DEC-052",
+  "owner_approved_source": "9cd2595d8eff03d4e1e8a1698285cd34f50b7b41",
+  "main_baseline": "97ded5c20af1c5d1201d4679f97d53f14bde85b6",
+  "common_ancestor": "6ce8c49b4c2d98abcd58c8c38f45887b9923f9d8",
+  "approved_candidate_changed_paths": 57,
+  "conflicts_resolved": [
+    "tools/ldw.py",
+    "tools/ldw_toolchain.py"
+  ],
+  "resolution": "Use exact candidate blobs; candidate adds compact Windows build path to prior main tooling. Identical test_ldw_toolchain.py retained. No application edits beyond approved candidate. Preserve all main-only changes and history.",
+  "local_receipt": "docs/engineering/ROYAL_GRAPHITE_LOCAL_HASH_225.json",
+  "prior_ci": "docs/engineering/ROYAL_GRAPHITE_NATIVE_VERIFICATION_221.json",
+  "required_before_promotion": [
+    "Verify staged integration source against both parents by full file path/mode/type/blob comparison.",
+    "Obtain exact integrated native CI under unchanged requirements; reconcile failed/missing run without treating prior 220 CI as fresh.",
+    "Keep owner-reviewed source and main baseline recoverable."
+  ],
+  "status": "owner approved; integration staging authorized, not yet promoted",
+  "progress_delta": 0,
+  "release_authorized": false
+}

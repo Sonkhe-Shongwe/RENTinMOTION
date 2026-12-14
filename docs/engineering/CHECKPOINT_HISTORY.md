@@ -151,3 +151,7 @@ Candidate [source checkpoint](https://github.com/Sonkhe-Shongwe/RentalStudio-Dev
 ## 225 | Royal Graphite executable hash comparison confirmed (2026-12-14)
 
 [Local hash receipt](ROYAL_GRAPHITE_LOCAL_HASH_225.json): owner screenshot shows matching candidate checkout/backend and `Hash matches: True` from SHA256 comparison against saved executable state. Actual digest not displayed; screenshot SHA256 recorded, bytes remain chat evidence. No exact candidate automatic CI visible. No rebuild, new source change, promotion, release or earned delta. Practical review and explicit owner acceptance remain pending. Targeted documentation checks only.
+
+## 226 | Royal Graphite approved for controlled integration (2026-12-14)
+
+[DEC-052](DECISION_REGISTER.md) records explicit owner approval of exact candidate 9cd2595d8eff03d4e1e8a1698285cd34f50b7b41. [Integration record](ROYAL_GRAPHITE_INTEGRATION_226.json) defines 57 candidate file changes and two launcher conflicts; retain candidate compact-path blobs, all main-only records and previous baseline. Stage on PR #3; fresh integrated native evidence required before promotion. No new earned points or release authority. Targeted validation only.
