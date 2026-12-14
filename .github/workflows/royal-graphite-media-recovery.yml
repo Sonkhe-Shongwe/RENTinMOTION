@@ -1,0 +1,88 @@
+name: Recover approved showcase media
+on:
+  push:
+    branches: [archive/royal-graphite-media-241]
+    paths:
+      - '.github/workflows/royal-graphite-media-recovery.yml'
+permissions:
+  actions: read
+  contents: write
+jobs:
+  recover:
+    if: github.repository == 'Sonkhe-Shongwe/RentalStudio-Development' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - name: Verify recovery branch and retrieve original archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '652ab4615ce4a5279bd337205c58aa6aa6db45b4'
+          test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/royal-graphite-media-recovery.yml'
+          gh api repos/Sonkhe-Shongwe/RentalStudio-Development/actions/artifacts/16816092090/zip > "$RUNNER_TEMP/screens.zip"
+          gh api repos/Sonkhe-Shongwe/RentalStudio-Development/actions/artifacts/16816306777/zip > "$RUNNER_TEMP/journey.zip"
+      - name: Restore exact screenshots and reproduce native montage
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, pathlib, shutil, subprocess, zipfile
+          root=pathlib.Path.cwd()
+          tmp=pathlib.Path(os.environ['RUNNER_TEMP'])
+          manifest=json.loads((root/'docs/engineering/ROYAL_GRAPHITE_RELEASE_MEDIA_231.json').read_text())
+          def digest(p): return hashlib.sha256(p.read_bytes()).hexdigest()
+          assert manifest['source']=='35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df'
+          for file, expected, count in [('screens.zip',manifest['archives'][0]['sha256'],65),('journey.zip',manifest['archives'][1]['sha256'],54)]:
+              p=tmp/file
+              assert digest(p)==expected, file+' archive hash mismatch'
+              with zipfile.ZipFile(p) as z:
+                  assert len(z.namelist())==count and z.testzip() is None
+          dest=root/'docs/showcase/media'
+          dest.mkdir(parents=True, exist_ok=False)
+          report={'source':manifest['source'],'source_run':manifest['run_id'],'archive_sha256':[digest(tmp/'screens.zip'),digest(tmp/'journey.zip')],'screenshots':[]}
+          with zipfile.ZipFile(tmp/'screens.zip') as z:
+              for e in manifest['selected']:
+                  p=dest/e['output']; p.write_bytes(z.read(e['member']))
+                  assert digest(p)==e['sha256'] and p.stat().st_size==e['bytes']
+                  report['screenshots'].append({'path':p.name,'sha256':digest(p),'bytes':p.stat().st_size})
+          frames=tmp/'media-frames'; frames.mkdir()
+          with zipfile.ZipFile(tmp/'journey.zip') as z:
+              names=sorted(z.namelist())
+              assert all(n.endswith('.jpg') and '/' not in n for n in names)
+              for i,n in enumerate(names): (frames/f'{i:03}.jpg').write_bytes(z.read(n))
+          video=dest/'walkthrough.mp4'
+          cmd=['ffmpeg','-nostdin','-v','error','-framerate','2','-i',str(frames/'%03d.jpg'),'-c:v','libx264','-preset','ultrafast','-crf','23','-pix_fmt','yuv420p','-threads','2','-movflags','+faststart','-an',str(video)]
+          subprocess.run(cmd,check=True,timeout=60)
+          meta=json.loads(subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=codec_name,width,height,nb_frames,duration','-of','json',str(video)],text=True,timeout=15))['streams'][0]
+          assert (meta['codec_name'],meta['width'],meta['height'],int(meta['nb_frames']))==('h264',1280,720,54)
+          assert abs(float(meta['duration'])-27)<0.01
+          subprocess.run(['ffmpeg','-nostdin','-v','error','-i',str(video),'-f','null','-'],check=True,timeout=60)
+          report['video']={**meta,'sha256':digest(video),'bytes':video.stat().st_size,'original_montage_sha256':manifest['walkthrough']['sha256'],'bit_identical_to_original':digest(video)==manifest['walkthrough']['sha256'],'encoder':subprocess.check_output(['ffmpeg','-version'],text=True).splitlines()[0],'provenance':'Re-encoded exact 54 source JPEGs, lexicographic order, original 2 fps recipe; no new captures.'}
+          (dest/'MEDIA_RECEIPT.json').write_text(json.dumps(report,indent=2)+'\n')
+          for name in ['README.md','RELEASE_NOTES.md']:
+              shutil.copyfile(root/'docs/showcase'/(name+'.in'),root/'docs/showcase'/name)
+          print(json.dumps(report,indent=2))
+          PY
+      - name: Archive only verified showcase files on recovery branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = 'refs/heads/archive/royal-graphite-media-241'
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          git add -- docs/showcase/README.md docs/showcase/RELEASE_NOTES.md docs/showcase/media
+          python - <<'PY'
+          import subprocess
+          actual=set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+          expected={'docs/showcase/README.md','docs/showcase/RELEASE_NOTES.md'}|{'docs/showcase/media/'+n for n in ['overview.png','vehicles.png','rentals.png','reports.png','walkthrough.mp4','MEDIA_RECEIPT.json']}
+          assert actual==expected,actual
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Archive exact approved screenshots and reproduced native montage'
+          git push origin HEAD:refs/heads/archive/royal-graphite-media-241
