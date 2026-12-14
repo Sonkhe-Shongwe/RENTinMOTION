@@ -65,3 +65,7 @@ DEC-055 approves original-code MIT licence, separate profiling-pruned distributi
 ## 243 | RENTinMOTION final portfolio release complete (2026-12-15)
 
 DEC-056 approves final name and source-and-media release scope. [Final release record](RENTINMOTION_FINAL_RELEASE_243.md): public showcase main b4faba7c6317e7c81eaee38176a00d9c647688de verified, previous history preserved, README and release notes updated with pinned media and verified source links. REL-01 and REL-03 accepted, +2 points, total 100/100 under unchanged weights. Verified executable remains local; no public binary release, no new compilation or manual downloads. Terminal continuation state adopted.
+
+## 244 | Public portfolio editorial polish (2026-12-15)
+
+Owner requested a more professional presentation after the completed release. Public showcase [commit 3388ae57b3d2db080e38f1f9ad38d6dec7bffcf9](https://github.com/Sonkhe-Shongwe/VehicleRentalSystem/commit/3388ae57b3d2db080e38f1f9ad38d6dec7bffcf9) replaces repeated fictional-data terminology with concise sample-data wording and clearer capability descriptions in README.md and RELEASE_NOTES.md only. Sample-data, non-payment, model-reference imagery, local-only executable, license, attribution and verification limitations remain explicit. All 25 link destinations unchanged. Live public main verified; previous history preserved. No application or media changes, no AI-provenance audit or authorship claim, no new release scope, and no change to terminal state or accepted progress. Full Python validator not rerun for this editorial change.
