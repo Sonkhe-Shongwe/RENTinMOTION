@@ -37,3 +37,7 @@ DEC-054 accepts final presentation at exact source 35ff3e7 and authorizes REL-01
 ## 235 | Portable package identity verified (2026-12-15)
 
 [Owner receipt](ROYAL_GRAPHITE_PACKAGE_VERIFIED_235.json) confirms exact approved source, matching original/staged executable digests, 1446 manifest payload files and PASS_LOCAL_RELOCATED with 8/8 checks and parent post-check integrity. Release progress evidence and generated mirror reconciled; both launchers now serialize plain result strings, not PowerShell provider metadata. Prior package and failures retained. Clean offline, rights/notices and durable showcase media pending; no new accepted points, application changes or publication authority.
+
+## 236 | Release redistribution and clean offline readiness (2026-12-15)
+
+[Targeted source notices review](ROYAL_GRAPHITE_REDISTRIBUTION_236.md) and [reference attribution draft](ROYAL_GRAPHITE_REFERENCE_ATTRIBUTIONS_236.md) reconcile all 70 distinct catalogue image paths and metadata against approved source. Existing package remains unchanged; actual runtime inventory and clean offline environment availability required. No root application licence found. No accepted point or publication change.
