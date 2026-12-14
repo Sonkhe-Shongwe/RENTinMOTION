@@ -4,8 +4,8 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "royal-graphite-regression-recovery-214",
-  "last_verified_parent": "a1245f0bf28a33f69051aeb0fe90fa94a1141391",
+  "checkpoint": "royal-graphite-final-regression-batch-215",
+  "last_verified_parent": "24bdda9406fd9e1423d69919b76a08dd5e7ba029",
   "updated": "2026-12-14",
   "next_task": {
     "id": "REL-01",
@@ -13,7 +13,7 @@
     "owner_action_required": true
   },
   "blockers": [
-    "Royal Graphite checkpoint 214 candidate verification pending; remaining regressions and owner visual acceptance must be resolved before promotion. Accepted main preserved.",
+    "Royal Graphite final regression batch 215 native verification pending; owner visual acceptance required before promotion. Accepted main preserved.",
     "REL-01: source-pinned local QA executable, adapted staging recipe, portable package, clean offline and redistribution/rights evidence outstanding.",
     "REL-02: final candidate media and showcase documentation verification outstanding. Preliminary Grand Tour media is not final release evidence. REL-03 publication unauthorized."
   ],
@@ -82,10 +82,10 @@
     "branch": "integration/royal-graphite",
     "pr_number": 3,
     "record": "docs/engineering/ROYAL_GRAPHITE_RECOVERY_213.md",
-    "branch_record": "https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/b0d83b09435af5a9ed0c05c1f3a7313eb4653a61/docs/engineering/ROYAL_GRAPHITE_RECOVERY_214.md",
+    "branch_record": "https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/a994532a765d10e096d55c3a224b9d3e3ca6526a/docs/engineering/ROYAL_GRAPHITE_RECOVERY_215.md",
     "branch_record_kind": "branch_local_record",
     "approval": "DEC-051",
-    "action": "Resolve live PR #3 and exact candidate CI (run 49361072912 observed in progress); reconcile all remaining regressions, rendered evidence and owner visual acceptance before promotion. Branch-local record is a pinned recovery starting point.",
+    "action": "Resolve live PR #3 head and its exact automatic CI, read latest branch-local record via PR, reconcile remaining failures and rendered evidence before owner visual acceptance and promotion.",
     "owner_action_required": false
   }
 }
