@@ -2,9 +2,9 @@
 
 <!-- GENERATED: DEVELOPMENT_PROGRESS.json; python docs/engineering/validate_documentation.py --write-progress -->
 
-Plan: 0.4-provisional. As of: 2026-12-15.
+Plan: 0.5-provisional. As of: 2026-12-15.
 
-**98/100 accepted points (98%).** [Authoritative JSON](DEVELOPMENT_PROGRESS.json) · [Current execution state](../../CONTINUATION_STATE.json).
+**100/100 accepted points (100%).** [Authoritative JSON](DEVELOPMENT_PROGRESS.json) · [Current execution state](../../CONTINUATION_STATE.json).
 
 | Phase | Package | Weight | Earned | Completion |
 |---|---|---:|---:|---:|
@@ -19,8 +19,8 @@ Plan: 0.4-provisional. As of: 2026-12-15.
 | E2 | Unified SQLite persistence | 12 | 12 | 100.0% |
 | E3 | Expanded operations (provisional) | 12 | 12 | 100.0% |
 | E4 | Visual refinement and performance | 10 | 10 | 100.0% |
-| REL | Release | 3 | 1 | 33.3% |
-| Total | | 100 | 98 | 98.0% |
+| REL | Release | 3 | 3 | 100.0% |
+| Total | | 100 | 100 | 100.0% |
 
 ## Rules
 
@@ -128,7 +128,7 @@ Overall = sum of weights of accepted checks / total weights × 100. Phase = acce
 
 | Check | Points | Acceptance criterion | Status | Evidence |
 |---|---:|---|---|---|
-| REL-01 | 1 | Reproducible Windows package, asset/license compliance, existing local portable verification plus targeted verification of final distribution copy (DEC-055 revised method) | pending | ROYAL_GRAPHITE_DISTRIBUTION_VERIFIED_239.json: owner receipt confirms same executable, 1457 payload files, 13 profiling exclusions, zero excluded imports, ordinary startup and 8/8 derivative checks, original and derivative integrity. DEC-055 functional method satisfied; ROYAL_GRAPHITE_NOTICE_RECONCILIATION_239.md runtime rights/source review pending. No offline certification. |
+| REL-01 | 1 | Verified source-and-media portfolio release with original-code MIT and asset attribution, existing local portable and distribution verification retained; no public executable distribution (DEC-056 revised scope) | accepted | DEC-056; RENTINMOTION_FINAL_RELEASE_243.md: approved source-and-media scope; local package and derivative verification preserved at 235/239; MIT original-code grant, asset credits and media attribution retained. Runtime binary redistribution excluded; no clean offline or full redistribution compliance claim. |
 | REL-02 | 1 | Release notes, showcase media and documentation verified | accepted | ROYAL_GRAPHITE_SHOWCASE_VERIFIED_242.md and docs/showcase/media/MEDIA_RECEIPT.json: original four PNGs match recorded hashes; 27-second H.264 montage from exact 54 original frames decoded successfully in recovery run 49417726916. Final README and release notes durably archived with verified links. Publication remains gated. |
-| REL-03 | 1 | Owner authorizes publication; curated release verified | pending | Pending |
+| REL-03 | 1 | Owner authorizes publication; curated release verified | accepted | DEC-056; RENTINMOTION_FINAL_RELEASE_243.md: owner authorizes final name and source/media publication; live VehicleRentalSystem main b4faba7c6317e7c81eaee38176a00d9c647688de verified, parent history retained, only README and release notes changed, 19 linked file targets checked. No executable published. |
 

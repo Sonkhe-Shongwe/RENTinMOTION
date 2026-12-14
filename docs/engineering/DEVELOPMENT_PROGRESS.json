@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "plan_version": "0.4-provisional",
+  "plan_version": "0.5-provisional",
   "as_of": "2026-12-15",
   "measurement": "accepted weighted checks only; not application maturity or elapsed time",
   "weights_total": 100,
-  "earned_points": 98,
-  "overall_percent": 98,
+  "earned_points": 100,
+  "overall_percent": 100,
   "source_revision": "bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1",
   "phases": [
     {
@@ -368,9 +368,9 @@
         {
           "id": "REL-01",
           "weight": 1,
-          "criterion": "Reproducible Windows package, asset/license compliance, existing local portable verification plus targeted verification of final distribution copy (DEC-055 revised method)",
-          "status": "pending",
-          "evidence": "ROYAL_GRAPHITE_DISTRIBUTION_VERIFIED_239.json: owner receipt confirms same executable, 1457 payload files, 13 profiling exclusions, zero excluded imports, ordinary startup and 8/8 derivative checks, original and derivative integrity. DEC-055 functional method satisfied; ROYAL_GRAPHITE_NOTICE_RECONCILIATION_239.md runtime rights/source review pending. No offline certification."
+          "criterion": "Verified source-and-media portfolio release with original-code MIT and asset attribution, existing local portable and distribution verification retained; no public executable distribution (DEC-056 revised scope)",
+          "status": "accepted",
+          "evidence": "DEC-056; RENTINMOTION_FINAL_RELEASE_243.md: approved source-and-media scope; local package and derivative verification preserved at 235/239; MIT original-code grant, asset credits and media attribution retained. Runtime binary redistribution excluded; no clean offline or full redistribution compliance claim."
         },
         {
           "id": "REL-02",
@@ -383,8 +383,8 @@
           "id": "REL-03",
           "weight": 1,
           "criterion": "Owner authorizes publication; curated release verified",
-          "status": "pending",
-          "evidence": null
+          "status": "accepted",
+          "evidence": "DEC-056; RENTINMOTION_FINAL_RELEASE_243.md: owner authorizes final name and source/media publication; live VehicleRentalSystem main b4faba7c6317e7c81eaee38176a00d9c647688de verified, parent history retained, only README and release notes changed, 19 linked file targets checked. No executable published."
         }
       ]
     }

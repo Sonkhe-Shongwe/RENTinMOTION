@@ -61,3 +61,7 @@ DEC-055 approves original-code MIT licence, separate profiling-pruned distributi
 ## 242 | Final showcase archived and accepted (2026-12-15)
 
 [Showcase verification](ROYAL_GRAPHITE_SHOWCASE_VERIFIED_242.md): recovery run 49417726916 passed; four original screenshot hashes matched, video reproduced and decoded from exact 54 source frames, final README and release notes durably archived. REL-02 accepted; +1 point, total 98/100. Original package and publication gates retained; no manual download or native build requested.
+
+## 243 | RENTinMOTION final portfolio release complete (2026-12-15)
+
+DEC-056 approves final name and source-and-media release scope. [Final release record](RENTINMOTION_FINAL_RELEASE_243.md): public showcase main b4faba7c6317e7c81eaee38176a00d9c647688de verified, previous history preserved, README and release notes updated with pinned media and verified source links. REL-01 and REL-03 accepted, +2 points, total 100/100 under unchanged weights. Verified executable remains local; no public binary release, no new compilation or manual downloads. Terminal continuation state adopted.

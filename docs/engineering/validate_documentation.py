@@ -149,8 +149,14 @@ def validate(ref=None, write_progress=False):
     check(total > 0 and abs(progress["overall_percent"] - 100 * earned / total) < 0.0001,
           "Overall percent disagrees")
     next_id = state["next_task"]["id"]
-    check(any(c["id"] == next_id and c["status"] != "accepted" for c in checks),
-          "Next task is absent or already accepted")
+    if next_id == "COMPLETE":
+        check(all(c["status"] == "accepted" for c in checks) and earned == total,
+              "Terminal state requires every weighted check accepted")
+        check(state["next_task"]["owner_action_required"] is False and state["blockers"] == [],
+              "Terminal state must have no pending owner action or blocker")
+    else:
+        check(any(c["id"] == next_id and c["status"] != "accepted" for c in checks),
+              "Next task is absent or already accepted")
     rendered = render_progress(progress)
     if write_progress:
         if ref:

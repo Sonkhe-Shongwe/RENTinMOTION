@@ -1,6 +1,6 @@
 # RENTinMOTION | Royal Graphite release notes
 
-**Status:** development showcase preparation; public showcase and binary publication not authorized.
+**Status:** source-and-media portfolio release published under DEC-056; no public executable distribution.
 
 ## Highlights
 
@@ -18,6 +18,6 @@ The four native screenshots and 27-second H.264 montage are reproduced from the 
 
 ## Known limitations
 
-Fictional records only, normal launch resets on exit, persistent SQLite mode is explicit. Booked values are not collected payments. No independent clean offline Windows or high-DPI certification. Optional Firebird, Mimer, Oracle and PostgreSQL driver clients are not bundled or demonstrated. No claim of full third-party binary redistribution clearance; the verified executable remains local. Source and media preparation does not constitute final publication.
+Fictional records only, normal launch resets on exit, persistent SQLite mode is explicit. Booked values are not collected payments. No independent clean offline Windows or high-DPI certification. Optional Firebird, Mimer, Oracle and PostgreSQL driver clients are not bundled or demonstrated. No claim of full third-party binary redistribution clearance; the verified executable remains local. [Public portfolio](https://github.com/Sonkhe-Shongwe/VehicleRentalSystem) is the approved publication; the verified executable remains local.
 
 [Showcase README](README.md) · [Original-code MIT licence](../../LICENSE) · [Third-party notices](../../THIRD_PARTY_NOTICES.md) · [Asset credits](../ASSET_CREDITS.md)

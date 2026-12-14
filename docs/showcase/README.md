@@ -51,6 +51,6 @@ Search C001, choose the Toyota Corolla, book for three days, preview the quote, 
 
 This is a local portfolio application with fictional records, not a commercial rental service. No live payment collection or real customer imports. Booked value represents contractual commitments, not payments. Vehicle photographs are model references, not actual fleet units. The video is an ordered native capture montage, not real-time performance footage.
 
-Original owner-controlled code is MIT-licensed. [Licence](../../LICENSE) · [Third-party notices](../../THIRD_PARTY_NOTICES.md) · [Asset credits](../ASSET_CREDITS.md). No downloadable executable is offered in this source-and-media staging draft.
+Original owner-controlled code is MIT-licensed. [Licence](../../LICENSE) · [Third-party notices](../../THIRD_PARTY_NOTICES.md) · [Asset credits](../ASSET_CREDITS.md). The approved source-and-media edition is published in the [public portfolio](https://github.com/Sonkhe-Shongwe/VehicleRentalSystem). The verified executable remains local.
 
 Created by Sonkhe Phumelelo Shongwe.

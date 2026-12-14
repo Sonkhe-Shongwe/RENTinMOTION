@@ -1,34 +1,32 @@
 {
   "schema_version": 3,
-  "project": "Rental Studio",
+  "project": "RENTinMOTION",
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "royal-graphite-showcase-verified-242",
-  "last_verified_parent": "2bab39b0825d8922f02c1ae241a9ddfa0c3b247b",
+  "checkpoint": "rentinmotion-source-media-release-complete-243",
+  "last_verified_parent": "3c713df8a1767fe168ea0adcac0a0957601f0aeb",
   "updated": "2026-12-15",
   "next_task": {
-    "id": "REL-01",
-    "action": "Resolve proportionate binary redistribution disposition under existing authority; keep verified executable local and source/media showcase ready. Any change to REL-01 criterion or publication scope requires explicit owner approval.",
-    "owner_action_required": true
+    "id": "COMPLETE",
+    "action": "Approved portfolio release complete. No pending implementation or release task. Future enhancements or public executable distribution require a new authorized scope.",
+    "owner_action_required": false
   },
-  "blockers": [
-    "REL-01: local and derivative package functional acceptance complete under DEC-055; remaining runtime redistribution compliance is not established. Keep executable local unless resolved or owner explicitly changes release scope.",
-    "REL-03: final identity and publication authorization outstanding."
-  ],
+  "blockers": [],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
-    "overall_percentage_points": 1,
-    "phase_percentage_points": 33.333333333333336,
+    "overall_percentage_points": 2,
+    "phase_percentage_points": 66.66666666666667,
     "accepted_checks": [
-      "REL-02"
+      "REL-01",
+      "REL-03"
     ]
   },
   "latest_application_evidence": "docs/engineering/ROYAL_GRAPHITE_POLISH_VERIFICATION_230.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-055",
-    "contract": "docs/engineering/ROYAL_GRAPHITE_DISTRIBUTION_238.md"
+    "decision_id": "DEC-056",
+    "contract": "docs/engineering/RENTINMOTION_FINAL_RELEASE_243.md"
   },
   "governance": "AGENTS.md",
   "execution_directive": "docs/engineering/RAPID_DIRECTIVE.md",
@@ -40,19 +38,18 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
-      "docs/engineering/ROYAL_GRAPHITE_SHOWCASE_VERIFIED_242.md",
+      "docs/engineering/RENTINMOTION_FINAL_RELEASE_243.md",
       "docs/showcase/README.md",
       "docs/showcase/RELEASE_NOTES.md",
       "docs/showcase/media/MEDIA_RECEIPT.json",
-      "docs/engineering/ROYAL_GRAPHITE_DISTRIBUTION_VERIFIED_239.json",
-      "docs/engineering/ROYAL_GRAPHITE_NOTICE_RECONCILIATION_239.md"
+      "docs/engineering/ROYAL_GRAPHITE_DISTRIBUTION_VERIFIED_239.json"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
       "docs/qa/ACCEPTANCE_REGISTER.md",
       "docs/engineering/DECISION_REGISTER.md"
     ],
-    "retrieval_rule": "Showcase media and documentation accepted; reuse exact local executable and archived media. No repeat native tests or manual download. Resolve remaining release scope/rights and separate publication authority."
+    "retrieval_rule": "Terminal approved portfolio release. Verify live state and public showcase on any future continuation; do not restart completed work or distribute the retained local executable without separate authorization."
   },
   "reference_manifest": "docs/engineering/REFERENCE_MANIFEST.json",
   "historical_state": {
@@ -72,10 +69,10 @@
   "open_continuity_items": [
     "Grand Tour, Candidate D and DEC-043 historical QA baselines retained. Royal Graphite final presentation approved at 35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df; no new native edits.",
     "Preserve existing Github Projects/RIM-LDW layout, experiment branch and old copies until separately authorized cleanup.",
-    "Original local package 235 and derivative distribution 239 verified; exact final run 212 screenshot and re-encoded montage durably archived at checkpoint 242."
+    "Original and derivative local package evidence retained; final media archived in development main at 242 and linked from published showcase at 243. No public executable redistribution."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",
-    "Weighted plan v0.4 remains provisional under DEC-055; revised REL-01 method only, weights unchanged."
+    "Weighted plan v0.5-provisional complete under DEC-056; revised source-and-media scope, unchanged weights. No binary redistribution authorization."
   ]
 }
