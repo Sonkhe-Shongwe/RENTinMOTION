@@ -383,7 +383,7 @@ ApplicationWindow {
         id: reportCsvPicker
         objectName: "reportCsvPicker"
         parentWindow: window
-        title: "Save reviewed fictional report to a new CSV"
+        title: "Save reviewed report to a new CSV"
         options: FileDialog.DontUseNativeDialog | FileDialog.DontConfirmOverwrite
         acceptLabel: "Save reviewed CSV"
         fileMode: FileDialog.SaveFile
@@ -1238,9 +1238,10 @@ ApplicationWindow {
             spacing: window.height < 800 ? 10 : 13
 
             WorkspaceHeader {
-                readonly property int overviewInset: Math.max(0, Math.round((workspacePages.width - 1446) / 2))
+                readonly property int overviewInset: overviewScroll.contentInset
                 Layout.leftMargin: window.workspace === 0 ? overviewInset : 0
-                Layout.rightMargin: window.workspace === 0 ? overviewInset + 6 : 0
+                Layout.rightMargin: window.workspace === 0
+                    ? Math.max(0, overviewScroll.width - overviewScroll.spreadWidth - overviewInset) : 0
                 // LDW review marker follows the native opt-in window title; normal QA unchanged.
                 livePreview: window.title.endsWith(" | LIVE fictional preview")
                 tokens: designTokens
@@ -1300,7 +1301,10 @@ ApplicationWindow {
                     readonly property bool narrowOverview: width < 800
                     readonly property bool shortOverview: window.height < 800
                     readonly property int gutter: narrowOverview ? 20 : width < 1080 ? 24 : 36
-                    readonly property real spreadWidth: Math.min(width - 6, 1440)
+                    // Reserve the full scrollbar track plus breathing room even when hidden.
+                    readonly property int rightGutter: 26
+                    readonly property real spreadWidth: Math.max(0, Math.min(width - rightGutter, 1440))
+                    readonly property int contentInset: Math.max(0, Math.round((width - rightGutter - spreadWidth) / 2))
                     readonly property int leadWidth: narrowOverview ? spreadWidth
                         : Math.round((spreadWidth - gutter) * 0.56)
                     readonly property real sideWidth: narrowOverview ? spreadWidth
@@ -1309,7 +1313,10 @@ ApplicationWindow {
                     contentHeight: overviewContent.implicitHeight + 8
                     boundsBehavior: Flickable.StopAtBounds
                     flickDeceleration: designTokens.scrollDeceleration
-                    ScrollBar.vertical: StudioScrollBar { policy: ScrollBar.AsNeeded }
+                    ScrollBar.vertical: StudioScrollBar {
+                        objectName: "overviewVerticalScrollBar"
+                        policy: ScrollBar.AsNeeded
+                    }
 
                     function clampScrollPosition() {
                         const bounded = Math.max(0, Math.min(contentY, contentHeight - height))
@@ -1334,7 +1341,8 @@ ApplicationWindow {
 
                     ColumnLayout {
                         id: overviewContent
-                        x: Math.round((overviewScroll.width - width - 6) / 2)
+                        objectName: "overviewContent"
+                        x: overviewScroll.contentInset
                         width: overviewScroll.spreadWidth
                         spacing: overviewScroll.shortOverview ? 15 : 18
 
@@ -3676,7 +3684,7 @@ ApplicationWindow {
                                 Label {
                                     Layout.fillWidth: true
                                     wrapMode: Text.WordWrap
-                                    text: "Generated fictional profiles only. Dates include the start and exclude the return date. Values are commitments, not payments."
+                                    text: "Use a sample customer profile. Dates include the start and exclude the return date. Values are commitments, not payments."
                                     color: designTokens.cobaltMuted
                                 }
                                 StudioOperationButton {
@@ -3693,7 +3701,7 @@ ApplicationWindow {
                                     textRole: "name"
                                     valueRole: "id"
                                     enabled: reservationActions.available
-                                    Accessible.name: "Fictional customer"
+                                    Accessible.name: "Customer profile"
                                     onActivated: reservationActions.discardReview()
                                 }
                                 AccessibleTextField {
@@ -3848,7 +3856,7 @@ ApplicationWindow {
                             spacing: 10
                             Label {
                                 Layout.fillWidth: true; wrapMode: Text.WordWrap
-                                text: "Fictional records only. Inclusive start-date filters. Booked commitments are not payments or revenue."
+                                text: "Sample records. Start-date filters are inclusive. Booked commitments are not payments or revenue."
                                 color: designTokens.cobaltMuted
                             }
                             RowLayout {
@@ -4050,7 +4058,7 @@ ApplicationWindow {
                                 width: Math.max(0, operationsFormScroll.width - 16)
                                 height: implicitHeight
                                 spacing: 9
-                                Label { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: designTokens.cobaltMuted; text: "Fictional operations only. Charges are booked commitments, not payments. Maintenance dates include the start and exclude the end." }
+                                Label { Layout.fillWidth: true; wrapMode: Text.WordWrap; color: designTokens.cobaltMuted; text: "Charges are booked commitments, not payments. Maintenance dates include the start and exclude the end." }
                                 StudioOperationButton {
                                     id: operationsRefreshButton
                                     text: "Refresh records"

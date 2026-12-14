@@ -561,7 +561,9 @@ int runNativeUiSmoke(
             auto *sidebar=startupWindow->findChild<QQuickItem*>("sessionModeSidebar");
             if(!mode||!sidebar||!mode->isVisible()||!sidebar->isVisible()||
                !mode->property("text").toString().contains("Resets on exit",Qt::CaseInsensitive)||
-               !sidebar->property("text").toString().contains("reset when you close")) {
+               !sidebar->property("text").toString().contains("reset when you close")||
+               !sidebar->property("text").toString().contains("Sample",Qt::CaseInsensitive)||
+               sidebar->property("text").toString().contains("Fictional",Qt::CaseInsensitive)) {
                 qCritical()<<"Fictional disposable session notice missing";
                 app.exit(603);return;
             }
@@ -5340,6 +5342,36 @@ int runNativeUiSmoke(
                 qCritical()<<"Direction A preview not backed by actual C++ fleet";
                 app.exit(1027);return;
             }
+            // DEC-053: reserve a real scrollbar gutter, not an invisible overlay.
+            // Compare native scene geometry at every exercised viewport, even
+            // when the as-needed scrollbar is temporarily inactive.
+            const auto overviewClearanceOk=[&]() {
+                auto *scroll=get("overviewScroll");
+                auto *bar=get("overviewVerticalScrollBar");
+                auto *content=get("overviewContent");
+                if(!scroll||!bar||!content||bar->width()<=0)
+                    return false;
+                const QRectF viewport=bounds(scroll), track=bounds(bar);
+                const QRectF spread=bounds(content);
+                const qreal clearance=track.left()-spread.right();
+                qInfo()<<"RG-POL-01 Overview geometry"<<window->size()
+                       <<"viewport"<<viewport<<"scrollbar"<<track
+                       <<"content"<<spread<<"clearance"<<clearance;
+                if(clearance<8 || spread.left()<viewport.left()-1 ||
+                   scroll->property("contentWidth").toDouble()>scroll->width()+1 ||
+                   qAbs(bounds(fleetStatusPanel).right()-bounds(ready).right())>2)
+                    return false;
+                for(QQuickItem *item:{hero,fleetStatusPanel,readiness,metrics,recent,ready}) {
+                    const QRectF rect=bounds(item);
+                    if(rect.left()<viewport.left()-1 || rect.right()>track.left()-8)
+                        return false;
+                }
+                return true;
+            };
+            if(!overviewClearanceOk()) {
+                qCritical()<<"RG-POL-01 Overview scrollbar clearance or horizontal overflow";
+                app.exit(1098);return;
+            }
             const QRectF heroBounds=bounds(hero), photoBounds=bounds(heroPhotoBox);
             const QRectF statusBounds=bounds(fleetStatusPanel), metricBounds=bounds(metrics);
             const QRectF recentBounds=bounds(recent), readyBounds=bounds(ready);
@@ -5551,7 +5583,7 @@ int runNativeUiSmoke(
                 auto *heroGrid=get("overviewHeroGrid");
                 auto *insightGrid=get("overviewInsightGrid");
                 if(!scroll || !heroGrid || !insightGrid ||
-                   !readinessGeometryOk() ||
+                   !readinessGeometryOk() || !overviewClearanceOk() ||
                    heroGrid->property("columns").toInt()!=(scroll->property("narrowOverview").toBool()?1:2) ||
                    insightGrid->property("columns").toInt()!=heroGrid->property("columns").toInt() ||
                    (scroll->property("narrowOverview").toBool() ? bounds(hero).bottom()>bounds(fleetStatusPanel).top()+1 : bounds(hero).right()>=bounds(fleetStatusPanel).left()) ||

@@ -9,3 +9,7 @@ Historical only. Current status: [START_HERE](../../START_HERE.md) and [continua
 ## 228 | Royal Graphite controlled promotion (2026-12-14)
 
 [Promotion record](ROYAL_GRAPHITE_PROMOTION_228.json): DEC-052 exact staged application integrated with checkpoint 227 documentation using a two-parent commit. Full tree comparison found 56 candidate changes, 15 independent main documentation changes and no overlap. Prior main and candidate preserved; no application edits or new accepted points. Main automatic CI reconciliation precedes [DEC-053 polish](ROYAL_GRAPHITE_RELEASE_POLISH.md). Release remains gated.
+
+## 229 | Royal Graphite professional presentation implementation (2026-12-15)
+
+[Main integration CI](ROYAL_GRAPHITE_MAIN_CI_229.json) passed both native platforms. [DEC-053 polish implementation](ROYAL_GRAPHITE_POLISH_229.md) reserves Overview scrollbar clearance, aligns header and content and refines normal product wording while retaining sample, persistence, financial and reference-image disclosures. Existing native tests extended; exact new CI, render review and owner acceptance pending. No weighted or release change.

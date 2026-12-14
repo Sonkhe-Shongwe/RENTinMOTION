@@ -1,0 +1,36 @@
+{
+  "checkpoint": 229,
+  "recorded": "2026-12-15",
+  "source": "437226b8810da9e9dba22b78048735d3a48bd28a",
+  "run_id": 49402763605,
+  "run_number": 211,
+  "conclusion": "success",
+  "platforms": [
+    {
+      "platform": "Linux GCC Qt 6.8.3",
+      "job_id": 152056764296,
+      "conclusion": "success",
+      "build": "success",
+      "inventory": "success",
+      "native_ctests": "success",
+      "screenshots": "success"
+    },
+    {
+      "platform": "Windows MSVC Qt 6.8.3",
+      "job_id": 152056764921,
+      "conclusion": "success",
+      "build": "success",
+      "inventory": "success",
+      "native_ctests": "success",
+      "screenshots": "success",
+      "walkthrough": "success",
+      "relocation": "success",
+      "hosted_diagnostic": "success"
+    }
+  ],
+  "limitations": [
+    "Live workflow and job step conclusions checked; individual CTest output and artifact bytes not independently retrieved in this checkpoint.",
+    "Does not verify subsequent polish or new physical/offline acceptance."
+  ],
+  "progress_delta": 0
+}

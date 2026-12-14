@@ -48,7 +48,7 @@ StudioDialog {
         spacing: 10
         Label {
             text: command && command.persistentWorkspace
-                ? "Vehicle additions are saved in this local fictional SQLite workspace."
+                ? "Vehicle additions are saved locally in this workspace."
                 : "Vehicle additions are kept in this session and do not change saved records."
             color: colors.overviewMuted
             wrapMode: Text.WordWrap
@@ -155,7 +155,7 @@ StudioDialog {
             }
             Label {
                 Layout.fillWidth: true
-                text: command && command.persistentWorkspace ? "Selected photos are stored locally in the fictional workspace." : "Selected photos are stored locally for this session."
+                text: command && command.persistentWorkspace ? "Selected photos are stored locally in this workspace." : "Selected photos are stored locally for this session."
                 color: colors.overviewMuted
                 font.pixelSize: 11
                 wrapMode: Text.WordWrap
