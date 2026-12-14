@@ -99,3 +99,7 @@ Parent `49d012f2adda6f45cb7457f69cd7b363b60a4f4a`. [DEC-050](DECISION_REGISTER.m
 ## 207 | Integrated Grand Tour verified; owner-directed refinement hold (2026-12-13)
 
 Parent `6ae61b6ae524875a6c87f8e50e0c9dfdbe2e7db7`. [Integrated evidence](GRAND_TOUR_INTEGRATION_207.json): run 181, both OS 155/155, exact inventory, screenshots, Windows walkthrough and relocation; six approved application/test blobs rechecked. Integrated artifact metadata recorded, bytes not independently retrieved. Owner directs reconciliation and subsequent owner-led improvements rather than release advancement. REL-01/02 deferred, REL-03 unauthorized; 97/100 unchanged. Prior QA and packaging recipe remain historical; preliminary Grand Tour media is draft. No application or workflow change, manual CI, cost or new acceptance. Full validator unavailable; targeted state, evidence and commit scope checks only. Await specific owner instructions.
+
+## 213 | Royal Graphite continuation health (2026-12-14)
+
+Parent `6ce8c49b4c2d98abcd58c8c38f45887b9923f9d8`. [Recovery and audit](ROYAL_GRAPHITE_RECOVERY_213.md) consolidates checkpoints 208–212 and routes main to draft PR #3 under DEC-051. [Native evidence](ROYAL_GRAPHITE_VERIFICATION_213.json): run 49356634051, Windows 147/155, Linux 148/155; both builds passed, regressions remain. Accepted main application, progress and release hold unchanged. No application/test/workflow change, manual dispatch, release or new acceptance. Targeted documentation checks only.
