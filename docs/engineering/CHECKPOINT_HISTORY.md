@@ -53,3 +53,7 @@ DEC-055 approves original-code MIT licence, separate profiling-pruned distributi
 ## 239 | Separate distribution verified (2026-12-15)
 
 [Owner receipt](ROYAL_GRAPHITE_DISTRIBUTION_VERIFIED_239.json) confirms ordinary startup, 8/8 checks, same executable, 1457 payload files, 13 profiling exclusions and post-check original/derivative integrity. [Notice reconciliation](ROYAL_GRAPHITE_NOTICE_RECONCILIATION_239.md) records compiler match, Qt SBOM inventory, auxiliary provenance and four optional database driver client imports. DEC-055 functional method met; runtime licence/source review remains. No replay, new points or publication.
+
+## 240 | Portfolio showcase prepared (2026-12-15)
+
+[Showcase preparation](ROYAL_GRAPHITE_SHOWCASE_PREPARATION_240.md): original four PNGs and 27-second MP4 recovered and hash/decoding verified; final README and release notes staged, narrow media import script prepared. One binary handoff remains. Preserve application and verified distribution, no binary publication or new points.

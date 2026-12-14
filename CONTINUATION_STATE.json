@@ -4,17 +4,17 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "royal-graphite-distribution-verified-239",
-  "last_verified_parent": "a46ee0cc711c22efddcb3638c3bc20e6113762af",
+  "checkpoint": "royal-graphite-showcase-prepared-240",
+  "last_verified_parent": "f7eda3f65f636a4210a7a3b8861957e4a60bfa6e",
   "updated": "2026-12-15",
   "next_task": {
-    "id": "REL-01",
-    "action": "Close actual runtime notice/source reconciliation for already-verified distribution copy; complete durable showcase media and final documentation. No functional rerun, build or package changes unless concrete material dependency/notice correction requires it.",
+    "id": "REL-02",
+    "action": "Import the five hash-verified final media and two prepared showcase documents into development main, verify actual commit and close REL-02; keep binary distribution separate.",
     "owner_action_required": true
   },
   "blockers": [
     "REL-01: final distribution copy passed ordinary startup and 8/8 checks, 13 profiling exclusions and post-check integrity. Actual SBOM/third-party source and auxiliary redistribution terms still outstanding; four optional SQL plugin external imports documented.",
-    "REL-02: exact source media and draft prepared; durable binary placement and final release documentation verification pending. Local package identity now confirmed.",
+    "REL-02: exact five media files recovered and verified; final README and release notes prepared. One binary transfer/import pending before durable placement and acceptance.",
     "REL-03: final identity and publication authorization outstanding."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -39,19 +39,19 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/engineering/ROYAL_GRAPHITE_SHOWCASE_PREPARATION_240.md",
+      "tools/Import-RoyalGraphite-ShowcaseMedia.ps1",
+      "docs/showcase/README.md.in",
+      "docs/showcase/RELEASE_NOTES.md.in",
       "docs/engineering/ROYAL_GRAPHITE_DISTRIBUTION_VERIFIED_239.json",
-      "docs/engineering/ROYAL_GRAPHITE_NOTICE_RECONCILIATION_239.md",
-      "THIRD_PARTY_NOTICES.md",
-      "LICENSE",
-      "docs/engineering/ROYAL_GRAPHITE_RELEASE_MEDIA_231.json",
-      "docs/engineering/ROYAL_GRAPHITE_SHOWCASE_231.md"
+      "docs/engineering/ROYAL_GRAPHITE_RELEASE_MEDIA_231.json"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
       "docs/qa/ACCEPTANCE_REGISTER.md",
       "docs/engineering/DECISION_REGISTER.md"
     ],
-    "retrieval_rule": "Reuse exact verified distribution receipt; resolve only remaining notice/source obligations and durable media. No replay or new build. Publication separately gated."
+    "retrieval_rule": "Prioritise portfolio media and final documentation under standing authority. Import exact verified media, no new application build, binary publication or changes to separate showcase."
   },
   "reference_manifest": "docs/engineering/REFERENCE_MANIFEST.json",
   "historical_state": {
