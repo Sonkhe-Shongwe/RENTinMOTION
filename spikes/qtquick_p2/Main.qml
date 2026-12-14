@@ -1546,58 +1546,21 @@ ApplicationWindow {
                                         }
                                     }
                                 }
-                                GridLayout {
-                                    objectName: "overviewMetricGrid"
-                                    Layout.fillWidth: true
-                                    columns: 2
-                                    columnSpacing: 14
-                                    rowSpacing: 0
-                                    OverviewMetricCard {
-                                        objectName: "overviewAvailableCard"
-                                        metricLabel: "Available"
-                                        value: fleet.snapshotAvailable ? String(fleet.availableCount) : "Unavailable"
-                                        compact: overviewScroll.shortOverview
-                                    }
-                                    OverviewMetricCard {
-                                        objectName: "overviewTotalCard"
-                                        metricLabel: "Total vehicles"
-                                        value: fleet.snapshotAvailable ? String(fleet.totalCount) : "Unavailable"
-                                        note: fleet.snapshotAvailable ? fleet.carCount + " cars · " + fleet.motorcycleCount + " motorcycles" : "Fleet read unavailable"
-                                        compact: overviewScroll.shortOverview
-                                    }
-                                    OverviewMetricCard {
-                                        objectName: "overviewActiveCard"
-                                        metricLabel: "Active rentals"
-                                        value: rentalsModel.snapshotAvailable ? String(rentalsModel.activeCount) : "Unavailable"
-                                        note: "Confirmed contracts"
-                                        compact: overviewScroll.shortOverview
-                                    }
-                                    OverviewMetricCard {
-                                        objectName: "overviewValueCard"
-                                        metricLabel: "Active booked value"
-                                        value: rentalsModel.snapshotAvailable && rentalsModel.activeBookedValueText !== "Unavailable"
-                                            ? "R " + rentalsModel.activeBookedValueText : "Unavailable"
-                                        compact: overviewScroll.shortOverview
-                                    }
-                                }
                                 OverviewAvailabilityPanel {
+                                    compact: overviewScroll.shortOverview
                                     total: fleet.totalCount
                                     available: fleet.availableCount
+                                    cars: fleet.carCount
+                                    motorcycles: fleet.motorcycleCount
                                     rented: fleet.rentedCount
                                     retired: fleet.retiredCount
                                     maintenance: fleet.maintenanceCount
                                     dueToday: rentalsModel.dueTodayCount
                                     history: rentalsModel.historyCount
+                                    activeRentals: rentalsModel.activeCount
+                                    bookedValue: rentalsModel.activeBookedValueText
                                     fleetSnapshotAvailable: fleet.snapshotAvailable
                                     rentalSnapshotAvailable: rentalsModel.snapshotAvailable
-                                }
-                                Label {
-                                    objectName: "overviewDemoDisclosure"
-                                    Layout.fillWidth: true
-                                    text: "Booked value reflects contract totals, not collected payments."
-                                    color: designTokens.overviewMuted
-                                    font.pixelSize: 11
-                                    wrapMode: Text.WordWrap
                                 }
                             }
                         }
