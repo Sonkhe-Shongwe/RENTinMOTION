@@ -717,8 +717,8 @@ int runNativeUiSmoke(
             const auto photoCommandStyled=[](QQuickItem *item) {
                 const QColor color=item->property("commandSurface").value<QColor>();
                 return item->property("hoverEnabled").toBool() &&
-                       (color==QColor("#101114") || color==QColor("#25334A") ||
-                        color==QColor("#303F58"));
+                       (color==QColor("#0C0C0E") || color==QColor("#27272B") ||
+                        color==QColor("#36363B"));
             };
             if(!photoCommandStyled(changePhoto)||!photoCommandStyled(creditView)) {
                 qCritical()<<"E1 Fleet photo action styling not Cobalt";
@@ -1816,19 +1816,19 @@ int runNativeUiSmoke(
         auto *snapshot = window->findChild<QQuickItem*>("fleetSnapshotSummary");
         auto *galleryToggle = window->findChild<QQuickItem*>("fleetGalleryToggle");
         auto *tableToggle = window->findChild<QQuickItem*>("fleetTableToggle");
-        auto *emptyArt = window->findChild<QQuickItem*>("fleetInspectorEmptyArt");
+        auto *initialInspector = window->findChild<QQuickItem*>("vehicleInspector");
         auto *shown = window->findChild<QQuickItem*>("fleetShownCount");
         auto *emptyTable = window->findChild<QQuickItem*>("fleetTableEmpty");
         if (!gallery || !table || !snapshot || !galleryToggle || !tableToggle ||
-            !shown || !emptyTable || !emptyArt || !emptyArt->isVisible() ||
-            shown->property("text").toString() != "(5 shown)" ||
+            !shown || !emptyTable || !initialInspector || initialInspector->isVisible() || !fleet.selectedId().isEmpty() ||
+            shown->property("text").toString() != "5 shown" ||
             !galleryToggle->property("visuallySelected").toBool() ||
             tableToggle->property("visuallySelected").toBool() ||
             fleet.totalCount() != 5 || fleet.availableCount() != 4 ||
             fleet.carCount() != 3 || fleet.motorcycleCount() != 2 ||
             fleet.rentedCount() != 1 ||
             !snapshot->property("text").toString().contains(
-                QStringLiteral("1 of 5 currently rented"))) {
+                QStringLiteral("4 available \u00b7 1 rented"))) {
             qCritical() << "P2 native QML view objects or demo domain data missing";
             return 7;
         }
@@ -1870,7 +1870,7 @@ int runNativeUiSmoke(
                     fleet.rentedCount() != 1 ||
                     galleryToggle->property("visuallySelected").toBool() ||
                     !tableToggle->property("visuallySelected").toBool() ||
-                    shown->property("text").toString() != "(1 shown)") {
+                    shown->property("text").toString() != "1 shown") {
                     qCritical() << "QML Gallery/Table visibility or C++ model parity failed";
                     app.exit(10); return;
                 }
@@ -1890,7 +1890,7 @@ int runNativeUiSmoke(
                 QCoreApplication::processEvents();
                 if (static_cast<FleetProxy*>(fleet.visibleModel())->rowCount() != 0 ||
                     !emptyTable->isVisible() ||
-                    shown->property("text").toString() != "(0 shown)" ||
+                    shown->property("text").toString() != "0 shown" ||
                     fleet.carCount() != 3 || fleet.motorcycleCount() != 2) {
                     qCritical() << "P6 Fleet no-results state / full-snapshot count mismatch";
                     app.exit(14); return;
@@ -1898,7 +1898,7 @@ int runNativeUiSmoke(
                 fleet.setQuery("");
                 QCoreApplication::processEvents();
                 if (emptyTable->isVisible() ||
-                    shown->property("text").toString() != "(5 shown)") {
+                    shown->property("text").toString() != "5 shown") {
                     qCritical() << "P6 Fleet no-results reset did not restore Table";
                     app.exit(15); return;
                 }
@@ -4498,7 +4498,7 @@ int runNativeUiSmoke(
             if(!firstCard || !cardIdentity || !cardMeta || !cardMedia ||
                !cardStage || !cardDisclosure || !cardPrice || cardMedia->height()<108 ||
                cardStage->property("color").value<QColor>()!=
-                   (cardMedia->isVisible()?QColor("#F0EEE9"):QColor("#F7F5F0")) ||
+                   (cardMedia->isVisible()?QColor("#DBDBDF"):QColor("#F5F5F6")) ||
                cardIdentity->property("text").toString().isEmpty() ||
                cardMeta->property("text").toString().isEmpty() ||
                bottomY(cardStage)>topY(cardIdentity)+1 ||
@@ -4509,40 +4509,17 @@ int runNativeUiSmoke(
                 qCritical()<<"FEF catalogue identity/media/rate hierarchy clipped or out of order";
                 app.exit(1071);return;
             }
-            // Native proof that the unselected wide inspector is useful but
-            // does not pretend any model has already been selected.
-            auto *emptyGuide=get("fleetInspectorEmptyGuide");
-            auto *emptyTotal=get("fleetInspectorEmptyTotal");
-            auto *emptyAvailable=get("fleetInspectorEmptyAvailable");
-            auto *emptyDescription=get("fleetInspectorEmptyDescription");
-            auto *emptyHint=get("inspectorHint");
-            if(fleet.selectedId()!="" || !emptyGuide || !emptyTotal ||
-               !emptyAvailable || !emptyDescription || !emptyHint ||
-               emptyGuide->isVisible()==compact ||
-               emptyDescription->isVisible()!=compact ||
-               emptyHint->isVisible()!=compact ||
-               emptyTotal->property("text").toString()!=
-                   QString::number(fleet.totalCount()) ||
-               emptyAvailable->property("text").toString()!=
-                   QString::number(fleet.availableCount())) {
-                qCritical()<<"R2 Fleet empty inspector values or visibility wrong";
-                app.exit(1075);return;
-            }
-            auto *availabilityTrack=get("fleetAvailableTrack");
-            auto *availabilityFill=get("fleetAvailableFill");
-            auto *summaryInstruction=get("fleetSummaryInstruction");
-            if(!availabilityTrack || !availabilityFill || !summaryInstruction ||
-               (!compact && (!summaryInstruction->isVisible() ||
-                 summaryInstruction->property("text").toString()!=QStringLiteral("Select to view rental details.") ||
-                 summaryInstruction->property("truncated").toBool() ||
-                 bottomY(summaryInstruction)>bottomY(emptyGuide))) ||
-               (!compact && (!availabilityTrack->isVisible() ||
-                 availabilityTrack->width()<=0 ||
-                 qAbs(availabilityFill->width()/availabilityTrack->width()-
-                      qreal(fleet.availableCount())/fleet.totalCount())>0.01 ||
-                 bottomY(availabilityTrack)>bottomY(emptyGuide))) ||
-               (compact && availabilityTrack->isVisible())) {
-                qCritical()<<"FEF availability indicator misrepresents the actual fleet";
+            // Owner-approved contact sheet uses the entire width until a real selection.
+            const auto unselectedGalleryWidth=gallery->width();
+            auto *shown=get("fleetShownCount");
+            auto *snapshot=get("fleetSnapshotSummary");
+            if(!fleet.selectedId().isEmpty() || inspector->isVisible() || hero->isVisible() ||
+               bookButton->isEnabled() || !shown || !shown->isVisible() ||
+               shown->property("text").toString()!=QStringLiteral("%1 shown").arg(gallery->property("count").toInt()) ||
+               !snapshot || !snapshot->isVisible() ||
+               !snapshot->property("text").toString().contains(QStringLiteral("%1 available").arg(fleet.availableCount())) ||
+               !snapshot->property("text").toString().contains(QStringLiteral("%1 rented").arg(fleet.rentedCount()))) {
+                qCritical()<<"Unselected gallery or source-backed fleet summary invalid";
                 app.exit(1075);return;
             }
             fleet.selectById("C001");
@@ -4573,11 +4550,11 @@ int runNativeUiSmoke(
                !photoCredit->property("text").toString().startsWith("PHOTO CREDIT") ||
                !photoCredit->property("text").toString().contains("CC0 1.0") ||
                photoCredit->property("font").value<QFont>().pixelSize()<11 ||
-               hero->property("color").value<QColor>()!=QColor("#262D38") ||
+               hero->property("color").value<QColor>()!=QColor("#242427") ||
                heroName->property("text").toString()!=fleet.selectedName() ||
                !heroIdentity->property("text").toString().contains("C001") ||
                !heroIdentity->property("text").toString().contains("Available") ||
-               detailsHeading->property("text").toString()!="VEHICLE DETAILS" ||
+               detailsHeading->property("text").toString()!="Specifications" ||
                !bookButton->isEnabled()) {
                 qCritical()<<"R2 Fleet selected-vehicle header or booking state wrong";
                 app.exit(1069);return;
@@ -4596,7 +4573,7 @@ int runNativeUiSmoke(
                 (gallery->width()+inspector->width());
             const qreal expectedInspectorShare=std::max<qreal>(320,0.28*(gallery->width()+inspector->width()))/(gallery->width()+inspector->width());
             // Geometry is a stable operational contract, independent of palette.
-            if(qAbs(inspectorShare-expectedInspectorShare)>0.025 ||
+            if(!inspector->isVisible() || gallery->width()>=unselectedGalleryWidth || qAbs(inspectorShare-expectedInspectorShare)>0.025 ||
                hero->width()<inspector->width()-45 ||
                !hero->isVisible() || !detailsHeading->isVisible()) {
                 qCritical()<<"Cobalt Fleet gallery-first geometry or selected details missing"
@@ -4612,8 +4589,8 @@ int runNativeUiSmoke(
             const QColor rateInk=rate->property("color").value<QColor>();
             const QColor rateSurface=rateBand->property("color").value<QColor>();
             if(inspectorSurface!=QColor("#FFFFFF") ||
-               rateInk!=QColor("#111318") ||
-               rateSurface!=QColor("#EDF3FF")) {
+               rateInk!=QColor("#18181B") ||
+               rateSurface!=QColor("#EEEFF1")) {
                 qCritical()<<"FEF Pilot 01 Editorial Cobalt visual contract mismatch"
                            <<inspectorSurface<<rateInk<<rateSurface;
                 app.exit(1071);return;
@@ -4625,16 +4602,17 @@ int runNativeUiSmoke(
             auto *identityDisclosure=get("fleetPhotoDisclaimer");
             auto *identityChange=get("fleetReplacePhotoButton");
             if(!identityPhoto || !identityStage || !identityDisclosure || !identityChange ||
-               identityStage->property("color").value<QColor>()!=QColor("#E6EAF0") ||
+               identityStage->property("color").value<QColor>()!=QColor("#DBDBDF") ||
                !identityPhoto->isVisible() || !identityDisclosure->isVisible() ||
-               heroIdentity->mapToScene(QPointF(0,heroIdentity->height())).y()+6 >
-                   identityPhoto->mapToScene(QPointF(0,0)).y() ||
+               identityPhoto->mapToScene(QPointF(0,identityPhoto->height())).y() >
+                   heroIdentity->mapToScene(QPointF(0,0)).y()+1 ||
                identityPhoto->height() < (compact ? 122 : 140) ||
-               identityDisclosure->mapToScene(QPointF(0,0)).y() <
-                   identityPhoto->mapToScene(QPointF(0,0)).y()+5 ||
-               (identityChange->isVisible() &&
-                identityChange->mapToScene(QPointF(0,0)).y() <
-                    identityPhoto->mapToScene(QPointF(0,0)).y()+5)) {
+               !identityPhoto->mapRectToScene(QRectF(0,0,identityPhoto->width(),identityPhoto->height())).contains(
+                    identityDisclosure->mapRectToScene(QRectF(0,0,identityDisclosure->width(),identityDisclosure->height()))) ||
+               (identityChange->isVisible() && (!identityPhoto->mapRectToScene(QRectF(0,0,identityPhoto->width(),identityPhoto->height())).contains(
+                    identityChange->mapRectToScene(QRectF(0,0,identityChange->width(),identityChange->height()))) ||
+                    identityChange->mapRectToScene(QRectF(0,0,identityChange->width(),identityChange->height())).intersects(
+                    identityDisclosure->mapRectToScene(QRectF(0,0,identityDisclosure->width(),identityDisclosure->height()))))) {
                 qCritical()<<"FEF selected identity overlaps media or photo region shrank";
                 app.exit(1071);return;
             }
@@ -4815,15 +4793,13 @@ int runNativeUiSmoke(
             };
             auto *scroll=get("rentalsPageScroll");
             auto *heading=get("rentalSectionHeading");
-            auto *pageSubtitle=get("workspacePageSubtitle");
-            auto *actions=get("rentalActionPanel");
+                        auto *actions=get("rentalActionPanel");
             auto *filters=get("rentalFilterPanel");
             auto *records=get("rentalRecordsPanel");
             auto *summary=get("rentalEditorialSummary");
             auto *bookedMetric=get("rentalMetricBookedValue");
             auto *hero=get("rentalInspectorHero");
-            auto *sparseSurface=get("rentalSparseSurface");
-            auto *listViewport=get("rentalListViewport");
+                        auto *listViewport=get("rentalListViewport");
             auto *heroId=get("rentalInspectorId");
             auto *heroVehicle=get("rentalInspectorVehicle");
             auto *dueState=get("rentalInspectorDueState");
@@ -4837,14 +4813,11 @@ int runNativeUiSmoke(
             auto *archiveAction=get("rentalArchiveButton");
             auto *deleteAction=get("rentalDeleteArchivedButton");
             auto *managementRow=get("rentalRecordManagementRow");
-            if(!scroll||!heading||!pageSubtitle||!actions||!filters||!records||
+            if(!scroll||!heading||!actions||!filters||!records||
                !summary||!bookedMetric||!hero||!heroId||!heroVehicle||dueState==nullptr||
                !header||!count||!booking||retiredRegisterBooking||!moneyNotice||
                !returnAction||!archiveAction||!deleteAction||!managementRow||
-               heading->property("text").toString()!=QStringLiteral("Contract Register")||
-               pageSubtitle->property("text").toString()!=
-                   QStringLiteral("Review rental contracts, return dates and history")||
-               !pageSubtitle->isVisible()||
+               heading->property("text").toString()!=QStringLiteral("Contract register")||
                actions->width()<288||filters->width()<300||
                records->width()<300||!booking->isVisible()||
                booking->property("text").toString()!=QStringLiteral("New rental")||
@@ -4910,38 +4883,19 @@ int runNativeUiSmoke(
                            <<secondLine<<dueRect<<lookupRect<<filterRect;
                 app.exit(1090);return;
             }
-            // UX-LC1: keep a source-backed two-row register compact, without
-            // clipping native filter controls or shortening large lists.
-            // This tests actual rendered Qt geometry at both viewport sizes.
-            if (rentalModel.count()==2 &&
-                (compact ? (records->height()<595 || records->height()>615) :
-                           (records->height()<485 || records->height()>505))) {
-                qCritical()<<"UX-LC1 sparse register geometry wrong"
-                           <<records->height()<<compact;
-                app.exit(1088);return;
+            // Two actual rows must be reachable in the compact source-backed register.
+            if(rentalModel.count()==2 && (!listViewport || !listViewport->isVisible() ||
+                listViewport->height()<104 || !recordsRect.adjusted(-2,-2,2,2).contains(sceneRect(listViewport)) ||
+                !records->property("sparseRegister").toBool())) {
+                qCritical()<<"Sparse contract register is clipped or not source-backed";
+                app.exit(1092);return;
             }
-             // UX-LC2: source-backed sparse white card ends near its records,
-             // while the list and overall page keep their safety geometry.
-             if (rentalModel.count()==2 &&
-                 (!sparseSurface || !listViewport ||
-                  !sparseSurface->isVisible() ||
-                  listViewport->height()<160 ||
-                  sparseSurface->height()>records->height()-22 ||
-                  sparseSurface->height()<335 ||
-                  !recordsRect.adjusted(-2,-2,2,2).contains(sceneRect(sparseSurface)) ||
-                  sparseSurface->property("color").value<QColor>()!=QColor("#FFFFFF"))) {
-                 qCritical()<<"UX-LC2 sparse surface or visible list viewport wrong"
-                            <<(sparseSurface?sparseSurface->height():-1)
-                            <<(listViewport?listViewport->height():-1)
-                            <<records->height()<<compact;
-                 app.exit(1092);return;
-             }
             if(qAbs(inspectorShare-0.31)>0.05 ||
                inspectorRect.right()>recordsRect.left()+2 ||
                !recordsRect.contains(filterRect) ||
-               hero->property("color").value<QColor>()!=QColor("#17283A") ||
-                heroId->property("color").value<QColor>()!=QColor("#FFFFFF") ||
-                heroVehicle->property("color").value<QColor>()!=QColor("#C3CAD5") ||
+               hero->property("color").value<QColor>()!=QColor("#18181B") ||
+                heroId->property("color").value<QColor>()!=QColor("#BCBCC5") ||
+                heroVehicle->property("color").value<QColor>()!=QColor("#FAFAFB") ||
                qAbs(bookedMetric->property("metricValue").toDouble()-
                     rentalModel.activeBookedValue())>0.01) {
                 qCritical()<<"E1 Rentals Cobalt header/filter geometry or money source wrong"
@@ -4955,8 +4909,8 @@ int runNativeUiSmoke(
                 app.exit(1086);return;
             }
             QTest::qWait(90);
-            if(heroId->property("text").toString()!=QStringLiteral("R001") ||
-               !heroVehicle->property("text").toString().contains("C002") ||
+            if(heroId->property("text").toString()!=QStringLiteral("R001 / C002") ||
+               heroVehicle->property("text").toString()!=fleet.vehicleNames().value("C002",QStringLiteral("Vehicle C002")).toString() ||
                !dueState->property("text").toString().contains("Overdue") ||
                !returnAction->isEnabled() ||
                archiveAction->isEnabled()) {
@@ -5185,7 +5139,7 @@ int runNativeUiSmoke(
                qAbs(rect(hero).top()-rect(fleetStatus).top())>2 ||
                !rect(fleetStatus).contains(rect(metrics)) ||
                !rect(fleetStatus).contains(rect(readiness)) ||
-               rect(metrics).bottom()>rect(readiness).top()) {
+               !rect(readiness).contains(rect(metrics))) {
                 qCritical()<<"Overview split lost with Inter"
                            <<rect(hero)<<rect(fleetStatus)<<rect(metrics)<<rect(readiness);
                 app.exit(1058);return;
@@ -5598,14 +5552,13 @@ int runNativeUiSmoke(
             auto *clockDate=get("editorialSidebarClockDate");
             auto *sessionLabel=get("sessionModeSidebar");
             auto *heading=get("workspacePageHeading");
-            auto *subtitle=get("workspacePageSubtitle");
-            auto *bookingField=get("bookingVehicleId");
+                        auto *bookingField=get("bookingVehicleId");
             auto *dialog=window->findChild<QObject*>("rentalBookingDialog");
             if(!newRental||!logoActionIcon||!toggle||!sidebar||
                !overviewNav||!overviewIcon||!fleetIcon||!rentalsIcon||
                !decorativeWave||!brandMark||!brandArtwork||!brandSymbol||!clockCard||!clockHour||
                !clockMinute||!clockDate||!sessionLabel||
-               !heading||!subtitle||!bookingField||!dialog||
+               !heading||!bookingField||!dialog||
                !newRental->isVisible()||!logoActionIcon->isVisible()||
                newRental->property("text").toString()!="New rental"||
                heading->property("text").toString()!="Fleet overview"||
@@ -6404,7 +6357,7 @@ int runNativeUiSmoke(
             if(!dialog||!dialog->property("visible").toBool()||
                !id||id->property("text").toString()!="R001" ||
                !total||total->property("text").toString()!="R 1,400.00"||
-               !panel||panel->property("color").value<QColor>()!=QColor("#E4F2EB")||
+               !panel||panel->property("color").value<QColor>()!=QColor("#18181B")||
                !close||!close->hasActiveFocus()) {
                 qCritical()<<"UX-CTRL-002 rental Enter or layout failed"
                            <<(dialog?dialog->property("visible"):QVariant{})
@@ -6426,7 +6379,9 @@ int runNativeUiSmoke(
             auto *remove=get("fleetRemoveSelectedButton");
             auto *background=remove ? remove->property("background").value<QQuickItem*>() : nullptr;
             if(!remove||!remove->isEnabled()||!background||
-               background->property("color").value<QColor>()!=QColor("#B42318")) {
+               background->property("color").value<QColor>()!=QColor("#FFFFFF") ||
+               !remove->property("quiet").toBool() || !remove->property("contentItem").value<QQuickItem*>() ||
+               remove->property("contentItem").value<QQuickItem*>()->property("color").value<QColor>()!=QColor("#922B37")) {
                 qCritical()<<"UX-CTRL-002 destructive action not red";
                 app.exit(898);return;
             }
@@ -6553,10 +6508,11 @@ int runNativeUiSmoke(
                !fitsWindow(close)||
                grid->property("columns").toInt()!=2 ||
                identity->property("text").toString()!="R001"||
-               vehicle->property("text").toString()!="Vehicle C002"||
+               vehicle->property("text").toString()!=fleet.vehicleNames().value("C002",QStringLiteral("Vehicle C002")).toString() ||
+               vehicle->property("vehicleId").toString()!="C002"||
                duration->property("text").toString()!="2 days"||
                rate->property("text").toString()!="R 700.00"||
-               panel->property("color").value<QColor>()!=QColor("#E4F2EB")||
+               panel->property("color").value<QColor>()!=QColor("#18181B")||
                std::abs(start->mapToScene(QPointF(0,0)).y()-
                         expected->mapToScene(QPointF(0,0)).y())>8.0 ||
                !(actual->mapToScene(QPointF(0,0)).y() >
@@ -7803,7 +7759,7 @@ int runNativeUiSmoke(
             if(!dangerSurface ||
                confirm->property("hoverFeedbackMs").toInt()<0 ||
                confirm->property("pressFeedbackMs").toInt()<0 ||
-               confirm->property("feedbackSurface").value<QColor>()!=QColor("#B42318")) {
+               confirm->property("feedbackSurface").value<QColor>()!=QColor("#A52D3C")) {
                 qCritical()<<"R2-M2D destructive action idle feedback missing";
                 app.exit(915);return;
             }
@@ -7812,7 +7768,7 @@ int runNativeUiSmoke(
             QTest::mouseMove(window,dangerCenter);
             QCoreApplication::processEvents();
             if(!confirm->property("hovered").toBool() ||
-               confirm->property("feedbackSurface").value<QColor>()!=QColor("#912018")) {
+               confirm->property("feedbackSurface").value<QColor>()!=QColor("#8B2130")) {
                 qCritical()<<"R2-M2D destructive hover state missing";
                 app.exit(916);return;
             }
@@ -7820,18 +7776,18 @@ int runNativeUiSmoke(
             QTest::mousePress(window,Qt::LeftButton,Qt::NoModifier,dangerCenter);
             QCoreApplication::processEvents();
             if(!confirm->property("down").toBool() ||
-               confirm->property("feedbackSurface").value<QColor>()!=QColor("#771B16")) {
+               confirm->property("feedbackSurface").value<QColor>()!=QColor("#6D1824")) {
                 qCritical()<<"R2-M2D pressed feedback is not distinct from hover";
                 app.exit(917);return;
             }
             // Native colour animation and software renderer can settle on
             // different frames; reject an incorrect final pressed colour.
             QColor renderedDanger=dangerSurface->property("color").value<QColor>();
-            for(int tick=0;tick<18 && renderedDanger!=QColor("#771B16");++tick) {
+            for(int tick=0;tick<18 && renderedDanger!=QColor("#6D1824");++tick) {
                 QTest::qWait(20);
                 renderedDanger=dangerSurface->property("color").value<QColor>();
             }
-            if(renderedDanger!=QColor("#771B16")) {
+            if(renderedDanger!=QColor("#6D1824")) {
                 qCritical()<<"R2-M2D destructive pressed colour did not settle"
                            <<renderedDanger;
                 app.exit(918);return;
@@ -8180,7 +8136,7 @@ int runNativeUiSmoke(
                 app.exit(272);return;
             }
             auto *searchField=find(find,root,"fleetSearchField");
-            if(!searchField || searchField->property("placeholderTextColor").value<QColor>()!=QColor("#535861")){
+            if(!searchField || searchField->property("placeholderTextColor").value<QColor>()!=QColor("#5C5D65")){
                 qCritical()<<"E4 Fleet search placeholder contrast role not resolved";
                 app.exit(272);return;
             }
@@ -8458,7 +8414,7 @@ int runNativeUiSmoke(
             auto *rentalsNav=find(find,window->contentItem(),"workspaceNavRentals");
             auto *heading=find(find,window->contentItem(),"workspacePageHeading");
             if(!pages||!rentalsNav||!heading ||
-               window->property("workspaceArrivalMs").toInt()!=(reduce?0:200)) {
+               window->property("workspaceArrivalMs").toInt()!=(reduce?0:165)) {
                 qCritical()<<"M3-A navigation transition controls or duration missing";
                 app.exit(296);return;
             }
