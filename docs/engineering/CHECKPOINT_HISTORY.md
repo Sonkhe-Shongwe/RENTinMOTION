@@ -17,3 +17,7 @@ Historical only. Current status: [START_HERE](../../START_HERE.md) and [continua
 ## 230 | Royal Graphite polish verification (2026-12-15)
 
 [Exact native and visual verification](ROYAL_GRAPHITE_POLISH_VERIFICATION_230.json): run 212 passed 155/155 on each hosted OS. Windows screenshot archive digest independently matched; representative actual captures inspected at wide, normal and minimum Overview sizes and across core screens/dialogs. Owner final presentation review remains; no new weighted points or release authority. Raw successful geometry log values not surfaced; no new physical/offline claim.
+
+## 231 | Owner presentation approval and Royal Graphite release preparation (2026-12-15)
+
+DEC-054 accepts final presentation at exact source 35ff3e7 and authorizes REL-01/02 preparation. [Release staging](ROYAL_GRAPHITE_RELEASE_231.md) adapts the existing local package script for one pinned Windows build and separate staging/check copies. [Media evidence](ROYAL_GRAPHITE_RELEASE_MEDIA_231.json) records both verified archives, four extracted PNGs and decoded 27-second video; [showcase draft](ROYAL_GRAPHITE_SHOWCASE_231.md) updated. Local package execution, clean offline, rights, durable placement and publication remain pending. No weighted delta.

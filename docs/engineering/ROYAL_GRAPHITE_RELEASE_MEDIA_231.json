@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "checkpoint": 231,
+  "date": "2026-12-15",
+  "source": "35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df",
+  "run_id": 49405833213,
+  "archives": [
+    {
+      "id": 16816092090,
+      "sha256": "4b515c34d4b86ddfff0ae7d6c1bdf53f9c8244930ce68d0846091e4220331f3f",
+      "members": 65,
+      "format": "PNG",
+      "crc": "pass",
+      "image_verify": "65/65"
+    },
+    {
+      "id": 16816306777,
+      "sha256": "ff7c8d8290e89feb948480eabc669465ebb019804bf823d8a9bd5ec805e1ed60",
+      "members": 54,
+      "format": "JPEG",
+      "crc": "pass",
+      "image_verify": "54/54",
+      "stage_counts": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ]
+    }
+  ],
+  "selected": [
+    {
+      "member": "catalogue-qt-overview-1500x860.png",
+      "output": "overview.png",
+      "sha256": "d5033f085ca85b95160bc18f6566ba7b8c71969b3dc2b45ae625625d30121601",
+      "bytes": 654222,
+      "size": [
+        1500,
+        860
+      ]
+    },
+    {
+      "member": "catalogue-qt-fleet-all-1500x860.png",
+      "output": "vehicles.png",
+      "sha256": "575182541df331c4f889ce72013843c0cd9222b342911a49fb652242141b421d",
+      "bytes": 940076,
+      "size": [
+        1500,
+        860
+      ]
+    },
+    {
+      "member": "catalogue-qt-rentals-1500x860.png",
+      "output": "rentals.png",
+      "sha256": "5aeff874f9358ccb34609daa79e2e50b1e24c46a843294261ae34f6853a4219f",
+      "bytes": 268534,
+      "size": [
+        1500,
+        860
+      ]
+    },
+    {
+      "member": "e4-primary-reportDialog.png",
+      "output": "reports.png",
+      "sha256": "42f355b81be7c3455af9e4ea4e7b0a86d703c0210e8ddefd4d765e8d2369642c",
+      "bytes": 91279,
+      "size": [
+        1500,
+        860
+      ]
+    }
+  ],
+  "walkthrough": {
+    "output": "walkthrough.mp4",
+    "sha256": "44f40bea6d69ee514f3a3643a82cb3a9b3e66b731c1f9631d575c50b8eff7346",
+    "bytes": 2173223,
+    "codec": "h264",
+    "width": 1280,
+    "height": 720,
+    "frames": 54,
+    "duration_seconds": 27,
+    "decode": "pass",
+    "method": "Extract JPEG members in lexicographic order to numbered 000.jpg through 053.jpg. ffmpeg -framerate 2 -i %03d.jpg -c:v libx264 -preset ultrafast -crf 23 -pix_fmt yuv420p -threads 2 -movflags +faststart -an walkthrough.mp4; ffprobe and complete decode passed."
+  },
+  "visual_review": "All nine stages inspected in contact sheet; selected representative screens previously inspected under 230. Native capture montage, not real-time footage.",
+  "limitations": [
+    "Original archives and media verified in session; binary bytes not committed. Artifact links are temporary; durable media placement remains before final acceptance.",
+    "Final portable executable not staged or launched yet; source identity matches approved candidate, not yet a verified distribution identity.",
+    "No public showcase changes or publication."
+  ],
+  "progress_delta": 0
+}

@@ -237,3 +237,11 @@ Accept the Royal Graphite implementation for controlled integration at owner-rev
 ## DEC-053 | Final professional presentation and Overview scroll clearance (checkpoint 227)
 
 Owner requested that the final app be fully professional, without development/beta wording and unnecessary repeated fictional-data labels. Owner subsequently identified the Fleet status card as too close to the scrollbar and requested a documentation audit before the fix. Record both as specific presentation refinements under the approved Royal Graphite direction; see [polish contract](ROYAL_GRAPHITE_RELEASE_POLISH.md). Preserve truthful sample-data, reset/persistence, financial and reference-image disclosures, normal functionality, native accessibility and acceptance requirements. Developer-only diagnostics remain appropriately labelled. Documentation first, controlled integration under DEC-052, then focused polish and verification before release packaging. No new data policy, brand, weights, spending, manual CI, distribution or publication authority.
+
+## DEC-054 | Final Royal Graphite presentation approval and release preparation (checkpoint 231)
+
+Owner explicitly stated on 2026-12-15:
+
+> I approve the final Royal Graphite presentation at application commit 35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df. Proceed with REL-01 and REL-02 preparation under existing requirements. Publication remains separately gated.
+
+Approve the exact final presentation and resume REL-01/02 preparation against the verified source and [checkpoint 230 evidence](ROYAL_GRAPHITE_POLISH_VERIFICATION_230.json). [Current release preparation](ROYAL_GRAPHITE_RELEASE_231.md) owns the route. Preserve all existing acceptance criteria, prior builds, R0, synthetic data and existing toolchain. No inferred new physical or clean-offline verification, final brand, redistribution licence, manual CI, paid resources, showcase edits, release or publication. No earned points until full existing REL criteria pass.

@@ -4,18 +4,18 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "royal-graphite-polish-verified-230",
-  "last_verified_parent": "35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df",
+  "checkpoint": "royal-graphite-release-preparation-231",
+  "last_verified_parent": "dae38e6de3291224e74175195a13a632ff046f91",
   "updated": "2026-12-15",
   "next_task": {
     "id": "REL-01",
-    "action": "REL-01 deferred until controlled Royal Graphite integration, professional polish and required review are complete; separate release authority retained.",
+    "action": "Execute source-pinned local portable staging using existing LDW toolchain; reconcile package results, clean offline and rights/notices; finish REL-02 durable media and documentation in parallel.",
     "owner_action_required": true
   },
   "blockers": [
-    "DEC-053 exact polish source passed both native suites and representative Windows capture inspection. Owner final presentation review remains before release packaging.",
-    "REL-01: final polished source-pinned QA executable, adapted staging recipe, portable package, clean offline and redistribution/rights evidence outstanding.",
-    "REL-02: final candidate media and showcase documentation verification outstanding. Preliminary Grand Tour media is not final release evidence. REL-03 publication unauthorized."
+    "REL-01: owner-local Windows package staging and eight-check receipt pending; clean offline environment and redistribution rights/notices remain outstanding.",
+    "REL-02: exact source media prepared and verified; durable binary placement, package launch and final documentation verification pending.",
+    "REL-03: final identity and publication authorization outstanding."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
@@ -26,8 +26,8 @@
   "latest_application_evidence": "docs/engineering/ROYAL_GRAPHITE_POLISH_VERIFICATION_230.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-053",
-    "contract": "docs/engineering/ROYAL_GRAPHITE_RELEASE_POLISH.md"
+    "decision_id": "DEC-054",
+    "contract": "docs/engineering/ROYAL_GRAPHITE_RELEASE_231.md"
   },
   "governance": "AGENTS.md",
   "execution_directive": "docs/engineering/RAPID_DIRECTIVE.md",
@@ -39,16 +39,18 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
-      "docs/engineering/ROYAL_GRAPHITE_POLISH_VERIFICATION_230.json",
-      "docs/engineering/ROYAL_GRAPHITE_POLISH_229.md",
-      "docs/engineering/ROYAL_GRAPHITE_RELEASE_POLISH.md"
+      "docs/engineering/ROYAL_GRAPHITE_RELEASE_231.md",
+      "docs/engineering/ROYAL_GRAPHITE_RELEASE_MEDIA_231.json",
+      "docs/engineering/ROYAL_GRAPHITE_SHOWCASE_231.md",
+      "tools/Prepare-RoyalGraphite-ReleaseCandidate.ps1",
+      "docs/engineering/ROYAL_GRAPHITE_POLISH_VERIFICATION_230.json"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
       "docs/qa/ACCEPTANCE_REGISTER.md",
       "docs/engineering/DECISION_REGISTER.md"
     ],
-    "retrieval_rule": "Reuse exact verified polish source and captured images; obtain owner presentation review, then proceed to REL-01/02 under existing gates."
+    "retrieval_rule": "Use approved exact source and current release staging record; reconcile actual local receipt and media provenance without replaying integrated CI. Preserve release and publication boundaries."
   },
   "reference_manifest": "docs/engineering/REFERENCE_MANIFEST.json",
   "historical_state": {
@@ -66,22 +68,12 @@
     "latest_audit": "docs/engineering/DOCUMENT_AUDIT_227.md"
   },
   "open_continuity_items": [
-    "Grand Tour fallback preserved at 19f827abd397e5fa78125d484132dc7322faa5bc; Candidate D 1980d9320688e23c6deb9c42d940ba25c3ebbe77 and DEC-043 historical QA build retained. Royal Graphite staged source d6c323c1c770bc6663d094868187c68bfde3fe49 is the exact promoted application; final polish/package/media still pending.",
+    "Grand Tour, Candidate D and DEC-043 historical QA baselines retained. Royal Graphite final presentation approved at 35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df; no new native edits.",
     "Preserve existing Github Projects/RIM-LDW layout, experiment branch and old copies until separately authorized cleanup.",
-    "Preliminary Grand Tour showcase montage from run 179 is draft only; integrated run 181 artifact pointers preserved in latest evidence. Historical packaging tool remains pinned to DEC-043; no final package generated."
+    "Historical package recipe remains pinned; use the new Royal Graphite release staging script. Final run 212 media verified, durable placement pending."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",
     "Weighted plan v0.3 remains provisional; criteria revision only, weights unchanged."
-  ],
-  "active_workstream": {
-    "id": "ROYAL-GRAPHITE",
-    "mode": "main_planning",
-    "status": "professional_polish_verified_owner_review_pending",
-    "priority": "Obtain final presentation review, then proceed to source-pinned release preparation; unweighted.",
-    "record": "docs/engineering/ROYAL_GRAPHITE_POLISH_VERIFICATION_230.json",
-    "approval": "DEC-053",
-    "action": "Present exact Windows captures to owner; obtain final presentation approval before final package/media identity. No repeat native CI or download required merely to inspect captures.",
-    "owner_action_required": true
-  }
+  ]
 }
