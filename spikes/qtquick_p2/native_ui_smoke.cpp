@@ -6531,19 +6531,25 @@ int runNativeUiSmoke(
             auto *panel=find(find,root,"rentalDetailTotalPanel");
             auto *duration=find(find,root,"rentalDetailDuration");
             auto *rate=find(find,root,"rentalDetailRate");
-            // UX-VIS-002: the accessible Dialog retains its title, but Qt's
-            // redundant default visible title bar must not precede the custom
-            // RENTAL CONTRACT header. Check the real popup component.
-            // The standard find() helper deliberately excludes hidden items.
-            // Inspect Dialog.header directly so the regression is meaningful.
+            // UX-VIS-002: Royal Graphite uses the shared StudioDialog
+            // title as its only visible contract heading. Retain the semantic
+            // title, check its actual rendered label and keep it outside the
+            // identity/content area rather than requiring the old hidden header.
             auto *chromeHeader=dialog->property("header").value<QQuickItem*>();
-            if(!chromeHeader ||
-               chromeHeader->objectName()!="rentalContractSuppressedDefaultHeader" ||
-               chromeHeader->isVisible() ||
-               dialog->property("title").toString()!="Rental contract") {
-                qCritical()<<"UX-VIS-002 duplicate contract title chrome not suppressed"
-                           <<"header"<<chromeHeader
-                           <<"visible"<<(chromeHeader?chromeHeader->isVisible():true)
+            auto *titleLabel=find(find,chromeHeader,"studioDialogTitleLabel");
+            const auto sceneBounds=[](QQuickItem *item) {
+                return item->mapRectToScene(QRectF(0,0,item->width(),item->height()));
+            };
+            if(!chromeHeader || !chromeHeader->isVisible() ||
+               chromeHeader->objectName()!="studioDialogTitleHeader" ||
+               !titleLabel || !titleLabel->isVisible() ||
+               titleLabel->property("text").toString()!="Rental contract" ||
+               dialog->property("title").toString()!="Rental contract" ||
+               titleLabel->height()<titleLabel->implicitHeight() ||
+               !sceneBounds(chromeHeader).adjusted(-1,-1,1,1).contains(sceneBounds(titleLabel)) ||
+               !identity || sceneBounds(chromeHeader).bottom()>sceneBounds(identity).top()+1) {
+                qCritical()<<"UX-VIS-002 contract title missing, clipped or overlapping content"
+                           <<"header"<<chromeHeader<<"label"<<titleLabel
                            <<"semantic title"<<dialog->property("title");
                 app.exit(573);return;
             }

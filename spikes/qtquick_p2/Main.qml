@@ -2148,8 +2148,15 @@ ApplicationWindow {
                                 })
                                 cellWidth: (width - 5) / collectionColumns
                                 // A single actual result earns a larger reference stage.
-                                cellHeight: featuredResult ? 336 : Math.max(199,
+                                readonly property int preferredCellHeight: Math.max(199,
                                     Math.min(window.height < 800 ? 236 : 258, Math.round(cellWidth * 0.61) + 64))
+                                // Use two complete readable rows where the actual
+                                // wide selected viewport has room; do not shrink
+                                // below the existing 232px two-row target.
+                                cellHeight: featuredResult ? 336 :
+                                    (fleet.selectedId !== "" && height >= 464
+                                        ? Math.min(preferredCellHeight, Math.floor(height / 2))
+                                        : preferredCellHeight)
                                 ScrollBar.vertical: StudioScrollBar {}
                                 Column {
                                     objectName: "fleetGalleryEmpty"
@@ -3123,6 +3130,20 @@ ApplicationWindow {
                                 visible: primarySqliteWorkspace && fleet.editMessage !== ""
                                 text: fleet.editMessage
                             }
+                            // Explain a blocked action before its disabled control,
+                            // keeping the reason above the lower scroll boundary.
+                            Label {
+                                objectName: "fleetRentalHistoryHint"
+                                visible: fleet.selectedId !== "" &&
+                                         fleet.selectedAvailable &&
+                                         fleetRemove.hasRentalHistory(fleet.selectedId)
+                                text: "Removal blocked: rental history still references this vehicle."
+                                color: designTokens.cobaltMuted
+                                wrapMode: Text.WordWrap
+                                font.pixelSize: 12
+                                Layout.fillWidth: true
+                                Accessible.name: text
+                            }
                             DangerButton {
                                 id: removeSelectedFleetButton
                                 quiet: true
@@ -3149,18 +3170,6 @@ ApplicationWindow {
                                     fleetRemoveDialog.targetName = fleet.selectedName
                                     fleetRemoveDialog.open()
                                 }
-                            }
-                            Label {
-                                objectName: "fleetRentalHistoryHint"
-                                visible: fleet.selectedId !== "" &&
-                                         fleet.selectedAvailable &&
-                                         fleetRemove.hasRentalHistory(fleet.selectedId)
-                                text: "Removal blocked: rental history still references this vehicle."
-                                color: designTokens.cobaltMuted
-                                wrapMode: Text.WordWrap
-                                font.pixelSize: 12
-                                Layout.fillWidth: true
-                                Accessible.name: text
                             }
                             DomainMessage {
                                 objectName: "fleetRemoveMessage"

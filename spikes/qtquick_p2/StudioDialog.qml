@@ -17,11 +17,13 @@ Dialog {
     Overlay.modal: Rectangle { color: "#850C0C0E" }
 
     header: Item {
+        objectName: "studioDialogTitleHeader"
         implicitHeight: dialog.title === "" ? 0 : titleLabel.implicitHeight + 30
         visible: dialog.title !== ""
 
         Label {
             id: titleLabel
+            objectName: "studioDialogTitleLabel"
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
