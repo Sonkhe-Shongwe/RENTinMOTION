@@ -11,7 +11,7 @@ jobs:
   recover:
     if: github.repository == 'Sonkhe-Shongwe/RentalStudio-Development' && github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,10 +23,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = '652ab4615ce4a5279bd337205c58aa6aa6db45b4'
+          test "$(git rev-parse HEAD^)" = '75926748c11c6956070ad7bb8b2e610baee8793b'
           test "$(git diff --name-only HEAD^ HEAD)" = '.github/workflows/royal-graphite-media-recovery.yml'
           gh api repos/Sonkhe-Shongwe/RentalStudio-Development/actions/artifacts/16816092090/zip > "$RUNNER_TEMP/screens.zip"
           gh api repos/Sonkhe-Shongwe/RentalStudio-Development/actions/artifacts/16816306777/zip > "$RUNNER_TEMP/journey.zip"
+      - name: Provide FFmpeg on disposable runner only
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::https::Timeout=15 update
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::https::Timeout=15 install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | sed -n '1p'
+          ffprobe -version | sed -n '1p'
       - name: Restore exact screenshots and reproduce native montage
         shell: bash
         run: |
