@@ -41,3 +41,7 @@ DEC-054 accepts final presentation at exact source 35ff3e7 and authorizes REL-01
 ## 236 | Release redistribution and clean offline readiness (2026-12-15)
 
 [Targeted source notices review](ROYAL_GRAPHITE_REDISTRIBUTION_236.md) and [reference attribution draft](ROYAL_GRAPHITE_REFERENCE_ATTRIBUTIONS_236.md) reconcile all 70 distinct catalogue image paths and metadata against approved source. Existing package remains unchanged; actual runtime inventory and clean offline environment availability required. No root application licence found. No accepted point or publication change.
+
+## 237 | Runtime inventory and distribution disposition (2026-12-15)
+
+[Owner runtime inventory](ROYAL_GRAPHITE_RUNTIME_INVENTORY_237.json) records actual Qt 6.10.2 and DLL/notice paths. [Disposition](ROYAL_GRAPHITE_RUNTIME_DISPOSITION_237.md) identifies GPL/commercial Quick3DUtils deployed with profiler and missing runtime notices; proposes separate verified distribution copy, not changes to tested package. Owner licensing and clean offline decisions pending. No new accepted points or publication.

@@ -4,16 +4,16 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "royal-graphite-redistribution-readiness-236",
-  "last_verified_parent": "9349eea2af0045c63fb3a1707062bbd39e88ed7d",
+  "checkpoint": "royal-graphite-runtime-disposition-237",
+  "last_verified_parent": "3521e6eada2af39811f72269c1b17394abe4c150",
   "updated": "2026-12-15",
   "next_task": {
     "id": "REL-01",
-    "action": "Collect compact read-only runtime/notices inventory from existing verified package and establish existing clean offline Windows environment availability; finish notices and offline acceptance or obtain explicit owner disposition.",
+    "action": "Resolve owner application licence choice and clean offline environment/disposition, then prepare separate distribution copy with applicable notices and verify affected package behavior.",
     "owner_action_required": true
   },
   "blockers": [
-    "REL-01: local package verification complete; source attribution draft prepared. Exact runtime notices/source obligations, application licensing decision and clean offline environment remain outstanding.",
+    "REL-01: owner runtime inventory acquired; unnecessary GPL/commercial Quick3D profiling dependency and missing Qt/compiler notices require distribution disposition. Application licence and clean offline environment unresolved.",
     "REL-02: exact source media and draft prepared; durable binary placement and final release documentation verification pending. Local package identity now confirmed.",
     "REL-03: final identity and publication authorization outstanding."
   ],
@@ -39,9 +39,10 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
-      "docs/engineering/ROYAL_GRAPHITE_REDISTRIBUTION_236.md",
-      "docs/engineering/ROYAL_GRAPHITE_REFERENCE_ATTRIBUTIONS_236.md",
+      "docs/engineering/ROYAL_GRAPHITE_RUNTIME_INVENTORY_237.json",
+      "docs/engineering/ROYAL_GRAPHITE_RUNTIME_DISPOSITION_237.md",
       "docs/engineering/ROYAL_GRAPHITE_PACKAGE_VERIFIED_235.json",
+      "docs/engineering/ROYAL_GRAPHITE_REFERENCE_ATTRIBUTIONS_236.md",
       "docs/engineering/ROYAL_GRAPHITE_RELEASE_MEDIA_231.json",
       "docs/engineering/ROYAL_GRAPHITE_SHOWCASE_231.md"
     ],
@@ -50,7 +51,7 @@
       "docs/qa/ACCEPTANCE_REGISTER.md",
       "docs/engineering/DECISION_REGISTER.md"
     ],
-    "retrieval_rule": "Reuse verified local package; collect targeted runtime inventory and resolve clean offline/rights requirements without rerunning same-machine checks. No publication."
+    "retrieval_rule": "Preserve verified package; resolve runtime distribution and clean offline owner decisions before creating a derivative distribution copy. No app rebuild or publication."
   },
   "reference_manifest": "docs/engineering/REFERENCE_MANIFEST.json",
   "historical_state": {
