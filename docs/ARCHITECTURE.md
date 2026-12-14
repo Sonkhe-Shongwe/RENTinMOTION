@@ -25,7 +25,7 @@ There are distinct fictional operating modes. Launch each flag separately; the n
 | --- | --- |
 | None | Reset-on-exit legacy demonstration using temporary text records and QSaveFile. |
 | `--persistent-fictional-demo` | Separate persistent legacy sample records. |
-| `--persistent-sqlite-demo` | Explicit primary SQLite workspace under Qt's AppLocalDataLocation, with backup-first v1/v2/v3 activation, exact integer cents, and the shared Cobalt interface. |
+| `--persistent-sqlite-demo` | Explicit primary SQLite workspace under Qt's AppLocalDataLocation, with backup-first v1/v2/v3 activation, exact integer cents, and the shared native interface. |
 | `--p7-fictional-sql-lab` | Separate temporary SQLite Lab, selected from the sidebar; not the primary workspace. |
 | `--persistent-sqlite-backup` / `--persistent-sqlite-restore-candidate` | Separate recovery commands; do not activate a new schema or silently replace the live ledger. |
 

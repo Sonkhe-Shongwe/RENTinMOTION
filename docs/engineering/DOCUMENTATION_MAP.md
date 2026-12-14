@@ -20,7 +20,7 @@
 | QA verification discipline | [QA register](../qa/ACCEPTANCE_REGISTER.md) | Link |
 | Phase sequence/dependencies | [Roadmap](MASTER_ROADMAP.md) | No live phase status or percentages |
 | Technical/visual defect inventory | [Obligation index](KNOWN_ISSUES.md) routes to original finding records | Current blockers in state |
-| Chronology | [Recent history](CHECKPOINT_HISTORY.md) · [Archive through 127](CHECKPOINT_HISTORY_THROUGH_127.md) · [128 to 153](CHECKPOINT_HISTORY_128_TO_153.md) · [154 to 176](CHECKPOINT_HISTORY_154_TO_176.md) | Dated facts are historical, not live status |
+| Chronology | [Recent history](CHECKPOINT_HISTORY.md) · [Archive through 127](CHECKPOINT_HISTORY_THROUGH_127.md) · [128 to 153](CHECKPOINT_HISTORY_128_TO_153.md) · [154 to 176](CHECKPOINT_HISTORY_154_TO_176.md) · [177 to 226](CHECKPOINT_HISTORY_177_TO_226.md) | Dated facts are historical, not live status |
 | Documentation health | [Audit navigation](CONTINUATION_HEALTH_AUDIT.md) | Latest audit pointer in state; immutable audit records |
 | Historical recovery inventory | [Reference manifest](REFERENCE_MANIFEST.json) | Retrieve only as needed |
 

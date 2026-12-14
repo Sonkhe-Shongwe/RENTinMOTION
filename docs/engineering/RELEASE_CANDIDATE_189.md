@@ -1,4 +1,6 @@
-# RENTinMOTION | Release candidate preparation (unpublished)
+# RENTinMOTION | Release candidate preparation (historical, unpublished)
+
+**Do not execute as a current release runbook.** Use the [live continuation state](../../CONTINUATION_STATE.json) for current source and release gates. The following is retained as the original historical preparation recipe.
 
 **Historical baseline recipe:** DEC-046 approved Candidate D; integrated native verification is settled in [checkpoint 195 evidence](FEF_INTEGRATION_195.json). Under DEC-047, aesthetic concept exploration precedes final packaging. The source, executable digest, media and staging script below remain pinned to DEC-043 and are not commands for the current candidate. After visual direction is settled, obtain a source-pinned local QA build with existing tools and reconcile executable digest, staging and media before REL-01/02. Preserve old build and evidence. No release publication authorized.
 

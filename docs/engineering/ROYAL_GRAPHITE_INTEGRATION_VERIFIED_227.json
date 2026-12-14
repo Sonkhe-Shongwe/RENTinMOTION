@@ -1,0 +1,66 @@
+{
+  "checkpoint": 227,
+  "recorded": "2026-12-14",
+  "source": "d6c323c1c770bc6663d094868187c68bfde3fe49",
+  "main_baseline": "d53446d385e3c2adb281cc8b347ee75ceba4192b",
+  "approval": "DEC-052",
+  "run_id": 49398426997,
+  "run_number": 209,
+  "conclusion": "success",
+  "platforms": [
+    {
+      "platform": "Linux GCC Qt 6.8.3",
+      "job_id": 152041259594,
+      "source_log_confirmed": true,
+      "build": "success",
+      "inventory": "success",
+      "passed": 155,
+      "total": 155,
+      "screenshots": "success"
+    },
+    {
+      "platform": "Windows MSVC Qt 6.8.3",
+      "job_id": 152041259039,
+      "source_log_confirmed": true,
+      "build": "success",
+      "inventory": "success",
+      "passed": 155,
+      "total": 155,
+      "screenshots": "success",
+      "walkthrough": "success",
+      "relocation": "success",
+      "hosted_diagnostic": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16812943744,
+      "name": "rental-studio-portfolio-journey-frames",
+      "sha256": "b95f89663e30ae16c44385c2a06a53483ea65c84a6c707253177e9e1bd51c9f2"
+    },
+    {
+      "id": 16812493961,
+      "name": "rental-studio-e0-hosted-diagnostic",
+      "sha256": "e79ac0d49bb66ccaee5afd3e2bb8e11ebdfea11f2acdc7dae4845867f4613d61"
+    },
+    {
+      "id": 16811844261,
+      "name": "rental-studio-windows-screenshots",
+      "sha256": "041fa3095ee291a3ed7fdb9b7ab878bd9c28768da3f381ca455875b8a6207d4f"
+    },
+    {
+      "id": 16810579653,
+      "name": "rental-studio-linux-screenshots",
+      "sha256": "9476b3bc4d8faf807a77270db5f460796949860c0ad591caa084175aeaece85b"
+    }
+  ],
+  "artifact_validation": "Provider metadata only; bytes not independently retrieved.",
+  "status": "verified integration candidate, not yet promoted; documentation-first owner instruction",
+  "local_receipt": "docs/engineering/ROYAL_GRAPHITE_LOCAL_HASH_225.json",
+  "limitations": [
+    "Hosted results are not new physical or offline verification.",
+    "Main application remains Grand Tour until controlled promotion.",
+    "New owner presentation requirements remain unimplemented."
+  ],
+  "progress_delta": 0
+}

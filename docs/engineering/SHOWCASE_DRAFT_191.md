@@ -1,4 +1,6 @@
-# RENTinMOTION | Showcase draft (not approved for publication)
+# RENTinMOTION | Showcase draft (historical; not approved for publication)
+
+**Historical editorial draft.** Use the [live continuation state](../../CONTINUATION_STATE.json) to establish current release/media identity before using any instructions below.
 
 Source: `bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1`. Provisional brand, accepted development baseline under DEC-043; frontend review under DEC-044 remains open. This is an editorial draft in the development repository, not a published README or distributed product.
 

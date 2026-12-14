@@ -4,17 +4,17 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "royal-graphite-approved-integration-226",
-  "last_verified_parent": "97ded5c20af1c5d1201d4679f97d53f14bde85b6",
+  "checkpoint": "royal-graphite-document-health-227",
+  "last_verified_parent": "d53446d385e3c2adb281cc8b347ee75ceba4192b",
   "updated": "2026-12-14",
   "next_task": {
     "id": "REL-01",
-    "action": "REL-01 deferred. Complete active Royal Graphite refinement and acceptance before separately authorized release advancement.",
+    "action": "REL-01 deferred until controlled Royal Graphite integration, professional polish and required review are complete; separate release authority retained.",
     "owner_action_required": true
   },
   "blockers": [
-    "Owner approved Royal Graphite for controlled integration. Reconcile exact staged native CI before promotion; preserve verified local build and accepted Grand Tour fallback.",
-    "REL-01: source-pinned local QA executable, adapted staging recipe, portable package, clean offline and redistribution/rights evidence outstanding.",
+    "Staged Royal Graphite passed exact integrated native CI. Controlled promotion remains pending after owner-requested documentation audit; owner presentation fixes follow before release packaging.",
+    "REL-01: final polished source-pinned QA executable, adapted staging recipe, portable package, clean offline and redistribution/rights evidence outstanding.",
     "REL-02: final candidate media and showcase documentation verification outstanding. Preliminary Grand Tour media is not final release evidence. REL-03 publication unauthorized."
   ],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -39,9 +39,9 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
-      "docs/engineering/ROYAL_GRAPHITE_INTEGRATION_226.json",
-      "docs/engineering/ROYAL_GRAPHITE_LOCAL_HASH_225.json",
-      "docs/engineering/ROYAL_GRAPHITE_NATIVE_VERIFICATION_221.json"
+      "docs/engineering/ROYAL_GRAPHITE_INTEGRATION_VERIFIED_227.json",
+      "docs/engineering/ROYAL_GRAPHITE_RELEASE_POLISH.md",
+      "docs/engineering/ROYAL_GRAPHITE_LOCAL_HASH_225.json"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
@@ -63,7 +63,7 @@
   "documentation": {
     "map": "docs/engineering/DOCUMENTATION_MAP.md",
     "validator": "docs/engineering/validate_documentation.py",
-    "latest_audit": "docs/engineering/ROYAL_GRAPHITE_RECOVERY_213.md"
+    "latest_audit": "docs/engineering/DOCUMENT_AUDIT_227.md"
   },
   "open_continuity_items": [
     "Grand Tour owner approved; exact reviewed source f193ec2c414690b495eb270d8f0933621a201e46. Preserve Candidate D 1980d9320688e23c6deb9c42d940ba25c3ebbe77 and DEC-043 historical QA build; do not use their package/media as final Grand Tour evidence.",
@@ -77,15 +77,15 @@
   "active_workstream": {
     "id": "ROYAL-GRAPHITE",
     "mode": "branch_experiment",
-    "status": "owner_approved_integration_verification_pending",
+    "status": "integrated_ci_verified_promotion_pending",
     "priority": "Complete Codex engineering and acceptance before release; unweighted.",
     "branch": "integration/royal-graphite",
     "pr_number": 3,
-    "record": "docs/engineering/ROYAL_GRAPHITE_INTEGRATION_226.json",
-    "branch_record": "https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/9cd2595d8eff03d4e1e8a1698285cd34f50b7b41/docs/engineering/ROYAL_GRAPHITE_BUILD_PATH_222.md",
+    "record": "docs/engineering/ROYAL_GRAPHITE_INTEGRATION_VERIFIED_227.json",
+    "branch_record": "https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/d6c323c1c770bc6663d094868187c68bfde3fe49/docs/engineering/ROYAL_GRAPHITE_INTEGRATION_226.json",
     "branch_record_kind": "branch_local_record",
     "approval": "DEC-052",
-    "action": "Stage approved candidate with current main records, resolve exact launcher overlaps, verify merged tree and live PR. Require exact staged native CI before promotion; do not repeat owner-local launch absent product change. No release.",
+    "action": "Reconcile docs-only main delta with exact verified staged candidate, promote under DEC-052 preserving all current documentation and reviewed source; reconcile main CI, then implement DEC-053 professional polish. No repeat owner build for docs-only changes.",
     "owner_action_required": false
   }
 }
