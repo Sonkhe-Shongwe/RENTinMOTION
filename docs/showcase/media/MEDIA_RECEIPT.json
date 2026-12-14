@@ -1,0 +1,43 @@
+{
+  "source": "35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df",
+  "source_run": 49405833213,
+  "archive_sha256": [
+    "4b515c34d4b86ddfff0ae7d6c1bdf53f9c8244930ce68d0846091e4220331f3f",
+    "ff7c8d8290e89feb948480eabc669465ebb019804bf823d8a9bd5ec805e1ed60"
+  ],
+  "screenshots": [
+    {
+      "path": "overview.png",
+      "sha256": "d5033f085ca85b95160bc18f6566ba7b8c71969b3dc2b45ae625625d30121601",
+      "bytes": 654222
+    },
+    {
+      "path": "vehicles.png",
+      "sha256": "575182541df331c4f889ce72013843c0cd9222b342911a49fb652242141b421d",
+      "bytes": 940076
+    },
+    {
+      "path": "rentals.png",
+      "sha256": "5aeff874f9358ccb34609daa79e2e50b1e24c46a843294261ae34f6853a4219f",
+      "bytes": 268534
+    },
+    {
+      "path": "reports.png",
+      "sha256": "42f355b81be7c3455af9e4ea4e7b0a86d703c0210e8ddefd4d765e8d2369642c",
+      "bytes": 91279
+    }
+  ],
+  "video": {
+    "codec_name": "h264",
+    "width": 1280,
+    "height": 720,
+    "duration": "27.000000",
+    "nb_frames": "54",
+    "sha256": "b23afb8af905cbc5c51efbeb4114d2a12027f7f65ffaf792c06438eb97dbae1f",
+    "bytes": 2140747,
+    "original_montage_sha256": "44f40bea6d69ee514f3a3643a82cb3a9b3e66b731c1f9631d575c50b8eff7346",
+    "bit_identical_to_original": false,
+    "encoder": "ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers",
+    "provenance": "Re-encoded exact 54 source JPEGs, lexicographic order, original 2 fps recipe; no new captures."
+  }
+}
