@@ -1304,13 +1304,25 @@ ApplicationWindow {
                     flickDeceleration: designTokens.scrollDeceleration
                     ScrollBar.vertical: StudioScrollBar { policy: ScrollBar.AsNeeded }
 
+                    function clampScrollPosition() {
+                        const bounded = Math.max(0, Math.min(contentY, contentHeight - height))
+                        if (contentY !== bounded)
+                            contentY = bounded
+                    }
+                    onContentHeightChanged: clampScrollPosition()
+                    onHeightChanged: clampScrollPosition()
+
                     function reveal(item) {
-                        const top = item.mapToItem(overviewContent, 0, 0).y
+                        if (!item || !item.visible)
+                            return
+                        const top = item.mapToItem(contentItem, 0, 0).y
                         const bottom = top + item.height
+                        let next = contentY
                         if (top < contentY)
-                            contentY = Math.max(0, top - 8)
+                            next = top - 8
                         else if (bottom > contentY + height)
-                            contentY = Math.min(contentHeight - height, bottom - height + 8)
+                            next = bottom - height + 8
+                        contentY = Math.max(0, Math.min(next, contentHeight - height))
                     }
 
                     ColumnLayout {
@@ -2627,7 +2639,13 @@ ApplicationWindow {
                             flickDeceleration: designTokens.scrollDeceleration
                             interactive: scrollEnabled
                             ScrollBar.vertical: StudioScrollBar { policy: fleetInspectorScroll.scrollEnabled ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff }
-                            onContentHeightChanged: contentY = Math.min(contentY, Math.max(0, contentHeight - height))
+                            function clampScrollPosition() {
+                                const bounded = Math.max(0, Math.min(contentY, contentHeight - height))
+                                if (contentY !== bounded)
+                                    contentY = bounded
+                            }
+                            onContentHeightChanged: clampScrollPosition()
+                            onHeightChanged: clampScrollPosition()
                             Connections {
                                 target: window
                                 function onActiveFocusItemChanged() {
@@ -2641,11 +2659,13 @@ ApplicationWindow {
                                         return
                                     const top = focused.mapToItem(fleetInspectorScroll.contentItem, 0, 0).y
                                     const bottom = top + focused.height
-                                    if (top < fleetInspectorScroll.contentY)
-                                        fleetInspectorScroll.contentY = Math.max(0, top - 8)
-                                    else if (bottom > fleetInspectorScroll.contentY + fleetInspectorScroll.height)
-                                        fleetInspectorScroll.contentY = Math.min(fleetInspectorScroll.contentHeight - fleetInspectorScroll.height,
-                                            bottom - fleetInspectorScroll.height + 8)
+                                    let next = fleetInspectorScroll.contentY
+                                    if (top < next)
+                                        next = top - 8
+                                    else if (bottom > next + fleetInspectorScroll.height)
+                                        next = bottom - fleetInspectorScroll.height + 8
+                                    fleetInspectorScroll.contentY = Math.max(0, Math.min(next,
+                                        fleetInspectorScroll.contentHeight - fleetInspectorScroll.height))
                                 }
                             }
                             ColumnLayout {
