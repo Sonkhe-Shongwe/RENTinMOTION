@@ -4,16 +4,16 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "royal-graphite-release-preparation-231",
-  "last_verified_parent": "dae38e6de3291224e74175195a13a632ff046f91",
+  "checkpoint": "royal-graphite-package-recovery-232",
+  "last_verified_parent": "b20b036354590ca94dcb21cd940d0d6df9ce74d4",
   "updated": "2026-12-15",
   "next_task": {
     "id": "REL-01",
-    "action": "Execute source-pinned local portable staging using existing LDW toolchain; reconcile package results, clean offline and rights/notices; finish REL-02 durable media and documentation in parallel.",
+    "action": "Resume existing staged package verification at standard display scale, preserve failure and reconcile complete eight-check receipt; no rebuild.",
     "owner_action_required": true
   },
   "blockers": [
-    "REL-01: owner-local Windows package staging and eight-check receipt pending; clean offline environment and redistribution rights/notices remain outstanding.",
+    "REL-01: staged package reached two passed checks; wide journey final screenshot assertion failed with scaled/clamped desktop geometry. Existing package recovery pending; clean offline and rights/notices remain.",
     "REL-02: exact source media prepared and verified; durable binary placement, package launch and final documentation verification pending.",
     "REL-03: final identity and publication authorization outstanding."
   ],
@@ -39,6 +39,8 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/engineering/ROYAL_GRAPHITE_PACKAGE_RECOVERY_232.md",
+      "tools/Resume-RoyalGraphite-PackageVerification.ps1",
       "docs/engineering/ROYAL_GRAPHITE_RELEASE_231.md",
       "docs/engineering/ROYAL_GRAPHITE_RELEASE_MEDIA_231.json",
       "docs/engineering/ROYAL_GRAPHITE_SHOWCASE_231.md",
@@ -50,7 +52,7 @@
       "docs/qa/ACCEPTANCE_REGISTER.md",
       "docs/engineering/DECISION_REGISTER.md"
     ],
-    "retrieval_rule": "Use approved exact source and current release staging record; reconcile actual local receipt and media provenance without replaying integrated CI. Preserve release and publication boundaries."
+    "retrieval_rule": "Recover existing staged package at standard display scale using recorded failure and no-build verification route; reconcile exact receipt before advancing release."
   },
   "reference_manifest": "docs/engineering/REFERENCE_MANIFEST.json",
   "historical_state": {

@@ -21,3 +21,7 @@ Historical only. Current status: [START_HERE](../../START_HERE.md) and [continua
 ## 231 | Owner presentation approval and Royal Graphite release preparation (2026-12-15)
 
 DEC-054 accepts final presentation at exact source 35ff3e7 and authorizes REL-01/02 preparation. [Release staging](ROYAL_GRAPHITE_RELEASE_231.md) adapts the existing local package script for one pinned Windows build and separate staging/check copies. [Media evidence](ROYAL_GRAPHITE_RELEASE_MEDIA_231.json) records both verified archives, four extracted PNGs and decoded 27-second video; [showcase draft](ROYAL_GRAPHITE_SHOWCASE_231.md) updated. Local package execution, clean offline, rights, durable placement and publication remain pending. No weighted delta.
+
+## 232 | Local package verification recovery (2026-12-15)
+
+[Recovery record](ROYAL_GRAPHITE_PACKAGE_RECOVERY_232.md): local package staged, first two checks passed; native journey reached final screenshot guard with scaled/clamped desktop geometry. Preserve failure, reuse package and executable, run unchanged checks at standard display scale. No accepted point or publication change.
