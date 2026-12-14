@@ -4,16 +4,16 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "royal-graphite-deterministic-package-checks-233",
-  "last_verified_parent": "ab95f164c9bb56822fd191db42fb4da4698566fb",
+  "checkpoint": "royal-graphite-package-checks-passed-234",
+  "last_verified_parent": "36c53fdc4516d0137aef7b3d512a882545fdafc6",
   "updated": "2026-12-15",
   "next_task": {
     "id": "REL-01",
-    "action": "Run the unchanged packaged checks in an explicit process-local Qt 1x/software environment, reusing the staged executable and preserving both failures; reconcile actual results.",
+    "action": "Collect existing SUMMARY.json to reconcile parent post-check integrity and executable/manifest identities; complete remaining clean offline and redistribution/notices requirements. No repeat checks or rebuild.",
     "owner_action_required": true
   },
   "blockers": [
-    "REL-01: two local attempts stopped at P6-M final screenshot assertion after functional stages passed; effective requested scaled geometry unchanged. Deterministic Qt test environment correction pending execution; clean offline and rights/notices remain.",
+    "REL-01: all eight packaged checks passed on corrected local Qt 1x/software route. Parent summary and exact digests not visible yet; clean offline and redistribution rights/notices outstanding.",
     "REL-02: exact source media prepared and verified; durable binary placement, package launch and final documentation verification pending.",
     "REL-03: final identity and publication authorization outstanding."
   ],
@@ -39,8 +39,8 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/engineering/ROYAL_GRAPHITE_PACKAGE_CHECKS_234.json",
       "docs/engineering/ROYAL_GRAPHITE_QT_VERIFICATION_233.md",
-      "docs/engineering/ROYAL_GRAPHITE_PACKAGE_RECOVERY_232.md",
       "tools/Resume-RoyalGraphite-PackageVerification.ps1",
       "docs/engineering/ROYAL_GRAPHITE_RELEASE_231.md",
       "docs/engineering/ROYAL_GRAPHITE_RELEASE_MEDIA_231.json",
@@ -53,7 +53,7 @@
       "docs/qa/ACCEPTANCE_REGISTER.md",
       "docs/engineering/DECISION_REGISTER.md"
     ],
-    "retrieval_rule": "Use exact staged package and corrected process-local test environment; no OS scale changes, rebuild, restaging or automatic retry. Inspect actual receipt or failure."
+    "retrieval_rule": "Reuse successful packaged verification; obtain existing parent summary read-only, then address clean offline and rights/notices plus durable media. No replay or publication."
   },
   "reference_manifest": "docs/engineering/REFERENCE_MANIFEST.json",
   "historical_state": {

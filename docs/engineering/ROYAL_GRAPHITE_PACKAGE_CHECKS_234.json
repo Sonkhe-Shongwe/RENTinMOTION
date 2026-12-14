@@ -1,0 +1,63 @@
+{
+  "checkpoint": 234,
+  "recorded": "2026-12-15",
+  "source": "35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df",
+  "verification_launcher_revision": "36c53fdc4516d0137aef7b3d512a882545fdafc6",
+  "verification_launcher_blob": "d74c05c483e6a8aa7c047d05e2c18806648e65c1",
+  "owner_statement": "all passed",
+  "screenshot": {
+    "sha256": "92f06698a4bd0b0fb72c6dd83675966067bfad5063678d97a653e8546c44ea3a",
+    "archived_in_repository": false
+  },
+  "candidate_directory": "RC-Work/ReleaseCandidate-20261215-003435-174edfa5",
+  "verification_directory": "Verification-Qt1x-cba12ed4",
+  "check_evidence_directory": "functional-check-evidence-11874-16830",
+  "environment": "Qt automatic DPI scaling disabled; software rendering; system-only PATH per pinned launcher",
+  "checks": [
+    {
+      "name": "Original model and fixture integrity",
+      "result": "PASS"
+    },
+    {
+      "name": "Real Qt window startup and available desktop fit",
+      "result": "PASS"
+    },
+    {
+      "name": "Full create-book-return-remove journey, wide",
+      "result": "PASS"
+    },
+    {
+      "name": "Full create-book-return-remove journey, compact",
+      "result": "PASS"
+    },
+    {
+      "name": "Independent-process fictional persistence, compact",
+      "result": "PASS"
+    },
+    {
+      "name": "Stale booking quote is rejected, compact",
+      "result": "PASS"
+    },
+    {
+      "name": "Cancelled booking is not saved, compact",
+      "result": "PASS"
+    },
+    {
+      "name": "Original fictional source still passes integrity",
+      "result": "PASS"
+    }
+  ],
+  "functional_checks_passed": 8,
+  "stage": "checker_pass_owner_screenshot",
+  "limitations": [
+    "Screenshot ends at child checker success banner, before parent post-check integrity verification and SUMMARY.json output are visible. Do not claim final parent receipt or actual digest values until supplied.",
+    "No local package bytes independently acquired. Launcher source checks pre-run package and binary integrity before invoking checker.",
+    "No new high-DPI, clean offline, redistribution or release certification."
+  ],
+  "previous_failures": [
+    "ROYAL_GRAPHITE_PACKAGE_RECOVERY_232.md",
+    "ROYAL_GRAPHITE_QT_VERIFICATION_233.md"
+  ],
+  "progress_delta": 0,
+  "publication_authorized": false
+}

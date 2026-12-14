@@ -29,3 +29,7 @@ DEC-054 accepts final presentation at exact source 35ff3e7 and authorizes REL-01
 ## 233 | Deterministic packaged verification environment (2026-12-15)
 
 [Second failure and test environment correction](ROYAL_GRAPHITE_QT_VERIFICATION_233.md): standard-display-scale attempt repeated identical effective geometry and screenshot failure after both functional stages passed. Initial and resume launchers explicitly establish Qt test-only 1x/software settings, retaining unchanged tests, original package and both failure records. Native execution pending; no weighted or publication change.
+
+## 234 | All eight local packaged functional checks passed (2026-12-15)
+
+[Owner screenshot evidence](ROYAL_GRAPHITE_PACKAGE_CHECKS_234.json) confirms unchanged eight-check batch passed on existing staged package using corrected process-local Qt verification environment. Both previous failures preserved. Parent post-check summary and exact hashes not yet visible; clean offline, redistribution/notices, durable media and publication remain pending. No weighted delta or new application changes.
