@@ -57,3 +57,7 @@ DEC-055 approves original-code MIT licence, separate profiling-pruned distributi
 ## 240 | Portfolio showcase prepared (2026-12-15)
 
 [Showcase preparation](ROYAL_GRAPHITE_SHOWCASE_PREPARATION_240.md): original four PNGs and 27-second MP4 recovered and hash/decoding verified; final README and release notes staged, narrow media import script prepared. One binary handoff remains. Preserve application and verified distribution, no binary publication or new points.
+
+## 242 | Final showcase archived and accepted (2026-12-15)
+
+[Showcase verification](ROYAL_GRAPHITE_SHOWCASE_VERIFIED_242.md): recovery run 49417726916 passed; four original screenshot hashes matched, video reproduced and decoded from exact 54 source frames, final README and release notes durably archived. REL-02 accepted; +1 point, total 98/100. Original package and publication gates retained; no manual download or native build requested.

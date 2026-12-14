@@ -4,8 +4,8 @@
   "as_of": "2026-12-15",
   "measurement": "accepted weighted checks only; not application maturity or elapsed time",
   "weights_total": 100,
-  "earned_points": 97,
-  "overall_percent": 97,
+  "earned_points": 98,
+  "overall_percent": 98,
   "source_revision": "bdcdb5627b699fbaa44136c4666dee5fa8b1a2a1",
   "phases": [
     {
@@ -376,8 +376,8 @@
           "id": "REL-02",
           "weight": 1,
           "criterion": "Release notes, showcase media and documentation verified",
-          "status": "pending",
-          "evidence": "ROYAL_GRAPHITE_RELEASE_MEDIA_231.json and ROYAL_GRAPHITE_SHOWCASE_231.md: exact approved source, four original PNGs and decoded 27-second native capture montage verified, draft updated. Local package identity confirmed at 235; durable media placement and final documentation verification pending."
+          "status": "accepted",
+          "evidence": "ROYAL_GRAPHITE_SHOWCASE_VERIFIED_242.md and docs/showcase/media/MEDIA_RECEIPT.json: original four PNGs match recorded hashes; 27-second H.264 montage from exact 54 original frames decoded successfully in recovery run 49417726916. Final README and release notes durably archived with verified links. Publication remains gated."
         },
         {
           "id": "REL-03",

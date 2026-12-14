@@ -1,0 +1,10 @@
+# Royal Graphite | Showcase verified 242
+
+REL-02 accepted under existing criterion, DEC-054/055. [Recovery run 49417726916](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49417726916) completed successfully. Recovery branch commit `909088bcd23e5563bcb95bb06012c8136deb9d27` contains the eight expected files only relative to its recovery workflow parent `97fc07b68a5b3838d74bea53cde1c6589da94b3a`. No recovery workflow is integrated into main.
+
+- [Showcase README](../showcase/README.md) and [release notes](../showcase/RELEASE_NOTES.md) match prepared templates.
+- [Media receipt](../showcase/media/MEDIA_RECEIPT.json): four original native PNGs match the exact approved [media manifest](ROYAL_GRAPHITE_RELEASE_MEDIA_231.json) hashes and byte lengths. Both source archives passed SHA-256 and CRC checks. H.264 1280x720, 54 frames, 27 seconds, reproduced from exact original frame archive and fully decoded in successful recovery run. MP4 SHA-256 b23afb8af905cbc5c51efbeb4114d2a12027f7f65ffaf792c06438eb97dbae1f; not byte-identical to earlier encoder output, with provenance preserved.
+- Eight recovered file blobs transferred without altering native source or copying recovery workflow. New documentation relative links and live state pointers checked against candidate Git tree. Root README links to final development showcase. No manual owner download or new native build requested.
+- Accepted weight +1, total 98/100; REL 1/3. Functional portable and derivative package verification retained; REL-01 runtime distribution compliance remains unresolved and executable remains local. REL-03 publication and final identity remain separately gated.
+
+The media receipt and successful hosted workflow establish recovery and decode verification; no new independent visual review is claimed. Full Python documentation validator not executed in this session; equivalent focused tree, relative-link, source identity and generated-report checks performed. First recovery failure and subsequent correction retained at checkpoint 240/241. No separate showcase repository modification, tags or binary publication.

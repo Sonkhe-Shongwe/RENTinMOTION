@@ -1,6 +1,6 @@
 # RENTinMOTION development | Native rental portfolio
 
-This is the native RENTinMOTION development repository under the provisional brand. [Start here](START_HERE.md) for the accepted baseline, active interface work and release status. [Continuation state](CONTINUATION_STATE.json) · [Live frontend workflow](docs/engineering/LDW_DIRECTIVE.md) · [Historical release recipe](docs/engineering/RELEASE_CANDIDATE_189.md). The curated showcase remains separate; historical media below is not final product media.
+This is the native RENTinMOTION development repository under the provisional brand. [Start here](START_HERE.md) for the accepted baseline, active interface work and release status. [Continuation state](CONTINUATION_STATE.json) · [Live frontend workflow](docs/engineering/LDW_DIRECTIVE.md) · [Historical release recipe](docs/engineering/RELEASE_CANDIDATE_189.md). The curated showcase remains separate. [View the final Royal Graphite application, screenshots and demonstration](docs/showcase/README.md). Historical media below is not final product media.
 
 Rental Studio is a Windows desktop app for managing vehicle rentals. Check fleet availability, prepare a quote, confirm a booking, and check the vehicle back in. The rental register keeps active contracts and return history in one place.
 
