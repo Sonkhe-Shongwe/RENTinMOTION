@@ -20,7 +20,7 @@ Rectangle {
     color: pressed ? (selected ? colors.selectionPressed : colors.feedbackPressed)
         : selected ? (hovered ? colors.selectionHover : colors.selectionSurface)
         : hovered ? colors.overviewHover : idleSurface
-    border.width: frame.ruled ? 0 : 1
+    border.width: frame.selected || !frame.ruled ? 1 : 0
     border.color: frame.selected ? colors.selectionEdge : colors.overviewRule
     Rectangle {
         anchors.left: parent.left
@@ -28,13 +28,13 @@ Rectangle {
         anchors.bottom: parent.bottom
         height: 1
         color: frame.selected ? colors.selectionEdge : colors.overviewRule
-        visible: frame.ruled
+        visible: frame.ruled && !frame.selected
     }
     Rectangle {
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
         width: 2
-        height: Math.min(22, parent.height - 8)
+        height: Math.min(20, parent.height - 8)
         radius: 1
         color: colors.selectionInk
         visible: frame.selected && frame.selectionMarker

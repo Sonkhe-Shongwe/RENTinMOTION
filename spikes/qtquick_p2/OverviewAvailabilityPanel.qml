@@ -43,7 +43,8 @@ ColumnLayout {
                 objectName: "overviewAvailablePercent"
                 text: panel.fleetSnapshotAvailable ? panel.availablePercent + "%" : "Unavailable"
                 color: colors.overviewInk
-                font.family: colors.overviewMono
+                font.features: colors.numericFeatures
+                font.weight: Font.DemiBold
                 font.pixelSize: 12
                 Accessible.name: panel.fleetSnapshotAvailable
                     ? text + " of the fleet available" : "Fleet availability unavailable"
@@ -52,15 +53,16 @@ ColumnLayout {
         Rectangle {
             objectName: "overviewAvailabilityTrack"
             Layout.fillWidth: true
-            implicitHeight: 4
+            implicitHeight: 5
+            radius: 2.5
             color: colors.overviewRule
             clip: true
             Accessible.ignored: true
             Row {
                 anchors.fill: parent
-                Rectangle { width: parent.width * panel.availableShare; height: parent.height; color: "#343635" }
-                Rectangle { width: parent.width * panel.share(panel.rented); height: parent.height; color: "#797D78" }
-                Rectangle { width: parent.width * panel.share(panel.maintenance); height: parent.height; color: "#A5A69B" }
+                Rectangle { width: parent.width * panel.availableShare; height: parent.height; radius: 2.5; color: colors.successDot }
+                Rectangle { width: parent.width * panel.share(panel.rented); height: parent.height; color: colors.activeDot }
+                Rectangle { width: parent.width * panel.share(panel.maintenance); height: parent.height; color: colors.warningDot }
             }
         }
         Label {

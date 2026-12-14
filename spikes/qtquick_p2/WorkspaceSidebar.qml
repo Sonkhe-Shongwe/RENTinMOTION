@@ -38,6 +38,13 @@ Rectangle {
     Layout.preferredWidth: horizontalNavigation ? -1 : expandedWidth -
         (expandedWidth - tokens.sidebarCollapsedWidth) * shellProgress
     color: appSidebar.tokens.shell
+    gradient: Gradient {
+        orientation: appSidebar.horizontalNavigation ? Gradient.Horizontal : Gradient.Vertical
+        GradientStop { position: 0; color: "#0D0F13" }
+        GradientStop { position: 0.32; color: appSidebar.tokens.shell }
+        GradientStop { position: 0.72; color: "#101012" }
+        GradientStop { position: 1; color: "#161618" }
+    }
     border.width: 1
     border.color: appSidebar.tokens.shellBorder
     clip: true
@@ -53,6 +60,35 @@ Rectangle {
         color: appSidebar.tokens.shellBorder
         Accessible.ignored: true
     }
+    Canvas {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: 36
+        height: 112
+        visible: !appSidebar.horizontalNavigation && appSidebar.viewportHeight >= 700
+        opacity: Math.max(0, 1 - appSidebar.shellProgress * 2)
+        Accessible.ignored: true
+        onWidthChanged: requestPaint()
+        onPaint: {
+            const ctx = getContext("2d")
+            ctx.clearRect(0, 0, width, height)
+            const w = width
+            const light = ctx.createLinearGradient(0, 0, w, 0)
+            light.addColorStop(0, "rgba(83,83,93,0)")
+            light.addColorStop(0.64, "rgba(83,83,93,0.31)")
+            light.addColorStop(1, "rgba(83,83,93,0.08)")
+            ctx.lineWidth = 0.75
+            ctx.strokeStyle = light
+            for (let offset of [0, 10, 25]) {
+                ctx.beginPath()
+                ctx.moveTo(0, 88 + offset * 0.35)
+                ctx.bezierCurveTo(w * 0.44, 84, w * 0.54, 35 + offset, w, 27 + offset)
+                ctx.stroke()
+            }
+        }
+    }
+
     GridLayout {
         anchors.fill: parent
         anchors.margins: appSidebar.horizontalNavigation ? 8 : 14
@@ -87,6 +123,28 @@ Rectangle {
                     fillMode: Image.Stretch
                     smooth: true
                     Accessible.ignored: true
+                }
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.left: parent.left
+                    width: 4
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: "#0D0F13" }
+                        GradientStop { position: 1; color: "#000D0F13" }
+                    }
+                }
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    anchors.right: parent.right
+                    width: 8
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop { position: 0; color: "#000D0F13" }
+                        GradientStop { position: 1; color: "#0D0F13" }
+                    }
                 }
             }
             Button {
@@ -256,7 +314,7 @@ Rectangle {
                         topPadding: 3
                         bottomPadding: 3
                         Accessible.ignored: true
-                        background: Rectangle { radius: 3; color: "transparent"; border.color: "#4B4D44" }
+                        background: Rectangle { radius: 3; color: "transparent"; border.color: appSidebar.tokens.shellSelectedBorder }
                     }
                 }
                 onClicked: appSidebar.searchRequested()

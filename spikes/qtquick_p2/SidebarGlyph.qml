@@ -15,9 +15,7 @@ Canvas {
         ctx.clearRect(0, 0, width, height)
         ctx.save()
         ctx.translate((width - 22) / 2, (height - 22) / 2)
-        // Original native-drawn icons share a deliberate two-pixel stroke.
-        // A separately licensed full icon asset pass remains outstanding.
-        ctx.lineWidth = 2
+        ctx.lineWidth = 1.65
         ctx.lineCap = "round"
         ctx.lineJoin = "round"
         ctx.strokeStyle = glyph.glyphColor
@@ -51,15 +49,38 @@ Canvas {
             ctx.beginPath(); ctx.arc(11, 11, 8, 0, Math.PI * 2)
             ctx.moveTo(11, 6); ctx.lineTo(11, 11); ctx.lineTo(15, 13)
             ctx.stroke()
+        } else if (kind === "down" || kind === "up" || kind === "right") {
+            const direction = kind === "up" ? -1 : 1
+            ctx.translate(11, 11)
+            if (kind === "right")
+                ctx.rotate(-Math.PI / 2)
+            ctx.beginPath()
+            ctx.moveTo(-4.5, -2.5 * direction)
+            ctx.lineTo(0, 2 * direction)
+            ctx.lineTo(4.5, -2.5 * direction)
+            ctx.stroke()
+        } else if (kind === "close") {
+            ctx.beginPath()
+            ctx.moveTo(7, 7); ctx.lineTo(15, 15)
+            ctx.moveTo(15, 7); ctx.lineTo(7, 15)
+            ctx.stroke()
+        } else if (kind === "tick") {
+            ctx.beginPath()
+            ctx.moveTo(6.5, 11)
+            ctx.lineTo(9.8, 14.2)
+            ctx.lineTo(15.7, 8.2)
+            ctx.stroke()
         } else if (kind === "search") {
             ctx.beginPath()
             ctx.arc(9.5, 9.5, 5.2, 0, Math.PI * 2)
             ctx.moveTo(13.3, 13.3); ctx.lineTo(19, 19)
             ctx.stroke()
-        } else if (kind === "add") {
+        } else if (kind === "add" || kind === "minus") {
             ctx.beginPath()
-            ctx.moveTo(11, 4); ctx.lineTo(11, 18)
-            ctx.moveTo(4, 11); ctx.lineTo(18, 11)
+            if (kind === "add") {
+                ctx.moveTo(11, 5); ctx.lineTo(11, 17)
+            }
+            ctx.moveTo(5, 11); ctx.lineTo(17, 11)
             ctx.stroke()
         } else if (kind === "SQLite Lab") {
             ctx.beginPath()

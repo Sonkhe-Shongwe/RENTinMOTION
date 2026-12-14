@@ -25,9 +25,11 @@ RowLayout {
         Layout.minimumWidth: 0
         text: ["Fleet overview", "Vehicle collection", "Rentals", "SQLite Lab"][workspaceHeader.activeWorkspace] || ""
         font.family: workspaceHeader.tokens.shellFontFamily
-        font.pixelSize: workspaceHeader.viewportHeight < 800 ? 42 : 54
+        font.pixelSize: workspaceHeader.activeWorkspace === 0
+            ? (workspaceHeader.viewportHeight < 800 ? 42 : 54)
+            : (workspaceHeader.viewportHeight < 800 ? 40 : 47)
         font.weight: Font.DemiBold
-        font.letterSpacing: -2.1
+        font.letterSpacing: -1.45
         color: workspaceHeader.tokens.overviewInk
         elide: Text.ElideRight
         Accessible.role: Accessible.Heading
@@ -48,41 +50,33 @@ RowLayout {
             NumberAnimation { duration: workspaceHeader.tokens.shellWorkspaceMotionMs; easing.type: Easing.OutCubic }
         }
 
-        Item {
+        Canvas {
             anchors.centerIn: parent
-            width: Math.min(parent.width - 26, 340)
-            height: parent.height
-            Rectangle {
-                anchors.left: parent.left
-                anchors.right: slashes.left
-                anchors.rightMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
-                height: 1
-                color: workspaceHeader.tokens.overviewRule
-            }
-            Row {
-                id: slashes
-                anchors.centerIn: parent
-                spacing: 4
-                Repeater {
-                    model: ["#ACAFA1", "#BCBCAF", "#CDCBBD"]
-                    Rectangle {
-                        required property string modelData
-                        width: 2
-                        height: 11
-                        radius: 1
-                        rotation: 29
-                        color: modelData
-                    }
-                }
-            }
-            Rectangle {
-                anchors.left: slashes.right
-                anchors.right: parent.right
-                anchors.leftMargin: 12
-                anchors.verticalCenter: parent.verticalCenter
-                height: 1
-                color: workspaceHeader.tokens.overviewRule
+            width: Math.max(0, Math.min(parent.width - 24, 440))
+            height: 32
+            onWidthChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d")
+                ctx.clearRect(0, 0, width, height)
+                const w = width
+                const light = ctx.createLinearGradient(0, 0, w, 0)
+                light.addColorStop(0, "#00A6A6AC")
+                light.addColorStop(0.44, "#B7B7BE")
+                light.addColorStop(0.73, "#B7B7BE")
+                light.addColorStop(1, "#00A6A6AC")
+                ctx.strokeStyle = light
+                ctx.lineWidth = 0.85
+                ctx.beginPath()
+                ctx.moveTo(0, 21.5)
+                ctx.bezierCurveTo(w * 0.21, 22, w * 0.27, 23, w * 0.41, 16)
+                ctx.bezierCurveTo(w * 0.57, 7, w * 0.67, 6, w, 13)
+                ctx.stroke()
+                ctx.globalAlpha = 0.56
+                ctx.beginPath()
+                ctx.moveTo(w * 0.14, 25.5)
+                ctx.bezierCurveTo(w * 0.33, 27, w * 0.40, 20, w * 0.54, 15)
+                ctx.bezierCurveTo(w * 0.69, 9, w * 0.79, 10, w, 17)
+                ctx.stroke()
             }
         }
     }
@@ -93,8 +87,8 @@ RowLayout {
         Layout.alignment: Qt.AlignVCenter
         Layout.preferredHeight: 32
         Layout.preferredWidth: sessionModeNotice.implicitWidth + 24
-        radius: 4
-        color: "transparent"
+        radius: 16
+        color: workspaceHeader.tokens.surface
         border.width: 1
         border.color: workspaceHeader.tokens.overviewRule
 
@@ -110,7 +104,8 @@ RowLayout {
                   : "Resets on exit"
             color: workspaceHeader.tokens.overviewMuted
             font.pixelSize: 11
-            font.weight: Font.DemiBold
+            font.weight: Font.Medium
+            font.features: workspaceHeader.tokens.numericFeatures
             Accessible.name: text
         }
     }

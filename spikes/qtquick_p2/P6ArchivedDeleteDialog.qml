@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 
 StudioDialog {
+    DesignTokens { id: colors }
     id: deleteDialog
     property var command
     property var rentals
@@ -66,19 +67,19 @@ StudioDialog {
             text: "This permanently removes the archived rental from the current session. It cannot be undone."
             wrapMode: Text.WordWrap
             Layout.fillWidth: true
-            color: "#242726"
+            color: colors.overviewInk
         }
         Label {
             objectName: "rentalDeleteTarget"
             text: targetId === "" ? "No archived rental selected" : "Archived rental: " + targetId
             font.bold: true
-            color: "#242726"
+            color: colors.overviewInk
             Layout.fillWidth: true
         }
         Label {
             text: "Type DELETE " + targetId + " exactly to confirm."
             wrapMode: Text.WordWrap
-            color: "#5A5954"
+            color: colors.overviewMuted
             Layout.fillWidth: true
         }
         Label {
@@ -87,7 +88,7 @@ StudioDialog {
             Layout.fillWidth: true
             text: deleteDialog.reviewInvalidationReason +
                   " Close and reopen to review this deletion."
-            color: "#B42318"
+            color: colors.danger
             wrapMode: Text.WordWrap
             Accessible.name: text
         }

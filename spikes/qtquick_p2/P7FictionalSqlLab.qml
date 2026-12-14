@@ -279,7 +279,7 @@ Flickable {
                     font.bold: true
                     Accessible.name: text
                 }
-                ComboBox {
+                StudioComboBox {
                     objectName: "p7AppFleetFilter"
                     Layout.fillWidth: true
                     model: ["All", "Available", "Unavailable"]
@@ -364,7 +364,7 @@ Flickable {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 7
-                    ComboBox {
+                    StudioComboBox {
                         objectName: "p7AppRentalFilter"
                         Layout.fillWidth: true
                         model: ["All", "Active", "History"]

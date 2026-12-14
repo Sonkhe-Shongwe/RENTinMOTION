@@ -4,18 +4,20 @@ import QtQuick.Controls
 Dialog {
     id: dialog
     DesignTokens { id: colors }
-    padding: 21
+    padding: 24
+    font.family: colors.shellFontFamily
+    font.pixelSize: 13
 
     background: Rectangle {
         color: colors.surface
         border.color: colors.overviewRule
         border.width: 1
-        radius: 9
+        radius: colors.panelRadius
     }
-    Overlay.modal: Rectangle { color: "#850F1110" }
+    Overlay.modal: Rectangle { color: "#850C0C0E" }
 
     header: Item {
-        implicitHeight: dialog.title === "" ? 0 : titleLabel.implicitHeight + 29
+        implicitHeight: dialog.title === "" ? 0 : titleLabel.implicitHeight + 30
         visible: dialog.title !== ""
 
         Label {
@@ -25,13 +27,13 @@ Dialog {
             anchors.top: parent.top
             anchors.leftMargin: dialog.leftPadding
             anchors.rightMargin: dialog.rightPadding
-            anchors.topMargin: 13
+            anchors.topMargin: 16
             text: dialog.title
             color: colors.overviewInk
             font.family: colors.shellFontFamily
-            font.pixelSize: dialog.width < 510 ? 26 : 32
+            font.pixelSize: dialog.width < 510 ? 25 : 29
             font.weight: Font.DemiBold
-            font.letterSpacing: -0.8
+            font.letterSpacing: -0.65
             wrapMode: Text.WordWrap
             Accessible.role: Accessible.Heading
         }

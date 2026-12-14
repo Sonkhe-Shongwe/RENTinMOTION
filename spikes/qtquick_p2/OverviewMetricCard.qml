@@ -38,10 +38,11 @@ ColumnLayout {
         text: metric.displayValue
         color: metric.accent
         font.pixelSize: metric.value === "Unavailable" ? 17
-            : metric.value.startsWith("R ") ? (metric.compact ? 35 : 42)
-            : (metric.compact ? 43 : 48)
-        font.letterSpacing: metric.value === "Unavailable" ? 0 : -1.1
-        font.weight: Font.DemiBold
+            : metric.value.startsWith("R ") ? (metric.compact ? 34 : 39)
+            : (metric.compact ? 40 : 45)
+        font.letterSpacing: metric.value === "Unavailable" ? 0 : -0.9
+        font.features: colors.numericFeatures
+        font.weight: Font.Medium
         fontSizeMode: Text.HorizontalFit
         minimumPixelSize: 14
         elide: Text.ElideRight

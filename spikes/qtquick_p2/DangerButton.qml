@@ -18,7 +18,7 @@ Button {
         control.hovered ? colors.dangerHover : colors.danger
     background: Rectangle {
         objectName: "destructiveActionFeedbackSurface"
-        radius: 8
+        radius: colors.controlRadius
         color: control.feedbackSurface
         border.width: control.visualFocus ? 2 : control.quiet ? 1 : 0
         border.color: control.visualFocus ? colors.navy : colors.overviewRule
@@ -34,7 +34,8 @@ Button {
     contentItem: Text {
         text: control.text
         color: !control.enabled ? colors.disabledInk : control.quiet ? colors.cobaltDanger : "#FFFFFF"
-        font.bold: true
+        font.pixelSize: 13
+        font.weight: Font.DemiBold
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }

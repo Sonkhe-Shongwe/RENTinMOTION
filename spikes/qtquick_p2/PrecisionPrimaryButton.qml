@@ -20,8 +20,8 @@ Button {
     readonly property int hoverFeedbackMs: motionPolicy.reducedMotion ? 0 : colors.hoverFeedbackMs
     readonly property int pressFeedbackMs: motionPolicy.reducedMotion ? 0 : colors.pressFeedbackMs
     readonly property color feedbackSurface: !action.enabled ? colors.disabledSurface :
-        action.down ? "#C6C4BB" :
-        action.hovered ? "#DEDBD2" : "#F1EFE7"
+        action.down ? colors.feedbackPressed :
+        action.hovered ? colors.overviewHover : colors.whiteMetal
     Accessible.role: Accessible.Button
     Accessible.name: "New rental"
     Accessible.description: "Opens vehicle selection, customer details and booking review"
@@ -49,16 +49,17 @@ Button {
             border.color: "#363634"
             visible: action.visualFocus
         }
-        border.color: action.visualFocus ? colors.navFocus : "transparent"
+        border.color: action.visualFocus ? colors.navFocus : colors.metalEdge
     }
     contentItem: Item {
-        R2LucideIcon {
+        SidebarGlyph {
             objectName: "sidebarNewRentalIcon"
-            iconName: "plus"
-            tone: "active"
+            kind: "add"
+            glyphColor: colors.overviewInk
+            Accessible.ignored: true
             opacity: action.enabled ? 1 : 0.45
-            width: 19
-            height: 19
+            width: 22
+            height: 22
             x: 12 + ((parent.width - width) / 2 - 12) * action.compactProgress
             y: (parent.height - height) / 2
         }

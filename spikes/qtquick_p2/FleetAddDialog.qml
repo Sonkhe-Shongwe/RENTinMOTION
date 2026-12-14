@@ -50,11 +50,11 @@ StudioDialog {
             text: command && command.persistentWorkspace
                 ? "Vehicle additions are saved in this local fictional SQLite workspace."
                 : "Vehicle additions are kept in this session and do not change saved records."
-            color: "#5A5954"
+            color: colors.overviewMuted
             wrapMode: Text.WordWrap
             Layout.fillWidth: true
         }
-        ComboBox {
+        StudioComboBox {
             id: addType
             objectName: "fleetAddType"
             model: ["Car", "Motorcycle"]
@@ -91,9 +91,9 @@ StudioDialog {
         RowLayout {
             Label {
                 text: addType.currentIndex===0 ? "Doors" : "Engine capacity (cc)"
-                color: "#242726"
+                color: colors.overviewInk
             }
-            SpinBox {
+            StudioSpinBox {
                 id: addExtra
                 objectName: "fleetAddExtra"
                 from: addType.currentIndex===0 ? 2 : 50
@@ -149,14 +149,14 @@ StudioDialog {
                 Layout.fillWidth: true
                 text: fleetPhotos.feedback !== "" ? fleetPhotos.feedback :
                       "No image needed. A neutral vehicle illustration is the fallback."
-                color: "#5A5954"
+                color: colors.overviewMuted
                 font.pixelSize: 11
                 wrapMode: Text.WordWrap
             }
             Label {
                 Layout.fillWidth: true
                 text: command && command.persistentWorkspace ? "Selected photos are stored locally in the fictional workspace." : "Selected photos are stored locally for this session."
-                color: "#5A5954"
+                color: colors.overviewMuted
                 font.pixelSize: 11
                 wrapMode: Text.WordWrap
             }

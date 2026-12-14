@@ -88,7 +88,7 @@ Button {
         }
         border.width: nav.visualFocus ? 2 :
                       (nav.currentWorkspace ? 1 : 0)
-        border.color: nav.visualFocus ? colors.navFocus : "#414245"
+        border.color: nav.visualFocus ? colors.navFocus : colors.shellSelectedBorder
         Rectangle {
             visible: nav.currentWorkspace
             anchors.left: parent.left

@@ -46,7 +46,7 @@ StudioDialog {
             wrapMode: Text.WordWrap
             Accessible.name: text
         }
-        ComboBox {
+        StudioComboBox {
             id: conditionPicker
             objectName: dialog.conditionRequired ? "returnInspectionCondition" : ""
             visible: dialog.conditionRequired
@@ -58,23 +58,8 @@ StudioDialog {
             Keys.onBacktabPressed: (event) => {cancelButton.forceActiveFocus(Qt.BacktabFocusReason);event.accepted=true}
         }
         RowLayout {
-            Button {
+            StudioButton {
                 id: cancelButton
-                Layout.minimumHeight: dialog.cobaltStyle ? 44 : implicitHeight
-                hoverEnabled: true
-                background: Rectangle {
-                    radius: dialog.cobaltStyle ? 6 : 4
-                    color: dialog.cobaltStyle ? (parent.hovered ? palette.cobaltSelection : palette.surface) : (parent.down ? palette.neutralHover : palette.ice)
-                    border.color: parent.activeFocus ? palette.cobaltInk : palette.cobaltBorder
-                    border.width: parent.activeFocus ? 3 : 1
-                }
-                contentItem: Text {
-                    text: parent.text
-                    color: palette.cobaltInk
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    font: parent.font
-                }
                 objectName: dialog.cancelName
                 text: "Cancel"
                 activeFocusOnTab: true
@@ -92,23 +77,9 @@ StudioDialog {
                 onClicked: dialog.close()
             }
             Item { Layout.fillWidth: true }
-            Button {
+            StudioButton {
                 id: acceptButton
-                Layout.minimumHeight: dialog.cobaltStyle ? 44 : implicitHeight
-                hoverEnabled: true
-                background: Rectangle {
-                    radius: dialog.cobaltStyle ? 6 : 4
-                    color: dialog.cobaltStyle ? (!parent.enabled ? palette.cobaltDisabled : parent.down ? palette.cobaltPressed : parent.hovered ? palette.cobaltHover : palette.cobaltAccent) : (parent.down ? palette.neutralHover : palette.ice)
-                    border.color: parent.activeFocus ? palette.cobaltInk : palette.cobaltBorder
-                    border.width: parent.activeFocus ? 3 : 1
-                }
-                contentItem: Text {
-                    text: parent.text
-                    color: dialog.cobaltStyle && parent.enabled ? "white" : palette.cobaltInk
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
-                    font: parent.font
-                }
+                primaryCommand: true
                 objectName: dialog.acceptName
                 text: dialog.acceptText
                 activeFocusOnTab: true

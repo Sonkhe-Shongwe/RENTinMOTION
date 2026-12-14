@@ -48,7 +48,7 @@ Button {
         Rectangle {
             Layout.preferredWidth: card.compact ? 74 : 89
             Layout.preferredHeight: card.compact ? 43 : 52
-            color: "#DDDBD3"
+            color: colors.grandTourPhotoMatte
             clip: true
             Image {
                 id: photo
@@ -75,10 +75,10 @@ Button {
                 visible: photo.visible
                 text: "Reference"
                 font.pixelSize: 8
-                font.bold: true
-                color: "#111318"
+                font.weight: Font.Medium
+                color: colors.overviewInk
                 padding: 2
-                background: Rectangle { radius: 3; color: "#F6F8FA" }
+                background: Rectangle { radius: 3; color: colors.whiteMetal }
             }
         }
         ColumnLayout {
@@ -86,7 +86,7 @@ Button {
             spacing: 2
             Label {
                 text: card.vehicleName
-                color: "#111318"
+                color: colors.overviewInk
                 font.pixelSize: 14
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
@@ -103,15 +103,16 @@ Button {
         Label {
             text: "R " + card.dailyRateText + " / day"
             color: colors.overviewInk
-            font.family: colors.overviewMono
+            font.features: colors.numericFeatures
+            font.weight: Font.Medium
             font.pixelSize: 11
             elide: Text.ElideRight
             Layout.maximumWidth: card.width * 0.35
         }
-        R2LucideIcon {
+        SidebarGlyph {
             objectName: "overviewReadyChevron"
-            iconName: "chevron-right"
-            tone: "active"
+            kind: "right"
+            glyphColor: colors.overviewMuted
             Layout.preferredWidth: 18
             Layout.preferredHeight: 18
             Layout.alignment: Qt.AlignVCenter

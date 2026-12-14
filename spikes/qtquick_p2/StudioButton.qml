@@ -19,22 +19,23 @@ Button {
 
     TextMetrics { id: labelMetrics; text: command.text; font: caption.font }
     background: Rectangle {
-        radius: 5
+        radius: colors.controlRadius
         color: !command.enabled
             ? colors.disabledSurface
             : command.primaryCommand
               ? (command.down ? colors.cobaltPressed : command.hovered ? colors.cobaltHover : colors.cobaltAccent)
               : (command.down ? colors.feedbackPressed : command.hovered ? colors.overviewHover : colors.surface)
         border.color: command.visualFocus ? colors.overviewInk
+            : command.primaryCommand && command.enabled ? colors.cobaltHover
             : command.hovered && command.enabled ? colors.inputBorder : colors.overviewRule
-        border.width: command.visualFocus ? 2 : command.primaryCommand && command.enabled ? 0 : 1
+        border.width: command.visualFocus ? 2 : 1
 
         Rectangle {
             anchors.fill: parent
             anchors.margins: 3
             radius: 3
             color: "transparent"
-            border.color: colors.overviewPaper
+            border.color: colors.whiteMetal
             visible: command.visualFocus && command.primaryCommand
         }
         Behavior on color {
@@ -52,7 +53,7 @@ Button {
         font.pixelSize: 13
         font.weight: Font.DemiBold
         color: !command.enabled ? colors.disabledInk
-            : command.primaryCommand ? colors.overviewPaper : colors.overviewInk
+            : command.primaryCommand ? colors.whiteMetal : colors.overviewInk
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
