@@ -147,3 +147,7 @@ Candidate [source checkpoint](https://github.com/Sonkhe-Shongwe/RentalStudio-Dev
 ## 224 | Royal Graphite local source identity (2026-12-14)
 
 [Local identity receipt](ROYAL_GRAPHITE_LOCAL_IDENTITY_224.json): owner PowerShell screenshot shows checkout HEAD and saved backend both equal exact candidate 222, with compact build path. Executable hash output not visible; screenshot is chat evidence, digest recorded. No exact candidate automatic PR CI run visible. No new build, product source change, promotion, release or earned delta. Targeted documentation checks only.
+
+## 225 | Royal Graphite executable hash comparison confirmed (2026-12-14)
+
+[Local hash receipt](ROYAL_GRAPHITE_LOCAL_HASH_225.json): owner screenshot shows matching candidate checkout/backend and `Hash matches: True` from SHA256 comparison against saved executable state. Actual digest not displayed; screenshot SHA256 recorded, bytes remain chat evidence. No exact candidate automatic CI visible. No rebuild, new source change, promotion, release or earned delta. Practical review and explicit owner acceptance remain pending. Targeted documentation checks only.

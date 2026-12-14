@@ -4,8 +4,8 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "royal-graphite-local-source-confirmed-224",
-  "last_verified_parent": "363650fbc4b0dc4124719265123d8c1562e25ca5",
+  "checkpoint": "royal-graphite-local-hash-confirmed-225",
+  "last_verified_parent": "557610cbcaf37f159a803db005b3c6bd2fd032ab",
   "updated": "2026-12-14",
   "next_task": {
     "id": "REL-01",
@@ -13,7 +13,7 @@
     "owner_action_required": true
   },
   "blockers": [
-    "Royal Graphite local launch and matching checkout/backend revision confirmed by owner screenshots; executable digest comparison not visible, explicit visual acceptance outstanding. No exact candidate 222 automatic PR CI run visible.",
+    "Royal Graphite local launch, exact checkout/backend and saved executable SHA256 comparison confirmed by owner receipts. Practical review and explicit visual acceptance outstanding. No exact candidate 222 automatic CI visible.",
     "REL-01: source-pinned local QA executable, adapted staging recipe, portable package, clean offline and redistribution/rights evidence outstanding.",
     "REL-02: final candidate media and showcase documentation verification outstanding. Preliminary Grand Tour media is not final release evidence. REL-03 publication unauthorized."
   ],
@@ -39,8 +39,7 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
-      "docs/engineering/ROYAL_GRAPHITE_LOCAL_IDENTITY_224.json",
-      "docs/engineering/ROYAL_GRAPHITE_OWNER_LAUNCH_223.json",
+      "docs/engineering/ROYAL_GRAPHITE_LOCAL_HASH_225.json",
       "docs/engineering/ROYAL_GRAPHITE_NATIVE_VERIFICATION_221.json",
       "docs/engineering/GRAND_TOUR_INTEGRATION_207.json"
     ],
@@ -78,15 +77,15 @@
   "active_workstream": {
     "id": "ROYAL-GRAPHITE",
     "mode": "branch_experiment",
-    "status": "owner_source_identity_confirmed_acceptance_pending",
+    "status": "owner_local_launch_and_hash_confirmed_acceptance_pending",
     "priority": "Complete Codex engineering and acceptance before release; unweighted.",
     "branch": "integration/royal-graphite",
     "pr_number": 3,
-    "record": "docs/engineering/ROYAL_GRAPHITE_LOCAL_IDENTITY_224.json",
+    "record": "docs/engineering/ROYAL_GRAPHITE_LOCAL_HASH_225.json",
     "branch_record": "https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/9cd2595d8eff03d4e1e8a1698285cd34f50b7b41/docs/engineering/ROYAL_GRAPHITE_BUILD_PATH_222.md",
     "branch_record_kind": "branch_local_record",
     "approval": "DEC-051",
-    "action": "Keep the running candidate; obtain practical owner review and explicit acceptance. Complete executable digest comparison without rebuild and reconcile candidate CI before controlled integration. Preserve prior baseline.",
+    "action": "Keep running candidate; obtain practical owner review and explicit acceptance, reconcile candidate CI before controlled integration. No repeat local verification absent change or concrete defect.",
     "owner_action_required": true
   }
 }

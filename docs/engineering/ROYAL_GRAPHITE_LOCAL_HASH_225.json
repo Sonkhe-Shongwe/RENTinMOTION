@@ -1,0 +1,26 @@
+{
+  "checkpoint": 225,
+  "recorded": "2026-12-14",
+  "source": "9cd2595d8eff03d4e1e8a1698285cd34f50b7b41",
+  "prior_receipts": [
+    "docs/engineering/ROYAL_GRAPHITE_LOCAL_IDENTITY_224.json",
+    "docs/engineering/ROYAL_GRAPHITE_OWNER_LAUNCH_223.json"
+  ],
+  "owner_receipt": {
+    "type": "PowerShell screenshot",
+    "sha256": "fe2822a21ec0bcba8b725cd711e1da21f1380d0012cae74da1d06daf273ee66e",
+    "archived_in_repository": false,
+    "checkout_head": "9cd2595d8eff03d4e1e8a1698285cd34f50b7b41",
+    "state_backend": "9cd2595d8eff03d4e1e8a1698285cd34f50b7b41",
+    "hash_comparison_output": "Hash matches: True",
+    "comparison": "Get-FileHash SHA256 of state.exe equals state.exe_sha256",
+    "actual_digest_visible": false
+  },
+  "local_launch_and_identity": "owner-confirmed",
+  "limitations": [
+    "Comparison result visible; actual executable digest is not printed and executable bytes were not independently acquired.",
+    "No exact candidate 222 automatic CI visible in PR or push query at checkpoint; prior candidate 220 CI is historical.",
+    "Practical owner review and explicit acceptance remain outstanding."
+  ],
+  "progress_delta": 0
+}
