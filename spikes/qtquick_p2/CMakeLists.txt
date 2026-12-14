@@ -35,10 +35,15 @@ target_link_libraries(rental_studio_qtquick_spike
     PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::QuickDialogs2 Qt6::Test Qt6::Sql)
 if(WIN32)
     enable_language(RC)
-    target_sources(rental_studio_qtquick_spike PRIVATE WindowsBrandIcon.rc)
-    target_include_directories(rental_studio_qtquick_spike PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/assets/brand")
-    set_property(SOURCE WindowsBrandIcon.rc APPEND PROPERTY OBJECT_DEPENDS
-        "${CMAKE_CURRENT_SOURCE_DIR}/assets/brand/RENTinMOTION-dark.ico")
+    if(MINGW)
+        include("${CMAKE_CURRENT_SOURCE_DIR}/WindowsBrandIcon.cmake")
+        rim_add_mingw_brand_icon(rental_studio_qtquick_spike)
+    else()
+        target_sources(rental_studio_qtquick_spike PRIVATE WindowsBrandIcon.rc)
+        target_include_directories(rental_studio_qtquick_spike PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/assets/brand")
+        set_property(SOURCE WindowsBrandIcon.rc APPEND PROPERTY OBJECT_DEPENDS
+            "${CMAKE_CURRENT_SOURCE_DIR}/assets/brand/RENTinMOTION-dark.ico")
+    endif()
     target_link_libraries(rental_studio_qtquick_spike PRIVATE user32)
 endif()
 # The three original fixture images are part of approved_model_references below.

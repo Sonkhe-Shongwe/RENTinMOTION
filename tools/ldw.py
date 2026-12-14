@@ -7,6 +7,9 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import re
+
+import ldw_toolchain as toolchain
 
 QML = "spikes/qtquick_p2/"
 REPO = "sonkhe-shongwe/rentalstudio-development"
@@ -14,7 +17,10 @@ DOCS = {"START_HERE.md", "AGENTS.md", "CONTINUATION_STATE.json"}
 
 
 def git(repo, *args):
-    return subprocess.check_output(["git", "-C", str(repo), *args])
+    try:
+        return subprocess.check_output(["git", "-C", str(repo), *args])
+    except FileNotFoundError as exc:
+        raise ValueError("Git executable not found; restore the existing Git installation to PATH.") from exc
 
 
 def clean(repo):
@@ -82,8 +88,11 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--repo", required=True, type=Path)
     p.add_argument("--workspace", required=True, type=Path)
-    p.add_argument("--qt-prefix", type=Path, help="Existing local Qt CMake prefix for bootstrap/rebuild")
-    p.add_argument("action", choices=["bootstrap", "rebuild", "sync", "launch", "refresh", "rollback", "mark-good", "diagnostics"])
+    p.add_argument("--qt-prefix", type=Path, help="Existing Qt CMake prefix; optional when reusing a successful workspace")
+    p.add_argument("--reuse-workspace", type=Path, help="Read tool paths from an existing successful LDW build; never modify it")
+    p.add_argument("--branch", help="Remote branch for LIVE sync/refresh (default: saved branch or main)")
+    p.add_argument("--revision", help="Require this exact full Git commit for review/build or fetched sync target")
+    p.add_argument("action", choices=["bootstrap", "rebuild", "sync", "launch", "refresh", "rollback", "mark-good", "diagnostics", "preflight", "review"])
     args = p.parse_args()
     repo, work = args.repo.resolve(), args.workspace.resolve()
     if repo == work or repo in work.parents or work in repo.parents:
@@ -94,21 +103,36 @@ def main():
     path = work / "state.json"
     state = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
     action = args.action
-    if action in ("bootstrap", "rebuild"):
+    branch = args.branch or (state or {}).get("branch", "main")
+    git(repo, "check-ref-format", "refs/heads/" + branch)
+    pin = args.revision
+    if pin and not re.fullmatch(r"[0-9a-fA-F]{40}", pin):
+        raise ValueError("--revision must be a full 40-character Git commit.")
+    if pin:
+        pin = pin.lower()
+    if action == "review" and not pin:
+        raise ValueError("Embedded review requires --revision to pin the exact application source.")
+    base = revision(repo, "HEAD")
+    if pin and action not in ("sync", "refresh") and base != pin:
+        raise ValueError(f"Checkout revision mismatch: expected {pin}, found {base}; no automatic checkout.")
+    reuse = args.reuse_workspace.resolve() if args.reuse_workspace else None
+    if action == "preflight" or (action == "diagnostics" and not state):
+        tc = toolchain.discover(work, state, reuse, args.qt_prefix)
+        print(json.dumps({"mode": "preflight only", "source": base, "branch": branch,
+                          "toolchain": tc, "build_dir": str(toolchain.build_directory(work, base, repo, tc))}, indent=2))
+        toolchain.run_stage("CMake preflight", [tc["cmake"], "--version"], toolchain.environment(tc))
+        return
+    if action in ("bootstrap", "rebuild") or (action == "review" and not state):
         if action == "bootstrap" and state:
             raise ValueError("Already bootstrapped; use rebuild explicitly.")
-        if not args.qt_prefix or not args.qt_prefix.is_dir():
-            raise ValueError("Supply an existing Qt 6.5+ installation with --qt-prefix.")
-        base = revision(repo, "HEAD")
-        # The checkout must be explicitly at the intended source; no resets or auto checkout.
-        build = work / "build" / base
-        subprocess.run(["cmake", "-S", str(repo), "-B", str(build),
-                        "-DCMAKE_PREFIX_PATH=" + str(args.qt_prefix.resolve()),
-                        "-DCMAKE_BUILD_TYPE=Release", "-DBUILD_TESTING=ON",
-                        "-DBUILD_QTQUICK_P2_SPIKE=ON", "-DBUILD_P7_SQLITE_SANDBOX=ON",
-                        "-DBUILD_R2_INTER_FONT_TRIAL=OFF"], check=True)
-        subprocess.run(["cmake", "--build", str(build), "--config", "Release",
-                        "--target", "rental_studio_qtquick_spike", "--parallel", "2"], check=True)
+        tc = toolchain.discover(work, state, reuse, args.qt_prefix)
+        build = toolchain.build_directory(work, base, repo, tc)
+        env = toolchain.environment(tc)
+        print(json.dumps({"source": base, "build_dir": str(build), "toolchain": tc}, indent=2), flush=True)
+        toolchain.run_stage("CMake preflight", [tc["cmake"], "--version"], env)
+        toolchain.run_stage("configure", toolchain.configure_args(repo, build, tc), env)
+        toolchain.run_stage("compile", [tc["cmake"], "--build", str(build), "--config", "Release",
+                                       "--target", "rental_studio_qtquick_spike", "--parallel", "2"], env)
         clean(repo)
         if revision(repo, "HEAD") != base:
             raise ValueError("Checkout changed during build.")
@@ -116,24 +140,37 @@ def main():
         candidates = [build / QML / "Release" / name, build / QML / name]
         exe = next((x for x in candidates if x.is_file()), None)
         if exe is None:
-            raise ValueError("Built executable not found; inspect CMake output.")
+            raise ValueError(f"Compile completed but executable not found in {build}; inspect CMake output.")
         state = {"backend": base, "active": base, "good": None, "exe": str(exe),
-                 "exe_sha256": sha(exe), "qt_prefix": str(args.qt_prefix.resolve())}
+                 "exe_sha256": sha(exe), "qt_prefix": tc["qt_prefix"],
+                 "build_dir": str(build), "toolchain": tc, "branch": branch}
         materialize(repo, work, state, base)
         save(work, state)
-        print("Built LIVE backend; review before mark-good. Native QA is separate.")
-        return
+        print("Built backend; native review is separate from acceptance.", flush=True)
+        if action != "review":
+            return
     if not state:
         raise ValueError("Bootstrap required first.")
     exe = Path(state["exe"])
     if not exe.is_file() or sha(exe) != state["exe_sha256"]:
         raise ValueError("Backend executable identity changed; rebuild required.")
+    if action == "review":
+        if state["backend"] != pin:
+            raise ValueError("Embedded review backend differs from pinned source; use a separate workspace or explicit rebuild.")
+        tc = state.get("toolchain") or toolchain.discover(work, state, reuse, args.qt_prefix)
+        print(json.dumps({"mode": "QA embedded fictional; disposable records", "source": pin,
+                          "exe": str(exe), "exe_sha256": state["exe_sha256"]}, indent=2), flush=True)
+        toolchain.run_stage("embedded review launch", [str(exe)], toolchain.environment(tc), cwd=work)
+        return
     if action in ("sync", "refresh"):
-        subprocess.run(["git", "-C", str(repo), "fetch", "origin", "main"], check=True)
+        toolchain.run_stage("fetch branch " + branch, ["git", "-C", str(repo), "fetch", "origin", "refs/heads/" + branch])
         target = revision(repo, "FETCH_HEAD")
+        if pin and target != pin:
+            raise ValueError(f"Fetched branch tip differs from pinned revision: {target}")
         subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", state["active"], target], check=True)
         materialize(repo, work, state, target)
         state["active"] = target
+        state["branch"] = branch
         save(work, state)
     elif action == "rollback":
         if not state["good"]:
@@ -148,9 +185,8 @@ def main():
     print(json.dumps({"mode": "LIVE fictional; disposable records per launch", **state}, indent=2), flush=True)
     if action in ("launch", "refresh"):
         root = materialize(repo, work, state, state["active"])
-        env = os.environ.copy()
-        env["PATH"] = str(Path(state["qt_prefix"]) / "bin") + os.pathsep + env.get("PATH", "")
-        subprocess.run([str(exe), "--ldw-preview", str(root)], env=env, check=True)
+        tc = state.get("toolchain") or {"qt_prefix": state["qt_prefix"]}
+        toolchain.run_stage("LIVE launch", [str(exe), "--ldw-preview", str(root)], toolchain.environment(tc))
 
 
 if __name__ == "__main__":
