@@ -13,6 +13,12 @@ TextField {
     Layout.minimumHeight: 44
     hoverEnabled: true
     leftPadding: leadingIcon === "" ? 12 : 37
+    // Basic TextField's default implicitWidth depends on rightPadding.
+    // The optional shortcut is width-dependent, so size the implicit field
+    // independently of its conditional badge. The assigned width can then
+    // govern visibility and editing padding without a layout feedback loop.
+    implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset,
+                            contentWidth + leftPadding + 12)
     rightPadding: shortcut.visible ? shortcut.implicitWidth + 22 : 12
     font.pixelSize: 13
     color: enabled ? fieldTokens.overviewInk : fieldTokens.disabledInk
