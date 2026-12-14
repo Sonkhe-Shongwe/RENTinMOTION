@@ -4968,6 +4968,32 @@ int runNativeUiSmoke(
                     qAbs(timing->width()-due->width())<=2;
             };
             if(!alignmentOk()) {app.exit(1120);return;}
+            // At both normal desktop sizes, ordinary focus must reveal an
+            // enabled contract action without selecting or mutating a record.
+            auto *normalLookup=get("rentalLookupField");
+            if(!normalLookup || !returnAction->isEnabled()) {app.exit(1123);return;}
+            scroll->setProperty("contentY",0);
+            normalLookup->forceActiveFocus(Qt::TabFocusReason);
+            QTest::qWait(50);
+            returnAction->forceActiveFocus(Qt::TabFocusReason);
+            QTest::qWait(180);
+            const QRectF normalViewport=sceneRect(scroll).adjusted(-2,-2,2,2);
+            const qreal normalY=scroll->property("contentY").toReal();
+            const qreal normalMax=qMax<qreal>(0,scroll->property("contentHeight").toReal()-scroll->height());
+            if(!returnAction->hasActiveFocus() ||
+               !normalViewport.contains(sceneRect(returnAction)) ||
+               normalY < -1 || normalY > normalMax+1 ||
+               rentalModel.selectedRentalId()!=QStringLiteral("R001")) {
+                qCritical()<<"Normal Rentals focus reveal or scroll bounds failed"
+                           <<normalViewport<<sceneRect(returnAction)<<normalY<<normalMax;
+                app.exit(1123);return;
+            }
+            normalLookup->forceActiveFocus(Qt::BacktabFocusReason);
+            QTest::qWait(100);
+            if(!normalLookup->hasActiveFocus() || !normalViewport.contains(sceneRect(normalLookup))) {
+                qCritical()<<"Normal Rentals register focus restoration failed";
+                app.exit(1124);return;
+            }
             window->resize(1024,660);
             scroll->setProperty("contentY",0);
             QTest::qWait(250);

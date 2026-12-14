@@ -743,8 +743,15 @@ ApplicationWindow {
     // A vertical transition must reveal its destination inside Rentals.
     // No global pixel-distance navigation search is performed.
     function revealRentalFocus(item) {
-        if (window.workspace !== 2 || !rentalsPageScroll.visible) return
-        const top = item.mapToItem(rentalPageContent,0,0).y
+        if (window.workspace !== 2 || !rentalsPageScroll.visible ||
+                !item || !item.visible || !item.enabled)
+            return
+        let ancestor = item
+        while (ancestor && ancestor !== rentalPageContent)
+            ancestor = ancestor.parent
+        if (!ancestor)
+            return
+        const top = item.mapToItem(rentalsPageScroll.contentItem,0,0).y
         const bottom = top + item.height
         const page = rentalsPageScroll
         const maxY = Math.max(0,page.contentHeight-page.height)
@@ -3346,20 +3353,23 @@ ApplicationWindow {
                         objectName: "rentalsPageScrollBar"
                         policy: ScrollBar.AsNeeded
                     }
-                    // In the stacked layout, ordinary Tab focus and modal
-                    // focus restoration must reveal offscreen controls too.
-                    // Restrict this to descendants of the page, not sidebar
-                    // navigation or modal overlay items.
+                    // A short desktop can scroll even with side-by-side panels.
+                    // Ordinary Tab and modal restoration must reveal the real
+                    // focused control in either layout, never the sidebar or modal.
                     function revealFocusedControl() {
-                        if (!narrowRentals || window.workspace !== 2 || !visible)
-                            return
-                        const focused = window.activeFocusItem
-                        let ancestor = focused
-                        while (ancestor && ancestor !== rentalPageContent)
-                            ancestor = ancestor.parent
-                        if (!focused || !ancestor || !focused.visible || !focused.enabled)
-                            return
-                        window.revealRentalFocus(focused)
+                        if (window.workspace === 2 && visible)
+                            window.revealRentalFocus(window.activeFocusItem)
+                    }
+                    function clampScrollPosition() {
+                        const bounded = Math.max(0, Math.min(contentY, contentHeight - height))
+                        if (contentY !== bounded)
+                            contentY = bounded
+                    }
+                    onContentHeightChanged: clampScrollPosition()
+                    onHeightChanged: {
+                        clampScrollPosition()
+                        if (visible && window.workspace === 2)
+                            Qt.callLater(revealFocusedControl)
                     }
                     Connections {
                         target: window
@@ -3370,7 +3380,7 @@ ApplicationWindow {
                         }
                     }
                     onNarrowRentalsChanged: {
-                        if (narrowRentals)
+                        if (visible && window.workspace === 2)
                             Qt.callLater(revealFocusedControl)
                     }
                     ColumnLayout {
