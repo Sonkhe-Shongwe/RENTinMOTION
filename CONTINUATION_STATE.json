@@ -4,16 +4,16 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "grand-tour-integrated-verified-owner-refinement-hold-207",
-  "last_verified_parent": "6ae61b6ae524875a6c87f8e50e0c9dfdbe2e7db7",
-  "updated": "2026-12-13",
+  "checkpoint": "royal-graphite-approved-integration-226",
+  "last_verified_parent": "97ded5c20af1c5d1201d4679f97d53f14bde85b6",
+  "updated": "2026-12-14",
   "next_task": {
     "id": "REL-01",
-    "action": "Deferred at owner direction. Await specific improvement instructions on verified integrated Grand Tour; preserve current baseline, verify affected changes and reconcile source identity before resuming release preparation. No automatic packaging or publication.",
+    "action": "REL-01 deferred. Complete active Royal Graphite refinement and acceptance before separately authorized release advancement.",
     "owner_action_required": true
   },
   "blockers": [
-    "Owner-directed refinement hold: await specific improvement instructions; no autonomous redesign or release advancement.",
+    "Owner approved Royal Graphite for controlled integration. Reconcile exact staged native CI before promotion; preserve verified local build and accepted Grand Tour fallback.",
     "REL-01: source-pinned local QA executable, adapted staging recipe, portable package, clean offline and redistribution/rights evidence outstanding.",
     "REL-02: final candidate media and showcase documentation verification outstanding. Preliminary Grand Tour media is not final release evidence. REL-03 publication unauthorized."
   ],
@@ -26,7 +26,7 @@
   "latest_application_evidence": "docs/engineering/GRAND_TOUR_INTEGRATION_207.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-050",
+    "decision_id": "DEC-052",
     "contract": "docs/design/AESTHETIC_EXCELLENCE_PLAN.md"
   },
   "governance": "AGENTS.md",
@@ -39,17 +39,16 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
-      "docs/engineering/GRAND_TOUR_INTEGRATION_207.json",
-      "docs/engineering/GRAND_TOUR_REVIEW_205.json",
-      "docs/engineering/RELEASE_CANDIDATE_189.md",
-      "docs/engineering/LDW_DIRECTIVE.md"
+      "docs/engineering/ROYAL_GRAPHITE_INTEGRATION_226.json",
+      "docs/engineering/ROYAL_GRAPHITE_LOCAL_HASH_225.json",
+      "docs/engineering/ROYAL_GRAPHITE_NATIVE_VERIFICATION_221.json"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
       "docs/qa/ACCEPTANCE_REGISTER.md",
       "docs/engineering/DECISION_REGISTER.md"
     ],
-    "retrieval_rule": "Verify live main HEAD and integrated evidence; await or execute only specific owner-directed improvements during hold. Reconcile affected verification before changing accepted source identity. Resume release task only on owner direction."
+    "retrieval_rule": "Read live main governance; follow active workstream to live PR and exact CI. Preserve accepted baseline and release hold."
   },
   "reference_manifest": "docs/engineering/REFERENCE_MANIFEST.json",
   "historical_state": {
@@ -64,7 +63,7 @@
   "documentation": {
     "map": "docs/engineering/DOCUMENTATION_MAP.md",
     "validator": "docs/engineering/validate_documentation.py",
-    "latest_audit": "docs/engineering/DOCUMENT_AUDIT_195.md"
+    "latest_audit": "docs/engineering/ROYAL_GRAPHITE_RECOVERY_213.md"
   },
   "open_continuity_items": [
     "Grand Tour owner approved; exact reviewed source f193ec2c414690b495eb270d8f0933621a201e46. Preserve Candidate D 1980d9320688e23c6deb9c42d940ba25c3ebbe77 and DEC-043 historical QA build; do not use their package/media as final Grand Tour evidence.",
@@ -74,5 +73,19 @@
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",
     "Weighted plan v0.3 remains provisional; criteria revision only, weights unchanged."
-  ]
+  ],
+  "active_workstream": {
+    "id": "ROYAL-GRAPHITE",
+    "mode": "branch_experiment",
+    "status": "owner_approved_integration_verification_pending",
+    "priority": "Complete Codex engineering and acceptance before release; unweighted.",
+    "branch": "integration/royal-graphite",
+    "pr_number": 3,
+    "record": "docs/engineering/ROYAL_GRAPHITE_INTEGRATION_226.json",
+    "branch_record": "https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/9cd2595d8eff03d4e1e8a1698285cd34f50b7b41/docs/engineering/ROYAL_GRAPHITE_BUILD_PATH_222.md",
+    "branch_record_kind": "branch_local_record",
+    "approval": "DEC-052",
+    "action": "Stage approved candidate with current main records, resolve exact launcher overlaps, verify merged tree and live PR. Require exact staged native CI before promotion; do not repeat owner-local launch absent product change. No release.",
+    "owner_action_required": false
+  }
 }

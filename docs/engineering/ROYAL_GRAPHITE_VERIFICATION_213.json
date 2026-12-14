@@ -1,0 +1,66 @@
+{
+  "checkpoint": 213,
+  "recorded": "2026-12-14",
+  "source": "137bee0e51f3801b59aa2cc87ffa3d09142bbec2",
+  "run_id": 49356634051,
+  "accepted": false,
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "platform": "Windows MSVC",
+      "job_id": 151892128140,
+      "build": "success",
+      "passed": 147,
+      "failed": 8,
+      "total": 155,
+      "failed_test_numbers": [
+        18,
+        19,
+        24,
+        25,
+        51,
+        80,
+        81,
+        82
+      ]
+    },
+    {
+      "platform": "Linux GCC",
+      "job_id": 151892128638,
+      "build": "success",
+      "passed": 148,
+      "failed": 7,
+      "total": 155,
+      "failed_test_numbers": [
+        18,
+        19,
+        24,
+        25,
+        51,
+        81,
+        82
+      ]
+    }
+  ],
+  "previous_runs": [
+    {
+      "source": "a97c8b943d40c8765a70283ae093c6ab9e44bade",
+      "run_id": 49350440654,
+      "windows_passed": 107,
+      "linux_passed": 107,
+      "total": 155
+    },
+    {
+      "source": "33e3c3200ce91c8d46921968bb51aed4671d2c4f",
+      "run_id": 49352862628,
+      "windows_passed": 126,
+      "linux_passed": 125,
+      "total": 155
+    }
+  ],
+  "limitations": [
+    "Native test counts are not earned product points.",
+    "No owner-local runtime or final visual acceptance for this exact source.",
+    "Windows failure 80 requires independent diagnosis."
+  ]
+}

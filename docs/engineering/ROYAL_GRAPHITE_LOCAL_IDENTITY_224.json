@@ -1,0 +1,22 @@
+{
+  "checkpoint": 224,
+  "recorded": "2026-12-14",
+  "source": "9cd2595d8eff03d4e1e8a1698285cd34f50b7b41",
+  "prior_launch_record": "docs/engineering/ROYAL_GRAPHITE_OWNER_LAUNCH_223.json",
+  "owner_receipt": {
+    "type": "PowerShell screenshot",
+    "sha256": "cd821fd1468091b4e8acd0ba9bcae45698d54fa2c024e3ce52bcee9c0ef9b988",
+    "archived_in_repository": false,
+    "checkout_head": "9cd2595d8eff03d4e1e8a1698285cd34f50b7b41",
+    "state_backend": "9cd2595d8eff03d4e1e8a1698285cd34f50b7b41",
+    "compact_build_path_visible": true,
+    "exe_sha256_visible": false,
+    "hash_comparison_verified": false
+  },
+  "limitations": [
+    "Owner-provided screenshot establishes matching displayed checkout and saved backend revision, not independent executable digest comparison.",
+    "Exact candidate automatic PR CI not visible at this checkpoint; prior 220 run unchanged.",
+    "Practical review and explicit owner acceptance remain required."
+  ],
+  "progress_delta": 0
+}

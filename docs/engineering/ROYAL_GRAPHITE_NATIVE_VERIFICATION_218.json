@@ -1,0 +1,108 @@
+{
+  "checkpoint": 218,
+  "recorded": "2026-12-14",
+  "source": "8ed54987abe7d3d6ee2ab4e8f042c5705238eb41",
+  "run_id": 49368740255,
+  "conclusion": "success",
+  "candidate_accepted": false,
+  "platforms": [
+    {
+      "platform": "Linux GCC Qt 6.8.3",
+      "job_id": 151935464039,
+      "build": "success",
+      "inventory": "success",
+      "passed": 155,
+      "total": 155,
+      "screenshots": "success"
+    },
+    {
+      "platform": "Windows MSVC Qt 6.8.3",
+      "job_id": 151935464617,
+      "build": "success",
+      "inventory": "success",
+      "passed": 155,
+      "total": 155,
+      "screenshots": "success",
+      "walkthrough": "success",
+      "relocation": "success",
+      "hosted_diagnostic": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16799541404,
+      "name": "rental-studio-windows-screenshots",
+      "sha256": "2a6928305cda7e06188b74fb12892034b74434e81f656e9a77e202f91877aeb2",
+      "retrieved": true,
+      "crc_pass": true,
+      "png_verify_count": 65
+    },
+    {
+      "id": 16799935721,
+      "name": "rental-studio-e0-hosted-diagnostic",
+      "sha256": "c6a91a9e28acbf72b3d1ae29406b88238cac84f9e3cd0cd9257cb27be44954c0",
+      "retrieved": true,
+      "crc_pass": true
+    },
+    {
+      "id": 16799835494,
+      "name": "rental-studio-linux-screenshots",
+      "sha256": "e32f34f84e77b94835ca09f900282b6cd784d74dcf0aae18af897da6fe4f0dfd",
+      "retrieved": false
+    },
+    {
+      "id": 16800655538,
+      "name": "rental-studio-portfolio-journey-frames",
+      "sha256": "6df527417248ba4d102f751e1ab36ff51395489377431c3f98b2423643ced135",
+      "retrieved": false
+    }
+  ],
+  "visual_review": {
+    "method": "Eight actual Windows screenshots sampled from verified archive; static review, not physical interaction.",
+    "files": [
+      "catalogue-qt-overview-1500x860.png",
+      "catalogue-qt-overview-1280x720.png",
+      "catalogue-qt-fleet-all-1500x860.png",
+      "catalogue-qt-C091-1280x720.png",
+      "pa-rentals-004-controls-1500x860.png",
+      "pa-shell-001-real-booking-dialog-1280x720.png",
+      "e1-fleet-minimum-compact.png",
+      "e1-rentals-minimum-inspector-compact.png"
+    ],
+    "findings": [
+      "Royal Graphite brand and composition retained, wide horizontal and compact rail both rendered; actual Fleet and Rentals and booking dialog visible.",
+      "Minimum-size layouts show scrollable selected details; static images cannot prove fluidity or all interaction paths.",
+      "Single filtered gallery result leaves substantial whitespace, but no new redesign authorized; retain current owner-directed layout unless owner requests change."
+    ]
+  },
+  "hosted_diagnostic": {
+    "runtime_operation_failures": 0,
+    "reduced_motion": true,
+    "qt_quick_backend": "software",
+    "platform": "Windows Server 2022 / Hyper-V Video",
+    "samples_per_operation": 30,
+    "command_p95_ms": {
+      "workspace": 1.6579,
+      "sidebar": 0.7366,
+      "filter": 0.7726,
+      "inspector": 26.0459,
+      "gallery_scroll": 1.1364,
+      "booking_commit": 135.1927
+    },
+    "state_p95_ms": {
+      "inspector": 52.5554,
+      "filter": 81.2118,
+      "gallery_scroll": 1.2135
+    },
+    "inspector_image_p95_ms": 24.8025,
+    "preview_cache_hits": 28,
+    "preview_cache_misses": 2,
+    "inspector_qt_swap_interval_p95_ms": 107.7607,
+    "limitation": "Hosted reduced-motion diagnostic, not ordinary-motion physical presentation, FPS or comparative performance proof."
+  },
+  "remaining": [
+    "Practical owner-local review of ordinary-motion interaction, scroll, resize and visual direction on exact candidate; no repeat of unaffected acceptance required.",
+    "Explicit owner acceptance before promotion. No automatic release."
+  ],
+  "progress_delta": 0
+}

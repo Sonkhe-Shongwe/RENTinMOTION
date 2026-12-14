@@ -1,0 +1,27 @@
+{
+  "checkpoint": 223,
+  "recorded": "2026-12-14",
+  "expected_candidate": "9cd2595d8eff03d4e1e8a1698285cd34f50b7b41",
+  "owner_statement": "the app is running",
+  "evidence": {
+    "type": "owner screenshot",
+    "sha256": "8fcc11962a3ea94e21ff47fb451a0f2ce49ad1160e71ec2a60095db9d1e22f4b",
+    "archived_in_repository": false,
+    "observations": [
+      "Native RENTinMOTION window displays Royal Graphite vehicle collection, 131 fictional vehicles, selected BMW 320i details, gallery and booking controls.",
+      "Successful launch after compact-path recovery reported by owner. No additional setup requested."
+    ]
+  },
+  "local_launch": "owner-confirmed",
+  "exact_local_commit_verified": false,
+  "local_build_log_retrieved": false,
+  "prior_native_evidence": "docs/engineering/ROYAL_GRAPHITE_NATIVE_VERIFICATION_221.json",
+  "candidate_222_automatic_ci": "No run returned for exact candidate at checkpoint; latest visible branch run is 49383028484 for prior candidate 220.",
+  "candidate_accepted": false,
+  "remaining": [
+    "Practical owner visual/interaction review and explicit acceptance.",
+    "Reconcile candidate 222 CI if available, and verify local source/executable identity when needed for integration.",
+    "Do not repeat local setup or rebuild absent a concrete defect; preserve prior failed build and accepted main baseline."
+  ],
+  "progress_delta": 0
+}

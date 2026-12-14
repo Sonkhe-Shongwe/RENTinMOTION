@@ -221,3 +221,15 @@ Owner explicitly stated on 2026-12-13:
 > I approve the verified Grand Tour candidate f193ec2 for controlled integration into main under DEC-049, preserving existing functionality, acceptance requirements and release boundaries.
 
 Accept Grand Tour aesthetic direction and integrate exact reviewed source `f193ec2c414690b495eb270d8f0933621a201e46` (five QML blobs and native smoke test blob), with [review evidence](GRAND_TOUR_REVIEW_205.json) and [experiment record](../design/concepts/grandtour-197/NATIVE_EXPERIMENT.md). Both hosted OS passed 155/155 on run 49157105411 attempt 2. Owner approval is not new owner-local interaction or physical performance testing. Preserve Candidate D at 1980d9320688e23c6deb9c42d940ba25c3ebbe77, prior acceptance and failure evidence, current main governance, data/rights and release boundaries. Scoped normal main commit reuses exact reviewed blobs, preserves experiment branch/PR history; reconcile main automatic CI before release preparation. No new weights, earned points, manual CI, QA kit, final brand, formal FEF adoption, spend, showcase edits, distribution or publication authorized. REL-01/02 pending; REL-03 separately gated.
+
+## DEC-051 | Owner-directed Royal Graphite consolidation (checkpoint 213)
+
+Owner directed that Codex's complete aesthetic implementation become the continuing implementation, followed by independent engineering and controlled integration. Preserve handover `c2aa429da64251f794455d9b71d5668f7c43719a`, accepted Grand Tour fallback, native stack, fictional data, R0, existing functional safeguards and acceptance obligations. [Draft PR #3](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/pull/3) is the active workstream. This records existing direction, not final visual acceptance, automatic promotion, release, manual CI, paid resources, final brand, showcase changes, new scope or new weights. [Recovery snapshot](ROYAL_GRAPHITE_RECOVERY_213.md). No earned delta.
+
+## DEC-052 | Royal Graphite controlled integration approval (checkpoint 226)
+
+Owner explicitly stated on 2026-12-14:
+
+> I approve the Royal Graphite implementation for controlled integration into main, preserving existing verification requirements.
+
+Accept the Royal Graphite implementation for controlled integration at owner-reviewed candidate `9cd2595d8eff03d4e1e8a1698285cd34f50b7b41`. Preserve exact source, prior Grand Tour fallback, local launch and SHA256 comparison receipts, current main governance and all existing acceptance criteria. Resolve the two overlapping launcher files using the newer candidate blobs, which retain the compact path repair. Stage reconciliation on the existing PR, verify exact integrated source and required native CI before promotion. This does not assert additional interaction test results, final brand, manual CI dispatch, paid resources, release preparation authority, showcase changes or publication. [Integration record](ROYAL_GRAPHITE_INTEGRATION_226.json). No earned delta.
