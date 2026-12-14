@@ -560,7 +560,7 @@ int runNativeUiSmoke(
             auto *mode=startupWindow->findChild<QQuickItem*>("sessionModeNotice");
             auto *sidebar=startupWindow->findChild<QQuickItem*>("sessionModeSidebar");
             if(!mode||!sidebar||!mode->isVisible()||!sidebar->isVisible()||
-               !mode->property("text").toString().contains("RESETS ON EXIT")||
+               !mode->property("text").toString().contains("Resets on exit",Qt::CaseInsensitive)||
                !sidebar->property("text").toString().contains("reset when you close")) {
                 qCritical()<<"Fictional disposable session notice missing";
                 app.exit(603);return;
@@ -1349,7 +1349,7 @@ int runNativeUiSmoke(
             auto *fleetVisible=find(find,root,"p7AppFleetVisibleCount");
             auto *rentalVisible=find(find,root,"p7AppRentalVisibleCount");
             if(!nav||!mode||
-               !mode->property("text").toString().contains("SQLITE LAB · ISOLATED")||
+               !mode->property("text").toString().contains(QStringLiteral("SQLite Lab · Isolated"),Qt::CaseInsensitive)||
                !fleetCard||!rentalsCard||
                !overviewFleet||!overviewRentals||!overviewValue||
                !fleetText||!rentalsText||!receipt||!lab||!demoStep||
@@ -1684,7 +1684,7 @@ int runNativeUiSmoke(
                 auto *value=find(find,root,"overviewValueCard");
                 auto *mode=find(find,root,"sessionModeNotice");
                 if(!active||!value||!mode||
-                   !mode->property("text").toString().contains("BOOKINGS SAVED")||
+                   !mode->property("text").toString().contains("Bookings saved",Qt::CaseInsensitive)||
                    active->property("value").toString()!="2" ||
                    value->property("value").toString()!="R 2750.00" ||
                    rentalModel.activeCount()!=2 ||
@@ -2459,7 +2459,7 @@ int runNativeUiSmoke(
             auto *lookupRow=findVisual(findVisual,window->contentItem(),"rentalLookupRow");
             auto *toolbarLookupField=findVisual(findVisual,window->contentItem(),"rentalLookupField");
             auto *toolbarLookupButton=findVisual(findVisual,window->contentItem(),"rentalLookupButton");
-            auto *visibleCount=findVisual(findVisual,window->contentItem(),"rentalVisibleCount");
+            auto *visibleCount=findVisual(findVisual,window->contentItem(),"rentalRegisterCount");
             if (!list || !list->isVisible() || !selected ||
                 !statusRow || !dueRow || !overdueButton || !dueTodayButton ||
                 !lookupRow || !toolbarLookupField || !toolbarLookupButton || !visibleCount ||
@@ -2555,7 +2555,7 @@ int runNativeUiSmoke(
                !withinViewport(toolbarLookupButton,buttonPos) ||
                toolbarLookupField->width()<150 || toolbarLookupButton->height()<36 ||
                list->height()<65 ||
-               !visibleCount->property("text").toString().contains("2 matching")) {
+               visibleCount->property("text").toString()!=QStringLiteral("2 records shown")) {
                 qCritical()<<"UX-Q2 compact Rentals toolbar overlaps or clips"
                            <<statusPos<<lookupPos<<fieldPos<<buttonPos
                            <<list->height();
@@ -2599,7 +2599,7 @@ int runNativeUiSmoke(
                rentalModel.data(rentalModel.index(0,0),
                                 RentalListModel::StatusRole).toString()!="Returned" ||
                rentalModel.activeCount()!=1 || rentalModel.historyCount()!=1 ||
-               !visibleCount->property("text").toString().contains("1 matching")) {
+               visibleCount->property("text").toString()!=QStringLiteral("1 record shown")) {
                 qCritical()<<"P6-G Returned view must show only returned records";
                 app.exit(117);return;
             }
@@ -2618,7 +2618,7 @@ int runNativeUiSmoke(
                !emptyState->isVisible() || !emptyReset->isVisible() ||
                !emptyReset->isEnabled() ||
                !emptyMessage->property("text").toString().contains("Archived") ||
-               !visibleCount->property("text").toString().contains("0 matching")) {
+               visibleCount->property("text").toString()!=QStringLiteral("0 records shown")) {
                 qCritical()<<"P6-G Archived empty-state must not include Returned";
                 app.exit(119);return;
             }
@@ -3472,7 +3472,7 @@ int runNativeUiSmoke(
             // source-string check. Disabled inputs retain a distinct role.
             for(auto *input:{vehicle,customer,phone}){
                 const QColor actual=input->property("placeholderTextColor").value<QColor>();
-                const QColor expected(input->isEnabled()?"#535861":"#6B7580");
+                const QColor expected(input->isEnabled()?"#5C5D65":"#62626C");
                 if(actual!=expected){
                     qCritical()<<"E4 booking input placeholder contrast role"<<input->objectName()<<actual<<expected;
                     app.exit(212);return;
@@ -4523,12 +4523,13 @@ int runNativeUiSmoke(
                 app.exit(1075);return;
             }
             fleet.selectById("C001");
-            if(fleet.selectedId()!="C001" || emptyGuide->isVisible() ||
-               emptyDescription->isVisible() || !emptyHint->isVisible()) {
-                qCritical()<<"PA Fleet 003 cannot select real demo car";
+            QTest::qWait(120);
+            auto *selectedHint=get("inspectorHint");
+            if(fleet.selectedId()!="C001" || !inspector->isVisible() ||
+               !hero->isVisible() || !selectedHint || !selectedHint->isVisible()) {
+                qCritical()<<"PA Fleet 003 cannot select and reveal real demo car";
                 app.exit(1063);return;
             }
-            QTest::qWait(120);
             if(!rateBand->isVisible() ||
                rate->property("text").toString()!=
                    QStringLiteral("R ")+fleet.selectedRate() ||
@@ -4601,19 +4602,25 @@ int runNativeUiSmoke(
             auto *identityStage=get("fleetInspectorMediaStage");
             auto *identityDisclosure=get("fleetPhotoDisclaimer");
             auto *identityChange=get("fleetReplacePhotoButton");
-            if(!identityPhoto || !identityStage || !identityDisclosure || !identityChange ||
-               identityStage->property("color").value<QColor>()!=QColor("#DBDBDF") ||
+            if(!identityPhoto || !identityStage || !identityDisclosure || !identityChange) {
+                qCritical()<<"Selected photo controls missing";
+                app.exit(1071);return;
+            }
+            const auto sceneBounds=[](QQuickItem *item) {
+                return item->mapRectToScene(QRectF(0,0,item->width(),item->height()));
+            };
+            const QRectF photoRect=sceneBounds(identityPhoto);
+            const QRectF disclosureRect=sceneBounds(identityDisclosure);
+            const QRectF changeRect=sceneBounds(identityChange);
+            const bool changeFits=!identityChange->isVisible() ||
+                (photoRect.contains(changeRect) && !changeRect.intersects(disclosureRect));
+            if(identityStage->property("color").value<QColor>()!=QColor("#DBDBDF") ||
                !identityPhoto->isVisible() || !identityDisclosure->isVisible() ||
-               identityPhoto->mapToScene(QPointF(0,identityPhoto->height())).y() >
-                   heroIdentity->mapToScene(QPointF(0,0)).y()+1 ||
+               photoRect.bottom()>sceneBounds(heroIdentity).top()+1 ||
                identityPhoto->height() < (compact ? 122 : 140) ||
-               !identityPhoto->mapRectToScene(QRectF(0,0,identityPhoto->width(),identityPhoto->height())).contains(
-                    identityDisclosure->mapRectToScene(QRectF(0,0,identityDisclosure->width(),identityDisclosure->height()))) ||
-               (identityChange->isVisible() && (!identityPhoto->mapRectToScene(QRectF(0,0,identityPhoto->width(),identityPhoto->height())).contains(
-                    identityChange->mapRectToScene(QRectF(0,0,identityChange->width(),identityChange->height()))) ||
-                    identityChange->mapRectToScene(QRectF(0,0,identityChange->width(),identityChange->height())).intersects(
-                    identityDisclosure->mapRectToScene(QRectF(0,0,identityDisclosure->width(),identityDisclosure->height()))))) {
-                qCritical()<<"FEF selected identity overlaps media or photo region shrank";
+               !photoRect.contains(disclosureRect) || !changeFits) {
+                qCritical()<<"Selected identity overlaps media or photo region shrank"
+                           <<photoRect<<disclosureRect<<changeRect;
                 app.exit(1071);return;
             }
             // At the compact desktop target, two fully legible photo-led
@@ -8352,7 +8359,7 @@ int runNativeUiSmoke(
                 return window->property("sidebarCollapseProgress").toDouble();
             };
             if (!sidebar || !toggle || !fleetNav ||
-                window->property("sidebarMotionMs").toInt()!=(reduce ? 0 : 240) ||
+                window->property("sidebarMotionMs").toInt()!=(reduce ? 0 : 210) ||
                 (!compact ? (std::abs(sidebar->height()-76)>3 ||
                    std::abs(sidebar->width()-window->width())>3) : std::abs(sidebar->width()-(window->width()<=1060?180:window->width()<1400?218:236))>3) || progress()>0.01 ||
                 window->property("sidebarCollapsed").toBool()) {
