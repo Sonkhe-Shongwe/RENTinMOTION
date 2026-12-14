@@ -143,3 +143,7 @@ Candidate [source checkpoint](https://github.com/Sonkhe-Shongwe/RentalStudio-Dev
 ## 223 | Royal Graphite owner-local launch confirmed (2026-12-14)
 
 [Owner launch record](ROYAL_GRAPHITE_OWNER_LAUNCH_223.json): following compact-path recovery 222, owner reported the app running and supplied a native Royal Graphite Vehicle collection screenshot showing 131 fictional vehicles and selected BMW details. Screenshot digest recorded; bytes remain chat evidence only. Exact local source/executable receipt not independently retrieved. No exact 222 automatic CI run visible; previous 220 run remains prior evidence. Practical review and explicit owner acceptance pending. No new build, source change, promotion, release or earned delta. Targeted documentation validation only.
+
+## 224 | Royal Graphite local source identity (2026-12-14)
+
+[Local identity receipt](ROYAL_GRAPHITE_LOCAL_IDENTITY_224.json): owner PowerShell screenshot shows checkout HEAD and saved backend both equal exact candidate 222, with compact build path. Executable hash output not visible; screenshot is chat evidence, digest recorded. No exact candidate automatic PR CI run visible. No new build, product source change, promotion, release or earned delta. Targeted documentation checks only.
