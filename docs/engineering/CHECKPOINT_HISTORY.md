@@ -45,3 +45,7 @@ DEC-054 accepts final presentation at exact source 35ff3e7 and authorizes REL-01
 ## 237 | Runtime inventory and distribution disposition (2026-12-15)
 
 [Owner runtime inventory](ROYAL_GRAPHITE_RUNTIME_INVENTORY_237.json) records actual Qt 6.10.2 and DLL/notice paths. [Disposition](ROYAL_GRAPHITE_RUNTIME_DISPOSITION_237.md) identifies GPL/commercial Quick3DUtils deployed with profiler and missing runtime notices; proposes separate verified distribution copy, not changes to tested package. Owner licensing and clean offline decisions pending. No new accepted points or publication.
+
+## 238 | MIT approval and separate distribution preparation (2026-12-15)
+
+DEC-055 approves original-code MIT licence, separate profiling-pruned distribution copy and revised REL-01 local portable plus targeted distribution verification method. Versioned plan 0.3 to 0.4, weights 100/earned 97 unchanged. [Distribution route](ROYAL_GRAPHITE_DISTRIBUTION_238.md) preserves original tested package, adds exact upstream licence text references and prepares no-build local verification. Actual local execution and notice/source reconciliation pending; publication remains gated.

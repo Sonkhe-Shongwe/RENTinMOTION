@@ -4,16 +4,16 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "royal-graphite-runtime-disposition-237",
-  "last_verified_parent": "3521e6eada2af39811f72269c1b17394abe4c150",
+  "checkpoint": "royal-graphite-distribution-authorized-238",
+  "last_verified_parent": "d8596e6d7a70e6aa5dba3dec8f80563fb93d430e",
   "updated": "2026-12-15",
   "next_task": {
     "id": "REL-01",
-    "action": "Resolve owner application licence choice and clean offline environment/disposition, then prepare separate distribution copy with applicable notices and verify affected package behavior.",
+    "action": "Prepare and verify separate no-build distribution copy with exact approved executable, exclude profiling dependencies, include applicable runtime notices and reconcile targeted result. No clean offline rerun under revised criterion.",
     "owner_action_required": true
   },
   "blockers": [
-    "REL-01: owner runtime inventory acquired; unnecessary GPL/commercial Quick3D profiling dependency and missing Qt/compiler notices require distribution disposition. Application licence and clean offline environment unresolved.",
+    "REL-01: original-code MIT licence and revised acceptance method approved; separate pruned distribution copy, actual runtime notice/source reconciliation and targeted verification pending.",
     "REL-02: exact source media and draft prepared; durable binary placement and final release documentation verification pending. Local package identity now confirmed.",
     "REL-03: final identity and publication authorization outstanding."
   ],
@@ -26,8 +26,8 @@
   "latest_application_evidence": "docs/engineering/ROYAL_GRAPHITE_POLISH_VERIFICATION_230.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-054",
-    "contract": "docs/engineering/ROYAL_GRAPHITE_RELEASE_231.md"
+    "decision_id": "DEC-055",
+    "contract": "docs/engineering/ROYAL_GRAPHITE_DISTRIBUTION_238.md"
   },
   "governance": "AGENTS.md",
   "execution_directive": "docs/engineering/RAPID_DIRECTIVE.md",
@@ -39,10 +39,12 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/engineering/ROYAL_GRAPHITE_DISTRIBUTION_238.md",
+      "tools/Prepare-RoyalGraphite-Distribution.ps1",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md",
       "docs/engineering/ROYAL_GRAPHITE_RUNTIME_INVENTORY_237.json",
-      "docs/engineering/ROYAL_GRAPHITE_RUNTIME_DISPOSITION_237.md",
       "docs/engineering/ROYAL_GRAPHITE_PACKAGE_VERIFIED_235.json",
-      "docs/engineering/ROYAL_GRAPHITE_REFERENCE_ATTRIBUTIONS_236.md",
       "docs/engineering/ROYAL_GRAPHITE_RELEASE_MEDIA_231.json",
       "docs/engineering/ROYAL_GRAPHITE_SHOWCASE_231.md"
     ],
@@ -51,7 +53,7 @@
       "docs/qa/ACCEPTANCE_REGISTER.md",
       "docs/engineering/DECISION_REGISTER.md"
     ],
-    "retrieval_rule": "Preserve verified package; resolve runtime distribution and clean offline owner decisions before creating a derivative distribution copy. No app rebuild or publication."
+    "retrieval_rule": "Use DEC-055 and approved source/package; preserve original package; verify changed distribution copy only, reconcile actual notices and source obligations. No clean offline claim or publication."
   },
   "reference_manifest": "docs/engineering/REFERENCE_MANIFEST.json",
   "historical_state": {
@@ -75,6 +77,6 @@
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",
-    "Weighted plan v0.3 remains provisional; criteria revision only, weights unchanged."
+    "Weighted plan v0.4 remains provisional under DEC-055; revised REL-01 method only, weights unchanged."
   ]
 }

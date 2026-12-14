@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "plan_version": "0.3-provisional",
+  "plan_version": "0.4-provisional",
   "as_of": "2026-12-15",
   "measurement": "accepted weighted checks only; not application maturity or elapsed time",
   "weights_total": 100,
@@ -368,9 +368,9 @@
         {
           "id": "REL-01",
           "weight": 1,
-          "criterion": "Reproducible Windows package, asset/license and clean offline acceptance",
+          "criterion": "Reproducible Windows package, asset/license compliance, existing local portable verification plus targeted verification of final distribution copy (DEC-055 revised method)",
           "status": "pending",
-          "evidence": "ROYAL_GRAPHITE_PACKAGE_VERIFIED_235.json: owner receipt confirms exact approved source, matching original/staged executable SHA-256, 1446 manifest files, 8/8 local relocated checks and post-check integrity. Clean offline and redistribution rights/notices outstanding."
+          "evidence": "ROYAL_GRAPHITE_PACKAGE_VERIFIED_235.json: 8/8 and matching executable digests. DEC-055 replaces clean offline acceptance method; final pruned distribution copy, dependency/notice compliance and targeted verification pending. No clean offline certification."
         },
         {
           "id": "REL-02",

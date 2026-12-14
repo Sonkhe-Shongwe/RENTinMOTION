@@ -245,3 +245,11 @@ Owner explicitly stated on 2026-12-15:
 > I approve the final Royal Graphite presentation at application commit 35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df. Proceed with REL-01 and REL-02 preparation under existing requirements. Publication remains separately gated.
 
 Approve the exact final presentation and resume REL-01/02 preparation against the verified source and [checkpoint 230 evidence](ROYAL_GRAPHITE_POLISH_VERIFICATION_230.json). [Current release preparation](ROYAL_GRAPHITE_RELEASE_231.md) owns the route. Preserve all existing acceptance criteria, prior builds, R0, synthetic data and existing toolchain. No inferred new physical or clean-offline verification, final brand, redistribution licence, manual CI, paid resources, showcase edits, release or publication. No earned points until full existing REL criteria pass.
+
+## DEC-055 | Original-code MIT licence and revised portable release method (checkpoint 238)
+
+Owner explicitly stated on 2026-12-15:
+
+> I approve MIT licensing for my original RENTinMOTION application code, preparation of a separate distribution copy with unnecessary profiling libraries excluded and required third-party notices retained. I approve replacing the clean offline acceptance requirement with the existing local portable verification plus targeted verification of the final distribution copy, with limitations explicitly documented. Publication remains separately gated.
+
+Approve MIT for owner-controlled original application material only, retaining all third-party terms. Prepare a separate no-build distribution copy after checking retained dependencies; preserve exact verified package and previous failures. Replace REL-01 clean offline acceptance with the existing local portable verification plus targeted final distribution-copy verification, preserving reproducibility, licensing and truthful limitations. Plan 0.3-provisional to 0.4-provisional; weight 100 to 100, earned 97 to 97, REL weight 3, earned 0 unchanged. No clean offline or high-DPI certification, no waiver of third-party compliance, no new spend, installation, release, showcase changes or publication. [Current distribution route](ROYAL_GRAPHITE_DISTRIBUTION_238.md).

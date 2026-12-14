@@ -2,7 +2,7 @@
 
 <!-- GENERATED: DEVELOPMENT_PROGRESS.json; python docs/engineering/validate_documentation.py --write-progress -->
 
-Plan: 0.3-provisional. As of: 2026-12-15.
+Plan: 0.4-provisional. As of: 2026-12-15.
 
 **97/100 accepted points (97%).** [Authoritative JSON](DEVELOPMENT_PROGRESS.json) · [Current execution state](../../CONTINUATION_STATE.json).
 
@@ -128,7 +128,7 @@ Overall = sum of weights of accepted checks / total weights × 100. Phase = acce
 
 | Check | Points | Acceptance criterion | Status | Evidence |
 |---|---:|---|---|---|
-| REL-01 | 1 | Reproducible Windows package, asset/license and clean offline acceptance | pending | ROYAL_GRAPHITE_PACKAGE_VERIFIED_235.json: owner receipt confirms exact approved source, matching original/staged executable SHA-256, 1446 manifest files, 8/8 local relocated checks and post-check integrity. Clean offline and redistribution rights/notices outstanding. |
+| REL-01 | 1 | Reproducible Windows package, asset/license compliance, existing local portable verification plus targeted verification of final distribution copy (DEC-055 revised method) | pending | ROYAL_GRAPHITE_PACKAGE_VERIFIED_235.json: 8/8 and matching executable digests. DEC-055 replaces clean offline acceptance method; final pruned distribution copy, dependency/notice compliance and targeted verification pending. No clean offline certification. |
 | REL-02 | 1 | Release notes, showcase media and documentation verified | pending | ROYAL_GRAPHITE_RELEASE_MEDIA_231.json and ROYAL_GRAPHITE_SHOWCASE_231.md: exact approved source, four original PNGs and decoded 27-second native capture montage verified, draft updated. Local package identity confirmed at 235; durable media placement and final documentation verification pending. |
 | REL-03 | 1 | Owner authorizes publication; curated release verified | pending | Pending |
 
