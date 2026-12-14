@@ -4,8 +4,8 @@
   "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "royal-graphite-targeted-recovery-217",
-  "last_verified_parent": "fefbbf8820e79832ee39080dee335d7aeb2fc1f6",
+  "checkpoint": "royal-graphite-native-verified-review-218",
+  "last_verified_parent": "98d1cfc4dd5cce93be266222fcb2614fb891fb97",
   "updated": "2026-12-14",
   "next_task": {
     "id": "REL-01",
@@ -13,7 +13,7 @@
     "owner_action_required": true
   },
   "blockers": [
-    "Royal Graphite targeted recovery 217 native verification pending; owner visual acceptance required before promotion. Accepted main preserved.",
+    "Royal Graphite native verification passed both platforms; exact candidate practical experience and owner visual acceptance outstanding before promotion. Accepted main preserved.",
     "REL-01: source-pinned local QA executable, adapted staging recipe, portable package, clean offline and redistribution/rights evidence outstanding.",
     "REL-02: final candidate media and showcase documentation verification outstanding. Preliminary Grand Tour media is not final release evidence. REL-03 publication unauthorized."
   ],
@@ -39,8 +39,8 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/engineering/ROYAL_GRAPHITE_NATIVE_VERIFICATION_218.json",
       "docs/engineering/ROYAL_GRAPHITE_RECOVERY_213.md",
-      "docs/engineering/ROYAL_GRAPHITE_VERIFICATION_213.json",
       "docs/engineering/GRAND_TOUR_INTEGRATION_207.json"
     ],
     "acceptance": [
@@ -77,15 +77,15 @@
   "active_workstream": {
     "id": "ROYAL-GRAPHITE",
     "mode": "branch_experiment",
-    "status": "native_verification_pending",
+    "status": "native_verified_experience_review",
     "priority": "Complete Codex engineering and acceptance before release; unweighted.",
     "branch": "integration/royal-graphite",
     "pr_number": 3,
-    "record": "docs/engineering/ROYAL_GRAPHITE_RECOVERY_213.md",
+    "record": "docs/engineering/ROYAL_GRAPHITE_NATIVE_VERIFICATION_218.json",
     "branch_record": "https://github.com/Sonkhe-Shongwe/RentalStudio-Development/blob/8ed54987abe7d3d6ee2ab4e8f042c5705238eb41/docs/engineering/ROYAL_GRAPHITE_RECOVERY_217.md",
     "branch_record_kind": "branch_local_record",
     "approval": "DEC-051",
-    "action": "Resolve live PR #3 and exact checkpoint 217 CI; confirm recovered geometry and keyboard checks, inspect rendered evidence before owner visual acceptance and promotion.",
-    "owner_action_required": false
+    "action": "Use exact verified PR #3 candidate and 218 native evidence; review ordinary-motion local interaction, resize, scroll and visual quality using existing LDW/Codex-created local checkout, preserving dirty work. Fix concrete owner feedback or measured regression only; obtain explicit owner visual approval before controlled integration.",
+    "owner_action_required": true
   }
 }
