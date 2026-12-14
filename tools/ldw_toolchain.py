@@ -103,21 +103,30 @@ def run_stage(stage, command, env=None, cwd=None):
         raise ValueError(f"{stage}: exit {exc.returncode}; see command output above") from exc
 
 
-def build_directory(work, revision, repo, tc):
-    base = work / "build" / revision
-    candidate = base
-    suffix = 0
-    while (candidate / "CMakeCache.txt").exists():
-        cache = cache_values(candidate / "CMakeCache.txt")
+def build_directory(work, revision, repo, tc, reserve=False):
+    def compatible(candidate):
+        cache_file = candidate / "CMakeCache.txt"
+        if not cache_file.exists():
+            return True
+        cache = cache_values(cache_file)
+
         def same_path(key, expected):
             return not expected or (cache.get(key) and Path(cache[key]).resolve() == Path(expected).resolve())
-        if (same_path("CMAKE_HOME_DIRECTORY", repo) and
+
+        return (same_path("CMAKE_HOME_DIRECTORY", repo) and
                 (not tc["generator"] or cache.get("CMAKE_GENERATOR") == tc["generator"]) and
                 same_path("CMAKE_CXX_COMPILER", tc["cxx"]) and
                 same_path("CMAKE_MAKE_PROGRAM", tc["make"]) and
                 same_path("CMAKE_COMMAND", tc["cmake"]) and
-                same_path("CMAKE_PREFIX_PATH", tc["qt_prefix"])):
-            return candidate
+                same_path("CMAKE_PREFIX_PATH", tc["qt_prefix"]))
+
+    if os.name == "nt":
+        from ldw_buildpath import compact_directory
+        return compact_directory(work, revision, compatible, reserve)
+    base = work / "build" / revision
+    candidate = base
+    suffix = 0
+    while not compatible(candidate):
         suffix += 1
         candidate = base.with_name(base.name + f"-recovery-{suffix}")
     return candidate

@@ -126,7 +126,7 @@ def main():
         if action == "bootstrap" and state:
             raise ValueError("Already bootstrapped; use rebuild explicitly.")
         tc = toolchain.discover(work, state, reuse, args.qt_prefix)
-        build = toolchain.build_directory(work, base, repo, tc)
+        build = toolchain.build_directory(work, base, repo, tc, reserve=True)
         env = toolchain.environment(tc)
         print(json.dumps({"source": base, "build_dir": str(build), "toolchain": tc}, indent=2), flush=True)
         toolchain.run_stage("CMake preflight", [tc["cmake"], "--version"], env)
