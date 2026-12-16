@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "project": "RENTinMOTION 2.0 connected platform",
+  "branch": "feature/connected-platform",
+  "baseline": "814953020ca3dec095f0477c852eb50ad9377a43",
+  "contract": "IMPLEMENTATION.md",
+  "current_package": [
+    "P0",
+    "P1"
+  ],
+  "accepted_points": 0,
+  "total_points": 100,
+  "phases": [
+    {
+      "id": "P0",
+      "weight": 5,
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "P1",
+      "weight": 15,
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "P2",
+      "weight": 15,
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "P3",
+      "weight": 15,
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "P4",
+      "weight": 20,
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "P5",
+      "weight": 15,
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "P6",
+      "weight": 10,
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "P7",
+      "weight": 5,
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "constraints": {
+    "additional_cost_zar": 0,
+    "main_preserved": true,
+    "public_binary_distribution": false,
+    "real_customer_data": false
+  },
+  "hosting": {
+    "neon": "Account reported free; project not created",
+    "vercel": "Hobby terms suitable; actual account tier unverified; no deployment"
+  },
+  "next_action": "Codex: execute first P0/P1 package; deliver running implementation and evidence, not further planning."
+}

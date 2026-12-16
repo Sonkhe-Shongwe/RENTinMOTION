@@ -51,3 +51,7 @@ Under DEC-045, use the [FEF v1.0 proposal](docs/design/fef/FRAMEWORK.md), [orche
 
 ## Documentation maintenance
 Keep START_HERE and continuation state concise and current. Record chronology once in CHECKPOINT_HISTORY.md and use pinned revisions for full previous documents. Update the weighted register only when acceptance or evidence changes and regenerate its readable mirror. Update decisions, QA evidence and roadmap only when their own authoritative facts change. Do not append the same long checkpoint narrative to every live document. Follow the single-owner documentation map and validator; archive historical state and retain exact evidence. Preserve all evidence and approval history; no changes to authority or gates.
+
+## Connected-platform extension (feature branch only)
+
+For `feature/connected-platform`, read [implementation contract](docs/connected-platform/IMPLEMENTATION.md) and [extension state](docs/connected-platform/STATE.json) before work. The existing main continuation state and weighted register are the completed desktop baseline, not the new extension backlog. The owner-approved extension may add a web stack and connected mode within that contract. Existing R0, evidence, preservation and publication restrictions remain binding. Use the separate extension register; no reset or reweight of v1. Do not merge to main without acceptance and owner approval.
