@@ -1,0 +1,30 @@
+name: Connected platform verification
+
+on:
+  push:
+    branches: [feature/connected-platform]
+    paths: ['web/**', '.github/workflows/connected-platform.yml']
+  pull_request:
+    branches: [feature/connected-platform]
+    paths: ['web/**', '.github/workflows/connected-platform.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test

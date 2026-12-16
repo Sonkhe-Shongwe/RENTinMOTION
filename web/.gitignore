@@ -1,0 +1,7 @@
+/node_modules/
+/dist/
+/.wrangler/
+/.cloudflare/
+/.local-accounts.json
+/.dev.vars*
+/wrangler.preview.jsonc

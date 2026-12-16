@@ -1,0 +1,162 @@
+import { createHash, randomBytes } from "node:crypto";
+import Scrypt from "scrypt-kdf";
+import type { Role, Session } from "../shared/api";
+import { HttpError, json, readObject } from "./http";
+
+export interface Env {
+  DB: D1Database;
+  AUTH_LIMIT: RateLimit;
+  DEMO_LIMIT: RateLimit;
+}
+
+type Channel = "browser" | "desktop";
+type Workspace = "review" | "demo";
+
+interface Account {
+  id: string;
+  workspace: Workspace;
+  displayName: string;
+  role: Role;
+}
+
+interface ActiveSession extends Account {
+  expiresAt: number;
+}
+
+const accountFields = "id, workspace, display_name AS displayName, role";
+const cookieName = "__Host-rim-session";
+const tokenPattern = /^[0-9a-f]{64}$/;
+const demoAccounts = new Map([
+  ["operations", "demo-agent"],
+  ["customer", "demo-guest"],
+]);
+
+function sessionCookie(token: string, maxAge: number): string {
+  return `${cookieName}=${token}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=${maxAge}`;
+}
+
+function publicSession(account: ActiveSession): Session {
+  return {
+    displayName: account.displayName,
+    role: account.role,
+    demo: account.workspace === "demo",
+    expiresAt: new Date(account.expiresAt * 1000).toISOString(),
+  };
+}
+
+function allowChannel(request: Request, channel: Channel) {
+  const url = new URL(request.url);
+  const origin = request.headers.get("Origin");
+  const isLocal = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+  const allowed = channel === "desktop"
+    ? !request.headers.has("Origin") && !request.headers.has("Sec-Fetch-Site")
+    : origin === url.origin && !request.headers.has("Authorization");
+  if (!allowed || (url.protocol !== "https:" && !isLocal)) {
+    throw new HttpError(403, "request_origin", "This sign-in request is not allowed from this origin.");
+  }
+}
+
+function sessionToken(request: Request, channel: Channel): string | undefined {
+  const token = channel === "desktop"
+    ? request.headers.get("Authorization")?.match(/^Bearer ([0-9a-f]{64})$/i)?.[1]
+    : request.headers.get("Cookie")?.split(";").map(part => part.trim())
+      .find(part => part.startsWith(`${cookieName}=`))?.slice(cookieName.length + 1);
+  if (token && tokenPattern.test(token)) return token;
+}
+
+function digest(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}
+
+async function rateLimit(request: Request, limiter: RateLimit) {
+  const key = request.headers.get("CF-Connecting-IP") ?? "local";
+  if (!(await limiter.limit({ key })).success) {
+    throw new HttpError(429, "try_later", "Too many attempts. Try again in a minute.");
+  }
+}
+
+async function startSession(db: D1Database, account: Account, channel: Channel): Promise<Response> {
+  const token = randomBytes(32).toString("hex");
+  const now = Math.floor(Date.now() / 1000);
+  const demo = account.workspace === "demo";
+  const maxAge = demo ? 15 * 60 : 2 * 60 * 60;
+  const expiresAt = now + maxAge;
+  const [, inserted] = await db.batch([
+    db.prepare(`DELETE FROM sessions WHERE token_hash IN (
+      SELECT token_hash FROM sessions WHERE expires_at <= ? ORDER BY expires_at LIMIT 32
+    )`).bind(now),
+    db.prepare(`INSERT INTO sessions (token_hash, account_id, workspace, channel, expires_at)
+      SELECT ?, ?, ?, ?, ? WHERE (
+        SELECT COUNT(*) FROM sessions WHERE account_id = ? AND expires_at > ?
+      ) < ?`).bind(digest(token), account.id, account.workspace, channel, expiresAt,
+      account.id, now, demo ? 30 : 8),
+  ]);
+  if (inserted.meta.changes !== 1) {
+    throw new HttpError(429, "session_limit", "Too many active sessions. Sign out of another session or wait for it to expire.");
+  }
+
+  const session = publicSession({ ...account, expiresAt });
+  if (channel === "desktop") return json({ session, token, tokenType: "Bearer" });
+  return json({ session }, 200, { "Set-Cookie": sessionCookie(token, maxAge) });
+}
+
+export async function login(request: Request, env: Env, channel: Channel): Promise<Response> {
+  allowChannel(request, channel);
+  const { email, password } = await readObject(request);
+  if (typeof email !== "string" || email.length > 254 || typeof password !== "string"
+    || password.length === 0 || password.length > 128) {
+    throw new HttpError(400, "invalid_credentials", "Enter an email address and password.");
+  }
+  await rateLimit(request, env.AUTH_LIMIT);
+  const account = await env.DB.prepare(`SELECT ${accountFields}, password_hash AS passwordHash
+    FROM accounts WHERE workspace = 'review' AND email = ? AND password_hash IS NOT NULL`)
+    .bind(email.trim().toLowerCase()).first<Account & { passwordHash: string }>();
+  if (!account || !await Scrypt.verify(account.passwordHash, password)) {
+    throw new HttpError(401, "invalid_credentials", "The email address or password is incorrect.");
+  }
+
+  return startSession(env.DB, account, channel);
+}
+
+export async function startDemo(request: Request, env: Env): Promise<Response> {
+  allowChannel(request, "browser");
+  const { experience } = await readObject(request);
+  const id = typeof experience === "string" ? demoAccounts.get(experience) : undefined;
+  if (!id) throw new HttpError(400, "invalid_experience", "Choose the customer or rental desk demo.");
+  await rateLimit(request, env.DEMO_LIMIT);
+  const account = await env.DB.prepare(`SELECT ${accountFields} FROM accounts WHERE id = ? AND workspace = 'demo'`)
+    .bind(id).first<Account>();
+  if (!account) throw new HttpError(503, "demo_unavailable", "The demo is temporarily unavailable.");
+  return startSession(env.DB, account, "browser");
+}
+
+export async function requireSession(request: Request, env: Env): Promise<ActiveSession> {
+  const channel = request.headers.has("Authorization") ? "desktop" : "browser";
+  if (channel === "desktop") allowChannel(request, channel);
+  const token = sessionToken(request, channel);
+  if (token) {
+    const session = await env.DB.prepare(`SELECT accounts.id, accounts.workspace,
+      accounts.display_name AS displayName, accounts.role, sessions.expires_at AS expiresAt
+      FROM sessions JOIN accounts ON accounts.id = sessions.account_id
+      WHERE token_hash = ? AND channel = ? AND expires_at > ?`)
+      .bind(digest(token), channel, Math.floor(Date.now() / 1000)).first<ActiveSession>();
+    if (session) return session;
+  }
+  throw new HttpError(401, "sign_in_required", "Sign in to continue.");
+}
+
+export async function getSession(request: Request, env: Env): Promise<Response> {
+  return json({ session: publicSession(await requireSession(request, env)) });
+}
+
+export async function logout(request: Request, env: Env): Promise<Response> {
+  const channel = request.headers.has("Authorization") ? "desktop" : "browser";
+  allowChannel(request, channel);
+  const token = sessionToken(request, channel);
+  if (token) {
+    await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ? AND channel = ?")
+      .bind(digest(token), channel).run();
+  }
+  return json({ session: null }, 200, channel === "browser"
+    ? { "Set-Cookie": sessionCookie("", 0) } : undefined);
+}

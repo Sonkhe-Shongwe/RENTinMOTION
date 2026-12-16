@@ -1,0 +1,75 @@
+:root {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #18181b;
+  background: #f5f5f6;
+  line-height: 1.5;
+  font-synthesis: none;
+  --ink: #18181b;
+  --muted: #5c5d65;
+  --line: #dcdce1;
+  --green: #285e46;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid #39769f; outline-offset: 4px; }
+.shell { width: min(calc(100% - 40px), 1112px); margin-inline: auto; }
+.skip { position: absolute; left: 12px; top: -80px; padding: .6rem 1rem; background: #fff; z-index: 1; }
+.skip:focus { top: 10px; }
+header { background: var(--ink); color: #f7f7f8; }
+header .shell { display: flex; min-height: 68px; align-items: center; justify-content: space-between; gap: 16px; }
+header a { text-decoration: none; }
+header a:hover { text-decoration: underline; }
+.wordmark { font-size: 1.05rem; font-weight: 800; letter-spacing: .08em; }
+.wordmark span { color: #bfe3cc; letter-spacing: 0; }
+.intro { display: grid; grid-template-columns: 1fr minmax(290px, 410px); gap: clamp(28px, 7vw, 112px); align-items: center; padding: clamp(34px, 6vw, 88px) 0; }
+.intro h1 { font-size: clamp(3rem, 7vw, 6.1rem); font-weight: 750; letter-spacing: -.07em; line-height: .98; margin: 0 0 1.25rem; }
+.intro-copy p { color: var(--muted); font-size: clamp(1rem, 2vw, 1.28rem); max-width: 32ch; margin: 0 0 1.4rem; }
+.text-link { color: var(--green); font-weight: 650; }
+.access { background: white; border: 1px solid var(--line); border-radius: 14px; padding: clamp(19px, 3vw, 32px); }
+h2, h3, p { margin: 0; }
+h2 { font-size: 1.5rem; letter-spacing: -.035em; }
+.access h2 { margin-bottom: .9rem; }
+.access p { color: var(--muted); margin-bottom: .8rem; }
+form { display: grid; gap: .85rem; }
+label { display: grid; gap: .3rem; font-size: .9rem; font-weight: 650; }
+input, button { font: inherit; }
+input { width: 100%; min-height: 44px; border: 1px solid #a1a2a9; border-radius: 7px; padding: .5rem .65rem; }
+button { min-height: 44px; padding: .45rem .65rem; border: 1px solid #9c9da4; border-radius: 7px; background: #fff; color: var(--ink); font-size: .9rem; font-weight: 650; cursor: pointer; }
+button:hover { background: #eeeef1; }
+button:disabled { opacity: .62; cursor: wait; }
+.primary { color: #fff; background: var(--ink); border-color: var(--ink); margin-top: .2rem; }
+.primary:hover { background: #333339; }
+.demo-options { margin-top: 1.25rem; padding-top: 1.05rem; border-top: 1px solid var(--line); }
+.demo-options h3 { font-size: 1rem; margin-bottom: .65rem; }
+.demo-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
+.access .notice, .error { margin: .8rem 0 0; font-size: .9rem; }
+.access .error, .error { color: #922b37; }
+.section { padding: 1.5rem 0 2.5rem; border-top: 1px solid var(--line); }
+.section-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; margin-bottom: 1rem; }
+.section-heading p, footer { color: var(--muted); font-size: .9rem; }
+.fleet { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 0; margin: 0; }
+.fleet li { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.fleet img { width: 100%; height: auto; aspect-ratio: 1.52; object-fit: contain; display: block; background: #dedee3; }
+.vehicle-details { padding: .85rem 1rem 1rem; }
+.vehicle-details h3 { font-size: 1.05rem; }
+.vehicle-details p { font-size: .9rem; font-variant-numeric: tabular-nums; color: var(--green); font-weight: 700; }
+.vehicle-details span { color: var(--muted); font-weight: 400; }
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; text-align: left; background: white; }
+th, td { padding: .6rem .85rem; white-space: nowrap; }
+thead { background: #eeeeef; }
+tbody tr + tr { border-top: 1px solid var(--line); }
+.booking-status { text-transform: capitalize; }
+footer { padding-block: 1.3rem 2.4rem; border-top: 1px solid var(--line); }
+
+@media (max-width: 740px) {
+  .intro { grid-template-columns: 1fr; }
+  .fleet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 410px) {
+  .shell { width: calc(100% - 28px); }
+  .fleet { grid-template-columns: 1fr; }
+}
