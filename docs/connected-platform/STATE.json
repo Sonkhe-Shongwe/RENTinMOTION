@@ -5,30 +5,29 @@
   "baseline": "814953020ca3dec095f0477c852eb50ad9377a43",
   "contract": "IMPLEMENTATION.md",
   "current_package": [
-    "P0",
-    "P1",
-    "P2"
+    "P3",
+    "P4"
   ],
-  "accepted_points": 0,
+  "accepted_points": 35,
   "total_points": 100,
   "phases": [
     {
       "id": "P0",
       "weight": 5,
-      "status": "pending",
-      "evidence": null
+      "status": "accepted",
+      "evidence": "MACRO_1.md#p0-feasibility"
     },
     {
       "id": "P1",
       "weight": 15,
-      "status": "pending",
-      "evidence": null
+      "status": "accepted",
+      "evidence": "MACRO_1.md#p1-worker-and-d1"
     },
     {
       "id": "P2",
       "weight": 15,
-      "status": "pending",
-      "evidence": null
+      "status": "accepted",
+      "evidence": "MACRO_1.md#p2-authentication-and-isolation"
     },
     {
       "id": "P3",
@@ -69,13 +68,13 @@
   },
   "hosting": {
     "provider": "Cloudflare Free only",
-    "account": "Not verified; no resources provisioned",
+    "account": "Workers Free verified in the dashboard on 2026-12-16; one dedicated synthetic preview D1 database",
     "local_first": true,
-    "auth_gate": "Pending actual hosted feasibility and free CPU verification",
-    "deployment": "Not started"
+    "auth_gate": "Accepted for owner-approved generated access keys. Hosted CPU logs showed 0–3 ms across 35 sampled API invocations against the Free plan's 10 ms limit.",
+    "deployment": "Bounded Preview verified. Production and Preview routes disabled after testing."
   },
-  "next_action": "Codex: execute Macro 1 P0/P1/P2 locally first; obtain only essential owner authorization for free hosted preview; report actual evidence and accepted points.",
-  "current_macro": 1,
+  "next_action": "On Macro 2 continuation, implement P3 and P4 against the verified Worker and D1 foundation. Target 70 cumulative points, using local emulation first.",
+  "current_macro": 2,
   "macro_targets": [
     {
       "id": 1,

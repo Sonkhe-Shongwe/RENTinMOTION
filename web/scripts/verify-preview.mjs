@@ -7,11 +7,12 @@ async function readFixture(name) {
   return JSON.parse(source.replace(/^\uFEFF/, ""));
 }
 
-const [[url], { RIM_PREVIEW_KEY }, [admin, agent, ari, leo]] = await Promise.all([
-  readFixture("url"), readFixture("secret"), readFixture("access-keys"),
+const [[url], { RIM_PREVIEW_KEY }, [admin, agent, ari, leo], { deployment }] = await Promise.all([
+  readFixture("url"), readFixture("secret"), readFixture("access-keys"), readFixture("receipt"),
 ]);
 const { hostname, origin, protocol } = new URL(url);
-assert.ok(protocol === "https:" && hostname.startsWith("macro-1-verification-rentinmotion-connected.")
+const prefix = `${deployment.id.slice(0, 8)}-rentinmotion-connected.`;
+assert.ok(protocol === "https:" && hostname.startsWith(prefix)
   && hostname.endsWith(".workers.dev"), "Expected the dedicated HTTPS Cloudflare Preview");
 
 const results = [];
