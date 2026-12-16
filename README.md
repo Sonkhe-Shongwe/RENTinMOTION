@@ -1,31 +1,70 @@
-# RENTinMOTION development | Native rental portfolio
+# RENTinMOTION
 
-This is the native RENTinMOTION development repository under the final approved portfolio name. [Start here](START_HERE.md) for the accepted baseline, active interface work and release status. [Continuation state](CONTINUATION_STATE.json) · [Live frontend workflow](docs/engineering/LDW_DIRECTIVE.md) · [Historical release recipe](docs/engineering/RELEASE_CANDIDATE_189.md). [Public RENTinMOTION portfolio](https://github.com/Sonkhe-Shongwe/VehicleRentalSystem) is the curated source-and-media release. [View the final Royal Graphite application, screenshots and demonstration](docs/showcase/README.md). Historical media below is not final product media.
+**A native vehicle rental management application built with C++17, Qt Quick and SQLite.**
 
-RENTinMOTION is a Windows desktop app for managing vehicle rentals. Check fleet availability, prepare a quote, confirm a booking, and check the vehicle back in. The rental register keeps active contracts and return history in one place.
+Manage fleet availability, create bookings and oversee rental operations in a single desktop workspace. RENTinMOTION began as a university Qt Widgets project and evolved into a modern native desktop application with a QML interface and dedicated C++ application services.
 
-[Build from source](#build-from-source) · [Screenshots](docs/screenshots/README.md) · [Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md)
+![RENTinMOTION fleet overview](docs/showcase/media/overview.png)
 
-## Historical demo (original interface)
+[Watch the 27-second demonstration](docs/showcase/media/walkthrough.mp4?raw=true) · [Release notes](docs/showcase/RELEASE_NOTES.md) · [Build instructions](#build-from-source) · [Architecture](docs/ARCHITECTURE.md)
 
-![Rental Studio walkthrough showing a quote, booking, return and restored vehicle availability](docs/media/rental-walkthrough.webp)
+## What it demonstrates
 
-[Download the 67-second MP4](docs/media/rental-walkthrough.mp4?raw=true)
+| Area | Capabilities |
+|---|---|
+| Overview | Fleet readiness, overdue contracts, active bookings and booked-value summaries |
+| Vehicles | Searchable 131-vehicle catalogue, gallery and table views, vehicle inspector |
+| Rentals | Validated quotes, duplicate-booking prevention, booking confirmation, returns and contract history |
+| Persistent workspace | Customer profiles, reservations, inspections, extensions, maintenance, fleet management |
+| Reporting | Filtered operational summaries, CSV export, saved preferences and backup/restore-candidate workflows |
+
+## Explore the interface
+
+### Vehicles
+
+![Vehicle catalogue and inspector](docs/showcase/media/vehicles.png)
+
+### Rentals
+
+![Rental register and contract inspector](docs/showcase/media/rentals.png)
+
+### Reports
+
+![Operational reporting dialogue](docs/showcase/media/reports.png)
+
+## Engineering
+
+- C++17 domain and application services, Qt Quick/QML native UI, CMake build and SQLite persistence.
+- Confirmation recalculates the quotation and rejects stale prices or unavailable vehicles. Successful returns restore availability while retaining contract history.
+- The explicitly selected SQLite workspace uses integer-cent amounts, transactional updates and backup-first schema activation.
+- Adaptive layouts, keyboard navigation, accessible labels and reduced-motion handling.
+
+Verified application source: `35ff3e7` ([native verification](docs/engineering/ROYAL_GRAPHITE_POLISH_VERIFICATION_230.json)). [Application services](src/application) · [QML interface](spikes/qtquick_p2) · [Tests](tests). Hosted Qt 6.8.3 tests passed 155/155 on Windows MSVC and 155/155 on Linux GCC. Local Windows Qt 6.10.2/MinGW package verification passed all eight checks on both the original relocated package and the separate distribution candidate. These results are engineering evidence, not a claim of commercial readiness or clean offline certification.
 
 ## Build from source
 
-Rental Studio uses C++17 and Qt Quick.
-
 1. Clone this repository and open the root `CMakeLists.txt` in Qt Creator.
-2. Select a 64-bit Qt 6 desktop kit with Widgets, Quick, Quick Controls, Quick Dialogs, SQL, Test and SVG. The CI build uses Qt 6.8.3. For a Windows MinGW build, use a Qt kit built for MinGW.
-3. Select the `rental-studio-local` CMake preset. Build and run the `rental_studio_qtquick_spike` target. `VehicleRentalSystem_A3` is the original Qt Widgets target.
+2. Select a compatible 64-bit Qt 6 desktop kit with Widgets, Quick, Quick Controls, Quick Dialogs, SQL, Test and SVG. The hosted verification uses Qt 6.8.3; the local Windows package was verified with Qt 6.10.2 and MinGW 13.1.0.
+3. Select the `rental-studio-local` CMake preset and build and run `rental_studio_qtquick_spike`. The original Qt Widgets target, `VehicleRentalSystem_A3`, remains available as the historical baseline.
+
+[Architecture](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md) · [CMake presets](CMakePresets.json)
 
 ## Try a rental
 
 1. In **Vehicles**, search for `C001`, select the Toyota Corolla and choose **Book selected vehicle**.
-2. Set the duration to three days and choose **Preview quote**. Enter **Demo Customer** and **0000000000**, then choose **Confirm booking**.
-3. In **Rentals**, select the new contract and choose **Return selected rental**, then **Confirm return**. The contract appears in **History** and the Corolla is available again.
+2. Set the duration to three days, select **Preview quote**, then confirm using sample customer details.
+3. In **Rentals**, select the new contract, choose **Return selected rental** and confirm the return. The contract appears in History and the Corolla becomes available again.
 
-The baseline reset demo starts with sample records and resets when you close the app. The development application also offers an explicitly selected persistent fictional SQLite workspace via `--persistent-sqlite-demo`. The [architecture guide](docs/ARCHITECTURE.md#local-data) describes the separate modes, recovery and expanded operations. See [final portfolio release record](docs/engineering/RENTINMOTION_FINAL_RELEASE_243.md) for verified scope. The executable is retained locally.
+Ordinary launch resets changes on exit. Launch with `--persistent-sqlite-demo` to retain records in a separate local SQLite workspace.
 
-[Asset credits](docs/ASSET_CREDITS.md)
+## Scope and licensing
+
+The desktop application uses sample data for demonstration. It does not process live payments or import real customer records. Booked value represents contractual commitments, not payments. Vehicle photographs are model references, not actual fleet units. The video is an ordered montage of native application captures.
+
+Original owner-controlled code is MIT-licensed. [Licence](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Asset credits](docs/ASSET_CREDITS.md). This is a source-and-media portfolio release; the verified Windows executable is retained locally and is not distributed publicly.
+
+## Project history and documentation
+
+The complete current application, media and development history are maintained here. [Engineering verification](docs/engineering/RENTINMOTION_FINAL_RELEASE_243.md) · [Media provenance](docs/showcase/media/MEDIA_RECEIPT.json) · [Development documentation](START_HERE.md).
+
+Created by Sonkhe Phumelelo Shongwe.

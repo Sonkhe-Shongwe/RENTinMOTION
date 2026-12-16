@@ -69,3 +69,7 @@ DEC-056 approves final name and source-and-media release scope. [Final release r
 ## 244 | Public portfolio editorial polish (2026-12-15)
 
 Owner requested a more professional presentation after the completed release. Public showcase [commit 3388ae57b3d2db080e38f1f9ad38d6dec7bffcf9](https://github.com/Sonkhe-Shongwe/VehicleRentalSystem/commit/3388ae57b3d2db080e38f1f9ad38d6dec7bffcf9) replaces repeated fictional-data terminology with concise sample-data wording and clearer capability descriptions in README.md and RELEASE_NOTES.md only. Sample-data, non-payment, model-reference imagery, local-only executable, license, attribution and verification limitations remain explicit. All 25 link destinations unchanged. Live public main verified; previous history preserved. No application or media changes, no AI-provenance audit or authorship claim, no new release scope, and no change to terminal state or accepted progress. Full Python validator not rerun for this editorial change.
+
+## 245 | Consolidate authoritative source and portfolio (2026-12-16)
+
+[Consolidation record](REPOSITORY_CONSOLIDATION_245.md): root README now presents the finished application with same-repository source, media, build and attribution links; release notes aligned. Native source identity retained. Older repositories and branches preserved; GitHub administration rename/visibility/archive pending. No change to accepted release scope or progress.
