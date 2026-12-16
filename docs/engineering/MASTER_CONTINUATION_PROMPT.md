@@ -1,6 +1,6 @@
 # RENTinMOTION | Master Continuation
 
-Repository: `Sonkhe-Shongwe/RentalStudio-Development`
+Repository: `Sonkhe-Shongwe/RENTinMOTION`
 
 Primary branch: `main`
 

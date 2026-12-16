@@ -73,3 +73,7 @@ Owner requested a more professional presentation after the completed release. Pu
 ## 245 | Consolidate authoritative source and portfolio (2026-12-16)
 
 [Consolidation record](REPOSITORY_CONSOLIDATION_245.md): root README now presents the finished application with same-repository source, media, build and attribution links; release notes aligned. Native source identity retained. Older repositories and branches preserved; GitHub administration rename/visibility/archive pending. No change to accepted release scope or progress.
+
+## 246 | Canonical rename verified and retirement preparation (2026-12-16)
+
+[Retirement record](REPOSITORY_RETIREMENT_246.md): canonical RENTinMOTION rename verified; live routing and release-note links updated. Older repositories remain intact, pending verified owner-local Git preservation and any separately approved deletion. No application or acceptance change.

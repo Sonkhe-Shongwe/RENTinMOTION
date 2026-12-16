@@ -12,7 +12,7 @@
 
 ## Verified baseline
 
-Application commit [35ff3e7](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/tree/35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df). Hosted [run 212](https://github.com/Sonkhe-Shongwe/RentalStudio-Development/actions/runs/49405833213) passed 155/155 tests on each of Windows and Linux. Local Qt 6.10.2 MinGW distribution verification passed ordinary startup and eight functional checks with unchanged executable identity. Thirteen unused profiling DLLs were excluded and no retained PE imported them. See [exact distribution evidence](../engineering/ROYAL_GRAPHITE_DISTRIBUTION_VERIFIED_239.json).
+Application commit [35ff3e7](https://github.com/Sonkhe-Shongwe/RENTinMOTION/tree/35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df). Hosted [run 212](https://github.com/Sonkhe-Shongwe/RENTinMOTION/actions/runs/49405833213) passed 155/155 tests on each of Windows and Linux. Local Qt 6.10.2 MinGW distribution verification passed ordinary startup and eight functional checks with unchanged executable identity. Thirteen unused profiling DLLs were excluded and no retained PE imported them. See [exact distribution evidence](../engineering/ROYAL_GRAPHITE_DISTRIBUTION_VERIFIED_239.json).
 
 The four native screenshots and 27-second H.264 montage are reproduced from the exact approved application run. [Media provenance](media/MEDIA_RECEIPT.json).
 

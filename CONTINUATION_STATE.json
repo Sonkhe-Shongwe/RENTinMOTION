@@ -1,12 +1,12 @@
 {
   "schema_version": 3,
   "project": "RENTinMOTION",
-  "development_repository": "Sonkhe-Shongwe/RentalStudio-Development",
+  "development_repository": "Sonkhe-Shongwe/RENTinMOTION",
   "branch": "main",
-  "showcase_repository": "Sonkhe-Shongwe/VehicleRentalSystem",
-  "checkpoint": "rentinmotion-source-media-release-complete-243",
-  "last_verified_parent": "3c713df8a1767fe168ea0adcac0a0957601f0aeb",
-  "updated": "2026-12-15",
+  "showcase_repository": "Sonkhe-Shongwe/RENTinMOTION",
+  "checkpoint": "rentinmotion-canonical-rename-verified-246",
+  "last_verified_parent": "ca43d8255399aa6e0e55fc4fd897b56cca26bbc4",
+  "updated": "2026-12-16",
   "next_task": {
     "id": "COMPLETE",
     "action": "Approved portfolio release complete. No pending implementation or release task. Future enhancements or public executable distribution require a new authorized scope.",
@@ -15,12 +15,9 @@
   "blockers": [],
   "progress_register": "docs/engineering/DEVELOPMENT_PROGRESS.json",
   "progress_delta": {
-    "overall_percentage_points": 2,
-    "phase_percentage_points": 66.66666666666667,
-    "accepted_checks": [
-      "REL-01",
-      "REL-03"
-    ]
+    "overall_percentage_points": 0,
+    "phase_percentage_points": 0,
+    "accepted_checks": []
   },
   "latest_application_evidence": "docs/engineering/ROYAL_GRAPHITE_POLISH_VERIFICATION_230.json",
   "approval_reference": {
@@ -38,18 +35,19 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/engineering/REPOSITORY_RETIREMENT_246.md",
       "docs/engineering/RENTINMOTION_FINAL_RELEASE_243.md",
-      "docs/showcase/README.md",
+      "docs/engineering/REPOSITORY_CONSOLIDATION_245.md",
+      "README.md",
       "docs/showcase/RELEASE_NOTES.md",
-      "docs/showcase/media/MEDIA_RECEIPT.json",
-      "docs/engineering/ROYAL_GRAPHITE_DISTRIBUTION_VERIFIED_239.json"
+      "docs/showcase/media/MEDIA_RECEIPT.json"
     ],
     "acceptance": [
       "docs/engineering/DEVELOPMENT_PROGRESS.json",
       "docs/qa/ACCEPTANCE_REGISTER.md",
       "docs/engineering/DECISION_REGISTER.md"
     ],
-    "retrieval_rule": "Terminal approved portfolio release. Verify live state and public showcase on any future continuation; do not restart completed work or distribute the retained local executable without separate authorization."
+    "retrieval_rule": "Terminal portfolio release; RENTinMOTION is the sole canonical source and presentation. Older repositories are historical; preservation and retirement are separate housekeeping, not pending application acceptance. No public binary distribution."
   },
   "reference_manifest": "docs/engineering/REFERENCE_MANIFEST.json",
   "historical_state": {
@@ -69,7 +67,7 @@
   "open_continuity_items": [
     "Grand Tour, Candidate D and DEC-043 historical QA baselines retained. Royal Graphite final presentation approved at 35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df; no new native edits.",
     "Preserve existing Github Projects/RIM-LDW layout, experiment branch and old copies until separately authorized cleanup.",
-    "Original and derivative local package evidence retained; final media archived in development main at 242 and linked from published showcase at 243. No public executable redistribution."
+    "Original and derivative local package evidence retained. Final media archived at 242, published at 243, consolidated at 245; canonical repository rename verified at 246. Older repositories remain intact pending owner-local preservation and retirement."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",
