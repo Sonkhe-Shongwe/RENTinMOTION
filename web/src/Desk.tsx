@@ -2,9 +2,8 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import type { Booking, BookingAction, FleetVehicle, Session } from "../shared/api";
 import { api, currency, dateLabel, errorText, today, write } from "./client";
-import { images } from "./fleet";
+import { bookingLabels, BookingStatus, Icon, VehiclePhoto } from "./Design";
 
-const statusLabels = { reserved: "Reserved", active: "On rent", returned: "Returned", cancelled: "Cancelled" };
 const actionLabels: Record<BookingAction, string> = { "check-out": "Check out vehicle", return: "Record return", cancel: "Cancel reservation" };
 
 export function Desk({ session }: { session: Session }) {
@@ -88,8 +87,8 @@ export function Desk({ session }: { session: Session }) {
       <div><dt>Overdue returns</dt><dd>{records ? bookings.filter(item => item.status === "active" && item.returnDue < today()).length : "—"}</dd></div>
     </dl>
     <nav className="desk-nav" aria-label="Rental desk sections">
-      <button aria-pressed={tab === "bookings"} onClick={() => setTab("bookings")}>Bookings</button>
-      <button aria-pressed={tab === "fleet"} onClick={() => setTab("fleet")}>Fleet</button>
+      <button aria-pressed={tab === "bookings"} onClick={() => setTab("bookings")}><Icon name="clipboard" /> Bookings</button>
+      <button aria-pressed={tab === "fleet"} onClick={() => setTab("fleet")}><Icon name="car" /> Fleet</button>
     </nav>
     {error && <p className="error" role="alert">{error}</p>}
     {notice && <p className="notice" role="status">{notice}</p>}
@@ -100,21 +99,21 @@ export function Desk({ session }: { session: Session }) {
         <div className="desk-filters">
           <label>Search bookings<input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Vehicle, customer, or reference" /></label>
           <label>Status<select value={status} onChange={event => setStatus(event.target.value)}><option value="all">All statuses</option>
-            {Object.entries(statusLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
+            {Object.entries(bookingLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
         </div>
         {!matching.length ? <p className="empty">No bookings match these filters.</p>
           : <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="register-title"><table>
             <thead><tr><th scope="col">Vehicle</th><th scope="col">Customer</th><th scope="col">Pick-up</th><th scope="col">Status</th></tr></thead>
             <tbody>{matching.map(item => <tr key={item.id} className={selected?.id === item.id ? "selected-row" : ""}>
               <th scope="row"><button className="row-button" aria-pressed={selected?.id === item.id} onClick={() => setSelectedId(item.id)}>{name(item.vehicleId)} <small>{item.id.slice(0, 10)}</small></button></th>
-              <td>{item.customerName ?? "—"}</td><td>{dateLabel(item.pickup)}</td><td><span className={`status status-${item.status}`}>{statusLabels[item.status]}</span></td>
+              <td>{item.customerName ?? "—"}</td><td>{dateLabel(item.pickup)}</td><td><BookingStatus status={item.status} /></td>
             </tr>)}</tbody></table></div>}
       </section>
       {selected && <aside className="desk-detail" aria-labelledby="detail-title">
         <h2 id="detail-title">Booking details</h2>
         <div className="inspector">
-          {bookedVehicle && <img src={images[bookedVehicle.imageKey]} alt={name(selected.vehicleId)} />}
-          <div className="inspector-title"><h3>{name(selected.vehicleId)}</h3><span className={`status status-${selected.status}`}>{statusLabels[selected.status]}</span></div>
+          {bookedVehicle && <VehiclePhoto imageKey={bookedVehicle.imageKey} name={name(selected.vehicleId)} />}
+          <div className="inspector-title"><h3>{name(selected.vehicleId)}</h3><BookingStatus status={selected.status} /></div>
           <dl>
             <div><dt>Reference</dt><dd className="reference">{selected.id}</dd></div><div><dt>Customer</dt><dd>{selected.customerName}</dd></div>
             <div><dt>Pick-up</dt><dd>{dateLabel(selected.pickup)}</dd></div><div><dt>Due back</dt><dd>{dateLabel(selected.returnDue)}</dd></div>
@@ -142,7 +141,7 @@ export function Desk({ session }: { session: Session }) {
         </table></div>
       </section>
       {vehicle && <aside className="desk-detail" aria-labelledby="vehicle-title"><h2 id="vehicle-title">Vehicle details</h2>
-        <div className="inspector"><img src={images[vehicle.imageKey]} alt={name(vehicle.id)} />
+        <div className="inspector"><VehiclePhoto imageKey={vehicle.imageKey} name={name(vehicle.id)} />
           <div className="inspector-title"><h3>{name(vehicle.id)}</h3></div>
           {canEditFleet ? <form className="fleet-edit" key={`${vehicle.id}-${vehicle.dailyRateCents}-${vehicle.listed}`} onSubmit={event => void saveVehicle(event, vehicle)}>
             <label>Daily rate (ZAR)<input name="rate" type="number" min="0.01" max="100000" step="0.01" defaultValue={(vehicle.dailyRateCents / 100).toFixed(2)} required /></label>

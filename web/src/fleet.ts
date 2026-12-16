@@ -1,4 +1,4 @@
-import ranger from "../../assets/portfolio/ford_ranger.jpg";
+import ranger from "../../assets/ford_ranger.jpg";
 import picanto from "../../assets/portfolio/kia_picanto.jpg";
 import swift from "../../assets/portfolio/suzuki_swift.jpg";
 import corolla from "../../assets/portfolio/toyota_corolla_cross.jpg";

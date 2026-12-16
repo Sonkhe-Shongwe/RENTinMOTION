@@ -10,6 +10,10 @@ Read START_HERE.md, CONTINUATION_STATE.json and the referenced current documents
 - Autonomous engineering may read, inspect, propose, implement approved packages, test locally and checkpoint development. Product changes, final brand/direction, data policy, irreversible operations, spending and showcase publication require owner approval. Keep standard GitHub-hosted CI enabled in this public development repository as agreed for migration and routine free verification. Consider artifact storage, quotas and cost before pushes. Manual CI dispatch and paid resources require explicit approval. Never change showcase settings without authorization.
 - Aesthetic quality, fluidity, professional feel, accessibility, performance and correctness are mandatory, independent acceptance dimensions.
 
+## Unified RENTinMOTION design system
+
+All UI work must follow the [RENTinMOTION design system](docs/design/RENTINMOTION_DESIGN_SYSTEM.md). The accepted Royal Graphite desktop source, assets and screenshots establish the baseline for native, customer, staff, administrator and authentication interfaces. Use shared tokens and components, adapt layouts to the role and platform, and record visual consistency evidence for changed surfaces before acceptance. The owner retains approval of changes to the visual direction and final visual acceptance.
+
 ## Execution
 1. Verify branch HEAD, read state and relevant specifications, inspect unfinished work.
 2. Choose the highest-priority authorized unblocked package. Define measurable tests before changes.

@@ -1,0 +1,31 @@
+# RENTinMOTION design system
+
+Royal Graphite is the mandatory visual system for RENTinMOTION. It applies to the native desktop, connected desktop, customer portal, rental desk and administration, and all authentication views. The owner affirmed this direction on 2026-12-16. The accepted desktop expresses the design through compact layouts, restrained colour, precise alignment and model-matched photography.
+
+## Design authority
+
+The accepted desktop source is pinned at `35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df`. Use its [design tokens](../../spikes/qtquick_p2/DesignTokens.qml), [workspace sidebar](../../spikes/qtquick_p2/WorkspaceSidebar.qml), [buttons](../../spikes/qtquick_p2/StudioButton.qml) and [status pills](../../spikes/qtquick_p2/FleetStatusPill.qml) for implementation details. The accepted [overview](../showcase/media/overview.png), [vehicle catalogue](../showcase/media/vehicles.png) and [rental register](../showcase/media/rentals.png) show these decisions in context. The [native verification record](../engineering/ROYAL_GRAPHITE_POLISH_VERIFICATION_230.json) records the validated source and checks.
+
+| Element | Required treatment |
+| --- | --- |
+| Colour | Graphite navigation and inspector headings, `#F5F5F6` paper, white work surfaces, `#18181B` primary ink, `#5C5D65` secondary ink and `#DCDCE1` rules. Use colour for meaningful status and feedback. Pair each coloured status with a text label. |
+| Type | Segoe UI on Windows, system sans-serif fallback. Use a compact hierarchy, semibold headings and controls, and tabular numeric alignment for rates and metrics. Format ZAR amounts as in the desktop. |
+| Brand and icons | Use the approved [wordmark lockup](../../spikes/qtquick_p2/assets/brand/lockup-sidebar.svg) and [app icon](../../spikes/qtquick_p2/assets/brand/app-icon-dark.svg), plus the existing [outlined icon set](../../spikes/qtquick_p2/assets/r2_icons/inverse/). Keep icon-and-label navigation and preserve accessible names on icon controls. |
+| Spacing and controls | Use 4, 8, 12, 16, 24 and 32 px for web layout spacing. Reuse the native 44 px control target, 7 px control radius, 5 px image radius, 12 px panel radius, and 3 px focus outline. Use thin rules, quiet hover and selection feedback, and reduced-motion support. |
+| Vehicle imagery | Use the accepted model reference for each vehicle and keep the reference-image label, source and attribution. Check the [model mapping](VEHICLE_IMAGE_COVERAGE.tsv) and [attribution record](../engineering/ROYAL_GRAPHITE_REFERENCE_ATTRIBUTIONS_236.md) when adding or replacing a photo. |
+
+The web uses [shared token aliases](../../web/src/design-system.css) and [shared components](../../web/src/Design.tsx), which import the desktop artwork directly. Use these entry points when extending the web UI. Update the shared treatment and its parity test when an approved baseline decision changes.
+
+## Role and platform layouts
+
+- The customer portal puts vehicle photos, date selection, quotes and bookings first. Its fleet cards use the native photo and price treatments. Its web navigation and responsive grid suit browsing.
+- The rental desk prioritizes a compact register, meaningful counts, filters and a selected-record inspector. Wide layouts keep the register and details adjacent. Compact layouts let them stack and keep any table scrolling inside its own region.
+- Authentication uses the same wordmark, graphite shell, buttons, input styles and feedback on both routes. Keep the role context, form labels and sign-in action visible.
+
+## Visual acceptance
+
+For every UI change, record the application revision, affected surfaces, rendered evidence and limitations in the current QA or workstream record.
+
+1. Compare affected views with the accepted desktop references for palette, type, brand, icons, imagery, spacing and component states. Verify shared token and asset use.
+2. Exercise the changed workflows in representative wide and compact layouts. Check keyboard order and visible focus, readable contrast, target sizes, and state labels. Review loading, empty, error, disabled and selected states wherever the change affects them.
+3. Run focused functional regressions as well as the visual review. Record any owner-approved change to the visual direction with traceable evidence. Obtain owner visual sign-off where the applicable acceptance gate calls for it.

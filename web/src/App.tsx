@@ -4,6 +4,7 @@ import type { Session } from "../shared/api";
 import { api, ApiError, errorText, write } from "./client";
 import { Customer } from "./Customer";
 import { Desk } from "./Desk";
+import { Brand, Icon } from "./Design";
 
 const onDesk = window.location.pathname === "/desk" || window.location.pathname === "/desk/";
 
@@ -76,7 +77,7 @@ export function App() {
   }
 
   const access = <section id="access" className="access" aria-labelledby="access-title" aria-busy={busy}>
-    <div><h2 id="access-title" ref={heading} tabIndex={-1}>{session ? session.displayName : (onDesk ? "Staff sign-in" : "My account")}</h2>
+    <div><h2 id="access-title" ref={heading} tabIndex={-1}><Icon name="key" /> {session ? session.displayName : (onDesk ? "Staff sign-in" : "My account")}</h2>
       {session ? <>
         <p>{session.role === "customer" ? "Customer" : (session.role === "administrator" ? "Administrator" : "Rental agent")}{session.demo && " · Read-only demo"}</p>
         {onDesk && session.role === "customer" && <p><a href="/#bookings">Go to the customer site</a> or sign out to enter the rental desk.</p>}
@@ -101,12 +102,12 @@ export function App() {
   return <div className={onDesk ? "page desk-page" : "page customer-page"}>
     <a href="#main" className="skip">Skip to content</a>
     <header className="site-header"><div className="shell">
-      <a href={onDesk ? "/desk" : "/"} className="wordmark" aria-label="RENTinMOTION home">RENT<span>in</span>MOTION</a>
+      <Brand href={onDesk ? "/desk" : "/"} />
       <nav aria-label="Main navigation">
-        {onDesk ? <a href="/">Customer site</a> : <><a href="#fleet">Fleet</a>
-          {session?.role === "customer" && <a href="#bookings">My bookings</a>}<a href="/desk">Rental desk</a></>}
+        {onDesk ? <a href="/"><Icon name="car" /> Customer site</a> : <><a href="#fleet"><Icon name="car" /> Fleet</a>
+          {session?.role === "customer" && <a href="#bookings"><Icon name="clipboard" /> My bookings</a>}<a href="/desk"><Icon name="clipboard" /> Rental desk</a></>}
         {viewingDesk ? <button disabled={busy} onClick={() => void authenticate("/auth/logout", {})}>Sign out</button>
-          : !onDesk && <a className="account-link" href="#access">{session ? "Account" : "Sign in"}</a>}
+          : !onDesk && <a className="account-link" href="#access"><Icon name="key" /> {session ? "Account" : "Sign in"}</a>}
       </nav>
     </div></header>
     {viewingDesk ? <>

@@ -19,6 +19,7 @@ On `feature/connected-platform`, verify live main and branch HEAD, preserve the 
 | Owner decisions | [Decision register](docs/engineering/DECISION_REGISTER.md) |
 | Live collaboration workflow | [LDW directive](docs/engineering/LDW_DIRECTIVE.md) |
 | Requirements | [Product charter](docs/product/MASTER_SPECIFICATION.md) |
+| Mandatory UI baseline and acceptance criteria | [Unified RENTinMOTION design system](docs/design/RENTINMOTION_DESIGN_SYSTEM.md) |
 | Phase order | [Roadmap](docs/engineering/MASTER_ROADMAP.md) |
 | Verification discipline | [QA register](docs/qa/ACCEPTANCE_REGISTER.md) |
 | Documentation ownership and audit | [Documentation map](docs/engineering/DOCUMENTATION_MAP.md) · [Audit navigation](docs/engineering/CONTINUATION_HEALTH_AUDIT.md) |

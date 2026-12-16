@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import type { Booking, Quote, Session, Vehicle } from "../shared/api";
 import { api, currency, dateLabel, errorText, today, write } from "./client";
-import { images } from "./fleet";
+import { BookingStatus, Icon, VehiclePhoto } from "./Design";
 
 export function Customer({ session, access }: { session: Session | null; access: ReactNode }) {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -98,11 +98,11 @@ export function Customer({ session, access }: { session: Session | null; access:
     <main id="main" className="customer shell">
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <h1 id="hero-title">Find your<br />next drive.</h1>
-          <p>Choose a vehicle, check your dates, and get a clear daily rate before you reserve.</p>
-          <a className="hero-link" href="#fleet">Explore the fleet <span aria-hidden="true">↓</span></a>
+          <h1 id="hero-title">Vehicle rentals</h1>
+          <p>Browse the fleet, check your dates, and review the total before reserving.</p>
+          <a className="hero-link" href="#fleet">Explore the fleet <Icon name="chevron" /></a>
         </div>
-        <div className="hero-media"><img src={images.toyota_corolla_cross} alt="Silver Toyota Corolla Cross" fetchPriority="high" /></div>
+        <VehiclePhoto imageKey="ford_ranger" name="Ford Ranger" className="hero-media" priority />
       </section>
 
       <section id="quote" className="quote-panel" aria-labelledby="quote-heading">
@@ -137,13 +137,13 @@ export function Customer({ session, access }: { session: Session | null; access:
         {!matching.length && !loadingFleet && !fleetError && <p>No vehicles in this category.</p>}
         <ul className="fleet">
           {matching.map(vehicle => <li key={vehicle.id}>
-            <img src={images[vehicle.imageKey]} alt={`${vehicle.make} ${vehicle.model}`} width="1024" height="680" loading="lazy" />
+            <VehiclePhoto imageKey={vehicle.imageKey} name={`${vehicle.make} ${vehicle.model}`} />
             <div className="vehicle-details">
               <h3>{vehicle.make} {vehicle.model}</h3>
               <p>{currency(vehicle.dailyRateCents)} <span>per day</span></p>
               <a href="#quote" aria-label={`Get a quote for ${vehicle.make} ${vehicle.model}`} onClick={() => {
                 setSelected(vehicle.id); setQuote(null); setError(""); setNotice("");
-              }}>Get a quote <span aria-hidden="true">↗</span></a>
+              }}>Get a quote <Icon name="chevron" /></a>
             </div>
           </li>)}
         </ul>
@@ -158,7 +158,7 @@ export function Customer({ session, access }: { session: Session | null; access:
             <div><h3>{booking.vehicleName ?? booking.vehicleId}</h3>
               <p>{dateLabel(booking.pickup)} – {dateLabel(booking.returnDue)}</p>
               <small className="reference">{booking.id}</small></div>
-            <span className={`status status-${booking.status}`}>{booking.status}</span>
+            <BookingStatus status={booking.status} />
             {!customer.demo && booking.status === "reserved" && booking.pickup >= today() && (cancelId === booking.id
               ? <div className="actions"><button disabled={busy} onClick={() => setCancelId("")}>Keep booking</button>
                 <button className="danger" disabled={busy} onClick={() => void cancel(booking)}>Confirm cancellation</button></div>

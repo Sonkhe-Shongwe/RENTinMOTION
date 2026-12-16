@@ -33,3 +33,5 @@ Rates are stored in ZAR minor units and locked into each reservation when it is 
 The checked-in Wrangler configuration targets local D1. Hosted verification requires a separate preview configuration and synthetic-only D1 binding, following the [implementation contract](../docs/connected-platform/IMPLEMENTATION.md). The desktop still runs its existing offline application. The bearer endpoint is the boundary for the later native integration.
 
 The six seed vehicles reuse IDs and rates from the [desktop portfolio catalogue](../portfolio/vehicles.txt). Model image attribution is recorded in the [portfolio source manifest](../assets/portfolio/source_manifest.json) and the [Honda CB500F source manifest](../catalogue_acquisition/batch09/source_manifest.json).
+
+The customer portal, rental desk and sign-in share the mandatory [RENTinMOTION design system](../docs/design/RENTINMOTION_DESIGN_SYSTEM.md). The test suite checks the web tokens and catalogue image references against the accepted desktop sources.
