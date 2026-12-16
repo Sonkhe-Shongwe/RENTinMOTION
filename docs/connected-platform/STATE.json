@@ -33,13 +33,13 @@
       "id": "P3",
       "weight": 15,
       "status": "pending",
-      "evidence": null
+      "evidence": "MACRO_2.md#p3-rental-desk"
     },
     {
       "id": "P4",
       "weight": 20,
       "status": "pending",
-      "evidence": null
+      "evidence": "MACRO_2.md#p4-customer-site"
     },
     {
       "id": "P5",
@@ -73,7 +73,7 @@
     "auth_gate": "Accepted for owner-approved generated access keys. Hosted CPU logs showed 0–3 ms across 35 sampled API invocations against the Free plan's 10 ms limit.",
     "deployment": "Bounded Preview verified. Production and Preview routes disabled after testing."
   },
-  "next_action": "On Macro 2 continuation, implement P3 and P4 against the verified Worker and D1 foundation. Target 70 cumulative points, using local emulation first.",
+  "next_action": "P3 and P4 are implemented and locally verified at 7992ba6430a6a22103ccc726b654a0e12ea59388. Obtain owner visual acceptance for both web experiences before awarding Macro 2 points and moving to P5/P6.",
   "current_macro": 2,
   "macro_targets": [
     {
