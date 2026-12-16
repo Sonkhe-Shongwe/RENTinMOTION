@@ -17,6 +17,24 @@ export interface Vehicle {
   imageKey: string;
 }
 
+export interface FleetVehicle extends Vehicle {
+  listed: number;
+}
+
+export interface TripDates {
+  pickup: string;
+  returnDue: string;
+}
+
+export interface Quote extends TripDates {
+  vehicleId: string;
+  days: number;
+  dailyRateCents: number;
+  totalCents: number;
+}
+
+export type BookingAction = "cancel" | "check-out" | "return";
+
 export interface Booking {
   id: string;
   vehicleId: string;
@@ -24,4 +42,8 @@ export interface Booking {
   returnDue: string;
   status: "reserved" | "active" | "returned" | "cancelled";
   dailyRateCents: number;
+  checkedOutAt: string | null;
+  returnedAt: string | null;
+  vehicleName?: string;
+  customerName?: string;
 }

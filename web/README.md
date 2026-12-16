@@ -9,7 +9,7 @@ npm run db:accounts
 npm run dev
 ```
 
-Open [http://127.0.0.1:8787](http://127.0.0.1:8787) and choose the customer or rental desk demo. For a synthetic review account, use an email and generated access key from `.local-access-keys.json`. The file is ignored by Git. `npm run db:accounts` reuses its values and targets local D1 only. Run `npm run typecheck` and `npm test` to verify the project. The tests create and migrate their own temporary D1 database.
+Open the [customer site](http://127.0.0.1:8787) or the [rental desk](http://127.0.0.1:8787/desk). Both sites offer a read-only demo. Use an email and generated access key from `.local-access-keys.json` to exercise write workflows as a synthetic review account. The file is ignored by Git. `npm run db:accounts` reuses its values and targets local D1 only. Run `npm run typecheck` and `npm test` to verify the project. The tests create and migrate their own temporary D1 database.
 
 | Method and path | Access |
 | --- | --- |
@@ -20,8 +20,15 @@ Open [http://127.0.0.1:8787](http://127.0.0.1:8787) and choose the customer or r
 | `GET /api/auth/session`, `POST /api/auth/logout` | Browser cookie or native bearer token. A successful logout revokes the session in D1. |
 | `GET /api/bookings`, `GET /api/bookings/:id` | Staff see their workspace. Customers see their own records within it. |
 | `GET /api/admin/summary` | Administrator only. |
+| `GET /api/quote?vehicleId=…&pickup=…&returnDue=…` | Anonymous or signed-in. Dates are `YYYY-MM-DD`. |
+| `POST /api/bookings` | Customer review account. Supply the quote's `vehicleId`, `pickup`, `returnDue`, `dailyRateCents`, and a new UUIDv4 `requestId`. Reuse the ID when retrying the same request. |
+| `POST /api/bookings/:id/cancel` | Staff or the booking's owner through a review account. Owner cancellation is available until or on pickup day before check-out. |
+| `POST /api/bookings/:id/check-out`, `POST /api/bookings/:id/return` | Staff review account. Check-out is available from pickup through the day before return. |
+| `GET /api/staff/fleet`, `PATCH /api/staff/fleet/:id` | Staff can view the fleet. Administrators can set `dailyRateCents` and `listed`. |
 
-Review accounts use generated 256-bit access keys and server-assigned roles. D1 stores SHA-256 digests of these randomly generated keys and session tokens. Browser sessions use secure, HTTP-only cookies with strict same-site handling. Review sessions last two hours and demo sessions last 15 minutes. Demo personas share an immutable synthetic sample workspace with independent, revocable sessions. Booking reads include a workspace check, and SQLite triggers guard overlapping writes within each workspace. The reservation and rental mutation endpoints are scheduled for a later macro.
+Review accounts use generated 256-bit access keys and server-assigned roles. D1 stores SHA-256 digests of these randomly generated keys and session tokens. Browser sessions use secure, HTTP-only cookies with strict same-site handling. Review sessions last two hours and demo sessions last 15 minutes. Demo personas share an immutable synthetic sample workspace with independent, revocable sessions.
+
+Rates are stored in ZAR minor units and locked into each reservation when it is created. Dates are interpreted as South African civil dates. Booking windows include pickup and exclude the return date, so adjacent reservations can coexist. SQLite guards overlapping writes within each workspace and prevents simultaneous check-outs of the same vehicle. A listed vehicle with active or outstanding reservations cannot be taken out of service until they are completed or cancelled.
 
 The checked-in Wrangler configuration targets local D1. Hosted verification requires a separate preview configuration and synthetic-only D1 binding, following the [implementation contract](../docs/connected-platform/IMPLEMENTATION.md). The desktop still runs its existing offline application. The bearer endpoint is the boundary for the later native integration.
 

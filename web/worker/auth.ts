@@ -131,7 +131,7 @@ export async function startDemo(request: Request, env: Env): Promise<Response> {
   return startSession(env.DB, account, "browser");
 }
 
-export async function requireSession(request: Request, env: Env): Promise<ActiveSession> {
+export async function findSession(request: Request, env: Env): Promise<ActiveSession | null> {
   const channel = request.headers.has("Authorization") ? "desktop" : "browser";
   if (channel === "desktop") allowChannel(request, channel);
   const token = sessionToken(request, channel);
@@ -141,9 +141,24 @@ export async function requireSession(request: Request, env: Env): Promise<Active
       FROM sessions JOIN accounts ON accounts.id = sessions.account_id
       WHERE token_hash = ? AND channel = ? AND expires_at > ?`)
       .bind(digest(token), channel, Math.floor(Date.now() / 1000)).first<ActiveSession>();
-    if (session) return session;
+    return session;
   }
-  throw new HttpError(401, "sign_in_required", "Sign in to continue.");
+  return null;
+}
+
+export async function requireSession(request: Request, env: Env): Promise<ActiveSession> {
+  const session = await findSession(request, env);
+  if (!session) throw new HttpError(401, "sign_in_required", "Sign in to continue.");
+  return session;
+}
+
+export async function requireWriteSession(request: Request, env: Env): Promise<ActiveSession> {
+  allowChannel(request, request.headers.has("Authorization") ? "desktop" : "browser");
+  const session = await requireSession(request, env);
+  if (session.workspace === "demo") {
+    throw new HttpError(403, "demo_read_only", "Sign in with a review account to make changes.");
+  }
+  return session;
 }
 
 export async function getSession(request: Request, env: Env): Promise<Response> {

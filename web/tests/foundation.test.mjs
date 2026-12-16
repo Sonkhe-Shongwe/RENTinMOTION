@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
@@ -91,6 +91,7 @@ test("assets and public endpoints serve the migrated D1 catalogue", async () => 
   const root = await request("/");
   const document = await root.text();
   assert.match(document, /<title>RENTinMOTION/);
+  assert.match(await (await request("/desk")).text(), /<title>RENTinMOTION/);
   const asset = document.match(/src="(\/assets\/[^\"]+\.js)"/)?.[1];
   assert.ok(asset, "built React asset is linked");
   await (await request(asset)).arrayBuffer();
@@ -172,11 +173,89 @@ test("demo sessions are read-only, expire, enforce isolation and cap concurrent 
   await request("/api/bookings/D-1002", 404, { headers: customer });
   await request("/api/bookings/R-1001", 404, { headers: agent });
   await request("/api/admin/summary", 403, { headers: agent });
-  await request("/api/bookings", 404, post({ ownerId: "demo-other" }, { ...agent, Origin: origin }));
+  await request("/api/bookings", 403, post({ ownerId: "demo-other" }, { ...agent, Origin: origin }));
   await request("/api/auth/logout", 200, post({}, { ...customer, Origin: origin }));
   await request("/api/auth/session", 401, { headers: customer });
   await request("/api/auth/session", 200, { headers: another });
   await request("/api/auth/demo", 200, post({ experience: "customer" }));
+});
+
+test("customer quote, competing reservations and staff checkout and return share one lifecycle", async () => {
+  const admin = await login(review[0], "administrator");
+  const agent = await login(review[1], "rental_agent");
+  const ari = await login(review[2], "customer");
+  const leo = await login(review[3], "customer");
+  const now = Date.now() + 7_200_000;
+  const date = offset => new Date(now + offset * 86_400_000).toISOString().slice(0, 10);
+  const vehicleId = "C005";
+  const quotePath = (pickup, returnDue) => `/api/quote?${new URLSearchParams({ vehicleId, pickup, returnDue })}`;
+  const writeOptions = (headers, body) => post(body, { ...headers, Origin: origin });
+  const bookingAction = (id, action, headers, status = 200) => request(`/api/bookings/${id}/${action}`, status, writeOptions(headers, {}));
+  const editFleet = (headers, body, status = 200) => request(`/api/staff/fleet/${vehicleId}`, status, { ...writeOptions(headers, body), method: "PATCH" });
+
+  await request(quotePath("2027-02-29", "2027-03-02"), 400);
+  await request(quotePath(date(-1), date(1)), 400);
+  await request(quotePath(date(0), date(366)), 400);
+  await request("/api/staff/fleet", 403, { headers: ari });
+  const { quote } = await (await request(quotePath(date(0), date(1)))).json();
+  assert.deepEqual(quote, { vehicleId, pickup: date(0), returnDue: date(1), days: 1, dailyRateCents: 31000, totalCents: 31000 });
+  const ariPayload = { ...quote, requestId: randomUUID(), totalCents: 1, ownerId: "review-leo" };
+  const leoPayload = { ...quote, requestId: randomUUID(), totalCents: 1, ownerId: "review-ari" };
+  await request("/api/bookings", 403, post(ariPayload, { ...ari, Origin: "https://example.invalid" }));
+  await request("/api/bookings", 403, writeOptions(agent, ariPayload));
+  const competing = await Promise.all([ari, leo].map((headers, index) =>
+    fetch(`${origin}/api/bookings`, writeOptions(headers, [ariPayload, leoPayload][index]))));
+  assert.deepEqual(competing.map(response => response.status).sort(), [201, 409]);
+  const winner = competing.findIndex(response => response.status === 201);
+  const owner = [ari, leo][winner];
+  const other = [leo, ari][winner];
+  const payload = [ariPayload, leoPayload][winner];
+  const { booking } = await competing[winner].json();
+  assert.equal(booking.dailyRateCents, 31000);
+  assert.equal(booking.status, "reserved");
+  const replay = await request("/api/bookings", 200, writeOptions(owner, payload));
+  assert.deepEqual((await replay.json()).booking, booking);
+  await request("/api/bookings", 409, writeOptions(owner, { ...payload, returnDue: date(2) }));
+  await request(`/api/bookings/${booking.id}`, 404, { headers: other });
+  await bookingAction(booking.id, "cancel", other, 404);
+  await bookingAction(booking.id, "check-out", owner, 403);
+  await bookingAction(booking.id, "return", agent, 409);
+  await request(quotePath(date(0), date(1)), 409);
+
+  await editFleet(agent, { listed: true, dailyRateCents: 32050 }, 403);
+  await editFleet(admin, { listed: false, dailyRateCents: 32050 }, 409);
+  await editFleet(admin, { listed: true, dailyRateCents: 32050 });
+  const { booking: staffView } = await (await request(`/api/bookings/${booking.id}`, 200, { headers: agent })).json();
+  assert.equal(staffView.customerName, winner === 0 ? "Ari" : "Leo");
+  assert.equal(staffView.dailyRateCents, 31000);
+
+  const { quote: nextQuote } = await (await request(quotePath(date(1), date(2)))).json();
+  assert.equal(nextQuote.totalCents, 32050);
+  await request("/api/bookings", 409, writeOptions(owner, { ...nextQuote, dailyRateCents: 31000, requestId: randomUUID() }));
+  const nextResponse = await request("/api/bookings", 201, writeOptions(owner, { ...nextQuote, requestId: randomUUID() }));
+  const { booking: future } = await nextResponse.json();
+  await bookingAction(future.id, "check-out", agent, 409);
+  const { booking: cancelled } = await (await bookingAction(future.id, "cancel", owner)).json();
+  assert.equal(cancelled.status, "cancelled");
+  assert.equal((await request(quotePath(date(1), date(2)))).status, 200);
+
+  const { booking: active } = await (await bookingAction(booking.id, "check-out", agent)).json();
+  assert.equal(active.status, "active");
+  assert.ok(active.checkedOutAt);
+  await bookingAction(booking.id, "cancel", owner, 409);
+  await editFleet(admin, { listed: false, dailyRateCents: 32050 }, 409);
+  const { booking: returned } = await (await bookingAction(booking.id, "return", agent)).json();
+  assert.equal(returned.status, "returned");
+  assert.ok(returned.returnedAt);
+  assert.deepEqual((await (await bookingAction(booking.id, "return", agent)).json()).booking, returned);
+  assert.equal((await (await request(`/api/bookings/${booking.id}`, 200, { headers: owner })).json()).booking.status, "returned");
+
+  await editFleet(admin, { listed: false, dailyRateCents: 32050 });
+  assert.equal((await (await request("/api/catalogue")).json()).vehicles.some(item => item.id === vehicleId), false);
+  assert.equal((await (await request(`/api/bookings/${booking.id}`, 200, { headers: owner })).json()).booking.vehicleName, "Kia Picanto");
+  await request(quotePath(date(1), date(2)), 409);
+  await editFleet(admin, { listed: true, dailyRateCents: 32050 });
+  await request(quotePath(date(1), date(2)));
 });
 
 test("D1 rejects overlapping reservations at write time and accepts adjacent dates", async () => {
@@ -197,6 +276,8 @@ test("D1 rejects overlapping reservations at write time and accepts adjacent dat
     await insert("T-3", "2027-01-15", "2027-01-17", "cancelled");
     await assert.rejects(DB.prepare("UPDATE bookings SET status = 'reserved' WHERE id = 'T-3'").run(), /booking_overlap/);
     await assert.rejects(insert("T-4", "2027-01-18", "2027-01-20", "reserved", "demo-guest"), /FOREIGN KEY/);
+    await insert("T-5", "2030-01-01", "2030-01-03", "active");
+    await assert.rejects(insert("T-6", "2030-01-03", "2030-01-05", "active"), /UNIQUE constraint failed/);
     assert.equal(await DB.prepare("SELECT COUNT(*) AS count FROM bookings WHERE id IN ('T-1', 'T-2')").first("count"), 1);
     assert.equal(await DB.prepare("SELECT COUNT(*) AS count FROM sessions WHERE expires_at = 1").first("count"), 0);
   } finally {

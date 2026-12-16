@@ -1,11 +1,8 @@
-import type { Booking, Vehicle } from "../shared/api";
+import type { BookingAction, Vehicle } from "../shared/api";
 import { getSession, login, logout, requireSession, startDemo } from "./auth";
 import type { Env } from "./auth";
-import { HttpError, json } from "./http";
-
-const bookingFields = `id, vehicle_id AS vehicleId, pickup, return_due AS returnDue,
-  status, daily_rate_cents AS dailyRateCents`;
-const notFound = () => new HttpError(404, "not_found", "That resource was not found.");
+import { HttpError, json, notFound } from "./http";
+import { changeBooking, quote, readBookings, reserve, staffFleet, updateFleet, vehicleFields } from "./operations";
 
 async function handle(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
@@ -16,7 +13,14 @@ async function handle(request: Request, env: Env): Promise<Response> {
       case "/api/auth/token": return login(request, env, "desktop");
       case "/api/auth/demo": return startDemo(request, env);
       case "/api/auth/logout": return logout(request, env);
+      case "/api/bookings": return reserve(request, env);
     }
+    const transition = pathname.match(/^\/api\/bookings\/([a-zA-Z0-9-]{1,64})\/(cancel|check-out|return)$/);
+    if (transition) return changeBooking(request, env, transition[1], transition[2] as BookingAction);
+  }
+  if (method === "PATCH") {
+    const vehicleId = pathname.match(/^\/api\/staff\/fleet\/([a-zA-Z0-9-]{1,64})$/)?.[1];
+    if (vehicleId) return updateFleet(request, env, vehicleId);
   }
   if (method !== "GET") throw notFound();
 
@@ -26,11 +30,12 @@ async function handle(request: Request, env: Env): Promise<Response> {
       return json({ status: "ok", database: "d1", vehicleCount: check?.vehicles });
     }
     case "/api/catalogue": {
-      const vehicles = await env.DB.prepare(`SELECT id, make, model, kind,
-        daily_rate_cents AS dailyRateCents, image_key AS imageKey FROM vehicles ORDER BY make, model, id`).all<Vehicle>();
+      const vehicles = await env.DB.prepare(`SELECT ${vehicleFields} FROM vehicles WHERE listed = 1 ORDER BY make, model, id`).all<Vehicle>();
       return json({ vehicles: vehicles.results });
     }
+    case "/api/quote": return quote(request, env);
     case "/api/auth/session": return getSession(request, env);
+    case "/api/staff/fleet": return staffFleet(request, env);
     case "/api/admin/summary": {
       const session = await requireSession(request, env);
       if (session.role !== "administrator") {
@@ -43,20 +48,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
   }
 
   const bookingId = pathname.match(/^\/api\/bookings\/([a-zA-Z0-9-]{1,64})$/)?.[1];
-  if (pathname === "/api/bookings" || bookingId) {
-    const session = await requireSession(request, env);
-    const scope = session.role === "customer" ? "workspace = ? AND owner_id = ?" : "workspace = ?";
-    const values = session.role === "customer" ? [session.workspace, session.id] : [session.workspace];
-    if (bookingId) {
-      const booking = await env.DB.prepare(`SELECT ${bookingFields} FROM bookings WHERE ${scope} AND id = ?`)
-        .bind(...values, bookingId).first<Booking>();
-      if (!booking) throw notFound();
-      return json({ booking });
-    }
-    const bookings = await env.DB.prepare(`SELECT ${bookingFields} FROM bookings WHERE ${scope}
-      ORDER BY pickup, id LIMIT 100`).bind(...values).all<Booking>();
-    return json({ bookings: bookings.results });
-  }
+  if (pathname === "/api/bookings" || bookingId) return readBookings(request, env, bookingId);
 
   throw notFound();
 }

@@ -4,6 +4,10 @@ export class HttpError extends Error {
   }
 }
 
+export function notFound(): HttpError {
+  return new HttpError(404, "not_found", "That resource was not found.");
+}
+
 export function json(body: unknown, status = 200, headers?: HeadersInit): Response {
   const responseHeaders = new Headers(headers);
   responseHeaders.set("Cache-Control", "no-store");
