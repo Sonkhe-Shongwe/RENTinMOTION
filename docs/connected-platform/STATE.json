@@ -1,12 +1,13 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "project": "RENTinMOTION 2.0 connected platform",
   "branch": "feature/connected-platform",
   "baseline": "814953020ca3dec095f0477c852eb50ad9377a43",
   "contract": "IMPLEMENTATION.md",
   "current_package": [
     "P0",
-    "P1"
+    "P1",
+    "P2"
   ],
   "accepted_points": 0,
   "total_points": 100,
@@ -67,8 +68,46 @@
     "real_customer_data": false
   },
   "hosting": {
-    "neon": "Account reported free; project not created",
-    "vercel": "Hobby terms suitable; actual account tier unverified; no deployment"
+    "provider": "Cloudflare Free only",
+    "account": "Not verified; no resources provisioned",
+    "local_first": true,
+    "auth_gate": "Pending actual hosted feasibility and free CPU verification",
+    "deployment": "Not started"
   },
-  "next_action": "Codex: execute first P0/P1 package; deliver running implementation and evidence, not further planning."
+  "next_action": "Codex: execute Macro 1 P0/P1/P2 locally first; obtain only essential owner authorization for free hosted preview; report actual evidence and accepted points.",
+  "current_macro": 1,
+  "macro_targets": [
+    {
+      "id": 1,
+      "phases": [
+        "P0",
+        "P1",
+        "P2"
+      ],
+      "target": 35
+    },
+    {
+      "id": 2,
+      "phases": [
+        "P3",
+        "P4"
+      ],
+      "target": 70
+    },
+    {
+      "id": 3,
+      "phases": [
+        "P5",
+        "P6"
+      ],
+      "target": 95
+    },
+    {
+      "id": 4,
+      "phases": [
+        "P7"
+      ],
+      "target": 100
+    }
+  ]
 }

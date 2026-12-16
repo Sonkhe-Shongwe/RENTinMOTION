@@ -1,5 +1,9 @@
 # RENTinMOTION | Start here
 
+## Connected platform development (this branch)
+
+On `feature/connected-platform`, verify live main and branch HEAD, preserve the completed desktop baseline, read AGENTS.md and [extension implementation contract](docs/connected-platform/IMPLEMENTATION.md) plus [extension state](docs/connected-platform/STATE.json). Execute the active macro there. The v1 continuation state below is not the v2 backlog. Use the main recovery route for v1 only.
+
 ## Recovery order
 
 1. Verify live main HEAD.
