@@ -1,5 +1,5 @@
-import { createHash, randomBytes } from "node:crypto";
-import Scrypt from "scrypt-kdf";
+import { Buffer } from "node:buffer";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Role, Session } from "../shared/api";
 import { HttpError, json, readObject } from "./http";
 
@@ -26,6 +26,7 @@ interface ActiveSession extends Account {
 const accountFields = "id, workspace, display_name AS displayName, role";
 const cookieName = "__Host-rim-session";
 const tokenPattern = /^[0-9a-f]{64}$/;
+const accessKeyPattern = /^[A-Za-z0-9_-]{43}$/;
 const demoAccounts = new Map([
   ["operations", "demo-agent"],
   ["customer", "demo-guest"],
@@ -102,17 +103,17 @@ async function startSession(db: D1Database, account: Account, channel: Channel):
 
 export async function login(request: Request, env: Env, channel: Channel): Promise<Response> {
   allowChannel(request, channel);
-  const { email, password } = await readObject(request);
-  if (typeof email !== "string" || email.length > 254 || typeof password !== "string"
-    || password.length === 0 || password.length > 128) {
-    throw new HttpError(400, "invalid_credentials", "Enter an email address and password.");
+  const { email, accessKey } = await readObject(request);
+  if (typeof email !== "string" || email.length > 254 || typeof accessKey !== "string" || !accessKeyPattern.test(accessKey)) {
+    throw new HttpError(400, "invalid_credentials", "Enter an email address and the generated access key.");
   }
   await rateLimit(request, env.AUTH_LIMIT);
-  const account = await env.DB.prepare(`SELECT ${accountFields}, password_hash AS passwordHash
-    FROM accounts WHERE workspace = 'review' AND email = ? AND password_hash IS NOT NULL`)
-    .bind(email.trim().toLowerCase()).first<Account & { passwordHash: string }>();
-  if (!account || !await Scrypt.verify(account.passwordHash, password)) {
-    throw new HttpError(401, "invalid_credentials", "The email address or password is incorrect.");
+  const account = await env.DB.prepare(`SELECT ${accountFields}, access_key_hash AS accessKeyHash
+    FROM accounts WHERE workspace = 'review' AND email = ? AND access_key_hash IS NOT NULL`)
+    .bind(email.trim().toLowerCase()).first<Account & { accessKeyHash: string }>();
+  if (!account || !tokenPattern.test(account.accessKeyHash)
+    || !timingSafeEqual(Buffer.from(digest(accessKey), "hex"), Buffer.from(account.accessKeyHash, "hex"))) {
+    throw new HttpError(401, "invalid_credentials", "The email address or access key is incorrect.");
   }
 
   return startSession(env.DB, account, channel);

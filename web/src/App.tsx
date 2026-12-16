@@ -55,8 +55,8 @@ function errorText(error: unknown) {
 function Access({ busy, act }: { busy: boolean; act: (path: string, body: unknown) => Promise<void> }) {
   function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const { email, password } = Object.fromEntries(new FormData(event.currentTarget));
-    void act("/auth/login", { email, password });
+    const { email, accessKey } = Object.fromEntries(new FormData(event.currentTarget));
+    void act("/auth/login", { email, accessKey });
   }
 
   const openDemo = (experience: DemoExperience) => void act("/auth/demo", { experience });
@@ -66,7 +66,7 @@ function Access({ busy, act }: { busy: boolean; act: (path: string, body: unknow
       <h2 id="access-title">Sign in</h2>
       <form onSubmit={signIn}>
         <label>Email address<input name="email" type="email" autoComplete="username" maxLength={254} required /></label>
-        <label>Password<input name="password" type="password" autoComplete="current-password" maxLength={128} required /></label>
+        <label>Access key<input name="accessKey" type="password" autoComplete="current-password" minLength={43} maxLength={43} required /></label>
         <button type="submit" className="primary" disabled={busy}>Sign in</button>
       </form>
       <div className="demo-options">

@@ -3,5 +3,6 @@
 /.wrangler/
 /.cloudflare/
 /.local-accounts.json
+/.local-access-keys.json
 /.dev.vars*
 /wrangler.preview.jsonc

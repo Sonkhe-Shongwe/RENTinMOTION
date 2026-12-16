@@ -9,19 +9,19 @@ npm run db:accounts
 npm run dev
 ```
 
-Open [http://127.0.0.1:8787](http://127.0.0.1:8787) and choose the customer or rental desk demo. For a synthetic review account, use a generated email and password from `.local-accounts.json`. The file is ignored by Git. `npm run db:accounts` reuses its values and targets local D1 only. Run `npm run typecheck` and `npm test` to verify the project. The tests create and migrate their own temporary D1 database.
+Open [http://127.0.0.1:8787](http://127.0.0.1:8787) and choose the customer or rental desk demo. For a synthetic review account, use an email and generated access key from `.local-access-keys.json`. The file is ignored by Git. `npm run db:accounts` reuses its values and targets local D1 only. Run `npm run typecheck` and `npm test` to verify the project. The tests create and migrate their own temporary D1 database.
 
 | Method and path | Access |
 | --- | --- |
 | `GET /api/health`, `GET /api/catalogue` | Anonymous |
-| `POST /api/auth/login` | Same-origin JSON `{ email, password }`. Returns a browser session cookie. |
-| `POST /api/auth/token` | Native-client JSON `{ email, password }` over HTTPS. Returns an opaque bearer token. |
+| `POST /api/auth/login` | Same-origin JSON `{ email, accessKey }`. Returns a browser session cookie. |
+| `POST /api/auth/token` | Native-client JSON `{ email, accessKey }` over HTTPS. Returns an opaque bearer token. |
 | `POST /api/auth/demo` | Same-origin JSON `{ experience }` with `customer` or `operations`. Returns a read-only demo session. |
 | `GET /api/auth/session`, `POST /api/auth/logout` | Browser cookie or native bearer token. A successful logout revokes the session in D1. |
 | `GET /api/bookings`, `GET /api/bookings/:id` | Staff see their workspace. Customers see their own records within it. |
 | `GET /api/admin/summary` | Administrator only. |
 
-The Worker uses `scrypt-kdf` and Workers' native `node:crypto` implementation for password verification. Browser sessions use secure, HTTP-only cookies with strict same-site handling. Only token digests are stored in D1. Review sessions last two hours and demo sessions last 15 minutes. Demo personas share an immutable synthetic sample workspace with independent, revocable sessions. Booking reads include a workspace check, and SQLite triggers guard overlapping writes within each workspace. The reservation and rental mutation endpoints are scheduled for a later macro.
+Review accounts use generated 256-bit access keys and server-assigned roles. D1 stores SHA-256 digests of these randomly generated keys and session tokens. Browser sessions use secure, HTTP-only cookies with strict same-site handling. Review sessions last two hours and demo sessions last 15 minutes. Demo personas share an immutable synthetic sample workspace with independent, revocable sessions. Booking reads include a workspace check, and SQLite triggers guard overlapping writes within each workspace. The reservation and rental mutation endpoints are scheduled for a later macro.
 
 The checked-in Wrangler configuration targets local D1. Hosted verification requires a separate preview configuration and synthetic-only D1 binding, following the [implementation contract](../docs/connected-platform/IMPLEMENTATION.md). The desktop still runs its existing offline application. The bearer endpoint is the boundary for the later native integration.
 

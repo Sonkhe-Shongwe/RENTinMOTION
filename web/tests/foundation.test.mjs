@@ -113,7 +113,8 @@ test("anonymous, expired and cross-origin requests cannot acquire or use a sessi
   await request("/api/auth/token", 403, post(review[0]));
   await request("/api/auth/demo", 415, { method: "POST", headers: { Origin: origin } });
   await request("/api/auth/demo", 413, post({ experience: "customer", padding: "x".repeat(2048) }));
-  await request("/api/auth/login", 401, post({ ...review[0], password: "incorrect" }));
+  await request("/api/auth/login", 401, post({ ...review[0], accessKey: randomBytes(32).toString("base64url") }));
+  await request("/api/auth/login", 400, post({ email: review[0].email, password: "obsolete" }));
 });
 
 test("review roles are server-assigned, with staff access and isolated customer records", async () => {
