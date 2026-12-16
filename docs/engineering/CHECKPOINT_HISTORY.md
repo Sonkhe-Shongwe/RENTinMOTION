@@ -77,3 +77,7 @@ Owner requested a more professional presentation after the completed release. Pu
 ## 246 | Canonical rename verified and retirement preparation (2026-12-16)
 
 [Retirement record](REPOSITORY_RETIREMENT_246.md): canonical RENTinMOTION rename verified; live routing and release-note links updated. Older repositories remain intact, pending verified owner-local Git preservation and any separately approved deletion. No application or acceptance change.
+
+## 247 | Owner-local historical Git backups verified (2026-12-16)
+
+[Backup verification record](REPOSITORY_BACKUPS_VERIFIED_247.md): owner screenshot confirms both mirrors passed integrity and advertised ref comparisons (43 total refs). Reported main heads independently matched live GitHub. Older repositories not deleted; non-Git metadata preservation remains owner consideration. No application change or acceptance delta.

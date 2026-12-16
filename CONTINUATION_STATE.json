@@ -4,8 +4,8 @@
   "development_repository": "Sonkhe-Shongwe/RENTinMOTION",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/RENTinMOTION",
-  "checkpoint": "rentinmotion-canonical-rename-verified-246",
-  "last_verified_parent": "ca43d8255399aa6e0e55fc4fd897b56cca26bbc4",
+  "checkpoint": "rentinmotion-historical-git-backups-verified-247",
+  "last_verified_parent": "0bc299bc8ff4bb2fe5364090b440239067ae0466",
   "updated": "2026-12-16",
   "next_task": {
     "id": "COMPLETE",
@@ -35,6 +35,7 @@
       "docs/engineering/LDW_DIRECTIVE.md"
     ],
     "current_task": [
+      "docs/engineering/REPOSITORY_BACKUPS_VERIFIED_247.md",
       "docs/engineering/REPOSITORY_RETIREMENT_246.md",
       "docs/engineering/RENTINMOTION_FINAL_RELEASE_243.md",
       "docs/engineering/REPOSITORY_CONSOLIDATION_245.md",
@@ -67,7 +68,7 @@
   "open_continuity_items": [
     "Grand Tour, Candidate D and DEC-043 historical QA baselines retained. Royal Graphite final presentation approved at 35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df; no new native edits.",
     "Preserve existing Github Projects/RIM-LDW layout, experiment branch and old copies until separately authorized cleanup.",
-    "Original and derivative local package evidence retained. Final media archived at 242, published at 243, consolidated at 245; canonical repository rename verified at 246. Older repositories remain intact pending owner-local preservation and retirement."
+    "Owner supplied verified local Git mirror receipt for both redundant repositories at 247; GitHub-only metadata is not included. Historical repositories remain intact pending owner retirement. Canonical application and media remain verified; no public executable distribution."
   ],
   "governance_advisories": [
     "Audited main unprotected and audited HEAD unsigned; no configuration changes authorized or made.",
