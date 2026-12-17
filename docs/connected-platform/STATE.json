@@ -73,7 +73,7 @@
     "auth_gate": "Accepted for owner-approved generated access keys. Hosted CPU logs showed 0–3 ms across 35 sampled API invocations against the Free plan's 10 ms limit.",
     "deployment": "Bounded Preview verified. Production and Preview routes disabled after testing."
   },
-  "next_action": "Obtain owner visual acceptance of the connected Windows administrator workspace against the accepted web administrator experience before closing P5. Local installer and update verification earned all P6 points. Resume from MACRO_3.md and preserve the offline baseline, strict R0 and existing release gates.",
+  "next_action": "Review the connected Windows administrator workspace against the accepted web experience for owner visual acceptance before closing P5. See the reproduced offline Fleet accessibility limitation and full Windows result in MACRO_3.md. Local installer and update verification earned all P6 points. Preserve the offline baseline, strict R0 and existing release gates.",
   "current_macro": 3,
   "macro_targets": [
     {
