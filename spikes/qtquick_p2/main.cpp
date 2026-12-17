@@ -222,7 +222,12 @@ int main(int argc, char *argv[]) {
     if(primarySql && parser.optionNames().size()!=((e2Child&&explicitPrimary)?2:1)) {
         qCritical()<<"Persistent SQLite mode must run alone";return 801;
     }
-    const bool portfolioShowcase=livePreview || parser.optionNames().isEmpty() ||
+    const bool offlineParitySmoke = parser.isSet("offline-parity-smoke");
+    if (offlineParitySmoke && parser.optionNames().size() != 1) {
+        qCritical() << "Offline parity smoke runs only in the disposable default workspace.";
+        return 1;
+    }
+    const bool portfolioShowcase=livePreview || offlineParitySmoke || parser.optionNames().isEmpty() ||
         parser.isSet("portfolio-catalog-smoke") || portfolioDemoCapture || runtimeProbe || startupProbe;
     if(sessionTest) {
         // The UI and non-UI fixture sequences have separate test roots.
@@ -573,6 +578,16 @@ int main(int argc, char *argv[]) {
     startupWindow->setPosition(startupArea.x()+
             std::max(0,(startupArea.width()-startupW)/2),
         startupArea.y()+std::max(0,(startupArea.height()-startupH)/2));
+    if (offlineParitySmoke) {
+        const auto result = verifyOfflineParity(*startupWindow, rentalModel);
+        QByteArray afterVehicles, afterRentals;
+        if (!readFile(vehicles, &afterVehicles) || !readFile(rentals, &afterRentals)
+            || afterVehicles != beforeVehicles || afterRentals != beforeRentals) {
+            qCritical() << "Offline parity smoke modified the input fixtures.";
+            return 1;
+        }
+        return result;
+    }
     if(e2Child)qInfo()<<"E2 startup: entering native operator stage";
     if(e2Child)return e2::nativeRestartStage(e2Stage,*startupWindow,fleet,fleetAdmin,fleetRemove,
         fleetPhotos,rentalModel,bookingActions,rentalActions,archiveActions,archivedDelete,reservationActions,operationsActions,reportActions);

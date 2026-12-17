@@ -28,6 +28,7 @@ class RentalListModel final : public QAbstractListModel {
     // Operator-only ID search; no contact fields or SQL queries. The full
     // C++ snapshot continues to determine all operational KPI metrics.
     Q_PROPERTY(QString searchText READ searchText WRITE setSearchText NOTIFY searchTextChanged)
+    Q_PROPERTY(QString insightScope READ insightScope NOTIFY insightScopeChanged)
     // Derived from the complete C++ snapshot, never the filtered Rentals view.
     Q_PROPERTY(int activeCount READ activeCount NOTIFY metricsChanged)
     Q_PROPERTY(int historyCount READ historyCount NOTIFY metricsChanged)
@@ -86,6 +87,9 @@ public:
     void setStatusFilter(const QString &filter);
     QString searchText() const { return m_searchText; }
     void setSearchText(const QString &text);
+    QString insightScope() const;
+    Q_INVOKABLE void setInsightScope(const QString &from, const QString &through, const QString &vehicle);
+    Q_INVOKABLE QVariantMap localInsights(int days, const QVariantMap &vehicleNames, int availableVehicles) const;
     QString selectedRentalId() const { return m_selectedRentalId; }
     int selectedRow() const;
 
@@ -114,12 +118,14 @@ signals:
     void countChanged();
     void statusFilterChanged();
     void searchTextChanged();
+    void insightScopeChanged();
     void metricsChanged();
     void snapshotAvailabilityChanged();
     void selectedContractChanged();
 
 private:
     int rowForId(const QString &rentalId) const;
+    void refilter();
     QList<RentalRecordSummary> filtered(const QList<RentalRecordSummary> &all) const;
 
     SnapshotProvider m_recordsProvider;
@@ -128,6 +134,9 @@ private:
     QList<RentalRecordSummary> m_items;
     QString m_statusFilter = QStringLiteral("All");
     QString m_searchText;
+    QDate m_insightFrom;
+    QDate m_insightThrough;
+    QString m_insightVehicle;
     QString m_selectedRentalId;
 };
 

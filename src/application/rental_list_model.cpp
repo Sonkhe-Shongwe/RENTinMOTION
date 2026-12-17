@@ -2,7 +2,10 @@
 
 #include <QVariant>
 #include <QVariantMap>
+#include <QHash>
+#include <QLocale>
 #include <algorithm>
+#include <cmath>
 #include <utility>
 #include <limits>
 #include "src/application/e2/application_repository.h"
@@ -27,6 +30,81 @@ QString dueStateText(RentalDueState due) {
     }
     return QStringLiteral("Unknown");
 }
+
+struct LocalTotals {
+    qint64 booked = 0;
+    qint64 completed = 0;
+    int starts = 0;
+
+    void add(qint64 cents, bool finished) {
+        booked += cents;
+        completed += finished ? cents : 0;
+        ++starts;
+    }
+
+    QVariantMap values() const {
+        return {{"bookedValueCents", booked}, {"returnedValueCents", completed},
+                {"starts", starts}, {"bookingCount", starts}};
+    }
+};
+}
+
+QVariantMap RentalListModel::localInsights(int period, const QVariantMap &vehicleNames, int availableVehicles) const {
+    if (!m_snapshotAvailable || (period != 7 && period != 30 && period != 90)) return {};
+    const auto today = QDate::currentDate();
+    const auto start = today.addDays(1 - period);
+    const int step = period == 7 ? 1 : 7;
+    QList<LocalTotals> intervals((period + step - 1) / step);
+    QHash<QString, LocalTotals> byVehicle;
+    QList<RentalRecordSummary> overdue;
+    QList<RentalRecordSummary> dueToday;
+    LocalTotals total;
+    constexpr qint64 maxExactCents = 9'007'199'254'740'991; // Keep totals exact in QML as well as C++.
+    for (const auto &rental : m_allItems) {
+        if (rental.status == RentalRecordStatus::Active && rental.dueState == RentalDueState::Overdue)
+            overdue.append(rental);
+        if (rental.status == RentalRecordStatus::Active && rental.dueState == RentalDueState::DueToday)
+            dueToday.append(rental);
+        if (!rental.startDate.isValid() || rental.startDate < start || rental.startDate > today) continue;
+        const double legacyCents = rental.legacyTotal * 100;
+        if (rental.totalCents <= 0 && (!std::isfinite(legacyCents) || legacyCents < 0 || legacyCents > maxExactCents)) return {};
+        const qint64 cents = rental.totalCents > 0 ? rental.totalCents : qRound64(legacyCents);
+        if (cents > maxExactCents - total.booked) return {};
+        const bool finished = rental.status != RentalRecordStatus::Active;
+        total.add(cents, finished);
+        intervals[start.daysTo(rental.startDate) / step].add(cents, finished);
+        byVehicle[rental.vehicleId].add(cents, finished);
+    }
+    QVariantList buckets;
+    for (int i = 0; i < intervals.size(); ++i) {
+        auto bucket = intervals.at(i).values();
+        bucket.insert("from", start.addDays(i * step).toString(Qt::ISODate));
+        bucket.insert("through", start.addDays(std::min(period, (i + 1) * step) - 1).toString(Qt::ISODate));
+        buckets.append(bucket);
+    }
+    QVariantList vehicles;
+    for (auto row = vehicleNames.cbegin(); row != vehicleNames.cend(); ++row) {
+        auto vehicle = byVehicle.value(row.key()).values();
+        vehicle.insert("id", row.key());
+        vehicle.insert("name", row.value());
+        vehicles.append(vehicle);
+    }
+    const auto queue = [&vehicleNames](QList<RentalRecordSummary> &records) -> QVariantMap {
+        std::sort(records.begin(), records.end(), [](const auto &a, const auto &b) {
+            return a.expectedReturnDate == b.expectedReturnDate ? a.rentalId < b.rentalId : a.expectedReturnDate < b.expectedReturnDate;
+        });
+        QVariantList rows;
+        for (const auto &rental : records.first(std::min<qsizetype>(4, records.size())))
+            rows.append(QVariantMap{{"id", rental.rentalId}, {"vehicleName", vehicleNames.value(rental.vehicleId, rental.vehicleId)},
+                                   {"returnDue", rental.expectedReturnDate.toString(Qt::ISODate)}});
+        return {{"total", records.size()}, {"bookings", rows}};
+    };
+    auto summary = total.values();
+    summary.insert("available", availableVehicles);
+    summary.insert("registered", vehicleNames.size());
+    return {{"today", today.toString(Qt::ISODate)}, {"start", start.toString(Qt::ISODate)},
+            {"summary", summary}, {"vehicles", vehicles}, {"intervals", buckets},
+            {"queues", QVariantMap{{"overdue", queue(overdue)}, {"dueToday", queue(dueToday)}}}};
 }
 
 
@@ -239,7 +317,7 @@ QHash<int, QByteArray> RentalListModel::roleNames() const {
 
 QList<RentalRecordSummary> RentalListModel::filtered(
         const QList<RentalRecordSummary> &all) const {
-    if (m_statusFilter == QStringLiteral("All") && m_searchText.isEmpty())
+    if (m_statusFilter == QStringLiteral("All") && m_searchText.isEmpty() && !m_insightFrom.isValid() && m_insightVehicle.isEmpty())
         return all;
     QList<RentalRecordSummary> result;
     for (const auto &item : all) {
@@ -261,10 +339,35 @@ QList<RentalRecordSummary> RentalListModel::filtered(
         const bool matchingId = m_searchText.isEmpty() ||
             item.rentalId.contains(m_searchText, Qt::CaseInsensitive) ||
             item.vehicleId.contains(m_searchText, Qt::CaseInsensitive);
-        if (matchingStatus && matchingId)
+        const bool matchingScope = (!m_insightFrom.isValid() || (item.startDate.isValid() && item.startDate >= m_insightFrom)) &&
+            (!m_insightThrough.isValid() || (item.startDate.isValid() && item.startDate <= m_insightThrough)) &&
+            (m_insightVehicle.isEmpty() || item.vehicleId == m_insightVehicle);
+        if (matchingStatus && matchingId && matchingScope)
             result.append(item);
     }
     return result;
+}
+
+QString RentalListModel::insightScope() const {
+    QStringList labels;
+    if (m_insightFrom.isValid() && m_insightThrough.isValid()) {
+        const QLocale locale(QLocale::English, QLocale::SouthAfrica);
+        labels << locale.toString(m_insightFrom, "d MMM yyyy") + QStringLiteral(" – ") + locale.toString(m_insightThrough, "d MMM yyyy");
+    }
+    if (!m_insightVehicle.isEmpty()) labels << m_insightVehicle;
+    return labels.join(QStringLiteral(" · "));
+}
+
+void RentalListModel::setInsightScope(const QString &from, const QString &through, const QString &vehicle) {
+    const auto start = QDate::fromString(from, Qt::ISODate);
+    const auto end = QDate::fromString(through, Qt::ISODate);
+    if ((!from.isEmpty() || !through.isEmpty()) && (!start.isValid() || !end.isValid() || start > end)) return;
+    if (m_insightFrom == start && m_insightThrough == end && m_insightVehicle == vehicle) return;
+    m_insightFrom = start;
+    m_insightThrough = end;
+    m_insightVehicle = vehicle;
+    refilter();
+    emit insightScopeChanged();
 }
 
 void RentalListModel::setStatusFilter(const QString &filter) {
@@ -279,23 +382,9 @@ void RentalListModel::setStatusFilter(const QString &filter) {
         return;
     if (filter == m_statusFilter)
         return;
-    const int oldCount = m_items.size();
-    const int oldRow = selectedRow();
-    const QString oldId = m_selectedRentalId;
     m_statusFilter = filter;
-    QList<RentalRecordSummary> visible = filtered(m_allItems);
-    beginResetModel();
-    m_items = std::move(visible);
-    if (rowForId(oldId) < 0)
-        m_selectedRentalId.clear();
-    endResetModel();
+    refilter();
     emit statusFilterChanged();
-    if (m_items.size() != oldCount)
-        emit countChanged();
-    if (oldId != m_selectedRentalId || oldRow != selectedRow()) {
-        emit selectionChanged();
-        emit selectedContractChanged();
-    }
 }
 
 void RentalListModel::setSearchText(const QString &text) {
@@ -303,17 +392,21 @@ void RentalListModel::setSearchText(const QString &text) {
     const QString normalized = text.trimmed().left(80);
     if (normalized == m_searchText)
         return;
+    m_searchText = normalized;
+    refilter();
+    emit searchTextChanged();
+}
+
+void RentalListModel::refilter() {
     const int oldCount = m_items.size();
     const int oldRow = selectedRow();
     const QString oldId = m_selectedRentalId;
-    m_searchText = normalized;
     QList<RentalRecordSummary> visible = filtered(m_allItems);
     beginResetModel();
     m_items = std::move(visible);
     if (rowForId(oldId) < 0)
         m_selectedRentalId.clear();
     endResetModel();
-    emit searchTextChanged();
     if (m_items.size() != oldCount)
         emit countChanged();
     if (oldId != m_selectedRentalId || oldRow != selectedRow()) {
@@ -333,8 +426,8 @@ bool RentalListModel::selectOldestOverdue() {
         return false;
     const QString id=oldestOverdueRentalId();
     if(id.isEmpty())return false;
-    // The user may currently be viewing History. Restore Active before
-    // selecting, without ever mutating the underlying rental domain.
+    // An explicit overdue action may leave an analytics scope or history view.
+    if (rowForId(id) < 0) setInsightScope({}, {}, {});
     setStatusFilter(QStringLiteral("Active"));
     return selectById(id);
 }
@@ -406,6 +499,8 @@ QString RentalListModel::locateForOperator(const QString &rentalOrVehicleId) {
         setSearchText(QString{});
     if (rowForId(canonical) < 0)
         setStatusFilter(QStringLiteral("All"));
+    if (rowForId(canonical) < 0)
+        setInsightScope({}, {}, {});
     return selectById(canonical)
         ? QStringLiteral("Selected") : QStringLiteral("Unavailable");
 }
@@ -438,6 +533,8 @@ bool RentalListModel::locateActiveReturn(const QString &identifier) {
     setStatusFilter(QStringLiteral("Active"));
     if (rowForId(matchedRental) < 0 && !m_searchText.isEmpty())
         setSearchText(QString{});
+    if (rowForId(matchedRental) < 0)
+        setInsightScope({}, {}, {});
     return selectById(matchedRental);
 }
 

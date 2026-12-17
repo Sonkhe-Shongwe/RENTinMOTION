@@ -11,6 +11,7 @@ Button {
     property bool currentWorkspace: false
     property bool sidebarCollapsed: false
     property bool horizontalNavigation: false
+    property string workspaceLabel: modelData === "Fleet" ? "Vehicles" : modelData
     // Root animation is shared by all delegates; no independent per-row clocks.
     property real collapseProgress: sidebarCollapsed ? 1 : 0
     property var workspaceItems: null
@@ -23,7 +24,10 @@ Button {
     implicitHeight: 44
     objectName: "workspaceNav" + modelData
     // Keep stable Fleet object names and icon mapping for source-backed navigation.
-    text: modelData === "Fleet" ? "Vehicles" : modelData
+    text: workspaceLabel
+    checkable: true
+    autoExclusive: true
+    checked: currentWorkspace
     activeFocusOnTab: true
     hoverEnabled: true
     HoverHandler { enabled: nav.enabled; cursorShape: Qt.PointingHandCursor }
@@ -104,8 +108,8 @@ Button {
         R2LucideIcon {
             objectName: "workspaceIcon" + nav.modelData
             visible: nav.modelData !== "SQLite Lab"
-            iconName: nav.modelData === "Fleet" ? "car-front" :
-                      nav.modelData === "Rentals" ? "clipboard-list" : "layout-grid"
+            iconName: ({Fleet: "car-front", Rentals: "clipboard-list", Bookings: "clipboard-list",
+                        Analytics: "layers"})[nav.modelData] || "layout-grid"
             tone: "inverse"
             width: 18
             height: 18

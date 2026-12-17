@@ -4,7 +4,11 @@ import QtQuick.Layouts
 
 Flickable {
     id: insights
-    property var report: connectedClient.report
+    property var report: ({})
+    property bool busy: false
+    property bool offline: false
+    property bool showHeading: true
+    property alias initialFocus: periodPicker
     property bool full: false
     property int measure: 0
     property int intervalIndex: -1
@@ -17,16 +21,20 @@ Flickable {
     readonly property var totals: report.summary || null
     readonly property var intervals: report.intervals || []
     readonly property var selectedInterval: intervals[intervalIndex] || defaultInterval()
-    readonly property var measures: ["Booked value", "Returned value", "Utilisation", "Bookings"]
-    readonly property var keys: ["bookedValueCents", "returnedValueCents", "utilisationPercent", "bookingCount"]
-    readonly property var statuses: ["booked", "returned", "usage", "all"]
-    readonly property var queueKeys: ["overdue", "upcoming", "pastPickup"]
-    readonly property var queueNames: ["Overdue returns", "Upcoming pickups", "Past pickups"]
+    readonly property var measures: offline ? ["Booked value", "Completed value", "Rental starts"]
+                                             : ["Booked value", "Returned value", "Utilisation", "Bookings"]
+    readonly property var keys: offline ? ["bookedValueCents", "returnedValueCents", "bookingCount"]
+                                         : ["bookedValueCents", "returnedValueCents", "utilisationPercent", "bookingCount"]
+    readonly property var statuses: offline ? ["all", "history", "all"] : ["booked", "returned", "usage", "all"]
+    readonly property var queueKeys: offline ? ["overdue", "dueToday"] : ["overdue", "upcoming", "pastPickup"]
+    readonly property var queueNames: offline ? ["Overdue returns", "Due today"] : ["Overdue returns", "Upcoming pickups", "Past pickups"]
     readonly property var operationalQueue: report.queues ? report.queues[queueKeys[queueIndex]] : null
     readonly property var fleetRanking: rankVehicles()
-    readonly property real chartMax: measure === 2 ? 100 : Math.max(1, ...intervals.map(item => item[keys[measure]]))
+    readonly property bool percentMeasure: !offline && measure === 2
+    readonly property real chartMax: percentMeasure ? 100 : Math.max(1, ...intervals.map(item => item[keys[measure]]))
     readonly property int plottedIntervals: intervals.length
     readonly property int rankedVehicles: fleetRanking.length
+    readonly property real plotWidth: trendPlot.width
 
     clip: true
     boundsBehavior: Flickable.StopAtBounds
@@ -46,7 +54,12 @@ Flickable {
     function number(item) {
         if (!item) return "—"
         const value = item[keys[measure]]
-        return measure < 2 ? money(value) : measure === 2 ? percent(value) : String(value)
+        return measure < 2 ? money(value) : percentMeasure ? percent(value) : String(value)
+    }
+    function scale(value) {
+        if (insights.percentMeasure) return insights.percent(value)
+        if (insights.measure >= 2) return String(Math.round(value))
+        return value >= 100000 ? "R " + (value / 100000).toFixed(1) + "k" : "R " + Math.round(value / 100)
     }
     function defaultInterval() {
         for (let i = intervals.length - 1; i >= 0; --i)
@@ -54,8 +67,9 @@ Flickable {
         return intervals[intervals.length - 1] || null
     }
     function rankVehicles() {
-        const field = ["bookedValueCents", "occupiedDays", "starts"][rank]
-        return (report.vehicles || []).slice().sort((left, right) => (right[field] - left[field]) || left.id.localeCompare(right.id))
+        const field = offline ? ["bookedValueCents", "starts"][rank] : ["bookedValueCents", "occupiedDays", "starts"][rank]
+        const vehicles = (report.vehicles || []).filter(item => !offline || item.starts > 0)
+        return vehicles.sort((left, right) => (right[field] - left[field]) || left.id.localeCompare(right.id)).slice(0, offline ? 8 : vehicles.length)
     }
     function availability(status) {
         return ({available:"Available", onRent:"On rent", reserved:"Reserved", outOfService:"Out of service"})[status] || "—"
@@ -102,7 +116,7 @@ Flickable {
                 TextLabel { Layout.fillWidth: true; text: metric.text; elide: Text.ElideRight; font.weight: Font.DemiBold }
                 Muted { text: "›" }
             }
-            Title { Layout.fillWidth: true; elide: Text.ElideRight; font.pixelSize: 23; text: metric.value }
+            Title { Layout.fillWidth: true; elide: Text.ElideRight; font.pixelSize: 27; font.features: colors.numericFeatures; text: metric.value }
             Muted { Layout.fillWidth: true; maximumLineCount: 2; elide: Text.ElideRight; text: metric.detail }
         }
     }
@@ -115,10 +129,10 @@ Flickable {
             Layout.fillWidth: true
             ColumnLayout {
                 spacing: 3
-                Title { text: insights.full ? "Rental analytics" : "Fleet overview" }
+                Title { visible: insights.showHeading; text: insights.full ? "Rental analytics" : "Fleet overview" }
                 Muted {
-                    text: insights.report.today ? "As of " + insights.date(insights.report.today, true) + " · SAST"
-                                                  : "Monitor fleet availability, contract value and handovers."
+                    text: insights.report.today ? "As of " + insights.date(insights.report.today, true) + (insights.offline ? " · Local records" : " · SAST")
+                                                  : insights.offline ? "Local snapshots are unavailable." : "Monitor fleet availability, contract value and handovers."
                 }
             }
             Item { Layout.fillWidth: true }
@@ -128,14 +142,14 @@ Flickable {
                 Layout.preferredWidth: 152
                 model: ["Last 7 days", "Last 30 days", "Last 90 days"]
                 currentIndex: [7, 30, 90].indexOf(insights.period)
-                enabled: !connectedClient.busy
+                enabled: !insights.busy
                 onActivated: insights.periodRequested([7, 30, 90][currentIndex])
             }
         }
         Card {
             visible: !insights.totals
             Layout.preferredHeight: 87
-            Muted { anchors.centerIn: parent; text: connectedClient.busy ? "Loading fleet intelligence…" : "Refresh to load fleet intelligence." }
+            Muted { anchors.centerIn: parent; text: insights.busy ? "Loading fleet intelligence…" : "Refresh the workspace to load fleet intelligence." }
         }
         GridLayout {
             Layout.fillWidth: true
@@ -146,37 +160,37 @@ Flickable {
             Metric {
                 text: "Booked value"
                 value: insights.totals ? insights.money(insights.totals.bookedValueCents) : "—"
-                detail: insights.totals ? insights.totals.starts + " non-cancelled pickups" : ""
+                detail: insights.totals ? insights.totals.starts + (insights.offline ? " rental starts" : " non-cancelled pickups") : ""
                 onClicked: insights.drill("booked", {from:insights.report.start, through:insights.report.today})
             }
             Metric {
-                text: "Returned rental value"
+                text: insights.offline ? "Completed value" : "Returned rental value"
                 value: insights.totals ? insights.money(insights.totals.returnedValueCents) : "—"
                 detail: "Contract value at scheduled pickup"
-                onClicked: insights.drill("returned", {from:insights.report.start, through:insights.report.today})
+                onClicked: insights.drill(insights.offline ? "history" : "returned", {from:insights.report.start, through:insights.report.today})
             }
             Metric {
-                text: "Recorded utilisation"
-                value: insights.totals ? insights.percent(insights.totals.utilisationPercent) : "—"
-                detail: insights.totals ? insights.totals.occupiedDays + " recorded vehicle-days" : ""
-                onClicked: insights.drill("usage", {from:insights.report.start, through:insights.report.today})
+                text: insights.offline ? "Rental starts" : "Recorded utilisation"
+                value: insights.totals ? (insights.offline ? String(insights.totals.starts) : insights.percent(insights.totals.utilisationPercent)) : "—"
+                detail: insights.totals ? (insights.offline ? "Contracts started in this period" : insights.totals.occupiedDays + " recorded vehicle-days") : ""
+                onClicked: insights.drill(insights.offline ? "all" : "usage", {from:insights.report.start, through:insights.report.today})
             }
             Metric {
                 text: "Available today"
                 value: insights.totals ? insights.totals.available + " / " + insights.totals.registered : "—"
-                detail: "Listed with no current hold"
+                detail: insights.offline ? "Available in the local vehicle register" : "Listed with no current hold"
                 onClicked: insights.fleetRequested("", "available", false)
             }
         }
 
         GridLayout {
             Layout.fillWidth: true
-            columns: insights.full || insights.width < 880 ? 1 : 2
+            columns: insights.full && !insights.offline || insights.width < 840 ? 1 : 2
             columnSpacing: 12
             rowSpacing: 12
             visible: !!insights.totals
             Card {
-                Layout.preferredWidth: insights.full ? insights.width : 570
+                Layout.preferredWidth: 570
                 Layout.preferredHeight: chartCard.implicitHeight + 28
                 ColumnLayout {
                     id: chartCard
@@ -199,9 +213,30 @@ Flickable {
                             }
                         }
                     }
-                    Rectangle {
+                    RowLayout {
                         Layout.fillWidth: true
-                        Layout.preferredHeight: insights.full ? 188 : 136
+                        spacing: 6
+                        Item {
+                            Layout.preferredWidth: insights.measure < 2 ? 53 : 33
+                            Layout.maximumWidth: Layout.preferredWidth
+                            Layout.preferredHeight: (insights.full ? 188 : 154) - 28
+                            Layout.alignment: Qt.AlignTop
+                            Repeater {
+                                model: [1, 0.5, 0]
+                                Muted {
+                                    required property real modelData
+                                    anchors.right: parent.right
+                                    y: 5 + (parent.height - height - 4) * (1 - modelData)
+                                    horizontalAlignment: Text.AlignRight
+                                    text: insights.scale(insights.chartMax * modelData)
+                                }
+                            }
+                        }
+                    Rectangle {
+                        id: trendPlot
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 140
+                        Layout.preferredHeight: insights.full ? 188 : 154
                         color: colors.whiteMetal
                         radius: colors.controlRadius
                         border.color: colors.overviewRule
@@ -255,14 +290,22 @@ Flickable {
                                             anchors.bottom: parent.bottom
                                             anchors.horizontalCenter: parent.horizontalCenter
                                             width: parent.width
+                                            visible: width >= 42 || bar.index % 2 === 0
                                             horizontalAlignment: Text.AlignHCenter
                                             elide: Text.ElideRight
+                                            wrapMode: Text.NoWrap
                                             text: insights.date(bar.modelData.from, false)
                                         }
                                     }
                                 }
                             }
                         }
+                        Muted {
+                            anchors.centerIn: parent
+                            visible: !insights.intervals.some(item => item[insights.keys[insights.measure]] > 0)
+                            text: "No activity for this measure in the selected period."
+                        }
+                    }
                     }
                     RowLayout {
                         Layout.fillWidth: true
@@ -275,11 +318,13 @@ Flickable {
                             onActivated: insights.intervalIndex = currentIndex
                         }
                         TextLabel { text: insights.number(insights.selectedInterval); font.weight: Font.DemiBold }
-                        StudioButton { text: "View bookings"; enabled: !!insights.selectedInterval && !connectedClient.busy; onClicked: insights.openTrendRecord() }
+                        StudioButton { text: insights.offline ? "View rentals" : "View bookings"; enabled: !!insights.selectedInterval && !insights.busy; onClicked: insights.openTrendRecord() }
                     }
                     Muted {
                         Layout.fillWidth: true
-                        text: ["Stored daily rates × contract days. Payment data is unavailable.",
+                        text: insights.offline ? ["Stored contract totals. Payment data is unavailable.",
+                               "Returned and archived contract totals by start date.", "Contracts grouped by their local start date."][insights.measure] :
+                              ["Stored daily rates × contract days. Payment data is unavailable.",
                                "Returned rental contract value by scheduled pickup.",
                                "Recorded occupied days / registered vehicle-days.",
                                "All scheduled pickups, including cancellations."][insights.measure]
@@ -287,7 +332,7 @@ Flickable {
                 }
             }
             Card {
-                visible: !insights.full
+                visible: !insights.full || insights.offline
                 Layout.preferredWidth: 340
                 Layout.preferredHeight: queueCard.implicitHeight + 28
                 Layout.alignment: Qt.AlignTop
@@ -307,7 +352,8 @@ Flickable {
                     }
                     Muted {
                         Layout.fillWidth: true
-                        text: ["Confirm the vehicle’s location and record the return after handover.",
+                        text: insights.offline ? ["Follow up and record the return after handover.", "Prepare for today’s scheduled returns."][insights.queueIndex] :
+                              ["Confirm the vehicle’s location and record the return after handover.",
                                "Confirm vehicle readiness before the next seven days of pickups.",
                                "Confirm collection or release the reservation."][insights.queueIndex]
                     }
@@ -317,22 +363,22 @@ Flickable {
                         StudioButton {
                             required property var modelData
                             Layout.fillWidth: true
-                            text: modelData.vehicleName + "  ·  " + insights.date(insights.queueIndex === 0 ? modelData.returnDue : modelData.pickup, false)
+                            text: modelData.vehicleName + "  ·  " + insights.date(insights.queueIndex === 0 || insights.offline ? modelData.returnDue : modelData.pickup, false)
                             Accessible.name: text + " " + modelData.id
-                            enabled: !connectedClient.busy
+                            enabled: !insights.busy
                             onClicked: insights.drill("all", null, "", modelData.id)
                         }
                     }
                     StudioButton {
                         text: "Open queue"
-                        enabled: !!insights.operationalQueue?.total && !connectedClient.busy
+                        enabled: !!insights.operationalQueue?.total && !insights.busy
                         onClicked: insights.drill(insights.queueKeys[insights.queueIndex])
                     }
                 }
             }
         }
         Card {
-            visible: insights.full && !!insights.totals
+            visible: insights.full && !insights.offline && !!insights.totals
             Layout.preferredHeight: analyticsActions.implicitHeight + 24
             RowLayout {
                 id: analyticsActions
@@ -344,12 +390,12 @@ Flickable {
                 }
                 Muted {
                     Layout.fillWidth: true
-                    text: insights.totals?.availableWithoutStarts.length
+                    text: insights.totals?.availableWithoutStarts?.length
                         ? insights.totals.availableWithoutStarts.length + " available vehicles have no pickups in this period. Review their listing and rate."
                         : "All available vehicles have recorded pickups in this period."
                 }
                 StudioButton {
-                    visible: !!insights.totals?.availableWithoutStarts.length
+                    visible: !!insights.totals?.availableWithoutStarts?.length
                     text: "Review fleet"
                     onClicked: insights.fleetRequested("", "available", true)
                 }
@@ -370,11 +416,12 @@ Flickable {
                     StudioComboBox {
                         Accessible.name: "Rank vehicles by"
                         Layout.preferredWidth: 140
-                        model: ["Booked value", "Recorded use", "Bookings"]
+                        model: insights.offline ? ["Booked value", "Rental starts"] : ["Booked value", "Recorded use", "Bookings"]
                         currentIndex: insights.rank
                         onActivated: insights.rank = currentIndex
                     }
                 }
+                Muted { visible: insights.fleetRanking.length === 0; text: "No vehicle starts in this reporting period." }
                 Repeater {
                     model: insights.fleetRanking
                     RowLayout {
@@ -388,7 +435,7 @@ Flickable {
                             Layout.fillWidth: true
                             text: modelData.name
                             implicitHeight: 44
-                            enabled: !connectedClient.busy
+                            enabled: !insights.busy
                             Accessible.name: modelData.name + ", open fleet record"
                             onClicked: insights.fleetRequested(modelData.id, "", false)
                             contentItem: TextLabel { text: vehicleLink.text; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter; font.weight: Font.DemiBold }
@@ -398,17 +445,17 @@ Flickable {
                                 border.color: vehicleLink.visualFocus ? colors.overviewInk : "transparent"
                             }
                         }
-                        Muted { Layout.preferredWidth: 92; text: insights.availability(modelData.availability) }
+                        Muted { visible: !insights.offline; Layout.preferredWidth: 92; text: insights.availability(modelData.availability) }
                         TextLabel {
                             Layout.preferredWidth: 104
                             horizontalAlignment: Text.AlignRight
-                            text: insights.rank === 2 ? modelData.starts + " pickups" : insights.money(modelData.bookedValueCents)
+                            text: insights.money(modelData.bookedValueCents)
                         }
                         StudioButton {
-                            text: insights.percent(modelData.utilisationPercent)
-                            Accessible.name: "Recorded use for " + modelData.name + " " + text
-                            enabled: !connectedClient.busy
-                            onClicked: insights.drill("usage", {from:insights.report.start, through:insights.report.today}, modelData.id)
+                            text: insights.offline || insights.rank === 2 ? modelData.starts + (modelData.starts === 1 ? " start" : " starts") : insights.percent(modelData.utilisationPercent)
+                            Accessible.name: (insights.offline || insights.rank === 2 ? "Rental starts for " : "Recorded use for ") + modelData.name + " " + text
+                            enabled: !insights.busy
+                            onClicked: insights.drill(insights.offline || insights.rank === 2 ? "all" : "usage", {from:insights.report.start, through:insights.report.today}, modelData.id)
                         }
                     }
                 }

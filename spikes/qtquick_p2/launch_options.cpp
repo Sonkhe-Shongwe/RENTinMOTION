@@ -62,6 +62,7 @@ void registerLaunchOptions(QCommandLineParser &parser) {
     parser.addOption({"pa-rentals-004-smoke", "Inspect the actual Precision Automotive Rentals contract panels, register and status."});
     parser.addOption({"portfolio-catalog-smoke", "CI-only real 131-vehicle offline portfolio demo check."});
     parser.addOption({"portfolio-demo-capture", "Capture a fictional quote, booking and return for the portfolio video."});
+    parser.addOption({"offline-parity-smoke", "Verify analytics and drill-down in the disposable offline application."});
     parser.addOption({"p6-fleet-add-smoke", "Native fictional fleet creation test."});
     parser.addOption({"fleet-photo-smoke", "Native fictional offline photo source, safe import and gallery/inspector test."});
     parser.addOption({"p6-fleet-remove-smoke", "Native confirmed fictional vehicle removal test."});

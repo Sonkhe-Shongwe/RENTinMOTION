@@ -19,6 +19,9 @@ Rectangle {
     required property var returnLookupFocus
     property alias primaryAction: sidebarNewRentalButton
     property alias navigationItems: navigationRepeater
+    function navigationItem(workspace) {
+        return navigationRepeater.itemAt(workspace === 4 && !sqlLab ? 3 : workspace)
+    }
     signal toggleRequested()
     signal newRentalRequested()
     signal searchRequested()
@@ -186,16 +189,17 @@ Rectangle {
         Repeater {
             id: navigationRepeater
             model: appSidebar.sqlLab ?
-                       ["Overview", "Fleet", "Rentals", "SQLite Lab"] :
-                       ["Overview", "Fleet", "Rentals"]
+                       ["Overview", "Fleet", "Rentals", "SQLite Lab", "Analytics"] :
+                       ["Overview", "Fleet", "Rentals", "Analytics"]
             delegate: WorkspaceNavButton {
+                readonly property int destination: modelData === "Analytics" ? 4 : index
                 sidebarCollapsed: appSidebar.shellCollapsed
                 collapseProgress: appSidebar.shellProgress
                 horizontalNavigation: appSidebar.horizontalNavigation
-                currentWorkspace: appSidebar.activeWorkspace === index
+                currentWorkspace: appSidebar.activeWorkspace === destination
                 workspaceItems: navigationRepeater
-                onClicked: appSidebar.workspaceRequested(index)
-                onEnterContent: appSidebar.enterContentRequested(index)
+                onClicked: appSidebar.workspaceRequested(destination)
+                onEnterContent: appSidebar.enterContentRequested(destination)
             }
         }
         Button {

@@ -5,8 +5,8 @@ import QtQuick.Layouts
 ApplicationWindow {
     id: window
     title: "RENTinMOTION · Connected rental desk"
-    width: 1120
-    height: 750
+    width: 1280
+    height: 840
     minimumWidth: 630
     minimumHeight: 540
     visible: true
@@ -20,6 +20,13 @@ ApplicationWindow {
     readonly property bool administrator: connectedClient.role === "administrator"
     readonly property bool isReport: section === "overview" || section === "analytics"
     readonly property bool fleetMode: section === "fleet"
+    readonly property bool compactRail: width < 840
+    readonly property var sectionDetails: ({
+        overview: ["Fleet overview", "Monitor contract value, fleet availability and handovers."],
+        analytics: ["Rental analytics", "Compare contract value, booking activity and recorded fleet use."],
+        bookings: ["Bookings", "Manage reservations, check-outs and returns."],
+        fleet: ["Fleet", "Review availability, daily rates and listing status."]
+    })
     property string fleetId: ""
     property bool fleetWithoutStarts: false
     property string selectedId: ""
@@ -28,6 +35,7 @@ ApplicationWindow {
     readonly property bool showingRegister: connectedClient.signedIn && section === "bookings"
     readonly property bool showingIntelligence: connectedClient.signedIn && isReport && !!connectedClient.report.summary
     readonly property int chartIntervalCount: intelligence.plottedIntervals
+    readonly property real chartPlotWidth: intelligence.plotWidth
     readonly property int rankedVehicleCount: intelligence.rankedVehicles
     readonly property string activeBookingFrom: bookingFrom.text
     readonly property string activeBookingThrough: bookingThrough.text
@@ -79,6 +87,7 @@ ApplicationWindow {
         vehicleFilter.text = filters.vehicle || ""
         selectedId = filters.q || ""
         navigate("bookings")
+        search.forceActiveFocus(Qt.OtherFocusReason)
     }
 
     function openFleetView(vehicle, availability, noStarts) {
@@ -88,6 +97,7 @@ ApplicationWindow {
         fleetKind.currentIndex = 0
         fleetAvailability.currentIndex = Math.max(0, availabilityKeys.indexOf(availability))
         navigate("fleet")
+        fleetSearch.forceActiveFocus(Qt.OtherFocusReason)
     }
 
     function fleetInsight(id) {
@@ -127,15 +137,28 @@ ApplicationWindow {
         font.pixelSize: 13
         wrapMode: Text.WordWrap
     }
-    component Heading: Label { color: colors.overviewInk; font.pixelSize: 24; font.weight: Font.DemiBold }
+    component Heading: Label {
+        color: colors.overviewInk; font.pixelSize: window.width < 840 ? 29 : 38
+        font.weight: Font.DemiBold; font.letterSpacing: -0.8
+        Accessible.role: Accessible.Heading
+    }
     component Panel: Rectangle {
         radius: colors.panelRadius
         color: colors.surface
         border.color: colors.overviewRule
     }
+    component InspectorHeading: Label {
+        Layout.fillWidth: true
+        padding: 10
+        color: colors.shellText
+        font.pixelSize: 15
+        font.weight: Font.DemiBold
+        Accessible.role: Accessible.Heading
+        background: Rectangle { radius: colors.controlRadius; color: colors.shell }
+    }
 
     header: Rectangle {
-        implicitHeight: 64
+        implicitHeight: 56
         color: colors.shell
         RowLayout {
             anchors.fill: parent
@@ -148,33 +171,122 @@ ApplicationWindow {
                 Layout.preferredHeight: 32
             }
             Item { Layout.fillWidth: true }
-            Label { text: "Connected mode"; color: colors.shellText; font.pixelSize: 14 }
+            Label { text: "Connected desk"; color: colors.shellText; font.pixelSize: 13 }
             Label { text: "v" + connectedVersion; color: colors.shellMuted; font.pixelSize: 12 }
+            Button {
+                visible: connectedClient.signedIn
+                enabled: !connectedClient.busy
+                text: "Sign out"
+                implicitHeight: 44
+                contentItem: Label { text: parent.text; color: colors.shellText; verticalAlignment: Text.AlignVCenter }
+                background: Rectangle {
+                    radius: colors.controlRadius
+                    color: parent.hovered || parent.visualFocus ? colors.navHover : "transparent"
+                    border.color: parent.visualFocus ? colors.navFocus : colors.shellBorder
+                }
+                onClicked: connectedClient.signOut()
+            }
         }
     }
 
-    ColumnLayout {
+    RowLayout {
         anchors.fill: parent
-        anchors.margins: 24
+        spacing: 0
+        Rectangle {
+            objectName: "connectedNavigationRail"
+            visible: connectedClient.signedIn
+            Layout.fillHeight: true
+            Layout.preferredWidth: window.compactRail ? 64 : 192
+            color: colors.shell
+            border.color: colors.shellBorder
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: window.compactRail ? 8 : 14
+                spacing: 5
+                Label {
+                    visible: !window.compactRail
+                    text: "OPERATIONS"
+                    color: colors.shellMuted
+                    font.pixelSize: 11
+                    font.weight: Font.DemiBold
+                    font.letterSpacing: 1.35
+                    Layout.leftMargin: 12
+                    Layout.topMargin: 14
+                    Layout.bottomMargin: 10
+                }
+                Repeater {
+                    id: connectedNavigation
+                    model: window.administrator ? ["Overview", "Analytics", "Fleet", "Bookings"] : ["Fleet", "Bookings"]
+                    WorkspaceNavButton {
+                        objectName: "connectedNav" + modelData
+                        workspaceLabel: modelData
+                        sidebarCollapsed: window.compactRail
+                        workspaceItems: connectedNavigation
+                        currentWorkspace: window.section === modelData.toLowerCase()
+                        enabled: !connectedClient.busy
+                        onClicked: window.navigate(modelData.toLowerCase())
+                        onEnterContent: pageHeading.forceActiveFocus(Qt.TabFocusReason)
+                    }
+                }
+                Item { Layout.fillHeight: true }
+                Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: colors.shellBorder }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 6
+                    Layout.bottomMargin: 7
+                    Rectangle {
+                        Layout.preferredHeight: 34; Layout.preferredWidth: 34
+                        Layout.alignment: Qt.AlignHCenter
+                        radius: colors.controlRadius; color: colors.navSelected
+                        Label {
+                            anchors.centerIn: parent
+                            text: connectedClient.displayName.split(/\s+/).slice(0, 2).map(word => word.charAt(0)).join("").toUpperCase()
+                            color: colors.shellText; font.weight: Font.DemiBold
+                            Accessible.name: connectedClient.displayName
+                        }
+                    }
+                    ColumnLayout {
+                        visible: !window.compactRail
+                        Layout.fillWidth: true
+                        spacing: 2
+                        Label { Layout.fillWidth: true; text: connectedClient.displayName; elide: Text.ElideRight; color: colors.shellText; font.weight: Font.DemiBold }
+                        Label { text: window.administrator ? "Administrator" : "Rental agent"; color: colors.shellMuted; font.pixelSize: 11 }
+                    }
+                }
+            }
+        }
+
+    ColumnLayout {
+        id: connectedBody
+        Layout.fillHeight: true
+        Layout.fillWidth: true
+        Layout.margins: window.compactRail ? 16 : 24
         spacing: 12
 
         RowLayout {
             Layout.fillWidth: true
             ColumnLayout {
+                Layout.fillWidth: true
                 spacing: 4
-                Heading { text: "Connected rental desk" }
+                Heading {
+                    id: pageHeading
+                    objectName: "connectedPageHeading"
+                    Layout.fillWidth: true
+                    text: connectedClient.signedIn ? window.sectionDetails[window.section][0] : "Rental desk"
+                    elide: Text.ElideRight
+                }
                 Caption {
+                    Layout.fillWidth: true
                     text: connectedClient.signedIn
-                        ? connectedClient.displayName + " · " + (connectedClient.role === "administrator" ? "Administrator" : "Rental agent")
-                        : "Work with the same bookings as the web rental desk."
+                        ? window.sectionDetails[window.section][1]
+                        : "Sign in to work with the same records as the web rental desk."
                 }
             }
-            Item { Layout.fillWidth: true }
             StudioButton {
-                text: "Sign out"
+                text: "Refresh"
                 visible: connectedClient.signedIn
                 enabled: !connectedClient.busy
-                onClicked: connectedClient.signOut()
+                onClicked: window.refresh(connectedClient.page)
             }
         }
         Label {
@@ -248,29 +360,15 @@ ApplicationWindow {
         }
         Item { Layout.fillHeight: true; visible: !connectedClient.signedIn }
 
-        RowLayout {
-            visible: connectedClient.signedIn
-            Layout.fillWidth: true
-            Repeater {
-                model: (window.administrator ? ["overview", "analytics", "bookings", "fleet"] : ["bookings", "fleet"])
-                StudioButton {
-                    required property string modelData
-                    text: modelData[0].toUpperCase() + modelData.slice(1)
-                    primaryCommand: window.section === modelData
-                    enabled: !connectedClient.busy
-                    onClicked: window.navigate(modelData)
-                }
-            }
-            Item { Layout.fillWidth: true }
-            StudioButton { text: "Refresh"; enabled: !connectedClient.busy; onClicked: window.refresh(connectedClient.page) }
-        }
-
         AdministratorInsights {
             id: intelligence
             objectName: "administratorInsights"
             visible: connectedClient.signedIn && window.isReport
             Layout.fillWidth: true
             Layout.fillHeight: true
+            report: connectedClient.report
+            busy: connectedClient.busy
+            showHeading: false
             full: window.section === "analytics"
             period: window.reportPeriod
             onBookingsRequested: filters => window.openBookingView(filters)
@@ -294,7 +392,8 @@ ApplicationWindow {
             StudioComboBox {
                 id: statusFilter
                 Accessible.name: "Booking status"
-                Layout.preferredWidth: 150
+                Layout.preferredWidth: 184
+                Layout.fillWidth: true
                 model: ["All bookings", "Non-cancelled pickups", "Recorded rental use", "Upcoming pickups", "Overdue returns", "Past pickups", "Reserved", "On rent", "Returned", "Cancelled"]
                 currentIndex: 0
                 enabled: !connectedClient.busy
@@ -384,10 +483,23 @@ ApplicationWindow {
                 ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: 12
-                    Label {
-                        text: window.fleetMode ? "Listed fleet and rates" : connectedClient.total + (connectedClient.total === 1 ? " booking" : " bookings")
-                        font.weight: Font.DemiBold
-                        color: colors.overviewInk
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Label {
+                            Layout.fillWidth: true
+                            text: window.fleetMode ? "Vehicle register" : "Booking register"
+                            font.pixelSize: 17; font.weight: Font.DemiBold; color: colors.overviewInk
+                            Accessible.role: Accessible.Heading
+                        }
+                        Caption { text: window.fleetMode ? register.count + " shown" : connectedClient.total + " matching" }
+                    }
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: 28
+                        color: colors.whiteMetal
+                        radius: colors.imageRadius
+                        Label { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: "VEHICLE"; font.pixelSize: 10; font.weight: Font.DemiBold; color: colors.overviewMuted }
+                        Label { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: window.fleetMode ? "RATE & STATUS" : "STATUS"; font.pixelSize: 10; font.weight: Font.DemiBold; color: colors.overviewMuted }
                     }
                     ListView {
                         id: register
@@ -460,11 +572,17 @@ ApplicationWindow {
                 visible: !window.fleetMode && window.selected !== null
                 Layout.preferredWidth: Math.max(210, Math.min(290, window.width * .30))
                 Layout.fillHeight: true
-                ColumnLayout {
+                Flickable {
                     anchors.fill: parent
-                    anchors.margins: 16
+                    clip: true
+                    contentWidth: width
+                    contentHeight: bookingDetails.implicitHeight + 24
+                    ScrollBar.vertical: ScrollBar {}
+                ColumnLayout {
+                    id: bookingDetails
+                    x: 12; y: 12; width: parent.width - 24
                     spacing: 8
-                    Label { text: "Booking details"; color: colors.overviewInk; font.weight: Font.DemiBold; font.pixelSize: 17 }
+                    InspectorHeading { text: "Booking details" }
                     Image {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 110
@@ -477,7 +595,6 @@ ApplicationWindow {
                     Caption { Layout.fillWidth: true; wrapMode: Text.WrapAnywhere; text: window.selected?.id || "" }
                     Caption { Layout.fillWidth: true; text: window.selected ? window.displayDate(window.selected.pickup) + " – " + window.displayDate(window.selected.returnDue) : "" }
                     Caption { text: window.selected ? window.money(window.selected.bookedValueCents) + " contracted value" : "" }
-                    Item { Layout.fillHeight: true }
                     StudioButton {
                         text: "Check out"
                         Layout.fillWidth: true
@@ -503,16 +620,23 @@ ApplicationWindow {
                         onClicked: window.confirm("cancel")
                     }
                 }
+                }
             }
             Panel {
                 visible: window.fleetMode && !!window.selectedVehicle
                 Layout.preferredWidth: Math.max(215, Math.min(290, window.width * .3))
                 Layout.fillHeight: true
-                ColumnLayout {
+                Flickable {
                     anchors.fill: parent
-                    anchors.margins: 16
+                    clip: true
+                    contentWidth: width
+                    contentHeight: vehicleDetails.implicitHeight + 24
+                    ScrollBar.vertical: ScrollBar {}
+                ColumnLayout {
+                    id: vehicleDetails
+                    x: 12; y: 12; width: parent.width - 24
                     spacing: 8
-                    Label { text: "Vehicle details"; color: colors.overviewInk; font.weight: Font.DemiBold; font.pixelSize: 17 }
+                    InspectorHeading { text: "Vehicle details" }
                     Image {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 100
@@ -565,7 +689,6 @@ ApplicationWindow {
                             }
                         }
                     }
-                    Item { Layout.fillHeight: true }
                     StudioButton {
                         text: "View vehicle bookings"
                         Layout.fillWidth: true
@@ -573,9 +696,11 @@ ApplicationWindow {
                         onClicked: window.openBookingView({vehicle: window.selectedVehicle.id})
                     }
                 }
+                }
             }
         }
-        Caption { Layout.fillWidth: true; text: "Online changes go to the shared service. Open the offline application separately to use its local workspace." }
+        Caption { Layout.fillWidth: true; visible: !connectedClient.signedIn; text: "The offline workspace opens separately and uses local records." }
+    }
     }
 
     Connections {

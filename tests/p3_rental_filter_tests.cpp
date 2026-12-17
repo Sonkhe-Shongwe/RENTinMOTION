@@ -59,6 +59,22 @@ int main(int argc, char **argv) {
     const QByteArray ledgerBefore=contents(temp.filePath("rentals.txt"));
     RentalReadService service(system, [today]{return today;});
     RentalListModel model(service);
+    RentalListModel analytics(service);
+    const auto report = analytics.localInsights(7, {{"C001", "First"}, {"C002", "Second"}, {"C003", "Third"}}, 2);
+    const auto totals = report.value("summary").toMap();
+    const auto intervals = report.value("intervals").toList();
+    const QString todayIso = today.toString(Qt::ISODate);
+    check(totals.value("bookedValueCents").toInt() == 270000 && totals.value("returnedValueCents").toInt() == 180000 &&
+          intervals.size() == 7 && intervals.last().toMap().value("bookingCount").toInt() == 3,
+          "local analytics reports all stored contracts and includes archived completion");
+    analytics.setInsightScope(todayIso, todayIso, "C002");
+    analytics.setStatusFilter("History");
+    check(analytics.count() == 1 && itemId(analytics, 0) == "R002" && !analytics.insightScope().isEmpty(),
+          "chart drill-down intersects date, vehicle and lifecycle scopes");
+    check(analytics.locateById("R003") && analytics.selectedRentalId() == "R003" && analytics.insightScope().isEmpty(),
+          "explicit operator lookup can find a contract outside an analytics scope");
+    check(analytics.localInsights(7, {}, 0).value("summary").toMap().value("bookedValueCents").toInt() == 270000,
+          "register filters do not change authoritative report totals");
     int resets=0, counts=0, selections=0, filters=0;
     QObject::connect(&model,&QAbstractItemModel::modelReset,[&]{++resets;});
     QObject::connect(&model,&RentalListModel::countChanged,[&]{++counts;});

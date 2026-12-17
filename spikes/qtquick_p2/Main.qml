@@ -73,6 +73,9 @@ ApplicationWindow {
     component LedgerFilter: Button {
         id: filter
         required property bool selected
+        checkable: true
+        autoExclusive: true
+        checked: selected
         hoverEnabled: true
         implicitHeight: 44
         Layout.minimumHeight: 44
@@ -219,6 +222,8 @@ ApplicationWindow {
     readonly property color mint: designTokens.mint
     readonly property color ink: designTokens.ink
     property int workspace: 0
+    property int localReportPeriod: 90
+    ButtonGroup { id: rentalFilterGroup }
     property bool gallery: reportActions.fleetView !== "Table"
     // Shell presentation only: never changes workspace, selection or C++ records.
     property bool sidebarCollapsed: false
@@ -247,6 +252,8 @@ ApplicationWindow {
         easing.type: Easing.OutCubic
     }
     onWorkspaceChanged: {
+        if (window.workspace !== 2 && rentalsModel.insightScope)
+            rentalsModel.setInsightScope("", "", "")
         if (window.reducedMotion) {
             workspaceArrival.stop()
             workspacePages.opacity = 1.0
@@ -837,7 +844,7 @@ ApplicationWindow {
         event.accepted = true
     }
     function focusSidebar() {
-        return focusEnabled(appSidebar.navigationItems.itemAt(window.workspace))
+        return focusEnabled(appSidebar.navigationItem(window.workspace))
     }
     function enterWorkspaceContent(index) {
         if (index !== window.workspace)
@@ -848,7 +855,24 @@ ApplicationWindow {
             return focusEnabled(search)
         if (index === 2)
             return focusEnabled(rentalStatusRepeater.itemAt(0))
+        if (index === 4)
+            return focusEnabled(offlineAnalytics.initialFocus)
         return false // Lab is a separate opt-in surface with its own focus.
+    }
+    function openLocalAnalyticsRentals(filters) {
+        rentalsModel.setInsightScope(filters.from || "", filters.through || "", filters.vehicle || "")
+        rentalsModel.statusFilter = ({history: "History", overdue: "Overdue", dueToday: "DueToday"})[filters.status] || "All"
+        rentalsModel.searchText = filters.q || ""
+        if (filters.q) rentalsModel.selectById(filters.q)
+        window.workspace = 2
+        window.enterWorkspaceContent(2)
+    }
+    function openLocalAnalyticsFleet(vehicle, availability) {
+        fleet.status = availability === "available" ? "Available" : "All"
+        fleet.query = ""
+        if (vehicle) fleet.selectById(vehicle)
+        window.workspace = 1
+        window.enterWorkspaceContent(1)
     }
     function activateFocusedButton(event, button) {
         if (event.modifiers !== Qt.NoModifier ||
@@ -4736,6 +4760,18 @@ ApplicationWindow {
                         spacing: 2
 
                         RowLayout {
+                            visible: rentalsModel.insightScope.length > 0
+                            Layout.fillWidth: true
+                            Label {
+                                Layout.fillWidth: true
+                                color: designTokens.overviewInk
+                                text: "Analytics filter · " + rentalsModel.insightScope
+                                wrapMode: Text.WordWrap
+                            }
+                            StudioButton { text: "Clear dates and vehicle"; onClicked: rentalsModel.setInsightScope("", "", "") }
+                        }
+
+                        RowLayout {
                             objectName: "rentalStatusRow"
                             Layout.fillWidth: true
                             spacing: 8
@@ -4757,6 +4793,7 @@ ApplicationWindow {
                                         required property string modelData
                                         required property int index
                                         objectName: "rentalFilter" + modelData
+                                        ButtonGroup.group: rentalFilterGroup
                                         text: modelData
                                         activeFocusOnTab: true
                                         hoverEnabled: true
@@ -4807,6 +4844,7 @@ ApplicationWindow {
                                         required property var modelData
                                         required property int index
                                         objectName: "rentalFilter" + modelData.value
+                                        ButtonGroup.group: rentalFilterGroup
                                         text: modelData.label
                                         activeFocusOnTab: true
                                         hoverEnabled: true
@@ -5776,6 +5814,34 @@ Button {
                     Layout.fillHeight: true
                     active: p7SqlLabEnabled
                     sourceComponent: Component { P7FictionalSqlLab {} }
+                }
+                AdministratorInsights {
+                    id: offlineAnalytics
+                    objectName: "offlineAnalytics"
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    offline: true
+                    full: true
+                    showHeading: false
+                    period: window.localReportPeriod
+                    function updateReport() {
+                        if (visible) report = fleet.snapshotAvailable && rentalsModel.snapshotAvailable
+                            ? rentalsModel.localInsights(period, fleet.vehicleNames, fleet.availableCount) : ({})
+                    }
+                    onVisibleChanged: updateReport()
+                    onPeriodChanged: updateReport()
+                    Connections {
+                        target: rentalsModel
+                        function onMetricsChanged() { offlineAnalytics.updateReport() }
+                        function onSnapshotAvailabilityChanged() { offlineAnalytics.updateReport() }
+                    }
+                    Connections {
+                        target: fleet
+                        function onFleetChanged() { offlineAnalytics.updateReport() }
+                    }
+                    onPeriodRequested: days => window.localReportPeriod = days
+                    onBookingsRequested: filters => window.openLocalAnalyticsRentals(filters)
+                    onFleetRequested: (vehicle, availability) => window.openLocalAnalyticsFleet(vehicle, availability)
                 }
             }
         }

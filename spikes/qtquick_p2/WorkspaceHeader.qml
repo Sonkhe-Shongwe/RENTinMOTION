@@ -23,7 +23,7 @@ RowLayout {
         objectName: "workspacePageHeading"
         Layout.fillWidth: !headerAccent.visible
         Layout.minimumWidth: 0
-        text: ["Fleet overview", "Vehicle collection", "Rentals", "SQLite Lab"][workspaceHeader.activeWorkspace] || ""
+        text: ["Fleet overview", "Vehicle collection", "Rentals", "SQLite Lab", "Rental analytics"][workspaceHeader.activeWorkspace] || ""
         font.family: workspaceHeader.tokens.shellFontFamily
         font.pixelSize: workspaceHeader.activeWorkspace === 0
             ? (workspaceHeader.viewportHeight < 800 ? 42 : 54)
