@@ -3,6 +3,9 @@
 
 void registerLaunchOptions(QCommandLineParser &parser) {
     parser.addHelpOption();
+    parser.addVersionOption();
+    parser.addOption({"connected", "Open the separate connected rental desk."});
+    parser.addOption({"connected-smoke", "Verify the connected workspace against an isolated loopback Worker."});
     parser.addOption({"ldw-preview", "Explicit LIVE disposable fictional preview from a local QML directory.", "directory"});
     parser.addOption({"ldw-preview-smoke", "CI-only verify external title and real fictional portfolio counts.", "expected-title"});
     parser.addOption({"e0-runtime-probe", "Measure disposable portfolio commands and Qt swap notifications; diagnostic only."});

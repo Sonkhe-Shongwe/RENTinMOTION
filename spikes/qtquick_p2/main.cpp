@@ -37,6 +37,7 @@
 #include <QVariantMap>
 #include <cmath>
 #include <algorithm>
+#include <cstdio>
 #include "rentalsystem.h"
 #include "src/application/fleet_read_service.h"
 #include "src/application/rental_read_service.h"
@@ -77,19 +78,33 @@ static bool readFile(const QString &path, QByteArray *bytes) {
 #include <QElapsedTimer>
 
 #include "launch_options.h"
+#include "connected_workspace.h"
 #include "portfolio_walkthrough.h"
 #include "process_test_harness.h"
 #include "e2_native_restart.h"
 
 int main(int argc, char *argv[]) {
+    if (argc == 2 && QByteArray(argv[1]) == "--version") {
+        const QByteArray version = connectedDesktopVersion().toLatin1();
+        std::printf("RENTinMOTION %s\n", version.constData());
+        return 0;
+    }
     QElapsedTimer startupClock; startupClock.start();
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationDisplayName(QStringLiteral("RENTinMOTION"));
     QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/rim-brand/app-icon-dark.svg")));
     QCoreApplication::setApplicationName("RentalStudioP2Spike");
+    QCoreApplication::setApplicationVersion(connectedDesktopVersion());
     QCommandLineParser parser;
     registerLaunchOptions(parser);
     parser.process(app);
+    if (parser.isSet("connected") || parser.isSet("connected-smoke")) {
+        if (parser.optionNames().size() != 1) {
+            qCritical() << "Connected mode runs independently of offline and test switches.";
+            return 1;
+        }
+        return runConnectedWorkspace(app, parser.isSet("connected-smoke"));
+    }
     const bool livePreview=parser.isSet("ldw-preview");
     const bool liveSmoke=parser.isSet("ldw-preview-smoke");
     const QString livePath=parser.value("ldw-preview");

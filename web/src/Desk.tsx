@@ -105,7 +105,7 @@ export function Desk({ session }: { session: Session }) {
         <div className="report-toolbar"><InsightPeriodSelect period={period} setPeriod={setPeriod} /></div>
         {insightFailure && <div className="report-state panel"><p className="feedback error" role="alert">{insightFailure}</p><button onClick={invalidate}>Retry report</button></div>}
         {reportLoading && <p className="report-state panel" role="status">Loading fleet intelligence…</p>}
-        {data && <DeskInsights data={data} fleet={fleet ?? []} full={section === "analytics"} measure={measure} setMeasure={setMeasure}
+        {data && <DeskInsights data={data} full={section === "analytics"} measure={measure} setMeasure={setMeasure}
           openBookings={openBookings} openFleet={openFleet} />}
       </>}
       {section === "bookings" && <BookingRegister key={bookingView.key} session={session} vehicles={fleet ?? []} preset={bookingView.preset}

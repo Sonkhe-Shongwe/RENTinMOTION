@@ -1,9 +1,9 @@
 import { lazy, Suspense, useState } from "react";
-import type { FleetVehicle, InsightPeriod, OperationsQueue, PeriodTotals, StaffBookingFilter, StaffInsights } from "../shared/api";
+import type { InsightInterval, InsightPeriod, OperationsQueue, StaffBookingFilter, StaffInsights } from "../shared/api";
 import { insightPeriods } from "../shared/api";
 import { currency, dateLabel } from "./client";
 import { Icon } from "./Design";
-import { availabilityLabels, queueLabels, utilisation, vehicleName } from "./desk-model";
+import { availabilityLabels, queueLabels } from "./desk-model";
 import type { BookingView, FleetView } from "./desk-model";
 
 const TrendChart = lazy(() => import("./TrendChart"));
@@ -22,29 +22,12 @@ const compactValue = (value: number) => `R ${compactRand.format(value / 100)}`;
 const countFormat = new Intl.NumberFormat("en-ZA");
 const describeRange = (from: string, through: string) => from === through ? dateLabel(from) : `${formatShort(from)} – ${dateLabel(through)}`;
 
-interface Bucket extends PeriodTotals { from: string; through: string; days: number }
-function groupDays(data: StaffInsights): Bucket[] {
-  const size = data.period === 7 ? 1 : 7;
-  return Array.from({ length: Math.ceil(data.days.length / size) }, (_, index) => {
-    const group = data.days.slice(index * size, (index + 1) * size);
-    return group.reduce((bucket, day) => {
-      bucket.starts += day.starts;
-      bucket.cancellations += day.cancellations;
-      bucket.bookedValueCents += day.bookedValueCents;
-      bucket.returnedValueCents += day.returnedValueCents;
-      bucket.occupiedDays += day.occupiedDays;
-      return bucket;
-    }, { from: group[0].date, through: group[group.length - 1].date, days: group.length,
-      starts: 0, cancellations: 0, bookedValueCents: 0, returnedValueCents: 0, occupiedDays: 0 });
-  });
-}
-
-function measureValue(bucket: Bucket, measure: TrendMeasure, fleetSize: number) {
+function measureValue(bucket: InsightInterval, measure: TrendMeasure) {
   switch (measure) {
     case "booked": return bucket.bookedValueCents;
     case "returned": return bucket.returnedValueCents;
-    case "bookings": return bucket.starts + bucket.cancellations;
-    case "usage": return utilisation(bucket.occupiedDays, bucket.days * fleetSize);
+    case "bookings": return bucket.bookingCount;
+    case "usage": return bucket.utilisationPercent;
   }
 }
 
@@ -61,13 +44,13 @@ function Trends({ data, openBookings, full, measure, setMeasure }: {
   measure: TrendMeasure; setMeasure: (value: TrendMeasure) => void;
 }) {
   const [selection, setSelection] = useState("");
-  const buckets = groupDays(data);
+  const buckets = data.intervals;
   const scope = buckets.find(item => item.from === selection)
-    ?? buckets.findLast(item => measureValue(item, measure, data.vehicles.length) > 0) ?? buckets.at(-1);
+    ?? buckets.findLast(item => measureValue(item, measure) > 0) ?? buckets.at(-1);
   const cash = measure === "booked" || measure === "returned";
   const formatValue = (value: number) => cash ? currency(value) : measure === "usage" ? `${value}%` : countFormat.format(value);
-  const points = buckets.map(bucket => ({ label: formatShort(bucket.from), value: measureValue(bucket, measure, data.vehicles.length) }));
-  const preciseValue = scope && measureValue(scope, measure, data.vehicles.length);
+  const points = buckets.map(bucket => ({ label: formatShort(bucket.from), value: measureValue(bucket, measure) }));
+  const preciseValue = scope && measureValue(scope, measure);
   const description = {
     booked: "Non-cancelled rentals at their stored daily rate, grouped by scheduled pickup.",
     returned: "Contract value for returned rentals, grouped by scheduled pickup.",
@@ -127,12 +110,11 @@ function OperationsQueuePanel({ data, openBookings }: { data: StaffInsights; ope
   </section>;
 }
 
-function Performance({ data, fleet, openFleet, openBookings }: {
-  data: StaffInsights; fleet: FleetVehicle[]; openFleet: (view: FleetView) => void; openBookings: (view: BookingView) => void;
+function Performance({ data, openFleet, openBookings }: {
+  data: StaffInsights; openFleet: (view: FleetView) => void; openBookings: (view: BookingView) => void;
 }) {
   const [sort, setSort] = useState<"bookedValueCents" | "occupiedDays" | "starts">("bookedValueCents");
   const ranking = [...data.vehicles].sort((left, right) => right[sort] - left[sort] || left.id.localeCompare(right.id));
-  const names = new Map(fleet.map(vehicle => [vehicle.id, vehicleName(vehicle)]));
   return <section className="panel performance-panel" aria-labelledby="performance-title">
     <div className="insights-panel-head"><div><h2 id="performance-title">Vehicle performance</h2><p>{describeRange(data.start, data.today)}</p></div>
       <label><span className="visually-hidden">Rank vehicles by</span><select value={sort} onChange={event => setSort(event.target.value as typeof sort)}>
@@ -142,34 +124,29 @@ function Performance({ data, fleet, openFleet, openBookings }: {
       : <div className="table-scroll" role="region" aria-labelledby="performance-title" tabIndex={0}><table>
         <thead><tr><th scope="col">Vehicle</th><th scope="col">Today</th><th scope="col">Booked value</th><th scope="col">Utilisation</th><th scope="col">Bookings</th></tr></thead>
         <tbody>{ranking.map(vehicle => <tr key={vehicle.id}>
-          <th scope="row"><button className="row-button" onClick={() => openFleet({ vehicleId: vehicle.id })}>{names.get(vehicle.id) ?? vehicle.id}<small>{vehicle.id}</small></button></th>
+          <th scope="row"><button className="row-button" onClick={() => openFleet({ vehicleId: vehicle.id })}>{vehicle.name}<small>{vehicle.id}</small></button></th>
           <td>{availabilityLabels[vehicle.availability]}</td><td className="numeric">{currency(vehicle.bookedValueCents)}</td>
-          <td><button className="number-link" aria-label={`Recorded use for ${names.get(vehicle.id) ?? vehicle.id}`}
+          <td><button className="number-link" aria-label={`Recorded use for ${vehicle.name}`}
             onClick={() => openBookings({ vehicle: vehicle.id, status: "usage", from: data.start, through: data.today })}>
-            {utilisation(vehicle.occupiedDays, data.period)}%</button></td><td className="numeric">{vehicle.starts}</td>
+            {vehicle.utilisationPercent}%</button></td><td className="numeric">{vehicle.starts}</td>
         </tr>)}</tbody>
       </table></div>}
   </section>;
 }
 
-export function DeskInsights({ data, fleet, openBookings, openFleet, full, measure, setMeasure }: {
-  data: StaffInsights; fleet: FleetVehicle[]; openBookings: (view: BookingView) => void; openFleet: (view: FleetView) => void; full: boolean;
+export function DeskInsights({ data, openBookings, openFleet, full, measure, setMeasure }: {
+  data: StaffInsights; openBookings: (view: BookingView) => void; openFleet: (view: FleetView) => void; full: boolean;
   measure: TrendMeasure; setMeasure: (value: TrendMeasure) => void;
 }) {
-  const total = data.days.reduce((sum, day) => ({
-    booked: sum.booked + day.bookedValueCents, returned: sum.returned + day.returnedValueCents,
-    occupied: sum.occupied + day.occupiedDays, starts: sum.starts + day.starts, cancellations: sum.cancellations + day.cancellations,
-  }), { booked: 0, returned: 0, occupied: 0, starts: 0, cancellations: 0 });
+  const total = data.summary;
   const range = { from: data.start, through: data.today };
-  const available = data.vehicles.filter(vehicle => vehicle.availability === "available").length;
-  const readyWithoutStarts = data.vehicles.filter(vehicle => vehicle.availability === "available" && vehicle.starts === 0);
-  const cancellationRate = total.starts + total.cancellations ? Math.round(total.cancellations * 100 / (total.starts + total.cancellations)) : 0;
-  const utilisationRate = utilisation(total.occupied, data.period * data.vehicles.length);
+  const available = total.available;
+  const readyWithoutStarts = total.availableWithoutStarts;
   const metrics = [
-    { icon: "clipboard", title: "Booked value", value: currency(total.booked), note: `${total.starts} non-cancelled pickups`, action: () => openBookings({ ...range, status: "booked" }) },
-    { icon: "check", title: "Returned rental value", value: currency(total.returned), note: "Contract value at scheduled pickup", action: () => openBookings({ ...range, status: "returned" }) },
-    { icon: "layers", title: "Recorded utilisation", value: `${utilisationRate}%`, note: `${total.occupied} recorded vehicle-days`, action: () => openBookings({ ...range, status: "usage" }) },
-    { icon: "car", title: "Available today", value: `${available} / ${data.vehicles.length}`, note: "Listed with no current hold", action: () => openFleet({ availability: "available" }) },
+    { icon: "clipboard", title: "Booked value", value: currency(total.bookedValueCents), note: `${total.starts} non-cancelled pickups`, action: () => openBookings({ ...range, status: "booked" }) },
+    { icon: "check", title: "Returned rental value", value: currency(total.returnedValueCents), note: "Contract value at scheduled pickup", action: () => openBookings({ ...range, status: "returned" }) },
+    { icon: "layers", title: "Recorded utilisation", value: `${total.utilisationPercent}%`, note: `${total.occupiedDays} recorded vehicle-days`, action: () => openBookings({ ...range, status: "usage" }) },
+    { icon: "car", title: "Available today", value: `${available} / ${total.registered}`, note: "Listed with no current hold", action: () => openFleet({ availability: "available" }) },
   ] as const;
 
   return <div className="intelligence">
@@ -186,15 +163,15 @@ export function DeskInsights({ data, fleet, openBookings, openFleet, full, measu
     {full && <>
       <div className="performance-summary">
         <button className="panel" onClick={() => openBookings({ ...range, status: "booked" })}><span>Non-cancelled pickups</span><strong>{total.starts}</strong><Icon name="chevron" /></button>
-        <button className="panel" onClick={() => openBookings({ ...range, status: "cancelled" })}><span>Cancellation share</span><strong>{cancellationRate}%</strong><small>{total.cancellations} of {total.starts + total.cancellations} scheduled</small></button>
+        <button className="panel" onClick={() => openBookings({ ...range, status: "cancelled" })}><span>Cancellation share</span><strong>{total.cancellationPercent}%</strong><small>{total.cancellations} of {total.bookingCount} scheduled</small></button>
       </div>
       {readyWithoutStarts.length > 0 && <section className="panel opportunity-panel" aria-label="Fleet opportunity">
         <div><h2>Available fleet with no pickups</h2><p>{readyWithoutStarts.length} of {available} available {available === 1 ? "vehicle has" : "vehicles have"} no non-cancelled pickups in this period. Review their listing and rate before making a change.</p></div>
-        <button onClick={() => openFleet(readyWithoutStarts.length === 1 ? { vehicleId: readyWithoutStarts[0].id } : { availability: "available" })}>
+        <button onClick={() => openFleet(readyWithoutStarts.length === 1 ? { vehicleId: readyWithoutStarts[0] } : { availability: "available" })}>
           Review available fleet <Icon name="chevron" />
         </button>
       </section>}
     </>}
-    <Performance data={data} fleet={fleet} openFleet={openFleet} openBookings={openBookings} />
+    <Performance data={data} openFleet={openFleet} openBookings={openBookings} />
   </div>;
 }

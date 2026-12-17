@@ -1,0 +1,2 @@
+#pragma once
+#define RIM_CONNECTED_VERSION "@RIM_DESKTOP_VERSION@"

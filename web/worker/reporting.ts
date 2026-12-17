@@ -13,10 +13,24 @@ const useStart = "datetime(b.checked_out_at, '+2 hours')";
 const useEnd = "datetime(b.returned_at, '+2 hours')";
 const emptyTotals = (): PeriodTotals => ({ starts: 0, cancellations: 0, bookedValueCents: 0, returnedValueCents: 0, occupiedDays: 0 });
 
-interface VehicleState { id: string; availability: FleetAvailability; nextPickup: string | null }
+interface VehicleState { id: string; name: string; availability: FleetAvailability; nextPickup: string | null }
 interface PickupTotals extends Omit<PeriodTotals, "occupiedDays"> { date: string; id: string }
 interface OccupiedDay { date: string; id: string }
 type QueueRow = StaffInsights["queues"][OperationsQueue]["bookings"][number] & { queue: OperationsQueue; total: number };
+
+function totalDays(days: InsightDay[]) {
+  const result = emptyTotals();
+  for (const { starts, cancellations, bookedValueCents, returnedValueCents, occupiedDays } of days) {
+    result.starts += starts;
+    result.cancellations += cancellations;
+    result.bookedValueCents += bookedValueCents;
+    result.returnedValueCents += returnedValueCents;
+    result.occupiedDays += occupiedDays;
+  }
+  return { ...result, bookingCount: result.starts + result.cancellations };
+}
+
+const usagePercent = (occupied: number, capacity: number) => capacity ? Math.round(1000 * occupied / capacity) / 10 : 0;
 
 export async function staffInsights(request: Request, env: Env): Promise<Response> {
   const session = await requireSession(request, env);
@@ -49,7 +63,7 @@ export async function staffInsights(request: Request, env: Env): Promise<Respons
     SELECT DISTINCT calendar.date, rental_intervals.vehicle_id AS id FROM calendar
     JOIN rental_intervals ON checkedOut < datetime(calendar.date, '+1 day')
       AND (returned IS NULL OR returned > datetime(calendar.date))`).bind(start, today, workspace, today, start),
-    env.DB.prepare(`SELECT v.id, CASE WHEN NOT v.listed THEN 'outOfService'
+    env.DB.prepare(`SELECT v.id, v.make || ' ' || v.model AS name, CASE WHEN NOT v.listed THEN 'outOfService'
       WHEN EXISTS (SELECT 1 FROM bookings b WHERE b.vehicle_id = v.id AND b.workspace = ? AND b.status = 'active') THEN 'onRent'
       WHEN EXISTS (SELECT 1 FROM bookings b WHERE b.vehicle_id = v.id AND b.workspace = ? AND b.status = 'reserved'
         AND b.pickup <= ? AND b.return_due > ?) THEN 'reserved'
@@ -72,7 +86,7 @@ export async function staffInsights(request: Request, env: Env): Promise<Respons
   ]);
 
   const days = Array.from({ length: period }, (_, offset): InsightDay => ({ date: addDays(start, offset), ...emptyTotals() }));
-  const vehicles = (fleet.results as VehicleState[]).map((vehicle): VehicleInsight => ({ ...vehicle, ...emptyTotals() }));
+  const vehicles = (fleet.results as VehicleState[]).map((vehicle): VehicleInsight => ({ ...vehicle, ...emptyTotals(), utilisationPercent: 0 }));
   const daysByDate = new Map(days.map(day => [day.date, day]));
   const vehiclesById = new Map(vehicles.map(vehicle => [vehicle.id, vehicle]));
   for (const row of pickups.results as PickupTotals[]) {
@@ -89,6 +103,24 @@ export async function staffInsights(request: Request, env: Env): Promise<Respons
       if (totals) totals.occupiedDays += 1;
     }
   }
+  for (const vehicle of vehicles) vehicle.utilisationPercent = usagePercent(vehicle.occupiedDays, period);
+  const totals = totalDays(days);
+  const available = vehicles.filter(vehicle => vehicle.availability === "available");
+  const summary = {
+    ...totals,
+    cancellationPercent: totals.bookingCount ? Math.round(100 * totals.cancellations / totals.bookingCount) : 0,
+    utilisationPercent: usagePercent(totals.occupiedDays, period * vehicles.length),
+    available: available.length,
+    registered: vehicles.length,
+    availableWithoutStarts: available.filter(vehicle => !vehicle.starts).map(vehicle => vehicle.id),
+  };
+  const intervalSize = period === 7 ? 1 : 7;
+  const intervals = Array.from({ length: Math.ceil(days.length / intervalSize) }, (_, index) => {
+    const group = days.slice(index * intervalSize, (index + 1) * intervalSize);
+    const totals = totalDays(group);
+    return { ...totals, from: group[0].date, through: group[group.length - 1].date,
+      utilisationPercent: usagePercent(totals.occupiedDays, group.length * vehicles.length) };
+  });
   const queues: StaffInsights["queues"] = {
     overdue: { total: 0, bookings: [] }, upcoming: { total: 0, bookings: [] }, pastPickup: { total: 0, bookings: [] },
   };
@@ -96,7 +128,7 @@ export async function staffInsights(request: Request, env: Env): Promise<Respons
     queues[queue].total = total;
     queues[queue].bookings.push(booking);
   }
-  return json({ start, today, period, demo, days, vehicles, queues } satisfies StaffInsights);
+  return json({ start, today, period, demo, days, intervals, summary, vehicles, queues } satisfies StaffInsights);
 }
 
 const statuses = ["reserved", "active", "returned", "cancelled"];

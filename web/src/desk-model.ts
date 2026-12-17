@@ -20,4 +20,3 @@ export const queueLabels: Record<OperationsQueue, string> = {
   overdue: "Overdue returns", upcoming: "Upcoming pickups", pastPickup: "Past pickups",
 };
 export const vehicleName = (vehicle: FleetVehicle) => `${vehicle.make} ${vehicle.model}`;
-export const utilisation = (occupied: number, capacity: number) => capacity ? Math.round(1000 * occupied / capacity) / 10 : 0;

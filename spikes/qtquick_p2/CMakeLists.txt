@@ -1,6 +1,13 @@
 # Real Qt Quick proof, opt-in only. This does not replace the Qt Widgets target.
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 QuickDialogs2 Test Sql)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 QuickDialogs2 Test Sql)
+set(RIM_DESKTOP_VERSION "2.0.2" CACHE STRING "Connected desktop release version")
+if(NOT RIM_DESKTOP_VERSION MATCHES "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$")
+    message(FATAL_ERROR "RIM_DESKTOP_VERSION must be major.minor.patch")
+endif()
+configure_file(connected_version.h.in connected_version.h @ONLY)
 qt_add_executable(rental_studio_qtquick_spike main.cpp
+    connected_client.h connected_client.cpp
+    connected_workspace.h connected_workspace.cpp
     fleet_presentation.h
     reservation_controller.h
     operations_controller.h
@@ -32,7 +39,8 @@ qt_add_executable(rental_studio_qtquick_spike main.cpp
     ${PROJECT_SOURCE_DIR}/src/application/rental_archive_controller.cpp
     ${PROJECT_SOURCE_DIR}/src/application/rental_admin_commands.cpp)
 target_link_libraries(rental_studio_qtquick_spike
-    PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::QuickDialogs2 Qt6::Test Qt6::Sql)
+    PRIVATE Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::QuickDialogs2 Qt6::Test Qt6::Sql)
+target_include_directories(rental_studio_qtquick_spike PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 if(WIN32)
     enable_language(RC)
     if(MINGW)
@@ -180,7 +188,7 @@ qt_policy(SET QTP0001 NEW)
 qt_add_qml_module(rental_studio_qtquick_spike
     URI RentalStudioSpike
     VERSION 1.0
-    QML_FILES Main.qml WorkspaceSidebar.qml WorkspaceHeader.qml DesignTokens.qml PrecisionPrimaryButton.qml OverviewAvailabilityPanel.qml FleetStatusPill.qml FocusFrame.qml DangerButton.qml VehicleSilhouette.qml WorkspaceNavButton.qml SidebarGlyph.qml R2LucideIcon.qml FleetAddDialog.qml FleetRemoveDialog.qml P6ArchivedDeleteDialog.qml
+    QML_FILES Main.qml ConnectedWorkspace.qml AdministratorInsights.qml WorkspaceSidebar.qml WorkspaceHeader.qml DesignTokens.qml PrecisionPrimaryButton.qml OverviewAvailabilityPanel.qml FleetStatusPill.qml FocusFrame.qml DangerButton.qml VehicleSilhouette.qml WorkspaceNavButton.qml SidebarGlyph.qml R2LucideIcon.qml FleetAddDialog.qml FleetRemoveDialog.qml P6ArchivedDeleteDialog.qml
               AccessibleTextField.qml DomainMessage.qml RentalStatusLabel.qml
               ConfirmActionDialog.qml StudioDialog.qml StudioButton.qml StudioComboBox.qml StudioSpinBox.qml OverviewMetricCard.qml EditorialVehiclePreview.qml P7FictionalSqlLab.qml P7LabSnapshotCard.qml)
 include("${CMAKE_CURRENT_SOURCE_DIR}/NativeTests.cmake")

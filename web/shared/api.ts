@@ -64,8 +64,17 @@ export interface PeriodTotals {
 export interface InsightDay extends PeriodTotals { date: string }
 export interface VehicleInsight extends PeriodTotals {
   id: string;
+  name: string;
   availability: FleetAvailability;
   nextPickup: string | null;
+  utilisationPercent: number;
+}
+
+export interface InsightInterval extends PeriodTotals {
+  from: string;
+  through: string;
+  bookingCount: number;
+  utilisationPercent: number;
 }
 
 export interface StaffInsights {
@@ -74,6 +83,15 @@ export interface StaffInsights {
   period: InsightPeriod;
   demo: boolean;
   days: InsightDay[];
+  intervals: InsightInterval[];
+  summary: PeriodTotals & {
+    bookingCount: number;
+    cancellationPercent: number;
+    utilisationPercent: number;
+    available: number;
+    registered: number;
+    availableWithoutStarts: string[];
+  };
   vehicles: VehicleInsight[];
   queues: Record<OperationsQueue, {
     total: number;

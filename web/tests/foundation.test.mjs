@@ -210,13 +210,27 @@ test("staff reporting uses scoped D1 records, stored values and observed vehicle
   assert.equal(report.days.reduce((sum, day) => sum + day.bookedValueCents, 0), 1_617_000);
   assert.equal(report.days.reduce((sum, day) => sum + day.returnedValueCents, 0), 1_210_000);
   assert.equal(report.days.reduce((sum, day) => sum + day.cancellations, 0), 1);
+  assert.equal(report.summary.bookedValueCents, 1_617_000);
+  assert.equal(report.summary.returnedValueCents, 1_210_000);
+  assert.equal(report.summary.cancellations, 1);
+  assert.equal(report.summary.registered, 6);
+  assert.equal(report.summary.available, report.vehicles.filter(vehicle => vehicle.availability === "available").length);
+  assert.equal(report.summary.utilisationPercent, Math.round(1000 * report.summary.occupiedDays / 180) / 10);
+  assert.equal(report.intervals.length, 5);
+  assert.deepEqual(report.intervals.map(item => item.from), [0, 7, 14, 21, 28].map(index => report.days[index].date));
+  assert.deepEqual(report.intervals.map(item => item.through), [6, 13, 20, 27, 29].map(index => report.days[index].date));
+  assert.equal(report.intervals.reduce((sum, item) => sum + item.bookedValueCents, 0), report.summary.bookedValueCents);
+  assert.equal(report.intervals.reduce((sum, item) => sum + item.occupiedDays, 0), report.summary.occupiedDays);
   assert.ok(report.days.at(-1).occupiedDays >= 2);
   assert.equal(report.days.reduce((sum, day) => sum + day.occupiedDays, 0),
     report.vehicles.reduce((sum, vehicle) => sum + vehicle.occupiedDays, 0));
   assert.deepEqual(report.queues.overdue.bookings.map(item => item.id), ["D-A011"]);
   assert.ok(report.queues.pastPickup.bookings.some(item => item.id === "D-A017"));
   assert.ok(report.queues.upcoming.bookings.some(item => item.id === "D-A015"));
-  assert.equal(report.vehicles.find(item => item.id === "C004").availability, "onRent");
+  const swift = report.vehicles.find(item => item.id === "C004");
+  assert.equal(swift.name, "Suzuki Swift");
+  assert.equal(swift.availability, "onRent");
+  assert.equal(swift.utilisationPercent, Math.round(1000 * swift.occupiedDays / 30) / 10);
 });
 
 test("staff booking drill-down keeps pagination, filters and sort scoped", async () => {

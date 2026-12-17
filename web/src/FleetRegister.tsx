@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import type { FleetAvailability, FleetVehicle, Session, StaffInsights } from "../shared/api";
 import { currency, dateLabel, errorText, write } from "./client";
 import { Icon, VehiclePhoto } from "./Design";
-import { availabilityLabels, availabilityStyles, utilisation, vehicleName } from "./desk-model";
+import { availabilityLabels, availabilityStyles, vehicleName } from "./desk-model";
 import type { BookingView, FleetView } from "./desk-model";
 
 type FleetSort = "name" | "rate" | "value" | "usage";
@@ -119,7 +119,7 @@ export function FleetRegister({ session, vehicles, insights, preset, openBooking
           <h3 className="inspector-name">{vehicleName(selected)}</h3>
           {insights && selectedData && <dl className="fleet-insight">
             <div><dt>Booked value · {insights.period} days</dt><dd>{currency(selectedData.bookedValueCents)}</dd></div>
-            <div><dt>Recorded use · {insights.period} days</dt><dd>{utilisation(selectedData.occupiedDays, insights.period)}%</dd></div>
+            <div><dt>Recorded use · {insights.period} days</dt><dd>{selectedData.utilisationPercent}%</dd></div>
             <div><dt>Next reserved pickup</dt><dd>{selectedData.nextPickup ? dateLabel(selectedData.nextPickup) : "None scheduled"}</dd></div>
           </dl>}
           {canEdit ? <form className="fleet-edit" key={`${selected.id}-${selected.dailyRateCents}-${selected.listed}`} onSubmit={event => void save(event, selected)}>

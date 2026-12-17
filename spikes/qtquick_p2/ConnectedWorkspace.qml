@@ -1,0 +1,616 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+ApplicationWindow {
+    id: window
+    title: "RENTinMOTION · Connected rental desk"
+    width: 1120
+    height: 750
+    minimumWidth: 630
+    minimumHeight: 540
+    visible: true
+    color: colors.overviewPaper
+    font.family: colors.shellFontFamily
+    DesignTokens { id: colors }
+
+    property string section: "bookings"
+    property bool openedSession: false
+    property int reportPeriod: 30
+    readonly property bool administrator: connectedClient.role === "administrator"
+    readonly property bool isReport: section === "overview" || section === "analytics"
+    readonly property bool fleetMode: section === "fleet"
+    property string fleetId: ""
+    property bool fleetWithoutStarts: false
+    property string selectedId: ""
+    property string pendingAction: ""
+    property string pendingId: ""
+    readonly property bool showingRegister: connectedClient.signedIn && section === "bookings"
+    readonly property bool showingIntelligence: connectedClient.signedIn && isReport && !!connectedClient.report.summary
+    readonly property int chartIntervalCount: intelligence.plottedIntervals
+    readonly property int rankedVehicleCount: intelligence.rankedVehicles
+    readonly property string activeBookingFrom: bookingFrom.text
+    readonly property string activeBookingThrough: bookingThrough.text
+    readonly property string currentFilter: filters[statusFilter.currentIndex] || "all"
+    readonly property int visibleBookingCount: connectedClient.bookings.length
+    readonly property var selected: connectedClient.bookings.find(row => row.id === selectedId)
+        || connectedClient.bookings[0] || null
+    readonly property string selectedStatus: selected ? selected.status : ""
+    readonly property var filters: ["all", "booked", "usage", "upcoming", "overdue", "pastPickup", "reserved", "active", "returned", "cancelled"]
+    readonly property var sortFields: ["pickup", "returnDue", "vehicle", "customer", "value"]
+    readonly property var availabilityKeys: ["all", "available", "onRent", "reserved", "outOfService"]
+    readonly property var reportedVehicles: connectedClient.report.vehicles || []
+    readonly property var fleetRows: visibleFleet()
+    readonly property var selectedVehicle: fleetRows.find(row => row.id === fleetId) || fleetRows[0] || null
+    readonly property var selectedVehicleInsight: selectedVehicle ? fleetInsight(selectedVehicle.id) : null
+
+    function statusLabel(record) {
+        if (record.status === "active") return record.returnDue < connectedClient.civilDate ? "Overdue" : "On rent"
+        return { reserved: "Reserved", returned: "Returned", cancelled: "Cancelled" }[record.status] || record.status
+    }
+
+    function displayDate(date) {
+        return date ? Qt.formatDate(Date.fromLocaleDateString(Qt.locale("en_ZA"), date, "yyyy-MM-dd"), "d MMM yyyy") : "—"
+    }
+
+    function money(cents) {
+        return "R " + Number(cents / 100).toLocaleString(Qt.locale("en_GB"), "f", 2)
+    }
+
+    function refresh(page) {
+        if (!connectedClient.signedIn || connectedClient.busy) return
+        if (isReport) connectedClient.loadReport(reportPeriod)
+        else if (fleetMode) connectedClient.loadFleet(reportPeriod)
+        else connectedClient.queryBookings({q: search.text, status: currentFilter, from: bookingFrom.text, through: bookingThrough.text,
+                                              vehicle: vehicleFilter.text, sort: sortFields[bookingSort.currentIndex],
+                                              order: orderSort.currentIndex === 0 ? "desc" : "asc"}, page)
+    }
+
+    function navigate(view) {
+        section = view
+        if (!isReport || connectedClient.report.period !== reportPeriod) refresh(1)
+    }
+
+    function openBookingView(filters) {
+        search.text = filters.q || ""
+        statusFilter.currentIndex = Math.max(0, window.filters.indexOf(filters.status || "all"))
+        bookingFrom.text = filters.from || ""
+        bookingThrough.text = filters.through || ""
+        vehicleFilter.text = filters.vehicle || ""
+        selectedId = filters.q || ""
+        navigate("bookings")
+    }
+
+    function openFleetView(vehicle, availability, noStarts) {
+        fleetId = vehicle
+        fleetWithoutStarts = noStarts
+        fleetSearch.clear()
+        fleetKind.currentIndex = 0
+        fleetAvailability.currentIndex = Math.max(0, availabilityKeys.indexOf(availability))
+        navigate("fleet")
+    }
+
+    function fleetInsight(id) {
+        return reportedVehicles.find(item => item.id === id) || null
+    }
+
+    function availabilityLabel(status) {
+        return ({available: "Available", onRent: "On rent", reserved: "Reserved", outOfService: "Out of service"})[status] || "—"
+    }
+
+    function visibleFleet() {
+        const query = fleetSearch.text.trim().toLowerCase()
+        const kind = ["all", "car", "motorcycle"][fleetKind.currentIndex]
+        const availability = availabilityKeys[fleetAvailability.currentIndex]
+        return connectedClient.vehicles.filter(row => {
+            const info = fleetInsight(row.id)
+            return (kind === "all" || row.kind === kind)
+                && (availability === "all" || info?.availability === availability)
+                && (!fleetWithoutStarts || (connectedClient.report.summary?.availableWithoutStarts || []).includes(row.id))
+                && (!query || (row.make + " " + row.model + " " + row.id).toLowerCase().includes(query))
+        }).sort((left, right) => {
+            const fallback = (left.make + " " + left.model).localeCompare(right.make + " " + right.model)
+            if (fleetSort.currentIndex === 1) return right.dailyRateCents - left.dailyRateCents || fallback
+            const key = ["", "", "bookedValueCents", "occupiedDays"][fleetSort.currentIndex]
+            return key ? (fleetInsight(right.id)?.[key] || 0) - (fleetInsight(left.id)?.[key] || 0) || fallback : fallback
+        })
+    }
+
+    function confirm(action) {
+        pendingAction = action
+        pendingId = selected.id
+        confirmation.open()
+    }
+
+    component Caption: Label {
+        color: colors.overviewMuted
+        font.pixelSize: 13
+        wrapMode: Text.WordWrap
+    }
+    component Heading: Label { color: colors.overviewInk; font.pixelSize: 24; font.weight: Font.DemiBold }
+    component Panel: Rectangle {
+        radius: colors.panelRadius
+        color: colors.surface
+        border.color: colors.overviewRule
+    }
+
+    header: Rectangle {
+        implicitHeight: 64
+        color: colors.shell
+        RowLayout {
+            anchors.fill: parent
+            anchors.leftMargin: 24
+            anchors.rightMargin: 24
+            Image {
+                source: "qrc:/rim-brand/lockup-sidebar.svg"
+                fillMode: Image.PreserveAspectFit
+                Layout.preferredWidth: 176
+                Layout.preferredHeight: 32
+            }
+            Item { Layout.fillWidth: true }
+            Label { text: "Connected mode"; color: colors.shellText; font.pixelSize: 14 }
+            Label { text: "v" + connectedVersion; color: colors.shellMuted; font.pixelSize: 12 }
+        }
+    }
+
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 24
+        spacing: 12
+
+        RowLayout {
+            Layout.fillWidth: true
+            ColumnLayout {
+                spacing: 4
+                Heading { text: "Connected rental desk" }
+                Caption {
+                    text: connectedClient.signedIn
+                        ? connectedClient.displayName + " · " + (connectedClient.role === "administrator" ? "Administrator" : "Rental agent")
+                        : "Work with the same bookings as the web rental desk."
+                }
+            }
+            Item { Layout.fillWidth: true }
+            StudioButton {
+                text: "Sign out"
+                visible: connectedClient.signedIn
+                enabled: !connectedClient.busy
+                onClicked: connectedClient.signOut()
+            }
+        }
+        Label {
+            Layout.fillWidth: true
+            visible: text.length > 0
+            wrapMode: Text.WordWrap
+            font.pixelSize: 13
+            color: connectedClient.failed ? colors.cobaltDanger : colors.overviewMuted
+            text: connectedClient.busy ? "Contacting the service…" : connectedClient.message
+            Accessible.name: text
+        }
+        Panel {
+            Layout.alignment: Qt.AlignHCenter
+            Layout.preferredWidth: Math.min(540, parent.width)
+            Layout.preferredHeight: signInForm.implicitHeight + 40
+            visible: !connectedClient.signedIn
+
+            ColumnLayout {
+                id: signInForm
+                anchors.fill: parent
+                anchors.margins: 20
+                spacing: 8
+
+                function submit() {
+                    connectedClient.signIn(serviceOrigin.text, email.text, accessKey.text)
+                    accessKey.clear()
+                }
+                Label { text: "Staff sign-in"; color: colors.overviewInk; font.weight: Font.DemiBold; font.pixelSize: 18 }
+                Label { text: "Service origin"; color: colors.overviewInk }
+                AccessibleTextField {
+                    id: serviceOrigin
+                    Layout.fillWidth: true
+                    fieldPurpose: "Service origin"
+                    placeholderText: "https://your-service.workers.dev"
+                    text: connectedDefaultOrigin
+                    enabled: !connectedClient.busy
+                    maximumLength: 260
+                }
+                Label { text: "Email address"; color: colors.overviewInk }
+                AccessibleTextField {
+                    id: email
+                    Layout.fillWidth: true
+                    fieldPurpose: "Email address"
+                    enabled: !connectedClient.busy
+                    maximumLength: 254
+                    inputMethodHints: Qt.ImhEmailCharactersOnly
+                }
+                Label { text: "Access key"; color: colors.overviewInk }
+                AccessibleTextField {
+                    id: accessKey
+                    Layout.fillWidth: true
+                    fieldPurpose: "Access key"
+                    echoMode: TextInput.Password
+                    inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
+                    maximumLength: 43
+                    enabled: !connectedClient.busy
+                    onAccepted: if (submitButton.enabled) signInForm.submit()
+                }
+                StudioButton {
+                    id: submitButton
+                    text: "Sign in"
+                    primaryCommand: true
+                    enabled: !connectedClient.busy && serviceOrigin.text.length > 0 && email.text.length > 0 && accessKey.length === 43
+                    onClicked: signInForm.submit()
+                }
+                Caption {
+                    Layout.fillWidth: true
+                    text: "Use the generated key for your staff review account. For the local preview, use http://127.0.0.1:8787."
+                }
+            }
+        }
+        Item { Layout.fillHeight: true; visible: !connectedClient.signedIn }
+
+        RowLayout {
+            visible: connectedClient.signedIn
+            Layout.fillWidth: true
+            Repeater {
+                model: (window.administrator ? ["overview", "analytics", "bookings", "fleet"] : ["bookings", "fleet"])
+                StudioButton {
+                    required property string modelData
+                    text: modelData[0].toUpperCase() + modelData.slice(1)
+                    primaryCommand: window.section === modelData
+                    enabled: !connectedClient.busy
+                    onClicked: window.navigate(modelData)
+                }
+            }
+            Item { Layout.fillWidth: true }
+            StudioButton { text: "Refresh"; enabled: !connectedClient.busy; onClicked: window.refresh(connectedClient.page) }
+        }
+
+        AdministratorInsights {
+            id: intelligence
+            objectName: "administratorInsights"
+            visible: connectedClient.signedIn && window.isReport
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            full: window.section === "analytics"
+            period: window.reportPeriod
+            onBookingsRequested: filters => window.openBookingView(filters)
+            onFleetRequested: (vehicle, availability, noStarts) => window.openFleetView(vehicle, availability, noStarts)
+            onPeriodRequested: days => { window.reportPeriod = days; window.refresh(1) }
+        }
+
+        GridLayout {
+            visible: window.showingRegister
+            Layout.fillWidth: true
+            columns: window.width > 980 ? 4 : 2
+            AccessibleTextField {
+                id: search
+                Layout.fillWidth: true
+                fieldPurpose: "Search online bookings"
+                placeholderText: "Vehicle, customer or reference"
+                maximumLength: 120
+                enabled: !connectedClient.busy
+                onAccepted: window.refresh(1)
+            }
+            StudioComboBox {
+                id: statusFilter
+                Accessible.name: "Booking status"
+                Layout.preferredWidth: 150
+                model: ["All bookings", "Non-cancelled pickups", "Recorded rental use", "Upcoming pickups", "Overdue returns", "Past pickups", "Reserved", "On rent", "Returned", "Cancelled"]
+                currentIndex: 0
+                enabled: !connectedClient.busy
+                onActivated: window.refresh(1)
+            }
+            StudioComboBox {
+                id: bookingSort
+                Accessible.name: "Sort bookings"
+                Layout.fillWidth: true
+                model: ["Pick-up date", "Due date", "Vehicle", "Customer", "Contract value"]
+                onActivated: window.refresh(1)
+            }
+            StudioComboBox {
+                id: orderSort
+                Accessible.name: "Booking sort direction"
+                Layout.fillWidth: true
+                model: ["Descending", "Ascending"]
+                onActivated: window.refresh(1)
+            }
+            AccessibleTextField {
+                id: bookingFrom
+                Layout.fillWidth: true
+                fieldPurpose: "From date"
+                placeholderText: "From · YYYY-MM-DD"
+                maximumLength: 10
+                onAccepted: window.refresh(1)
+            }
+            AccessibleTextField {
+                id: bookingThrough
+                Layout.fillWidth: true
+                fieldPurpose: "Through date"
+                placeholderText: "Through · YYYY-MM-DD"
+                maximumLength: 10
+                onAccepted: window.refresh(1)
+            }
+            AccessibleTextField {
+                id: vehicleFilter
+                Layout.fillWidth: true
+                fieldPurpose: "Vehicle reference"
+                placeholderText: "Vehicle reference"
+                maximumLength: 64
+                onAccepted: window.refresh(1)
+            }
+            StudioButton { text: "Search"; enabled: !connectedClient.busy; onClicked: window.refresh(1) }
+        }
+        GridLayout {
+            visible: connectedClient.signedIn && window.fleetMode
+            Layout.fillWidth: true
+            columns: window.width > 925 ? 5 : 2
+            AccessibleTextField { id: fleetSearch; Layout.fillWidth: true; fieldPurpose: "Search fleet"; placeholderText: "Model or reference" }
+            StudioComboBox { id: fleetKind; Accessible.name: "Vehicle type"; model: ["All types", "Cars", "Motorcycles"] }
+            StudioComboBox {
+                id: fleetAvailability
+                Accessible.name: "Availability"
+                visible: window.administrator && !!connectedClient.report.summary
+                model: ["All availability", "Available today", "On rent", "Reserved", "Out of service"]
+                onActivated: window.fleetWithoutStarts = false
+            }
+            StudioComboBox {
+                id: fleetSort
+                Accessible.name: "Sort fleet"
+                model: window.administrator ? ["Name", "Daily rate", "Booked value", "Recorded use"] : ["Name", "Daily rate"]
+            }
+            StudioComboBox {
+                visible: window.administrator
+                Accessible.name: "Fleet reporting period"
+                model: ["Last 7 days", "Last 30 days", "Last 90 days"]
+                currentIndex: [7, 30, 90].indexOf(window.reportPeriod)
+                enabled: !connectedClient.busy
+                onActivated: { window.reportPeriod = [7, 30, 90][currentIndex]; window.refresh(1) }
+            }
+        }
+        RowLayout {
+            visible: connectedClient.signedIn && window.fleetMode && window.fleetWithoutStarts
+            Caption { Layout.fillWidth: true; text: "Available vehicles with no pickups in this reporting period" }
+            StudioButton { text: "Clear filter"; onClicked: { window.fleetWithoutStarts = false; fleetAvailability.currentIndex = 0 } }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: connectedClient.signedIn && !window.isReport
+            spacing: 12
+            Panel {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 12
+                    Label {
+                        text: window.fleetMode ? "Listed fleet and rates" : connectedClient.total + (connectedClient.total === 1 ? " booking" : " bookings")
+                        font.weight: Font.DemiBold
+                        color: colors.overviewInk
+                    }
+                    ListView {
+                        id: register
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        clip: true
+                        spacing: 2
+                        model: window.fleetMode ? window.fleetRows : connectedClient.bookings
+                        ScrollBar.vertical: ScrollBar {}
+                        delegate: ItemDelegate {
+                            required property var modelData
+                            width: register.width
+                            height: 54
+                            highlighted: window.fleetMode ? window.selectedVehicle?.id === modelData.id : window.selected?.id === modelData.id
+                            Accessible.name: window.fleetMode ? modelData.make + " " + modelData.model : modelData.vehicleName + " " + window.statusLabel(modelData)
+                            onClicked: {
+                                if (window.fleetMode) window.fleetId = modelData.id
+                                else window.selectedId = modelData.id
+                            }
+                            background: Rectangle {
+                                radius: colors.controlRadius
+                                color: parent.highlighted ? colors.selectionSurface : parent.hovered ? colors.overviewHover : colors.surface
+                                border.color: parent.visualFocus ? colors.overviewInk : parent.highlighted ? colors.selectionEdge : colors.overviewRule
+                                border.width: parent.visualFocus ? 2 : 1
+                            }
+                            contentItem: RowLayout {
+                                spacing: 10
+                                ColumnLayout {
+                                    Layout.fillWidth: true
+                                    spacing: 2
+                                    Label {
+                                        Layout.fillWidth: true
+                                        text: window.fleetMode ? modelData.make + " " + modelData.model : modelData.vehicleName
+                                        font.weight: Font.DemiBold
+                                        elide: Text.ElideRight
+                                        color: colors.overviewInk
+                                    }
+                                    Caption {
+                                        Layout.fillWidth: true
+                                        text: window.fleetMode ? modelData.id : window.displayDate(modelData.pickup) + " – " + window.displayDate(modelData.returnDue)
+                                    }
+                                }
+                                Caption {
+                                    text: window.fleetMode ? window.money(modelData.dailyRateCents) + " / day · " +
+                                        (window.administrator && window.fleetInsight(modelData.id)
+                                         ? window.availabilityLabel(window.fleetInsight(modelData.id).availability)
+                                         : modelData.listed ? "Listed" : "Out of service") : window.statusLabel(modelData)
+                                }
+                            }
+                        }
+                    }
+                    Caption { visible: register.count === 0 && !connectedClient.busy; text: window.fleetMode ? "No fleet records." : "No bookings match this view." }
+                    RowLayout {
+                        visible: !window.fleetMode && connectedClient.pageCount > 1
+                        StudioButton {
+                            text: "Previous"
+                            enabled: connectedClient.page > 1 && !connectedClient.busy
+                            onClicked: window.refresh(connectedClient.page - 1)
+                        }
+                        Caption { text: "Page " + connectedClient.page + " of " + connectedClient.pageCount }
+                        StudioButton {
+                            text: "Next"
+                            enabled: connectedClient.page < connectedClient.pageCount && !connectedClient.busy
+                            onClicked: window.refresh(connectedClient.page + 1)
+                        }
+                    }
+                }
+            }
+            Panel {
+                visible: !window.fleetMode && window.selected !== null
+                Layout.preferredWidth: Math.max(210, Math.min(290, window.width * .30))
+                Layout.fillHeight: true
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 16
+                    spacing: 8
+                    Label { text: "Booking details"; color: colors.overviewInk; font.weight: Font.DemiBold; font.pixelSize: 17 }
+                    Image {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 110
+                        visible: status === Image.Ready
+                        source: connectedClient.referencePhoto(window.selected?.vehicleName || "")
+                        fillMode: Image.PreserveAspectFit
+                    }
+                    Label { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: window.selected?.vehicleName || ""; color: colors.overviewInk; font.weight: Font.DemiBold }
+                    Caption { Layout.fillWidth: true; text: window.selected ? window.statusLabel(window.selected) + " · " + window.selected.customerName : "" }
+                    Caption { Layout.fillWidth: true; wrapMode: Text.WrapAnywhere; text: window.selected?.id || "" }
+                    Caption { Layout.fillWidth: true; text: window.selected ? window.displayDate(window.selected.pickup) + " – " + window.displayDate(window.selected.returnDue) : "" }
+                    Caption { text: window.selected ? window.money(window.selected.bookedValueCents) + " contracted value" : "" }
+                    Item { Layout.fillHeight: true }
+                    StudioButton {
+                        text: "Check out"
+                        Layout.fillWidth: true
+                        primaryCommand: true
+                        visible: window.selectedStatus === "reserved"
+                        enabled: visible && !connectedClient.busy && !window.selected.vehicleOnRent
+                            && window.selected.pickup <= connectedClient.civilDate && window.selected.returnDue > connectedClient.civilDate
+                        onClicked: window.confirm("check-out")
+                    }
+                    StudioButton {
+                        text: "Record return"
+                        Layout.fillWidth: true
+                        primaryCommand: true
+                        visible: window.selectedStatus === "active"
+                        enabled: !connectedClient.busy
+                        onClicked: window.confirm("return")
+                    }
+                    StudioButton {
+                        text: "Cancel reservation"
+                        Layout.fillWidth: true
+                        visible: window.selectedStatus === "reserved"
+                        enabled: !connectedClient.busy
+                        onClicked: window.confirm("cancel")
+                    }
+                }
+            }
+            Panel {
+                visible: window.fleetMode && !!window.selectedVehicle
+                Layout.preferredWidth: Math.max(215, Math.min(290, window.width * .3))
+                Layout.fillHeight: true
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 16
+                    spacing: 8
+                    Label { text: "Vehicle details"; color: colors.overviewInk; font.weight: Font.DemiBold; font.pixelSize: 17 }
+                    Image {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 100
+                        visible: status === Image.Ready
+                        source: connectedClient.referencePhoto(window.selectedVehicle ? window.selectedVehicle.make + " " + window.selectedVehicle.model : "")
+                        fillMode: Image.PreserveAspectFit
+                    }
+                    Label { Layout.fillWidth: true; elide: Text.ElideRight; font.weight: Font.DemiBold; text: window.selectedVehicle ? window.selectedVehicle.make + " " + window.selectedVehicle.model : "" }
+                    Caption {
+                        Layout.fillWidth: true
+                        visible: !!window.selectedVehicleInsight
+                        text: window.selectedVehicleInsight ? window.availabilityLabel(window.selectedVehicleInsight.availability)
+                            + " · Next pickup " + window.displayDate(window.selectedVehicleInsight.nextPickup || "") : ""
+                    }
+                    Caption {
+                        Layout.fillWidth: true
+                        visible: !!window.selectedVehicleInsight
+                        text: window.selectedVehicleInsight ? window.money(window.selectedVehicleInsight.bookedValueCents)
+                            + " booked · " + window.selectedVehicleInsight.utilisationPercent + "% use" : ""
+                    }
+                    Loader {
+                        id: vehicleEditor
+                        Layout.fillWidth: true
+                        active: window.administrator && !!window.selectedVehicle
+                        sourceComponent: Component {
+                            ColumnLayout {
+                                AccessibleTextField {
+                                    id: rate
+                                    Layout.fillWidth: true
+                                    fieldPurpose: "Daily rate in ZAR"
+                                    placeholderText: "Daily rate (ZAR)"
+                                    text: window.selectedVehicle ? (window.selectedVehicle.dailyRateCents / 100).toFixed(2) : ""
+                                    validator: DoubleValidator { bottom: 0.01; top: 100000; decimals: 2; locale: "C"; notation: DoubleValidator.StandardNotation }
+                                }
+                                CheckBox { id: listed; text: "List for reservations"; checked: !!window.selectedVehicle?.listed }
+                                StudioButton {
+                                    text: "Save vehicle"
+                                    Layout.fillWidth: true
+                                    primaryCommand: true
+                                    enabled: rate.acceptableInput && !connectedClient.busy
+                                    onClicked: connectedClient.saveVehicle(window.selectedVehicle.id, Math.round(Number(rate.text) * 100), listed.checked)
+                                }
+                                Connections {
+                                    target: window
+                                    function onSelectedVehicleChanged() {
+                                        rate.text = window.selectedVehicle ? (window.selectedVehicle.dailyRateCents / 100).toFixed(2) : ""
+                                        listed.checked = !!window.selectedVehicle?.listed
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Item { Layout.fillHeight: true }
+                    StudioButton {
+                        text: "View vehicle bookings"
+                        Layout.fillWidth: true
+                        enabled: !!window.selectedVehicle && !connectedClient.busy
+                        onClicked: window.openBookingView({vehicle: window.selectedVehicle.id})
+                    }
+                }
+            }
+        }
+        Caption { Layout.fillWidth: true; text: "Online changes go to the shared service. Open the offline application separately to use its local workspace." }
+    }
+
+    Connections {
+        target: connectedClient
+        function onChanged() {
+            if (!connectedClient.signedIn && !connectedClient.busy) {
+                window.section = "bookings"
+                window.openedSession = false
+                window.reportPeriod = 30
+                window.selectedId = ""
+                window.fleetId = ""
+                window.fleetWithoutStarts = false
+                fleetSearch.clear()
+                fleetKind.currentIndex = 0
+                fleetAvailability.currentIndex = 0
+                fleetSort.currentIndex = 0
+                search.clear()
+                bookingFrom.clear()
+                bookingThrough.clear()
+                vehicleFilter.clear()
+                statusFilter.currentIndex = 0
+            } else if (connectedClient.signedIn && !window.openedSession) {
+                window.openedSession = true
+                window.section = window.administrator ? "overview" : "bookings"
+            }
+        }
+    }
+    ConfirmActionDialog {
+        id: confirmation
+        anchors.centerIn: parent
+        cobaltStyle: true
+        title: window.pendingAction === "check-out" ? "Check out vehicle" : window.pendingAction === "return" ? "Record return" : "Cancel reservation"
+        question: window.pendingAction === "cancel" ? "Cancel this reservation and release its dates?" : "Apply this change to the shared booking?"
+        canAccept: connectedClient.signedIn && !connectedClient.busy
+        fallbackFocusTo: search
+        onConfirmed: connectedClient.changeBooking(window.pendingId, window.pendingAction)
+    }
+}

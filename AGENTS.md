@@ -14,6 +14,8 @@ Read START_HERE.md, CONTINUATION_STATE.json and the referenced current documents
 
 All UI work must follow the [RENTinMOTION design system](docs/design/RENTINMOTION_DESIGN_SYSTEM.md). The accepted Royal Graphite desktop source, assets and screenshots establish the baseline for native, customer, staff, administrator and authentication interfaces. Use shared tokens and components, adapt layouts to the role and platform, and record visual consistency evidence for changed surfaces before acceptance. The owner retains approval of changes to the visual direction and final visual acceptance.
 
+Treat the [accepted web administrator workspace](docs/connected-platform/MACRO_2.md#p3-rental-desk) as the workflow and layout reference for connected Windows administration. Evaluate every administrative change on web and desktop. Verify the equivalent workflow, reporting semantics and rendered treatment on both, and record any data, role or platform constraint that prevents equivalence. Obtain owner approval for intentional deferrals. Share connected business logic in the existing Worker and preserve the accepted offline workflows.
+
 ## Execution
 1. Verify branch HEAD, read state and relevant specifications, inspect unfinished work.
 2. Choose the highest-priority authorized unblocked package. Define measurable tests before changes.
