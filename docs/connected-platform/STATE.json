@@ -45,7 +45,7 @@
       "id": "P5",
       "weight": 15,
       "status": "pending",
-      "evidence": "MACRO_3.md#p5-connected-windows-and-visual-parity"
+      "evidence": "MACRO_3.md#desktop-parity-refinement-for-p5-review"
     },
     {
       "id": "P6",
@@ -73,7 +73,7 @@
     "auth_gate": "Accepted for owner-approved generated access keys. Hosted CPU logs showed 0–3 ms across 35 sampled API invocations against the Free plan's 10 ms limit.",
     "deployment": "Bounded Preview verified. Production and Preview routes disabled after testing."
   },
-  "next_action": "Review the connected Windows administrator workspace against the accepted web experience for owner visual acceptance before closing P5. See the reproduced offline Fleet accessibility limitation and full Windows result in MACRO_3.md. Local installer and update verification earned all P6 points. Preserve the offline baseline, strict R0 and existing release gates.",
+  "next_action": "Obtain owner visual acceptance for P5 using the rendered 2.0.3 connected and offline Windows experiences. MACRO_3.md records the installed captures, 153 passing Windows tests and local update rehearsal. Preserve the accepted v1 release and strict R0.",
   "current_macro": 3,
   "macro_targets": [
     {
