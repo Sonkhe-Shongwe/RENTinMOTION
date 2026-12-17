@@ -1,6 +1,6 @@
 # Macro 2 review checkpoint
 
-**2026-12-17 · 35/100 accepted · +0 points.** P3 has 0/15 accepted and P4 has 0/20 accepted pending owner visual sign-off. Both phases are implemented and technically verified. Administrator application commit `e3fd4ad9f132e878c8384aa40dce3b2368ebce5d`. Live `main` was `814953020ca3dec095f0477c852eb50ad9377a43` at resume. [Extension register](STATE.json)
+**2026-12-17 · 70/100 accepted · +35 points.** The owner approved the redesigned customer and administrator experiences and authorised Macro 2 closure. P3 earned 15/15 and P4 earned 20/20. The reviewed application is `e3fd4ad9f132e878c8384aa40dce3b2368ebce5d` at published checkpoint `f23d3356441494bf5a7d210156ee8dfa9b6d01f8`. Macro 3 covers P5 and P6. [Passing automatic CI](https://github.com/Sonkhe-Shongwe/RENTinMOTION/actions/runs/50038737093) · [Extension register](STATE.json)
 
 ## Shared visual system
 

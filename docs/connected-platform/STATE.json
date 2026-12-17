@@ -5,10 +5,10 @@
   "baseline": "814953020ca3dec095f0477c852eb50ad9377a43",
   "contract": "IMPLEMENTATION.md",
   "current_package": [
-    "P3",
-    "P4"
+    "P5",
+    "P6"
   ],
-  "accepted_points": 35,
+  "accepted_points": 70,
   "total_points": 100,
   "phases": [
     {
@@ -32,13 +32,13 @@
     {
       "id": "P3",
       "weight": 15,
-      "status": "pending",
+      "status": "accepted",
       "evidence": "MACRO_2.md#p3-rental-desk"
     },
     {
       "id": "P4",
       "weight": 20,
-      "status": "pending",
+      "status": "accepted",
       "evidence": "MACRO_2.md#p4-customer-site"
     },
     {
@@ -73,8 +73,8 @@
     "auth_gate": "Accepted for owner-approved generated access keys. Hosted CPU logs showed 0–3 ms across 35 sampled API invocations against the Free plan's 10 ms limit.",
     "deployment": "Bounded Preview verified. Production and Preview routes disabled after testing."
   },
-  "next_action": "The elevated administrator workspace and preserved customer experience are implemented and locally verified at e3fd4ad9f132e878c8384aa40dce3b2368ebce5d under Royal Graphite. Obtain owner visual acceptance for the customer portal, administrator workspace and authentication before awarding Macro 2 points and moving to P5/P6.",
-  "current_macro": 2,
+  "next_action": "Implement and verify P5 Windows connected mode and P6 local installation, version detection, update and rollback. Macro 2 is closed following owner approval of the customer and administrator experiences at published checkpoint f23d3356441494bf5a7d210156ee8dfa9b6d01f8.",
+  "current_macro": 3,
   "macro_targets": [
     {
       "id": 1,
