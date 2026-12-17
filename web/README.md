@@ -35,3 +35,5 @@ The checked-in Wrangler configuration targets local D1. Hosted verification requ
 The six seed vehicles reuse IDs and rates from the [desktop portfolio catalogue](../portfolio/vehicles.txt). Model image attribution is recorded in the [portfolio source manifest](../assets/portfolio/source_manifest.json) and the [Honda CB500F source manifest](../catalogue_acquisition/batch09/source_manifest.json).
 
 The customer portal, rental desk and sign-in share the mandatory [RENTinMOTION design system](../docs/design/RENTINMOTION_DESIGN_SYSTEM.md). The test suite checks the web tokens and catalogue image references against the accepted desktop sources.
+
+Use the customer demo to review fleet search and sorting, a dated quote and private booking history. In the rental desk demo, the metric buttons open the relevant register filters. Both demos are read-only. Use a local synthetic review account to exercise confirmation and write actions. The web bundles Radix Alert Dialog separately from the landing experience. [Radix MIT licence](public/radix-ui-license.txt)

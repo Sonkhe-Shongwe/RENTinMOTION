@@ -1,15 +1,26 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import type { Booking, Quote, Session, Vehicle } from "../shared/api";
 import { api, currency, dateLabel, errorText, today, write } from "./client";
-import { BookingStatus, Icon, VehiclePhoto } from "./Design";
+import { BookingStatus, ConfirmCancellation, Icon, VehiclePhoto } from "./Design";
+
+const categories = { all: "All vehicles", car: "Cars", motorcycle: "Motorcycles" };
+type Category = keyof typeof categories;
+
+function followingDay(date: string) {
+  const selected = /^\d{4}-\d{2}-\d{2}$/.test(date) && date >= today() ? date : today();
+  return new Date(Date.parse(selected) + 86_400_000).toISOString().slice(0, 10);
+}
 
 export function Customer({ session, access }: { session: Session | null; access: ReactNode }) {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [loadingFleet, setLoadingFleet] = useState(true);
   const [fleetError, setFleetError] = useState("");
-  const [category, setCategory] = useState("all");
+  const [category, setCategory] = useState<Category>("all");
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("name");
   const [selected, setSelected] = useState("");
+  const [pickup, setPickup] = useState("");
   const [quote, setQuote] = useState<{ offer: Quote; requestId: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -17,7 +28,8 @@ export function Customer({ session, access }: { session: Session | null; access:
   const [history, setHistory] = useState<{ session: Session; bookings: Booking[] } | null>(null);
   const [bookingError, setBookingError] = useState("");
   const [changedBooking, setChangedBooking] = useState("");
-  const [cancelId, setCancelId] = useState("");
+  const pickupField = useRef<HTMLInputElement>(null);
+  const bookingHeading = useRef<HTMLHeadingElement>(null);
   const customer = session?.role === "customer" ? session : null;
 
   useEffect(() => {
@@ -78,94 +90,123 @@ export function Customer({ session, access }: { session: Session | null; access:
   }
 
   async function cancel(booking: Booking) {
-    setBusy(true);
-    setBookingError("");
-    try {
-      const result = await write<{ booking: Booking }>(`/bookings/${booking.id}/cancel`, {});
-      setHistory(current => current?.session === customer
-        ? { ...current, bookings: current.bookings.map(item => item.id === booking.id ? { ...item, ...result.booking } : item) } : current);
-      setCancelId("");
-    } catch (failure) {
-      setBookingError(errorText(failure));
-    } finally {
-      setBusy(false);
-    }
+    const result = await write<{ booking: Booking }>(`/bookings/${booking.id}/cancel`, {});
+    setHistory(current => current?.session === customer
+      ? { ...current, bookings: current.bookings.map(item => item.id === booking.id ? { ...item, ...result.booking } : item) } : current);
   }
 
-  const matching = vehicles.filter(vehicle => category === "all" || vehicle.kind === category);
+  function resetQuote() {
+    setQuote(null);
+    setNotice("");
+    setError("");
+  }
+
+  function selectVehicle(id: string) {
+    if (busy) return;
+    setSelected(id);
+    resetQuote();
+    requestAnimationFrame(() => pickupField.current?.focus({ preventScroll: true }));
+  }
+
+  const matching = vehicles.filter(vehicle => (category === "all" || vehicle.kind === category)
+    && `${vehicle.make} ${vehicle.model}`.toLowerCase().includes(search.trim().toLowerCase()));
+  if (sort === "rate-asc") matching.sort((left, right) => left.dailyRateCents - right.dailyRateCents);
+  if (sort === "rate-desc") matching.sort((left, right) => right.dailyRateCents - left.dailyRateCents);
+  const quotedVehicle = quote && vehicles.find(vehicle => vehicle.id === quote.offer.vehicleId);
   const bookings = history?.session === customer ? history?.bookings : null;
   return (
-    <main id="main" className="customer shell">
+    <main id="main" className="customer" tabIndex={-1}>
       <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-copy">
-          <h1 id="hero-title">Vehicle rentals</h1>
-          <p>Browse the fleet, check your dates, and review the total before reserving.</p>
-          <a className="hero-link" href="#fleet">Explore the fleet <Icon name="chevron" /></a>
+        <div className="shell hero-grid">
+          <div className="hero-copy">
+            <p className="context-label"><Icon name="car" /> Car &amp; motorcycle rentals</p>
+            <h1 id="hero-title">Find your<br className="wide-break" /> next rental.</h1>
+            <p className="hero-description">Choose a vehicle, check your dates, and see your full rental price before you book.</p>
+            <a className="hero-link" href="#fleet">Explore the fleet <Icon name="chevron" /></a>
+          </div>
+          <div className="hero-vehicle">
+            <VehiclePhoto imageKey="ford_ranger" name="Ford Ranger" className="hero-media" priority />
+            <div className="hero-photo-label"><Icon name="car" /><span>Ford Ranger</span></div>
+          </div>
         </div>
-        <VehiclePhoto imageKey="ford_ranger" name="Ford Ranger" className="hero-media" priority />
       </section>
 
-      <section id="quote" className="quote-panel" aria-labelledby="quote-heading">
-        <h2 id="quote-heading">Plan your rental</h2>
-        <form className="quote-form" onSubmit={getQuote} onChange={() => { setQuote(null); setNotice(""); setError(""); }}>
-          <label>Vehicle<select name="vehicleId" required value={selected} onChange={event => setSelected(event.target.value)}>
+      <div className="shell customer-content">
+      <section id="quote" className="quote-panel panel" aria-labelledby="quote-heading">
+        <div className="quote-heading"><h2 id="quote-heading"><Icon name="key" /> Plan your rental</h2><span>Rates in ZAR</span></div>
+        <form className="quote-form" onSubmit={getQuote} onChange={resetQuote}>
+          <label>Vehicle<select name="vehicleId" disabled={busy} required value={selected} onChange={event => setSelected(event.target.value)}>
             <option value="">Select a vehicle</option>
             {vehicles.map(vehicle => <option key={vehicle.id} value={vehicle.id}>{vehicle.make} {vehicle.model}</option>)}
           </select></label>
-          <label>Pick-up<input name="pickup" aria-label="Pick-up" type="date" min={today()} required /></label>
-          <label>Return<input name="returnDue" aria-label="Return" type="date" min={today()} required /></label>
-          <button className="primary" disabled={busy || !vehicles.length}>Get a quote</button>
+          <label>Pick-up<input name="pickup" ref={pickupField} type="date" min={today()} value={pickup}
+            onChange={event => setPickup(event.target.value)} disabled={busy} required /></label>
+          <label>Return<input name="returnDue" type="date" min={followingDay(pickup)} disabled={busy} required /></label>
+          <button className="primary" disabled={busy || !vehicles.length}>{busy && !quote ? "Checking dates…" : "Get a quote"} <Icon name="chevron" /></button>
         </form>
-        {error && <p role="alert" className="error">{error}</p>}
-        {notice && <p role="status" className="notice">{notice} <a href="#bookings">View bookings</a></p>}
+        {error && <p role="alert" className="feedback error">{error}</p>}
+        {notice && <p role="status" className="feedback notice"><Icon name="check" /> {notice} <a href="#bookings">View bookings</a></p>}
         {quote && <div className="quote-result" aria-live="polite">
-          <div><strong>{currency(quote.offer.totalCents)}</strong><p>{quote.offer.days} {quote.offer.days === 1 ? "day" : "days"} at {currency(quote.offer.dailyRateCents)} per day</p></div>
+          <div className="quote-vehicle"><strong>{quotedVehicle ? `${quotedVehicle.make} ${quotedVehicle.model}` : "Rental quote"}</strong>
+            <p>{dateLabel(quote.offer.pickup)} – {dateLabel(quote.offer.returnDue)}</p></div>
+          <div className="quote-total"><span>Rental total</span><strong>{currency(quote.offer.totalCents)}</strong>
+            <p>{quote.offer.days} {quote.offer.days === 1 ? "day" : "days"} at {currency(quote.offer.dailyRateCents)} per day</p></div>
           {customer?.demo ? <p>Sign in with a customer review account to reserve.</p>
-            : customer ? <button className="primary" disabled={busy} onClick={() => void reserve()}>Reserve vehicle</button>
-            : !session ? <a href="#access">Sign in to reserve</a> : <p>A customer account is required to reserve.</p>}
+            : customer ? <button className="primary" disabled={busy} onClick={() => void reserve()}>{busy ? "Reserving…" : "Reserve vehicle"}</button>
+            : !session ? <a className="button-link primary" href="#access">Sign in to reserve <Icon name="chevron" /></a> : <p>A customer account is required to reserve.</p>}
         </div>}
       </section>
 
-      <section id="fleet" aria-labelledby="fleet-heading" className="section">
-        <div className="section-heading"><div><h2 id="fleet-heading">Explore the fleet</h2><p>Daily rates in South African rand</p></div>
-          <label className="filter-label">Vehicle type<select value={category} onChange={event => setCategory(event.target.value)}>
-            <option value="all">All vehicles</option><option value="car">Cars</option><option value="motorcycle">Motorcycles</option>
-          </select></label>
+      <section id="fleet" aria-labelledby="fleet-heading" className="customer-section">
+        <div className="section-heading"><div><h2 id="fleet-heading">Explore the fleet</h2><p>Find the right vehicle and compare daily rates.</p></div>
+          {!loadingFleet && !fleetError && <p role="status">{matching.length} {matching.length === 1 ? "vehicle" : "vehicles"}</p>}</div>
+        <div className="fleet-tools">
+          <div className="segmented" role="group" aria-label="Vehicle type">
+            {(Object.keys(categories) as Category[]).map(key =>
+              <button key={key} aria-pressed={category === key} onClick={() => setCategory(key)}>{categories[key]}</button>)}
+          </div>
+          <div className="fleet-search">
+            <label><span className="visually-hidden">Search fleet</span><input type="search" placeholder="Search make or model" value={search} onChange={event => setSearch(event.target.value)} /></label>
+            <label><span className="visually-hidden">Sort fleet</span><select value={sort} onChange={event => setSort(event.target.value)}>
+              <option value="name">Model name</option><option value="rate-asc">Price: low to high</option><option value="rate-desc">Price: high to low</option>
+            </select></label>
+          </div>
         </div>
-        {fleetError && <p className="error" role="alert">{fleetError}</p>}
-        {loadingFleet && <p role="status">Loading the fleet…</p>}
-        {!matching.length && !loadingFleet && !fleetError && <p>No vehicles in this category.</p>}
+        {fleetError && <p className="feedback error" role="alert">{fleetError}</p>}
+        {loadingFleet && <p className="empty-state" role="status">Loading the fleet…</p>}
+        {!matching.length && !loadingFleet && !fleetError && <div className="empty-state"><p>No vehicles match these filters.</p>
+          <button onClick={() => { setCategory("all"); setSearch(""); }}>Clear filters</button></div>}
         <ul className="fleet">
-          {matching.map(vehicle => <li key={vehicle.id}>
+          {matching.map(vehicle => <li key={vehicle.id} className="panel">
             <VehiclePhoto imageKey={vehicle.imageKey} name={`${vehicle.make} ${vehicle.model}`} />
             <div className="vehicle-details">
+              <p className="vehicle-type">{vehicle.kind === "car" ? "Car" : "Motorcycle"}</p>
               <h3>{vehicle.make} {vehicle.model}</h3>
-              <p>{currency(vehicle.dailyRateCents)} <span>per day</span></p>
-              <a href="#quote" aria-label={`Get a quote for ${vehicle.make} ${vehicle.model}`} onClick={() => {
-                setSelected(vehicle.id); setQuote(null); setError(""); setNotice("");
-              }}>Get a quote <Icon name="chevron" /></a>
+              <div className="vehicle-rate"><p><strong>{currency(vehicle.dailyRateCents)}</strong> <span>/ day</span></p>
+                <button onClick={() => { document.getElementById("quote")?.scrollIntoView(); selectVehicle(vehicle.id); }}
+                  disabled={busy} aria-label={`Get a quote for ${vehicle.make} ${vehicle.model}`}>Select <Icon name="chevron" /></button></div>
             </div>
           </li>)}
         </ul>
       </section>
 
-      {customer && <section id="bookings" className="section" aria-labelledby="booking-heading">
-        <div className="section-heading"><h2 id="booking-heading">My bookings</h2></div>
-        {bookingError && <p className="error" role="alert">{bookingError}</p>}
+      {customer && <section id="bookings" className="customer-section" aria-labelledby="booking-heading">
+        <div className="section-heading"><h2 id="booking-heading" ref={bookingHeading} tabIndex={-1}>My bookings</h2></div>
+        {bookingError && <p className="feedback error" role="alert">{bookingError}</p>}
         {!bookings && !bookingError && <p role="status">Loading bookings…</p>}
-        {bookings?.length === 0 && !bookingError && <p>You have no bookings yet.</p>}
-        <ul className="customer-bookings">{bookings?.map(booking => <li key={booking.id}>
-            <div><h3>{booking.vehicleName ?? booking.vehicleId}</h3>
-              <p>{dateLabel(booking.pickup)} – {dateLabel(booking.returnDue)}</p>
-              <small className="reference">{booking.id}</small></div>
+        {bookings?.length === 0 && !bookingError && <div className="empty-state"><p>You have no bookings yet.</p><a className="button-link" href="#fleet">Explore the fleet</a></div>}
+        <ul className="customer-bookings">{bookings?.map(booking => <li key={booking.id} className="panel">
+            <div className="booking-name"><Icon name="clipboard" /><div><h3>{booking.vehicleName ?? booking.vehicleId}</h3>
+              <small className="reference">{booking.id}</small></div></div>
+            <p>{dateLabel(booking.pickup)} – {dateLabel(booking.returnDue)}</p>
             <BookingStatus status={booking.status} />
-            {!customer.demo && booking.status === "reserved" && booking.pickup >= today() && (cancelId === booking.id
-              ? <div className="actions"><button disabled={busy} onClick={() => setCancelId("")}>Keep booking</button>
-                <button className="danger" disabled={busy} onClick={() => void cancel(booking)}>Confirm cancellation</button></div>
-              : <button disabled={busy} onClick={() => setCancelId(booking.id)}>Cancel booking</button>)}
+            {!customer.demo && booking.status === "reserved" && booking.pickup >= today() &&
+              <ConfirmCancellation label="Cancel booking" description="Your reservation will be cancelled and its dates will become available again."
+                disabled={busy} onConfirm={() => cancel(booking)} focusAfter={() => bookingHeading.current?.focus()} />}
           </li>)}</ul>
       </section>}
       {access}
+      </div>
     </main>
   );
 }

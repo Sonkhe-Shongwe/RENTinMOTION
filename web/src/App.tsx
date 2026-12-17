@@ -58,7 +58,7 @@ export function App() {
       setSession(result.session);
       setNotice(result.session ? `Signed in as ${result.session.displayName}.` : "Signed out.");
       if (result.session && onDesk && result.session.role !== "customer") {
-        requestAnimationFrame(() => document.getElementById("main")?.focus());
+        requestAnimationFrame(() => document.getElementById("desk-title")?.focus());
       } else {
         requestAnimationFrame(() => heading.current?.focus());
       }
@@ -76,25 +76,27 @@ export function App() {
     void authenticate("/auth/login", { email, accessKey });
   }
 
-  const access = <section id="access" className="access" aria-labelledby="access-title" aria-busy={busy}>
-    <div><h2 id="access-title" ref={heading} tabIndex={-1}><Icon name="key" /> {session ? session.displayName : (onDesk ? "Staff sign-in" : "My account")}</h2>
+  const access = <section id="access" className={`access panel ${session ? "access-signed-in" : ""}`} aria-labelledby="access-title" aria-busy={busy}>
+    <div className="access-intro"><div className="access-symbol"><Icon name="key" /></div>
+      <h2 id="access-title" ref={heading} tabIndex={-1}>{session ? session.displayName : (onDesk ? "Staff sign-in" : "My account")}</h2>
       {session ? <>
         <p>{session.role === "customer" ? "Customer" : (session.role === "administrator" ? "Administrator" : "Rental agent")}{session.demo && " · Read-only demo"}</p>
         {onDesk && session.role === "customer" && <p><a href="/#bookings">Go to the customer site</a> or sign out to enter the rental desk.</p>}
         {!onDesk && session.role !== "customer" && <p><a href="/desk">Open the rental desk</a></p>}
-      </> : <p>{onDesk ? "View the booking register and fleet, or sign in to process a rental." : "Sign in to reserve a vehicle and see your bookings. The demo lets you browse a sample account."}</p>}
-      {notice && <p className="notice" role="status">{notice}</p>}
-      {error && <p className="error" role="alert">{error}</p>}
+      </> : <p>{onDesk ? "Access the booking register, fleet and rental workflows." : "Sign in to reserve a vehicle and manage your bookings."}</p>}
+      {notice && <p className="feedback notice" role="status">{notice}</p>}
     </div>
-    {session ? <button disabled={busy} onClick={() => void authenticate("/auth/logout", {})}>Sign out</button> : <div>
+    {session ? <div className="access-fields"><button disabled={busy} onClick={() => void authenticate("/auth/logout", {})}>Sign out</button>
+      {error && <p className="feedback error" role="alert">{error}</p>}</div> : <div className="access-fields">
       <form onSubmit={signIn}>
-        <label>Email address<input name="email" type="email" autoComplete="username" maxLength={254} required /></label>
-        <label>Access key<input name="accessKey" type="password" autoComplete="current-password" minLength={43} maxLength={43} required /></label>
-        <button className="primary" disabled={busy}>Sign in</button>
+        <label>Email address<input name="email" type="email" autoComplete="username" maxLength={254} required disabled={busy} /></label>
+        <label>Access key<input name="accessKey" type="password" autoComplete="current-password" minLength={43} maxLength={43} required disabled={busy} /></label>
+        {error && <p className="feedback error" role="alert">{error}</p>}
+        <button className="primary" disabled={busy}>{busy ? "Please wait…" : "Sign in"} <Icon name="chevron" /></button>
       </form>
-      <button className="demo-button" disabled={busy} onClick={() => void authenticate("/auth/demo", { experience: onDesk ? "operations" : "customer" })}>
+      <div className="demo-entry"><p>Preview with a read-only sample account.</p><button className="demo-button" disabled={busy} onClick={() => void authenticate("/auth/demo", { experience: onDesk ? "operations" : "customer" })}>
         {onDesk ? "Open rental desk demo" : "Open customer demo"}
-      </button>
+      </button></div>
     </div>}
   </section>;
 
@@ -104,18 +106,18 @@ export function App() {
     <header className="site-header"><div className="shell">
       <Brand href={onDesk ? "/desk" : "/"} />
       <nav aria-label="Main navigation">
-        {onDesk ? <a href="/"><Icon name="car" /> Customer site</a> : <><a href="#fleet"><Icon name="car" /> Fleet</a>
+        {onDesk ? <a href="/"><Icon name="car" /> Customer site</a> : <><a href="#fleet"><Icon name="car" /> Fleet</a><a href="#quote" className="header-quote">Get a quote</a>
           {session?.role === "customer" && <a href="#bookings"><Icon name="clipboard" /> My bookings</a>}<a href="/desk"><Icon name="clipboard" /> Rental desk</a></>}
         {viewingDesk ? <button disabled={busy} onClick={() => void authenticate("/auth/logout", {})}>Sign out</button>
           : !onDesk && <a className="account-link" href="#access"><Icon name="key" /> {session ? "Account" : "Sign in"}</a>}
       </nav>
     </div></header>
     {viewingDesk ? <>
-      {error && <p className="shell error" role="alert">{error}</p>}
+      {error && <p className="shell feedback error" role="alert">{error}</p>}
       <Desk key={`${session.displayName}-${session.expiresAt}`} session={session} />
     </>
       : onDesk ? <main id="main" className="shell desk-entry" tabIndex={-1}><h1>Rental desk</h1>{access}</main>
       : <Customer session={session} access={access} />}
-    <footer className="shell"><p>Fictional rental portfolio. Honda CB500F image by <a href="https://commons.wikimedia.org/wiki/File:2021_Honda_CB500F.jpg">Chanokchon</a>, resized and re-encoded under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p></footer>
+    <footer className="shell site-footer"><p>Fictional rental portfolio. Honda CB500F image by <a href="https://commons.wikimedia.org/wiki/File:2021_Honda_CB500F.jpg">Chanokchon</a>, resized and re-encoded under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. <a href="/radix-ui-license.txt">Dialog library licence</a>.</p></footer>
   </div>;
 }

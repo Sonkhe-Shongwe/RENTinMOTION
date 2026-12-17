@@ -18,14 +18,15 @@ The web uses [shared token aliases](../../web/src/design-system.css) and [shared
 
 ## Role and platform layouts
 
-- The customer portal puts vehicle photos, date selection, quotes and bookings first. Its fleet cards use the native photo and price treatments. Its web navigation and responsive grid suit browsing.
-- The rental desk prioritizes a compact register, meaningful counts, filters and a selected-record inspector. Wide layouts keep the register and details adjacent. Compact layouts let them stack and keep any table scrolling inside its own region.
-- Authentication uses the same wordmark, graphite shell, buttons, input styles and feedback on both routes. Keep the role context, form labels and sign-in action visible.
+- The customer portal puts vehicle photos, date selection, quotes and bookings first. Fleet cards use the native photo and price treatments. A vehicle selection takes the customer to the quote form and focuses the pickup date. Show the selected vehicle, rental dates, daily rate and total together. Changes to quote inputs clear the previous total.
+- The rental desk prioritizes a compact register, meaningful counts, filters and a selected-record inspector. Wide layouts keep the register and details adjacent. Compact layouts stack them and move focus to the selected record when opened. Keep any table scrolling inside its own region. Charts use the same records as the register and pair status colours with labels and counts.
+- Authentication uses the same wordmark, graphite shell, buttons, input styles and feedback on both routes. Keep role context, form labels, sign-in and read-only demo entry visible.
+- Each role may use layout and component arrangements suited to its tasks. Keep the shared identity and accessibility requirements when adopting a dependency. The web uses the MIT-licensed [Radix Alert Dialog](https://www.radix-ui.com/primitives/docs/components/alert-dialog) for confirmation and local CSS for motion and simple data displays. Dependencies must preserve the R0 and Cloudflare-only architecture.
 
 ## Visual acceptance
 
 For every UI change, record the application revision, affected surfaces, rendered evidence and limitations in the current QA or workstream record.
 
 1. Compare affected views with the accepted desktop references for palette, type, brand, icons, imagery, spacing and component states. Verify shared token and asset use.
-2. Exercise the changed workflows in representative wide and compact layouts. Check keyboard order and visible focus, readable contrast, target sizes, and state labels. Review loading, empty, error, disabled and selected states wherever the change affects them.
+2. Exercise the changed workflows in representative wide and compact layouts. Check keyboard order and visible focus, readable contrast, target sizes, focus return from dialogs, and state labels. Review loading, empty, error, disabled and selected states wherever the change affects them. Verify that reduced-motion preferences are respected.
 3. Run focused functional regressions as well as the visual review. Record any owner-approved change to the visual direction with traceable evidence. Obtain owner visual sign-off where the applicable acceptance gate calls for it.

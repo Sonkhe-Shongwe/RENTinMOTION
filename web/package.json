@@ -14,6 +14,7 @@
     "test": "npm run build && node --test tests/*.test.mjs"
   },
   "dependencies": {
+    "@radix-ui/react-alert-dialog": "1.2.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
