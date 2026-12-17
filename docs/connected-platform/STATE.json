@@ -8,7 +8,7 @@
     "P5",
     "P6"
   ],
-  "accepted_points": 70,
+  "accepted_points": 80,
   "total_points": 100,
   "phases": [
     {
@@ -45,13 +45,13 @@
       "id": "P5",
       "weight": 15,
       "status": "pending",
-      "evidence": null
+      "evidence": "MACRO_3.md#p5-connected-windows-and-visual-parity"
     },
     {
       "id": "P6",
       "weight": 10,
-      "status": "pending",
-      "evidence": null
+      "status": "accepted",
+      "evidence": "MACRO_3.md#p6-local-installation-and-update"
     },
     {
       "id": "P7",
@@ -73,7 +73,7 @@
     "auth_gate": "Accepted for owner-approved generated access keys. Hosted CPU logs showed 0–3 ms across 35 sampled API invocations against the Free plan's 10 ms limit.",
     "deployment": "Bounded Preview verified. Production and Preview routes disabled after testing."
   },
-  "next_action": "Implement and verify P5 Windows connected mode and P6 local installation, version detection, update and rollback. Macro 2 is closed following owner approval of the customer and administrator experiences at published checkpoint f23d3356441494bf5a7d210156ee8dfa9b6d01f8.",
+  "next_action": "Obtain owner visual acceptance of the connected Windows administrator workspace against the accepted web administrator experience before closing P5. Local installer and update verification earned all P6 points. Resume from MACRO_3.md and preserve the offline baseline, strict R0 and existing release gates.",
   "current_macro": 3,
   "macro_targets": [
     {
