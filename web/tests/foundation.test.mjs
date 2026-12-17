@@ -15,6 +15,10 @@ let origin;
 const review = generateReviewAccounts();
 const expiredToken = randomBytes(32).toString("hex");
 const digest = token => createHash("sha256").update(token).digest("hex");
+const reportSessions = [
+  ["review-admin", "review"], ["review-agent", "review"], ["review-ari", "review"], ["demo-agent", "demo"],
+].map(([account, workspace]) => ({ account, workspace, token: randomBytes(32).toString("hex") }));
+const reportHeaders = reportSessions.map(({ token }) => ({ Cookie: `__Host-rim-session=${token}` }));
 
 before(async () => {
   process.env.WRANGLER_SEND_METRICS = "false";
@@ -30,6 +34,9 @@ before(async () => {
     await DB.prepare(`INSERT INTO sessions (token_hash, account_id, workspace, channel, expires_at)
       VALUES (?, 'review-admin', 'review', 'desktop', 1)`).bind(digest(expiredToken)).run();
     const expires = Math.floor(Date.now() / 1000) + 600;
+    await DB.batch(reportSessions.map(({ account, workspace, token }) => DB.prepare(`INSERT INTO sessions
+      (token_hash, account_id, workspace, channel, expires_at) VALUES (?, ?, ?, 'browser', ?)`)
+      .bind(digest(token), account, workspace, expires)));
     await DB.batch(Array.from({ length: 28 }, () => DB.prepare(`INSERT INTO sessions
       (token_hash, account_id, workspace, channel, expires_at) VALUES (?, 'demo-guest', 'demo', 'browser', ?)`)
       .bind(digest(randomBytes(32).toString("hex")), expires)));
@@ -169,7 +176,10 @@ test("demo sessions are read-only, expire, enforce isolation and cap concurrent 
   await request("/api/auth/demo", 429, post({ experience: "customer" }));
   const agent = browserCookie(await request("/api/auth/demo", 200, post({ experience: "operations" })));
   assert.deepEqual(await bookings(customer), ["D-1001"]);
-  assert.deepEqual(await bookings(agent), ["D-1001", "D-1002"]);
+  const demoBookings = await bookings(agent);
+  assert.ok(demoBookings.includes("D-1001") && demoBookings.includes("D-1002"));
+  assert.ok(demoBookings.some(id => id.startsWith("D-A")));
+  assert.ok(demoBookings.every(id => id.startsWith("D-")));
   await request("/api/bookings/D-1002", 404, { headers: customer });
   await request("/api/bookings/R-1001", 404, { headers: agent });
   await request("/api/admin/summary", 403, { headers: agent });
@@ -178,6 +188,62 @@ test("demo sessions are read-only, expire, enforce isolation and cap concurrent 
   await request("/api/auth/session", 401, { headers: customer });
   await request("/api/auth/session", 200, { headers: another });
   await request("/api/auth/demo", 200, post({ experience: "customer" }));
+});
+
+test("staff reporting uses scoped D1 records, stored values and observed vehicle-days", async () => {
+  const [admin, agent, customer, demo] = reportHeaders;
+  await request("/api/staff/insights", 401);
+  await request("/api/staff/insights", 403, { headers: customer });
+  await request("/api/staff/insights", 403, { headers: agent });
+  await request("/api/staff/insights?days=28", 400, { headers: admin });
+  const reviewReport = await (await request("/api/staff/insights", 200, { headers: admin })).json();
+  assert.equal(reviewReport.demo, false);
+  assert.equal(reviewReport.days.reduce((sum, day) => sum + day.occupiedDays, 0), 0);
+  assert.ok(Object.values(reviewReport.queues).flatMap(queue => queue.bookings).every(booking => booking.id.startsWith("R-")));
+
+  const report = await (await request("/api/staff/insights?days=30", 200, { headers: demo })).json();
+  assert.equal(report.demo, true);
+  assert.equal(report.days.length, 30);
+  assert.equal(report.days[0].date, report.start);
+  assert.equal(report.days.at(-1).date, report.today);
+  assert.equal(report.vehicles.length, 6);
+  assert.equal(report.days.reduce((sum, day) => sum + day.bookedValueCents, 0), 1_617_000);
+  assert.equal(report.days.reduce((sum, day) => sum + day.returnedValueCents, 0), 1_210_000);
+  assert.equal(report.days.reduce((sum, day) => sum + day.cancellations, 0), 1);
+  assert.ok(report.days.at(-1).occupiedDays >= 2);
+  assert.equal(report.days.reduce((sum, day) => sum + day.occupiedDays, 0),
+    report.vehicles.reduce((sum, vehicle) => sum + vehicle.occupiedDays, 0));
+  assert.deepEqual(report.queues.overdue.bookings.map(item => item.id), ["D-A011"]);
+  assert.ok(report.queues.pastPickup.bookings.some(item => item.id === "D-A017"));
+  assert.ok(report.queues.upcoming.bookings.some(item => item.id === "D-A015"));
+  assert.equal(report.vehicles.find(item => item.id === "C004").availability, "onRent");
+});
+
+test("staff booking drill-down keeps pagination, filters and sort scoped", async () => {
+  const [admin, agent, customer, demo] = reportHeaders;
+  await request("/api/staff/bookings", 401);
+  await request("/api/staff/bookings", 403, { headers: customer });
+  await request("/api/staff/bookings?sort=untrusted", 400, { headers: admin });
+  await request("/api/staff/bookings?from=2026-02-30", 400, { headers: admin });
+  const reviewPage = await (await request("/api/staff/bookings?sort=value&order=desc", 200, { headers: agent })).json();
+  assert.deepEqual(reviewPage.bookings.map(item => item.id), ["R-1001", "R-1002"]);
+  const first = await (await request("/api/staff/bookings?sort=value&order=desc", 200, { headers: demo })).json();
+  const next = await (await request("/api/staff/bookings?sort=value&order=desc&page=2", 200, { headers: demo })).json();
+  assert.equal(first.bookings.length, first.pageSize);
+  assert.equal(next.total, first.total);
+  assert.equal(first.bookings.length + next.bookings.length, first.total);
+  const ordered = [...first.bookings, ...next.bookings].map(item => item.bookedValueCents);
+  assert.deepEqual(ordered, [...ordered].sort((left, right) => right - left));
+  assert.ok(first.bookings.every(item => !next.bookings.some(other => other.id === item.id)));
+  const due = await (await request("/api/staff/bookings?status=overdue&vehicle=C004&q=swift", 200, { headers: demo })).json();
+  assert.deepEqual(due.bookings.map(item => item.id), ["D-A011"]);
+  const report = await (await request("/api/staff/insights?days=7", 200, { headers: demo })).json();
+  const period = `from=${report.start}&through=${report.today}`;
+  const value = await (await request(`/api/staff/bookings?status=booked&${period}`, 200, { headers: demo })).json();
+  assert.equal(value.bookings.reduce((sum, item) => sum + item.bookedValueCents, 0),
+    report.days.reduce((sum, day) => sum + day.bookedValueCents, 0));
+  const use = await (await request(`/api/staff/bookings?status=usage&vehicle=C004&${period}`, 200, { headers: demo })).json();
+  assert.deepEqual(use.bookings.map(item => item.id), ["D-A011"]);
 });
 
 test("customer quote, competing reservations and staff checkout and return share one lifecycle", async () => {

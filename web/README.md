@@ -20,6 +20,8 @@ Open the [customer site](http://127.0.0.1:8787) or the [rental desk](http://127.
 | `GET /api/auth/session`, `POST /api/auth/logout` | Browser cookie or native bearer token. A successful logout revokes the session in D1. |
 | `GET /api/bookings`, `GET /api/bookings/:id` | Staff see their workspace. Customers see their own records within it. |
 | `GET /api/admin/summary` | Administrator only. |
+| `GET /api/staff/insights?days=30` | Administrator and the read-only operations demo, scoped to their workspace. Periods are 7, 30 or 90 days. |
+| `GET /api/staff/bookings` | Staff register with server-side filtering, sorting and pagination. Filters include `q`, `status`, `vehicle`, `from`, and `through`. Use `sort`, `order` and `page` to choose the ordering and page. |
 | `GET /api/quote?vehicleId=…&pickup=…&returnDue=…` | Anonymous or signed-in. Dates are `YYYY-MM-DD`. |
 | `POST /api/bookings` | Customer review account. Supply the quote's `vehicleId`, `pickup`, `returnDue`, `dailyRateCents`, and a new UUIDv4 `requestId`. Reuse the ID when retrying the same request. |
 | `POST /api/bookings/:id/cancel` | Staff or the booking's owner through a review account. Owner cancellation is available until or on pickup day before check-out. |
@@ -37,3 +39,5 @@ The six seed vehicles reuse IDs and rates from the [desktop portfolio catalogue]
 The customer portal, rental desk and sign-in share the mandatory [RENTinMOTION design system](../docs/design/RENTINMOTION_DESIGN_SYSTEM.md). The test suite checks the web tokens and catalogue image references against the accepted desktop sources.
 
 Use the customer demo to review fleet search and sorting, a dated quote and private booking history. In the rental desk demo, the metric buttons open the relevant register filters. Both demos are read-only. Use a local synthetic review account to exercise confirmation and write actions. The web bundles Radix Alert Dialog separately from the landing experience. [Radix MIT licence](public/radix-ui-license.txt)
+
+On `/desk`, select **Open rental desk demo** to review Overview, Analytics, Bookings and Fleet. Migration `0005_demo_reporting.sql` adds synthetic reporting samples relative to its application date in the demo workspace. Choose a chart measure and interval, then **View bookings** to inspect the matching records. The underlying date windows and metric definitions are in the [administrator reporting contract](../docs/connected-platform/IMPLEMENTATION.md#administrator-reporting). [Recharts MIT licence](public/recharts-license.txt)

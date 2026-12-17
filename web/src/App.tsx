@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { Session } from "../shared/api";
 import { api, ApiError, errorText, write } from "./client";
 import { Customer } from "./Customer";
-import { Desk } from "./Desk";
 import { Brand, Icon } from "./Design";
 
 const onDesk = window.location.pathname === "/desk" || window.location.pathname === "/desk/";
+const deskModule = onDesk ? import("./Desk") : null;
+const Desk = lazy(() => (deskModule ?? import("./Desk")).then(module => ({ default: module.Desk })));
 
 export function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -114,10 +115,12 @@ export function App() {
     </div></header>
     {viewingDesk ? <>
       {error && <p className="shell feedback error" role="alert">{error}</p>}
-      <Desk key={`${session.displayName}-${session.expiresAt}`} session={session} />
+      <Suspense fallback={<p className="shell report-state" role="status">Loading the rental desk…</p>}>
+        <Desk key={`${session.displayName}-${session.expiresAt}`} session={session} />
+      </Suspense>
     </>
       : onDesk ? <main id="main" className="shell desk-entry" tabIndex={-1}><h1>Rental desk</h1>{access}</main>
       : <Customer session={session} access={access} />}
-    <footer className="shell site-footer"><p>Fictional rental portfolio. Honda CB500F image by <a href="https://commons.wikimedia.org/wiki/File:2021_Honda_CB500F.jpg">Chanokchon</a>, resized and re-encoded under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. <a href="/radix-ui-license.txt">Dialog library licence</a>.</p></footer>
+    <footer className="shell site-footer"><p>Fictional rental portfolio. Honda CB500F image by <a href="https://commons.wikimedia.org/wiki/File:2021_Honda_CB500F.jpg">Chanokchon</a>, resized and re-encoded under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. <a href="/radix-ui-license.txt">Dialog licence</a> · <a href="/recharts-license.txt">Chart licence</a>.</p></footer>
   </div>;
 }

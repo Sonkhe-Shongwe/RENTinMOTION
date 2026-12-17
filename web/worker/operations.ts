@@ -10,11 +10,11 @@ const bookingFields = `id, vehicle_id AS vehicleId, pickup, return_due AS return
   status, daily_rate_cents AS dailyRateCents, checked_out_at AS checkedOutAt, returned_at AS returnedAt`;
 export const vehicleFields = `id, make, model, kind, daily_rate_cents AS dailyRateCents, image_key AS imageKey`;
 
-function todayInSouthAfrica() {
+export function todayInSouthAfrica() {
   return new Date(Date.now() + 2 * 60 * 60 * 1_000).toISOString().slice(0, 10);
 }
 
-function readDate(input: unknown) {
+export function readDate(input: unknown) {
   if (typeof input !== "string" || !civilDate.test(input)) return NaN;
   const value = Date.parse(`${input}T00:00:00Z`);
   return Number.isFinite(value) && new Date(value).toISOString().slice(0, 10) === input ? value : NaN;

@@ -47,3 +47,43 @@ export interface Booking {
   vehicleName?: string;
   customerName?: string;
 }
+
+export const insightPeriods = [7, 30, 90] as const;
+export type InsightPeriod = typeof insightPeriods[number];
+export type OperationsQueue = "overdue" | "upcoming" | "pastPickup";
+export type FleetAvailability = "available" | "onRent" | "reserved" | "outOfService";
+
+export interface PeriodTotals {
+  starts: number;
+  cancellations: number;
+  bookedValueCents: number;
+  returnedValueCents: number;
+  occupiedDays: number;
+}
+
+export interface InsightDay extends PeriodTotals { date: string }
+export interface VehicleInsight extends PeriodTotals {
+  id: string;
+  availability: FleetAvailability;
+  nextPickup: string | null;
+}
+
+export interface StaffInsights {
+  start: string;
+  today: string;
+  period: InsightPeriod;
+  demo: boolean;
+  days: InsightDay[];
+  vehicles: VehicleInsight[];
+  queues: Record<OperationsQueue, {
+    total: number;
+    bookings: Pick<Booking, "id" | "vehicleId" | "vehicleName" | "pickup" | "returnDue">[];
+  }>;
+}
+
+export const canReadInsights = (role: Role, demo: boolean) => role === "administrator" || (role === "rental_agent" && demo);
+
+export type StaffBookingFilter = Booking["status"] | OperationsQueue | "all" | "booked" | "usage";
+export type StaffBookingSort = "pickup" | "returnDue" | "vehicle" | "customer" | "value";
+export interface StaffBooking extends Booking { bookedValueCents: number; vehicleOnRent: number }
+export interface StaffBookingPage { bookings: StaffBooking[]; total: number; page: number; pageSize: number }

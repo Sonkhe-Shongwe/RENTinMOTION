@@ -22,7 +22,7 @@ Simulated company employees use installed Windows software; administrators and c
 | P0 | 5 | Preserve v1; inspect native boundaries and tooling; confirm Cloudflare Free eligibility, local Worker/D1 operation, actual hosted authentication feasibility including CPU limits, and assess Windows runtime redistribution/installer feasibility early. Record concrete limitations, no unsupported claims. |
 | P1 | 15 | Running Worker/API and D1 schema, migrations, seed catalogue, real query/health proof in local emulation and hosted D1 preview when authorized; focused tests. |
 | P2 | 15 | Genuine login/logout and sessions, administrator/agent/customer authorization, record isolation, safe demo entry, positive and negative tests; demonstrate authentication works within free hosting constraints. |
-| P3 | 15 | Usable Royal Graphite admin website: fleet, bookings and rental/return operations, accessible responsive interface. |
+| P3 | 15 | Royal Graphite administrator workspace with an executive overview, traceable analytics, operational queues, and responsive fleet and booking management including rental and return operations. |
 | P4 | 20 | Responsive customer website within the unified design system: browsing, quotes, reservations, own booking history and cancellation as allowed; concurrent booking conflict prevention; end-to-end lifecycle. |
 | P5 | 15 | Connected Windows mode authenticates through shared API; website and desktop observe the same committed booking; independent offline mode and native regressions preserved. |
 | P6 | 10 | Local Windows installer, version management, update detection and verified update workflow that preserves data, with integrity/migration/rollback safeguards; demonstrate actual installation and update if in scope. Public binary distribution gated by redistribution clearance and separate approval. Do not claim silent/automatic installation unless implemented and tested. |
@@ -31,6 +31,13 @@ Simulated company employees use installed Windows software; administrators and c
 Weights total 100; award only complete evidence-backed phase acceptance. If any required evidence is unavailable, report the phase pending/blocked, not accepted. The earlier v1 register is unchanged.
 
 Visual consistency is required for acceptance of every changed UI surface. Review rendered role workflows and authentication states against the accepted desktop references using the [design acceptance criteria](../design/RENTINMOTION_DESIGN_SYSTEM.md#visual-acceptance).
+
+### Administrator reporting
+
+- The overview and analytics expose workspace-scoped D1 reporting to administrators. The existing read-only operations demo can see reporting for its synthetic workspace. The rental agent and customer role permissions and the legacy API contracts remain in force.
+- The 7-, 30- and 90-day reporting windows use South African civil dates and include the current day. Booking and value trends are grouped by scheduled pickup. Booked value uses the stored daily rate multiplied by contracted days for non-cancelled bookings. Returned value uses the same contract basis for returned bookings. Payment, tax, cost and profit data are unavailable.
+- Recorded utilisation divides distinct vehicle-days with a recorded checkout/return interval by registered vehicles multiplied by calendar days. The fleet membership denominator reflects the current register because historical listing data is unavailable. Same-day handovers on one vehicle contribute at most one occupied day.
+- Availability means listed with neither an active rental nor a reservation covering today. Queue rules use the booking status and due or pickup date. Contextual guidance must point to a real record or data-derived register filter. Preserve the source period, vehicle, and status when drilling from a chart or KPI. Synthetic demonstration records must be labelled.
 
 ## Four macro implementation packages
 

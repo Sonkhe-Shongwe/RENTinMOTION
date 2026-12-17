@@ -3,6 +3,7 @@ import { getSession, login, logout, requireSession, startDemo } from "./auth";
 import type { Env } from "./auth";
 import { HttpError, json, notFound } from "./http";
 import { changeBooking, quote, readBookings, reserve, staffFleet, updateFleet, vehicleFields } from "./operations";
+import { staffBookings, staffInsights } from "./reporting";
 
 async function handle(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
@@ -36,6 +37,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
     case "/api/quote": return quote(request, env);
     case "/api/auth/session": return getSession(request, env);
     case "/api/staff/fleet": return staffFleet(request, env);
+    case "/api/staff/bookings": return staffBookings(request, env);
+    case "/api/staff/insights": return staffInsights(request, env);
     case "/api/admin/summary": {
       const session = await requireSession(request, env);
       if (session.role !== "administrator") {
