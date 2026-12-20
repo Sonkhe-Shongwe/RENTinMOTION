@@ -5,10 +5,9 @@
   "baseline": "814953020ca3dec095f0477c852eb50ad9377a43",
   "contract": "IMPLEMENTATION.md",
   "current_package": [
-    "P5",
-    "P6"
+    "P7"
   ],
-  "accepted_points": 80,
+  "accepted_points": 95,
   "total_points": 100,
   "phases": [
     {
@@ -44,8 +43,8 @@
     {
       "id": "P5",
       "weight": 15,
-      "status": "pending",
-      "evidence": "MACRO_3.md#desktop-parity-refinement-for-p5-review"
+      "status": "accepted",
+      "evidence": "MACRO_3.md#owner-acceptance-and-macro-3-closure"
     },
     {
       "id": "P6",
@@ -73,8 +72,8 @@
     "auth_gate": "Accepted for owner-approved generated access keys. Hosted CPU logs showed 0–3 ms across 35 sampled API invocations against the Free plan's 10 ms limit.",
     "deployment": "Bounded Preview verified. Production and Preview routes disabled after testing."
   },
-  "next_action": "Obtain owner visual acceptance for P5 using the rendered 2.0.3 connected and offline Windows experiences. MACRO_3.md records the installed captures, 153 passing Windows tests and local update rehearsal. Preserve the accepted v1 release and strict R0.",
-  "current_macro": 3,
+  "next_action": "Verify the P7 demonstration on the existing restricted Cloudflare Free Preview. Confirm fresh sessions, role isolation, shared rental lifecycle and current desktop evidence. Obtain owner approval of the final portfolio links and release before publication.",
+  "current_macro": 4,
   "macro_targets": [
     {
       "id": 1,

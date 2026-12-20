@@ -48,3 +48,7 @@ All captures are from the installed Qt Quick application in a visible Windows se
 | [Connected booking drill-down](media/windows-v203-connected-bookings.png) | 1280 × 840 | `7b888740e4e6e3dbfc2df3a9388feb82d859d18901b01ea8125127a7915863c8` |
 | [Offline overview](media/windows-v203-offline-overview.png) | 1280 × 820 | `c548641d1a66f51003a9773d409b153b5dd5e674eef74f6516d5b2ff80cb9293` |
 | [Offline analytics](media/windows-v203-offline-analytics.png) | 1280 × 820 | `ee72bae0558e7f5fb7a5fa7930022cefdb48bea124fa776c8309012df79af650` |
+
+## Owner acceptance and Macro 3 closure
+
+**2026-12-20 · 95/100 accepted · +15 points.** The owner accepted both the connected and offline desktop experiences for P5 at review checkpoint `ed7e1852294fc64db93b00800535598709a59c8c`. P5 earned 15/15 and P6 retained 10/10. Macro 3 is complete at 25/25. The owner authorised P7 under the existing release gates and strict R0. [Installed Windows evidence](#desktop-parity-refinement-for-p5-review) · [Extension register](STATE.json)
