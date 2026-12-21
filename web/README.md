@@ -1,5 +1,9 @@
 # RENTinMOTION connected platform
 
+The live portfolio offers a fictional vehicle catalogue and a read-only operations workspace. Select **Open customer demo** or **Open rental desk demo** to explore with a synthetic session. [Customer experience](https://rentinmotion-connected.sonkheshongwe.workers.dev/) · [Rental desk experience](https://rentinmotion-connected.sonkheshongwe.workers.dev/desk) · [Release verification](../docs/connected-platform/MACRO_4.md#public-release-and-p7-acceptance)
+
+## Local development
+
 Run these commands from `web/` with Node.js 24 and npm.
 
 ```sh
@@ -32,7 +36,7 @@ Review accounts use generated 256-bit access keys and server-assigned roles. D1 
 
 Rates are stored in ZAR minor units and locked into each reservation when it is created. Dates are interpreted as South African civil dates. Booking windows include pickup and exclude the return date, so adjacent reservations can coexist. SQLite guards overlapping writes within each workspace and prevents simultaneous check-outs of the same vehicle. A listed vehicle with active or outstanding reservations cannot be taken out of service until they are completed or cancelled.
 
-The checked-in Wrangler configuration targets local D1. Hosted verification requires a separate preview configuration and synthetic-only D1 binding, following the [implementation contract](../docs/connected-platform/IMPLEMENTATION.md). The Windows desktop uses the bearer endpoint from its explicit Connected launch. See the [local Windows runbook](../docs/connected-platform/WINDOWS.md) for building, installing and verifying the client.
+The checked-in Wrangler configuration targets local D1. The portfolio release uses a separate Cloudflare configuration and a synthetic-only D1 binding. The Windows desktop uses the bearer endpoint from its explicit Connected launch. [Implementation contract](../docs/connected-platform/IMPLEMENTATION.md) · [Local Windows runbook](../docs/connected-platform/WINDOWS.md)
 
 The six seed vehicles reuse IDs and rates from the [desktop portfolio catalogue](../portfolio/vehicles.txt). Model image attribution is recorded in the [portfolio source manifest](../assets/portfolio/source_manifest.json) and the [Honda CB500F source manifest](../catalogue_acquisition/batch09/source_manifest.json).
 

@@ -2,7 +2,7 @@
 
 ## Connected platform development (this branch)
 
-On `feature/connected-platform`, verify live main and branch HEAD, preserve the completed desktop baseline, read AGENTS.md and [extension implementation contract](docs/connected-platform/IMPLEMENTATION.md) plus [extension state](docs/connected-platform/STATE.json). Execute the active macro there. The v1 continuation state below is not the v2 backlog. Use the main recovery route for v1 only.
+On `feature/connected-platform`, verify live main and branch HEAD, then use the [extension state](docs/connected-platform/STATE.json) and [implementation contract](docs/connected-platform/IMPLEMENTATION.md) under AGENTS.md. The approved web links and verification are in the [portfolio release record](docs/connected-platform/MACRO_4.md#public-release-and-p7-acceptance). The recovery route below applies to the v1 desktop baseline.
 
 ## Recovery order
 

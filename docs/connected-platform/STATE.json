@@ -4,10 +4,8 @@
   "branch": "feature/connected-platform",
   "baseline": "814953020ca3dec095f0477c852eb50ad9377a43",
   "contract": "IMPLEMENTATION.md",
-  "current_package": [
-    "P7"
-  ],
-  "accepted_points": 95,
+  "current_package": [],
+  "accepted_points": 100,
   "total_points": 100,
   "phases": [
     {
@@ -55,8 +53,8 @@
     {
       "id": "P7",
       "weight": 5,
-      "status": "pending",
-      "evidence": "MACRO_4.md#guarded-hosted-verification"
+      "status": "accepted",
+      "evidence": "MACRO_4.md#public-release-and-p7-acceptance"
     }
   ],
   "constraints": {
@@ -67,12 +65,17 @@
   },
   "hosting": {
     "provider": "Cloudflare Free only",
-    "account": "Workers Free verified in the dashboard on 2026-12-20; one dedicated synthetic Preview D1 database",
+    "account": "Workers Free verified in the dashboard on 2026-12-21; one dedicated synthetic D1 database",
     "local_first": true,
-    "auth_gate": "Accepted for owner-approved generated access keys. Hosted CPU logs showed 0–3 ms across 35 sampled API invocations against the Free plan's 10 ms limit.",
-    "deployment": "P7 passed 40 checks on a restricted hosted Preview. Production and Preview routing are disabled. Portfolio publication is pending owner approval."
+    "auth_gate": "Accepted for owner-approved generated access keys. Macro 1 Preview logs showed 0–3 ms across 35 sampled API invocations against the Free plan's 10 ms limit. The public release verified role isolation, read-only demo access and session revocation.",
+    "deployment": "The approved customer and rental desk pages are live. Cloudflare preview routing is disabled.",
+    "worker_version": "5b9d1c29-3494-4cac-b950-aac92cf93000",
+    "public_urls": {
+      "customer": "https://rentinmotion-connected.sonkheshongwe.workers.dev/",
+      "rental_desk": "https://rentinmotion-connected.sonkheshongwe.workers.dev/desk"
+    }
   },
-  "next_action": "Obtain owner approval to publish the two Workers Free portfolio links in MACRO_4.md. After approval, deploy the web demo, check both public entry pages and repeat release verification before awarding P7. Keep installer redistribution and promotion to main under their separate gates.",
+  "next_action": "Connected-platform acceptance is complete. Installer redistribution and promotion to main each require separate owner approval.",
   "current_macro": 4,
   "macro_targets": [
     {
