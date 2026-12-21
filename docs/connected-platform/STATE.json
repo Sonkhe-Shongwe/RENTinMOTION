@@ -60,7 +60,7 @@
   "constraints": {
     "additional_cost_zar": 0,
     "desktop_baseline_preserved": true,
-    "public_binary_distribution": false,
+    "public_binary_distribution": true,
     "real_customer_data": false
   },
   "hosting": {
@@ -78,7 +78,8 @@
   },
   "presentation_checkpoint": "PRODUCT_PRESENTATION.md",
   "release_record": "RELEASE.md",
-  "next_action": "Release verified. No pending implementation or release action. Installer redistribution requires separate owner approval.",
+  "windows_release_record": "WINDOWS_RELEASE_2_0_4.md",
+  "next_action": "Web and Windows 2.0.4 releases verified. Future Windows binary redistribution requires separate owner approval.",
   "current_macro": 4,
   "macro_targets": [
     {

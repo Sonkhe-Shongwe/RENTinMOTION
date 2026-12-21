@@ -4,12 +4,12 @@
   "development_repository": "Sonkhe-Shongwe/RENTinMOTION",
   "branch": "main",
   "showcase_repository": "Sonkhe-Shongwe/RENTinMOTION",
-  "checkpoint": "rentinmotion-connected-platform-production-248",
-  "last_verified_parent": "dce45e024c799ba241f1cfe4613a37ce594c5904",
+  "checkpoint": "rentinmotion-windows-204-redistribution-249",
+  "last_verified_parent": "c75b1e49c0bd60f179b84ccbd5f6723fb741177f",
   "updated": "2026-12-21",
   "next_task": {
     "id": "COMPLETE",
-    "action": "Connected platform release complete. See the production release record for the active deployment. Windows installer redistribution requires separate owner approval.",
+    "action": "Connected platform and Windows 2.0.4 releases complete. Use the release records for active downloads and deployment. Future Windows installer redistribution requires separate owner approval.",
     "owner_action_required": false
   },
   "blockers": [],
@@ -22,8 +22,8 @@
   "latest_application_evidence": "docs/engineering/ROYAL_GRAPHITE_POLISH_VERIFICATION_230.json",
   "approval_reference": {
     "path": "docs/engineering/DECISION_REGISTER.md",
-    "decision_id": "DEC-057",
-    "contract": "docs/connected-platform/RELEASE.md"
+    "decision_id": "DEC-058",
+    "contract": "docs/connected-platform/WINDOWS_RELEASE_2_0_4.md"
   },
   "governance": "AGENTS.md",
   "execution_directive": "docs/engineering/RAPID_DIRECTIVE.md",
@@ -36,6 +36,7 @@
     ],
     "current_task": [
       "docs/connected-platform/RELEASE.md",
+      "docs/connected-platform/WINDOWS_RELEASE_2_0_4.md",
       "docs/connected-platform/STATE.json",
       "docs/connected-platform/IMPLEMENTATION.md",
       "README.md"

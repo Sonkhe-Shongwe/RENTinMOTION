@@ -1,6 +1,14 @@
 # RENTinMOTION | Windows setup and operation
 
-RENTinMOTION for Windows offers a connected rental desk and an independent offline workspace. Install from a trusted local feed or compile the application with a Windows Qt kit. The packaged workspaces use fictional rental records.
+RENTinMOTION for Windows offers a connected rental desk and an independent offline workspace. The public package was verified on Windows 11 x64. The packaged workspaces use fictional rental records.
+
+## Download and install
+
+1. Download the [Windows 2.0.4 installer ZIP](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.0.4/RENTinMOTION-2.0.4-Windows-x64.zip) and [SHA-256 checksums](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.0.4/SHA256SUMS.txt).
+2. From the download folder, run `Get-FileHash .\RENTinMOTION-2.0.4-Windows-x64.zip -Algorithm SHA256` in PowerShell and compare it with the installer entry in `SHA256SUMS.txt`.
+3. Extract the outer ZIP and run `Install-RENTinMOTION.cmd`. Keep the setup scripts, `channel.json` and inner ZIP in the same local folder. Open **RENTinMOTION Connected** from Start.
+
+The application and installer scripts are unsigned. Follow your organisation's Windows security and PowerShell policy. The [release notes](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/tag/v2.0.4) cover security disclosures and the source companion. [Distribution notices](WINDOWS_DISTRIBUTION_NOTICES.md)
 
 ## Choose a workspace
 

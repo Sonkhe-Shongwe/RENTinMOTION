@@ -265,3 +265,7 @@ Adopt RENTinMOTION as the final portfolio name (not a trademark clearance or rep
 ## DEC-057 | Connected platform promotion and web release (checkpoint 248)
 
 On 2026-12-21 the owner approved promotion of checkpoint `dce45e0` to `main` and deployment of the refined web release to both existing public URLs. The approval preserves the 100% acceptance baseline, historical evidence, existing security controls and strict R0. Windows installer redistribution retains its separate approval gate. [Production release and verification](../connected-platform/RELEASE.md)
+
+## DEC-058 | Windows 2.0.4 installer redistribution (checkpoint 249)
+
+On 2026-12-21 the owner approved public redistribution of the verified RENTinMOTION 2.0.4 Windows installer, subject to successful licensing and package integrity verification. The approval covers publication through GitHub Releases with release notes, SHA-256 checksums, installation instructions and security disclosures under strict R0. Future binary versions require separate owner approval. [Windows release and verification](../connected-platform/WINDOWS_RELEASE_2_0_4.md)

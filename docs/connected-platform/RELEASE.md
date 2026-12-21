@@ -28,4 +28,4 @@ The release reused the approved production configuration and Wrangler 4.174.0. `
 
 ## Windows availability
 
-Windows 2.0.4 installation, update and rollback evidence is preserved in the [product presentation checkpoint](PRODUCT_PRESENTATION.md). Windows binaries are retained locally. Public installer redistribution requires separate owner approval.
+The separately approved [Windows 2.0.4 installer release](WINDOWS_RELEASE_2_0_4.md) records download, licensing and package integrity evidence. The [product presentation checkpoint](PRODUCT_PRESENTATION.md) preserves the original local installation, update and rollback evidence.
