@@ -458,7 +458,7 @@ Rectangle {
                           ? "Sample fleet \u00b7 " + appSidebar.vehicleCount + " vehicles\nChanges reset when you close"
                           : appSidebar.persistentMode
                           ? "Fictional records\nBookings saved on this device"
-                          : "Fictional records\nChanges reset when you close"
+                          : "Sample workspace\nChanges reset when you close"
                     color: appSidebar.tokens.shellMuted
                     font.pixelSize: 11
                     font.family: appSidebar.tokens.shellFontFamily
