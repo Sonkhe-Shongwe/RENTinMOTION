@@ -1,5 +1,7 @@
 # Macro 4 portfolio release verification
 
+Historical evidence for the initial P7 publication. See the [production release record](RELEASE.md) for the active deployment.
+
 **2026-12-21 · 100/100 accepted · +5 points in Macro 4.** P7 earned 5/5 after the owner approved publication of both Cloudflare Workers URLs and the released demo journeys passed verification. [Public release evidence](#public-release-and-p7-acceptance) · [P5 acceptance](MACRO_3.md#owner-acceptance-and-macro-3-closure) · [Extension register](STATE.json)
 
 ## Guarded hosted verification

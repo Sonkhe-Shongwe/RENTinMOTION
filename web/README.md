@@ -54,6 +54,6 @@ Run `npm run typecheck` and `npm test`. Tests create and migrate a temporary D1 
 
 ## Deployment
 
-The local Wrangler configuration targets local D1. The approved public deployment uses Cloudflare Workers Free and a separate D1 binding containing fictional records. The connected Windows application signs in to the same service through the token endpoint. [Cloudflare release record](../docs/connected-platform/MACRO_4.md#public-release-and-p7-acceptance) · [Windows setup](../docs/connected-platform/WINDOWS.md)
+The local Wrangler configuration targets local D1. The public deployment uses Cloudflare Workers Free and a separate D1 binding containing fictional records. The connected Windows application signs in to the same service through the token endpoint. [Current production release](../docs/connected-platform/RELEASE.md) · [Windows setup](../docs/connected-platform/WINDOWS.md)
 
 Model image attribution is recorded in the [fleet image manifest](../assets/portfolio/source_manifest.json) and the [Honda CB500F manifest](../catalogue_acquisition/batch09/source_manifest.json). [Radix MIT licence](public/radix-ui-license.txt) · [Recharts MIT licence](public/recharts-license.txt)

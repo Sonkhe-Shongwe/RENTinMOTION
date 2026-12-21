@@ -1,19 +1,19 @@
 # RENTinMOTION 2.0 | Connected platform implementation contract
 
-Revision 3, 2026-12-17. The owner approved the Cloudflare-only connected portfolio simulation and bidirectional administrator parity. The application represents a fictional rental company using synthetic data.
+Revision 4, 2026-12-21. The owner approved the Cloudflare-only connected rental experience and bidirectional administrator parity. The application represents a fictional rental company using synthetic data. The [production release record](RELEASE.md) records the authorized promotion and deployment.
 
-Canonical repository: Sonkhe-Shongwe/RENTinMOTION. Working branch: feature/connected-platform. Preserve main at desktop release baseline 814953020ca3dec095f0477c852eb50ad9377a43, verified native application source 35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df, all v1 evidence, offline SQLite mode and local package. Existing v1 acceptance remains 100/100. New scope is independently tracked in STATE.json. No main merge or public executable distribution without separate owner approval. This revision supersedes the branch's earlier Next.js/Neon/Vercel proposal; its exact history is retained at d7d067550fe669cb5f1ce65b49ca2a2655541813.
+The canonical repository is Sonkhe-Shongwe/RENTinMOTION. The accepted extension was developed on `feature/connected-platform` and promoted to `main` under DEC-057. Preserve desktop release baseline `814953020ca3dec095f0477c852eb50ad9377a43`, verified native application source `35ff3e7608ce55e2d92279b9d4ff6fcd3df8e6df`, all v1 evidence, offline SQLite mode and the local package. Existing v1 acceptance remains 100/100. The extension has its own [acceptance register](STATE.json). Future promotions and public releases require owner approval. Windows installer redistribution requires separate approval. The earlier Next.js/Neon/Vercel proposal is preserved at `d7d067550fe669cb5f1ce65b49ca2a2655541813`.
 
 ## Product and architecture
 
-Simulated company employees use installed Windows software; administrators and customers can also use a hosted website. Customers browse a sample fleet, obtain quotations, reserve vehicles and view their own bookings; employees manage fleet, bookings, rental and return operations. The desktop connected mode and website observe the same committed online reservations. The desktop offline mode remains independent with existing local SQLite data; automatic offline-to-cloud sync is out of scope. Demonstrate maintenance via a new version, update detection and verified update workflow. Recruiters should be able to explore both web experiences without installation.
+Rental teams use the installed Windows application or the web rental desk. Customers browse a sample fleet, obtain quotes and use authorized accounts to reserve vehicles and view their bookings. Staff manage the fleet, reservations, check-out and returns. Windows Connected and the web desk use the same committed online reservations. Windows Offline retains independent local SQLite data. Automatic offline-to-cloud sync is out of scope. Validate desktop version detection, updates and rollback through the local feed. Both public web experiences offer read-only access to fictional records without installation.
 
 - Existing C++17/Qt Quick/QML/CMake desktop retained.
 - One React/TypeScript/Vite web application under web/. The [unified RENTinMOTION design system](../design/RENTINMOTION_DESIGN_SYSTEM.md) applies to the customer experience, rental desk and authentication. Adapt navigation, density and layout to each role and viewport.
 - Cloudflare Workers serves static assets and same-origin API; Cloudflare D1 (SQLite-compatible) is the authoritative connected-mode database. Wrangler local development/emulation first. Use native bindings, not externally hosted database credentials. Use versioned SQL migrations and synthetic seed data. One provider, one app deployment, one repository, free workers.dev address and HTTPS. No Neon, Vercel, paid domain, separate backend hosting or mandatory extra services.
 - Authentication is a P0 feasibility gate, not assumed built-in. Evaluate a maintained, Workers-compatible auth/session approach (including safe demo entry if useful); do not implement custom password cryptography, weaken password hashing, or use client-side role selection as authorization. If password auth cannot meet Free CPU constraints, use a maintained compatible alternative that preserves actual authentication, server-authorized roles and desktop login, subject to owner scope approval if material. No paid identity provider or email service. Verify actual hosted behavior before accepting the gate. Distinguish local emulation from real hosted CPU and platform limits.
 - Server-side role and ownership enforcement for administrator, rental agent and customer. Safe scoped synthetic demo sessions, bounded writes, expiry/reset, no real privileged accounts or data. Preserve transactional availability/booking conflict prevention. No direct cloud DB access from desktop. Use HTTPS API and appropriate session/token storage. Real payments and enterprise multi-tenancy and compliance remain outside the portfolio scope.
-- Strict R0 additional expenditure: no paid plans, automatic paid trials/upgrades, billing-required resources, purchased Codex credits or paid APIs. Verify actual account tier, resource limits, terms, and applicable free authentication/runtime behavior before provisioning or public deployment. Stop any cost-bearing action. User authorizes free Cloudflare login when needed; do not request or expose credentials in chat/logs/source. Use ignored local environment files, placeholders and provider secret management. The [public release record](MACRO_4.md#public-release-and-p7-acceptance) records the verified plan and deployment. Local work must not wait for cloud sign-in unless essential.
+- Strict R0 additional expenditure: no paid plans, automatic paid trials/upgrades, billing-required resources, purchased Codex credits or paid APIs. Verify actual account tier, resource limits, terms, and applicable free authentication/runtime behavior before provisioning or public deployment. Stop any cost-bearing action. User authorizes free Cloudflare login when needed; do not request or expose credentials in chat/logs/source. Use ignored local environment files, placeholders and provider secret management. The [production release record](RELEASE.md) records the verified plan and deployment. Local work must not wait for cloud sign-in unless essential.
 
 ## Acceptance roadmap (extension only)
 
@@ -49,6 +49,8 @@ Visual consistency is required for acceptance of every changed UI surface. Revie
 
 ## Four macro implementation packages
 
+This section records the original feature-branch execution plan. All four packages are accepted in the connected platform state.
+
 | Macro | Phases | Target cumulative acceptance | Concrete outcome |
 |---|---|---:|---|
 | 1 | P0, P1, P2 | 35% | Running foundation, database, shared API and authentication |
@@ -67,6 +69,6 @@ Codex is primary local implementer, ChatGPT architect/reviewer; Antigravity opti
 5. Report evidence and actual accepted points; target 35%, not guaranteed. If hosted proof is missing, retain pending phases as appropriate and report local progress separately. Do not substitute Neon/Vercel or weaken auth to finish. If free limits prevent safe authentication, stop affected work and propose bounded R0 alternatives with tradeoffs.
 6. Do not alter native source prematurely, implement later macros ahead of their gates, merge main, or distribute binaries. Continue within Macro 1 without unnecessary pauses.
 
-## Codex continuation
+## Continuation
 
-Use this branch's START_HERE and AGENTS, then this contract and STATE.json. Resolve live main authority and any local changes without replaying historical completed work. Execute highest-value authorized work in the current macro; deliver code and evidence, not another planning report. Stop only for a genuine blocker, owner-only gate, or completed macro.
+Use [START_HERE](../../START_HERE.md) and [AGENTS](../../AGENTS.md) at live `main`, then this contract and [STATE.json](STATE.json). Follow the current state for any newly authorized work and preserve the approved release.

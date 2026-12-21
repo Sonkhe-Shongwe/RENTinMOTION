@@ -1,8 +1,8 @@
 # RENTinMOTION | Start here
 
-## Connected platform development (this branch)
+## RENTinMOTION 2.0
 
-On `feature/connected-platform`, verify live main and branch HEAD, then use the [extension state](docs/connected-platform/STATE.json) and [implementation contract](docs/connected-platform/IMPLEMENTATION.md) under AGENTS.md. The [product presentation checkpoint](docs/connected-platform/PRODUCT_PRESENTATION.md) records promotion evidence. The approved public deployment is documented in the [web release record](docs/connected-platform/MACRO_4.md#public-release-and-p7-acceptance). The recovery route below applies to the v1 desktop baseline.
+Verify live `main`, then use the [connected platform state](docs/connected-platform/STATE.json), [implementation contract](docs/connected-platform/IMPLEMENTATION.md) and [production release record](docs/connected-platform/RELEASE.md). The [product presentation checkpoint](docs/connected-platform/PRODUCT_PRESENTATION.md) records local Windows verification and the evidence reviewed before promotion. The original desktop acceptance register below retains the v1 baseline.
 
 ## Recovery order
 

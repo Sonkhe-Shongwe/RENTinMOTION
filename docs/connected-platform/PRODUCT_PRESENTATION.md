@@ -2,6 +2,8 @@
 
 Verified 2026-12-21.
 
+Historical evidence for the promotion candidate. See the [production release record](RELEASE.md) for the owner-approved promotion and active deployment.
+
 The promotion candidate presents the customer portal, rental desk and Windows workspaces as one rental management product. The public entry points disclose fictional records and read-only access. The Windows sidebar identifies the sample data and explains whether changes are retained. Photography remains labelled as model reference imagery. The product describes booked and returned amounts as contract values and does not claim live rental operations or collected payments.
 
 The [product README](../../README.md) leads with capabilities, architecture, installation, data integrity and verification. The [web and API reference](../../web/README.md) and [Windows setup guide](WINDOWS.md) describe the respective operating workflows. [Macro 4](MACRO_4.md) retains the public release and P7 evidence.

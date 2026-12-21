@@ -33,7 +33,7 @@ The public portals offer read-only access to fictional rental records. Vehicle p
 
 For Windows, [build from source or install from a trusted local feed](docs/connected-platform/WINDOWS.md). The setup supports per-user installation, integrity-checked updates and rollback. Windows installers are retained locally. Source and interface media are available in this repository.
 
-For the web application, use Node.js 24 and the [local development guide](web/README.md#local-development). The public application runs on Cloudflare Workers Free using a dedicated fictional D1 dataset. [Deployment verification](docs/connected-platform/MACRO_4.md#public-release-and-p7-acceptance)
+For the web application, use Node.js 24 and the [local development guide](web/README.md#local-development). The public application runs on Cloudflare Workers Free using a dedicated fictional D1 dataset. [Production release and verification](docs/connected-platform/RELEASE.md)
 
 ### Build from source
 

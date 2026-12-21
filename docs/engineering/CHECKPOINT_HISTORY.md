@@ -81,3 +81,7 @@ Owner requested a more professional presentation after the completed release. Pu
 ## 247 | Owner-local historical Git backups verified (2026-12-16)
 
 [Backup verification record](REPOSITORY_BACKUPS_VERIFIED_247.md): owner screenshot confirms both mirrors passed integrity and advertised ref comparisons (43 total refs). Reported main heads independently matched live GitHub. Older repositories not deleted; non-Git metadata preservation remains owner consideration. No application change or acceptance delta.
+
+## 248 | Connected platform main promotion and public release (2026-12-21)
+
+DEC-057 approved fast-forwarding `main` to `dce45e0` and deploying the refined customer portal and rental desk to the existing Cloudflare Free Worker. Both public experiences and access boundaries were verified. The v1 desktop and 2.0 connected registers each retain 100/100 accepted points. The Windows installer gate remains separate. [Production release evidence](../connected-platform/RELEASE.md)

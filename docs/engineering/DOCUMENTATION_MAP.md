@@ -9,6 +9,7 @@
 | Execution procedure | [RAPID](RAPID_DIRECTIVE.md) | Link |
 | Persistent live development and review | [LDW](LDW_DIRECTIVE.md) | Link; live preview is not QA or release |
 | Current checkpoint, next action, blockers, latest evidence pointer | [State](../../CONTINUATION_STATE.json) | Link |
+| Connected platform acceptance and active deployment | [Connected platform state](../connected-platform/STATE.json) and [production release](../connected-platform/RELEASE.md) | Original desktop acceptance stays in the v1 progress register |
 | Active experimental priority and recovery route | [State active_workstream](../../CONTINUATION_STATE.json); main planning record or live PR head and branch-local record own current workstream details | Dated [FEF pilot recovery](FEF_PILOT_CONTINUITY_192.md); never duplicate live CI status in navigation |
 | Provisional FEF research and skill versions | [FEF package](../design/fef/README.md) · [Import manifest](../design/fef/IMPORT-MANIFEST.json) | DEC-045 limits authority; original proposal preserved |
 | Weighted criteria, acceptance, numeric progress | [Progress JSON](DEVELOPMENT_PROGRESS.json) | [Markdown](DEVELOPMENT_PROGRESS.md) generated, never hand-edited |

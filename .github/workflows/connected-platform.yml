@@ -2,10 +2,10 @@ name: Connected platform verification
 
 on:
   push:
-    branches: [feature/connected-platform]
+    branches: [main, feature/connected-platform]
     paths: ['web/**', '.github/workflows/connected-platform.yml']
   pull_request:
-    branches: [feature/connected-platform]
+    branches: [main, feature/connected-platform]
     paths: ['web/**', '.github/workflows/connected-platform.yml']
 
 permissions:
