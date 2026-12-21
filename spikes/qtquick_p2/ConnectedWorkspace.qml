@@ -319,7 +319,7 @@ ApplicationWindow {
                 AccessibleTextField {
                     id: serviceOrigin
                     Layout.fillWidth: true
-                    fieldPurpose: "Service origin"
+                    fieldPurpose: "Service address"
                     placeholderText: "https://your-service.workers.dev"
                     text: connectedDefaultOrigin
                     enabled: !connectedClient.busy

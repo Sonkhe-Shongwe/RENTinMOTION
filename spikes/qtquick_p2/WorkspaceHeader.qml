@@ -97,7 +97,7 @@ RowLayout {
             objectName: "sessionModeNotice"
             anchors.centerIn: parent
             text: workspaceHeader.sqlLab ? "SQLite Lab · Isolated"
-                  : workspaceHeader.primarySqliteMode ? "Saved on this device"
+                  : workspaceHeader.primarySqliteMode ? "Local records saved"
                   : workspaceHeader.livePreview ? "Fictional preview · Resets on exit"
                   : workspaceHeader.showcaseMode ? "Offline · Resets on exit"
                   : workspaceHeader.persistentMode ? "Bookings saved"
