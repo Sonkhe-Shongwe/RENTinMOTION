@@ -8,7 +8,7 @@ RENTinMOTION brings the customer booking journey and the rental desk together. C
 
 The public portals offer read-only access to fictional rental records. Vehicle photographs illustrate the models. Booked and returned contract values reflect rental agreements. The product has no payment processing.
 
-![RENTinMOTION Windows fleet overview](docs/connected-platform/media/windows-v203-connected-overview.png)
+![RENTinMOTION Windows fleet overview](docs/connected-platform/media/product-windows-connected-overview.png)
 
 ## Capabilities
 
@@ -35,6 +35,10 @@ For Windows, [build from source or install from a trusted local feed](docs/conne
 
 For the web application, use Node.js 24 and the [local development guide](web/README.md#local-development). The public application runs on Cloudflare Workers Free using a dedicated fictional D1 dataset. [Deployment verification](docs/connected-platform/MACRO_4.md#public-release-and-p7-acceptance)
 
+### Build from source
+
+Open the root `CMakeLists.txt` in Qt Creator, select a compatible Qt 6 desktop kit, and build the `rental_studio_qtquick_spike` target with the `rental-studio-local` preset. [Windows prerequisites and build verification](docs/connected-platform/WINDOWS.md#build-and-verify)
+
 ## Security and data integrity
 
 The server enforces account roles and booking ownership. Public sessions are read-only and expire. Browser sessions use secure cookies, and Windows Connected uses a revocable token. Booking confirmation checks current rates and date availability. Recorded reservations retain their contracted rates, and the SQLite workspace stores monetary values in integer cents.
@@ -45,7 +49,7 @@ The server enforces account roles and booking ownership. Public sessions are rea
 
 Automated tests cover pricing, booking conflicts, role isolation, reporting, desktop persistence, and recovery. The verified Windows update workflow checks installation, profile retention and rollback. The [testing guide](docs/TESTING.md) separates current verification from historical baselines.
 
-[Windows and web verification](docs/connected-platform/STATE.json) · [Desktop release history](docs/showcase/RELEASE_NOTES.md) · [Engineering records](START_HERE.md)
+[Windows and web verification](docs/connected-platform/PRODUCT_PRESENTATION.md) · [Desktop release history](docs/showcase/RELEASE_NOTES.md) · [Engineering records](START_HERE.md)
 
 Original owner-controlled code is MIT-licensed. [Licence](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Asset credits](docs/ASSET_CREDITS.md)
 

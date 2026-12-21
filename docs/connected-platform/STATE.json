@@ -75,7 +75,8 @@
       "rental_desk": "https://rentinmotion-connected.sonkheshongwe.workers.dev/desk"
     }
   },
-  "next_action": "Connected-platform acceptance is complete. Installer redistribution and promotion to main each require separate owner approval.",
+  "presentation_checkpoint": "PRODUCT_PRESENTATION.md",
+  "next_action": "Request owner approval to promote the verified product presentation to main. Installer redistribution remains a separate approval.",
   "current_macro": 4,
   "macro_targets": [
     {
