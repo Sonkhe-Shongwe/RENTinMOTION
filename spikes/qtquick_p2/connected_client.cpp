@@ -116,7 +116,7 @@ void ConnectedClient::signIn(const QString &origin, const QString &email, const 
     if (busy_ || signedIn()) return;
     origin_ = verifiedOrigin(origin);
     if (origin_.isEmpty() || email.trimmed().isEmpty() || email.size() > 254 || !keyPattern.match(accessKey).hasMatch()) {
-        finish(tr("Enter a service origin, staff email and generated access key. HTTP is available for local review on 127.0.0.1."), true);
+        finish(tr("Enter a service address, staff email and access key. The service requires HTTPS, except on 127.0.0.1."), true);
         return;
     }
     request(url("/api/auth/token"), "POST", {{"email", email.trimmed()}, {"accessKey", accessKey}}, false,
@@ -135,7 +135,7 @@ void ConnectedClient::signIn(const QString &origin, const QString &email, const 
             if ((role != "administrator" && role != "rental_agent") || session.value("demo").toBool()) {
                 request(url("/api/auth/logout"), "POST", {}, true, [this](int, const QJsonObject &) {
                     clearSession();
-                    finish(tr("Sign in with an administrator or rental agent review account."), true);
+                    finish(tr("Sign in with an administrator or rental agent account."), true);
                 });
                 return;
             }

@@ -453,12 +453,12 @@ Rectangle {
                     text: appSidebar.sqlLab
                           ? "SQLite Lab\nIsolated workspace"
                           : appSidebar.primarySqliteMode
-                          ? "Sample records\nChanges survive restart"
+                          ? "Fictional records\nChanges saved on this device"
                           : appSidebar.showcaseMode
-                          ? "Sample fleet \u00b7 " + appSidebar.vehicleCount + " vehicles\nChanges reset when you close"
+                          ? "Fictional fleet \u00b7 " + appSidebar.vehicleCount + " vehicles\nChanges reset when you close"
                           : appSidebar.persistentMode
-                          ? "Sample records\nBookings survive restart"
-                          : "Sample workspace\nChanges reset when you close"
+                          ? "Fictional records\nBookings saved on this device"
+                          : "Fictional records\nChanges reset when you close"
                     color: appSidebar.tokens.shellMuted
                     font.pixelSize: 11
                     font.family: appSidebar.tokens.shellFontFamily

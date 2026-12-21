@@ -81,7 +81,7 @@ export function App() {
     <div className="access-intro"><div className="access-symbol"><Icon name="key" /></div>
       <h2 id="access-title" ref={heading} tabIndex={-1}>{session ? session.displayName : (onDesk ? "Staff sign-in" : "My account")}</h2>
       {session ? <>
-        <p>{session.role === "customer" ? "Customer" : (session.role === "administrator" ? "Administrator" : "Rental agent")}{session.demo && " · Read-only demo"}</p>
+        <p>{session.role === "customer" ? "Customer" : (session.role === "administrator" ? "Administrator" : "Rental agent")}{session.demo && " · Read-only access"}</p>
         {onDesk && session.role === "customer" && <p><a href="/#bookings">Go to the customer site</a> or sign out to enter the rental desk.</p>}
         {!onDesk && session.role !== "customer" && <p><a href="/desk">Open the rental desk</a></p>}
       </> : <p>{onDesk ? "Access the booking register, fleet and rental workflows." : "Sign in to reserve a vehicle and manage your bookings."}</p>}
@@ -95,8 +95,8 @@ export function App() {
         {error && <p className="feedback error" role="alert">{error}</p>}
         <button className="primary" disabled={busy}>{busy ? "Please wait…" : "Sign in"} <Icon name="chevron" /></button>
       </form>
-      <div className="demo-entry"><p>Preview with a read-only sample account.</p><button className="demo-button" disabled={busy} onClick={() => void authenticate("/auth/demo", { experience: onDesk ? "operations" : "customer" })}>
-        {onDesk ? "Open rental desk demo" : "Open customer demo"}
+      <div className="demo-entry"><p>Public access is read-only and uses fictional rental records.</p><button className="demo-button" disabled={busy} onClick={() => void authenticate("/auth/demo", { experience: onDesk ? "operations" : "customer" })}>
+        {onDesk ? "Explore rental desk" : "Explore customer account"}
       </button></div>
     </div>}
   </section>;
@@ -121,6 +121,6 @@ export function App() {
     </>
       : onDesk ? <main id="main" className="shell desk-entry" tabIndex={-1}><h1>Rental desk</h1>{access}</main>
       : <Customer session={session} access={access} />}
-    <footer className="shell site-footer"><p>Fictional rental portfolio. Honda CB500F image by <a href="https://commons.wikimedia.org/wiki/File:2021_Honda_CB500F.jpg">Chanokchon</a>, resized and re-encoded under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. <a href="/radix-ui-license.txt">Dialog licence</a> · <a href="/recharts-license.txt">Chart licence</a>.</p></footer>
+    <footer className="shell site-footer"><p>Illustrative vehicle photography. Honda CB500F image by <a href="https://commons.wikimedia.org/wiki/File:2021_Honda_CB500F.jpg">Chanokchon</a>, resized and re-encoded under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. <a href="/radix-ui-license.txt">Dialog licence</a> · <a href="/recharts-license.txt">Chart licence</a>.</p></footer>
   </div>;
 }

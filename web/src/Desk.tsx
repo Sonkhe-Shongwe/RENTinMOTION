@@ -94,7 +94,7 @@ export function Desk({ session }: { session: Session }) {
         <div><h1 id="desk-title" tabIndex={-1} ref={title}>{header.title}</h1><p>{header.description}</p></div>
         <div className="desk-heading-actions">
           {reportSection && data && <p className="report-asof">As of {dateLabel(data.today)} · SAST</p>}
-          {session.demo && <span className="mode-label">Synthetic demo · Read only</span>}
+          {session.demo && <span className="mode-label">Read-only access</span>}
           <button disabled={reportSection && reportLoading} onClick={invalidate}>
             {reportSection && reportLoading ? "Refreshing…" : "Refresh data"}
           </button>
@@ -104,7 +104,7 @@ export function Desk({ session }: { session: Session }) {
       {reportSection && <>
         <div className="report-toolbar"><InsightPeriodSelect period={period} setPeriod={setPeriod} /></div>
         {insightFailure && <div className="report-state panel"><p className="feedback error" role="alert">{insightFailure}</p><button onClick={invalidate}>Retry report</button></div>}
-        {reportLoading && <p className="report-state panel" role="status">Loading fleet intelligence…</p>}
+        {reportLoading && <p className="report-state panel" role="status">Loading fleet reports…</p>}
         {data && <DeskInsights data={data} full={section === "analytics"} measure={measure} setMeasure={setMeasure}
           openBookings={openBookings} openFleet={openFleet} />}
       </>}

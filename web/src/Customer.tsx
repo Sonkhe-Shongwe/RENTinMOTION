@@ -133,7 +133,7 @@ export function Customer({ session, access }: { session: Session | null; access:
 
       <div className="shell customer-content">
       <section id="quote" className="quote-panel panel" aria-labelledby="quote-heading">
-        <div className="quote-heading"><h2 id="quote-heading"><Icon name="key" /> Plan your rental</h2><span>Rates in ZAR</span></div>
+        <div className="quote-heading"><h2 id="quote-heading"><Icon name="key" /> Plan your rental</h2><span>Fictional fleet · Rates in ZAR</span></div>
         <form className="quote-form" onSubmit={getQuote} onChange={resetQuote}>
           <label>Vehicle<select name="vehicleId" disabled={busy} required value={selected} onChange={event => setSelected(event.target.value)}>
             <option value="">Select a vehicle</option>
@@ -151,7 +151,7 @@ export function Customer({ session, access }: { session: Session | null; access:
             <p>{dateLabel(quote.offer.pickup)} – {dateLabel(quote.offer.returnDue)}</p></div>
           <div className="quote-total"><span>Rental total</span><strong>{currency(quote.offer.totalCents)}</strong>
             <p>{quote.offer.days} {quote.offer.days === 1 ? "day" : "days"} at {currency(quote.offer.dailyRateCents)} per day</p></div>
-          {customer?.demo ? <p>Sign in with a customer review account to reserve.</p>
+          {customer?.demo ? <p>Public access includes quotes and booking history. To reserve, sign in with your own customer account.</p>
             : customer ? <button className="primary" disabled={busy} onClick={() => void reserve()}>{busy ? "Reserving…" : "Reserve vehicle"}</button>
             : !session ? <a className="button-link primary" href="#access">Sign in to reserve <Icon name="chevron" /></a> : <p>A customer account is required to reserve.</p>}
         </div>}

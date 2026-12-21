@@ -1,8 +1,8 @@
-# Testing Rental Studio
+# RENTinMOTION | Engineering verification
 
 ## Current development verification
 
-Read the latest application evidence pointer in [continuation state](../CONTINUATION_STATE.json). The [QA register](qa/ACCEPTANCE_REGISTER.md) defines verification discipline; hosted Windows does not establish physical offline acceptance.
+For connected web and Windows evidence, see the [connected platform register](connected-platform/STATE.json), [web test guide](../web/README.md#verification) and [Windows test guide](connected-platform/WINDOWS.md#build-and-verify). The [desktop baseline state](../CONTINUATION_STATE.json) links the original release evidence. The [QA register](qa/ACCEPTANCE_REGISTER.md) defines verification discipline, including physical offline acceptance.
 
 Documentation validation (complete Git checkout): `python docs/engineering/validate_documentation.py`. For an immutable revision, use `python docs/engineering/validate_documentation.py --ref <commit>`. No Qt build or network needed. Read [audit navigation](engineering/CONTINUATION_HEALTH_AUDIT.md) for the latest health record. Documentation-only CI does not supersede application-source evidence.
 
@@ -15,7 +15,7 @@ Source [`536aede8e976`](https://github.com/Sonkhe-Shongwe/VehicleRentalSystem/co
 | Ubuntu 24.04, GCC 13.3.0, Qt 6.8.3 | 150 passed | 8 screenshots checked |
 | Windows Server 2022, MSVC 19.44.35229.0, Qt 6.8.3 | 150 passed | 8 screenshots checked and 8 functional checks passed on the relocated app |
 
-Independent testing on a clean Windows machine without network access is pending.
+That upstream run recorded clean-machine offline testing as pending. Later baseline results are linked from the desktop baseline state above.
 
 ## Run locally
 

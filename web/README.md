@@ -1,6 +1,14 @@
-# RENTinMOTION connected platform
+# RENTinMOTION | Web application and API
 
-The live portfolio offers a fictional vehicle catalogue and a read-only operations workspace. Select **Open customer demo** or **Open rental desk demo** to explore with a synthetic session. [Customer experience](https://rentinmotion-connected.sonkheshongwe.workers.dev/) · [Rental desk experience](https://rentinmotion-connected.sonkheshongwe.workers.dev/desk) · [Release verification](../docs/connected-platform/MACRO_4.md#public-release-and-p7-acceptance)
+The customer portal supports vehicle discovery, dated quotes and personal reservations. The rental desk brings together fleet performance, booking operations and return queues. Public access uses fictional rental records and is read-only. [Customer portal](https://rentinmotion-connected.sonkheshongwe.workers.dev/) · [Rental desk](https://rentinmotion-connected.sonkheshongwe.workers.dev/desk)
+
+## Architecture and reporting
+
+React and TypeScript provide the customer and staff interfaces. Vite builds the static application, and a Cloudflare Worker serves it and its same-origin API. D1 stores accounts, sessions, fleet and bookings. The connected Windows application uses the same Worker summaries and filters.
+
+From **Analytics**, choose a measure and interval, then **View bookings** to inspect the underlying records. The reporting dataset includes reservations, completed rentals and overdue returns. Booked and returned values measure rental commitments and completed contracts. [Reporting definitions](../docs/connected-platform/IMPLEMENTATION.md#administrator-reporting)
+
+The customer portal, rental desk and sign-in follow the [Royal Graphite design system](../docs/design/RENTINMOTION_DESIGN_SYSTEM.md). Equivalent administrator flows are verified on both platforms.
 
 ## Local development
 
@@ -13,7 +21,9 @@ npm run db:accounts
 npm run dev
 ```
 
-Open the [customer site](http://127.0.0.1:8787) or the [rental desk](http://127.0.0.1:8787/desk). Both sites offer a read-only demo. Use an email and generated access key from `.local-access-keys.json` to exercise write workflows as a synthetic review account. The file is ignored by Git. `npm run db:accounts` reuses its values and targets local D1 only. Run `npm run typecheck` and `npm test` to verify the project. The tests create and migrate their own temporary D1 database.
+Open the [local customer portal](http://127.0.0.1:8787) or the [local rental desk](http://127.0.0.1:8787/desk). Select **Explore customer account** or **Explore rental desk** for read-only access. To verify write workflows, sign in with a local fictional account from `.local-access-keys.json`. The file is ignored by Git. `npm run db:accounts` reuses its values and targets local D1.
+
+## API access
 
 | Method and path | Access |
 | --- | --- |
@@ -32,18 +42,18 @@ Open the [customer site](http://127.0.0.1:8787) or the [rental desk](http://127.
 | `POST /api/bookings/:id/check-out`, `POST /api/bookings/:id/return` | Staff review account. Check-out is available from pickup through the day before return. |
 | `GET /api/staff/fleet`, `PATCH /api/staff/fleet/:id` | Staff can view the fleet. Administrators can set `dailyRateCents` and `listed`. |
 
-Review accounts use generated 256-bit access keys and server-assigned roles. D1 stores SHA-256 digests of these randomly generated keys and session tokens. Browser sessions use secure, HTTP-only cookies with strict same-site handling. Review sessions last two hours and demo sessions last 15 minutes. Demo personas share an immutable synthetic sample workspace with independent, revocable sessions.
+## Security and data integrity
+
+Authorised fictional accounts use generated 256-bit access keys and server-assigned roles. D1 stores digests of the randomly generated keys and session tokens. Browser sessions use secure, HTTP-only cookies with strict same-site handling. Authorised sessions last two hours. Public sessions last 15 minutes and are independently revocable. The public workspace is read-only.
 
 Rates are stored in ZAR minor units and locked into each reservation when it is created. Dates are interpreted as South African civil dates. Booking windows include pickup and exclude the return date, so adjacent reservations can coexist. SQLite guards overlapping writes within each workspace and prevents simultaneous check-outs of the same vehicle. A listed vehicle with active or outstanding reservations cannot be taken out of service until they are completed or cancelled.
 
-The checked-in Wrangler configuration targets local D1. The portfolio release uses a separate Cloudflare configuration and a synthetic-only D1 binding. The Windows desktop uses the bearer endpoint from its explicit Connected launch. [Implementation contract](../docs/connected-platform/IMPLEMENTATION.md) · [Local Windows runbook](../docs/connected-platform/WINDOWS.md)
+## Verification
 
-The six seed vehicles reuse IDs and rates from the [desktop portfolio catalogue](../portfolio/vehicles.txt). Model image attribution is recorded in the [portfolio source manifest](../assets/portfolio/source_manifest.json) and the [Honda CB500F source manifest](../catalogue_acquisition/batch09/source_manifest.json).
+Run `npm run typecheck` and `npm test`. Tests create and migrate a temporary D1 database, verify session and role isolation, exercise bookings and reporting, and compare web design tokens and vehicle image references against the desktop sources.
 
-The customer portal, rental desk and sign-in share the mandatory [RENTinMOTION design system](../docs/design/RENTINMOTION_DESIGN_SYSTEM.md). The test suite checks the web tokens and catalogue image references against the accepted desktop sources.
+## Deployment
 
-Use the customer demo to review fleet search and sorting, a dated quote and private booking history. In the rental desk demo, the metric buttons open the relevant register filters. Both demos are read-only. Use a local synthetic review account to exercise confirmation and write actions. The web bundles Radix Alert Dialog separately from the landing experience. [Radix MIT licence](public/radix-ui-license.txt)
+The local Wrangler configuration targets local D1. The approved public deployment uses Cloudflare Workers Free and a separate D1 binding containing fictional records. The connected Windows application signs in to the same service through the token endpoint. [Cloudflare release record](../docs/connected-platform/MACRO_4.md#public-release-and-p7-acceptance) · [Windows setup](../docs/connected-platform/WINDOWS.md)
 
-On `/desk`, select **Open rental desk demo** to review Overview, Analytics, Bookings and Fleet. Migration `0005_demo_reporting.sql` adds synthetic reporting samples relative to its application date in the demo workspace. Choose a chart measure and interval, then **View bookings** to inspect the matching records. The underlying date windows and metric definitions are in the [administrator reporting contract](../docs/connected-platform/IMPLEMENTATION.md#administrator-reporting). [Recharts MIT licence](public/recharts-license.txt)
-
-Web and connected Windows consume the same Worker reporting summaries, chart intervals and record filters. Check equivalent flows and rendered evidence on both platforms for future administrator changes. [Administrator parity requirements](../docs/connected-platform/IMPLEMENTATION.md#administrator-reporting)
+Model image attribution is recorded in the [fleet image manifest](../assets/portfolio/source_manifest.json) and the [Honda CB500F manifest](../catalogue_acquisition/batch09/source_manifest.json). [Radix MIT licence](public/radix-ui-license.txt) · [Recharts MIT licence](public/recharts-license.txt)

@@ -123,11 +123,11 @@ export async function startDemo(request: Request, env: Env): Promise<Response> {
   allowChannel(request, "browser");
   const { experience } = await readObject(request);
   const id = typeof experience === "string" ? demoAccounts.get(experience) : undefined;
-  if (!id) throw new HttpError(400, "invalid_experience", "Choose the customer or rental desk demo.");
+  if (!id) throw new HttpError(400, "invalid_experience", "Choose the customer account or rental desk.");
   await rateLimit(request, env.DEMO_LIMIT);
   const account = await env.DB.prepare(`SELECT ${accountFields} FROM accounts WHERE id = ? AND workspace = 'demo'`)
     .bind(id).first<Account>();
-  if (!account) throw new HttpError(503, "demo_unavailable", "The demo is temporarily unavailable.");
+  if (!account) throw new HttpError(503, "demo_unavailable", "Public access is temporarily unavailable.");
   return startSession(env.DB, account, "browser");
 }
 
@@ -156,7 +156,7 @@ export async function requireWriteSession(request: Request, env: Env): Promise<A
   allowChannel(request, request.headers.has("Authorization") ? "desktop" : "browser");
   const session = await requireSession(request, env);
   if (session.workspace === "demo") {
-    throw new HttpError(403, "demo_read_only", "Sign in with a review account to make changes.");
+    throw new HttpError(403, "demo_read_only", "Public access is read-only. Sign in with an authorised account to make changes.");
   }
   return session;
 }

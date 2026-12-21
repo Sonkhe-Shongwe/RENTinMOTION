@@ -315,7 +315,7 @@ ApplicationWindow {
                     accessKey.clear()
                 }
                 Label { text: "Staff sign-in"; color: colors.overviewInk; font.weight: Font.DemiBold; font.pixelSize: 18 }
-                Label { text: "Service origin"; color: colors.overviewInk }
+                Label { text: "Service address"; color: colors.overviewInk }
                 AccessibleTextField {
                     id: serviceOrigin
                     Layout.fillWidth: true
@@ -354,7 +354,7 @@ ApplicationWindow {
                 }
                 Caption {
                     Layout.fillWidth: true
-                    text: "Use the generated key for your staff review account. For the local preview, use http://127.0.0.1:8787."
+                    text: "Enter your rental service address and the access key assigned to your staff account."
                 }
             }
         }

@@ -1,6 +1,6 @@
 # Real Qt Quick proof, opt-in only. This does not replace the Qt Widgets target.
 find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Network Qml Quick QuickControls2 QuickDialogs2 Test Sql)
-set(RIM_DESKTOP_VERSION "2.0.3" CACHE STRING "Connected desktop release version")
+set(RIM_DESKTOP_VERSION "2.0.4" CACHE STRING "Connected desktop release version")
 if(NOT RIM_DESKTOP_VERSION MATCHES "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$")
     message(FATAL_ERROR "RIM_DESKTOP_VERSION must be major.minor.patch")
 endif()

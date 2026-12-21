@@ -1,6 +1,6 @@
-# Architecture
+# RENTinMOTION | Architecture
 
-Rental Studio began as a university project using Qt Widgets. The current desktop app uses Qt Quick for Overview, Vehicles and Rentals, with C++ handling pricing, availability and changes to rental records.
+RENTinMOTION has two data boundaries. The connected service uses Cloudflare Workers and D1. The customer portal, web rental desk and Windows Connected workspace call the shared API. Qt Quick renders the independent offline workspace, with C++ application services handling pricing, availability and changes to rental records. The persistent offline workspace stores records in local SQLite. [Connected service and API](../web/README.md) · [Windows setup](connected-platform/WINDOWS.md)
 
 | Area | Entry point |
 | --- | --- |
@@ -19,11 +19,11 @@ The app shows a booking confirmation after the save succeeds. A return releases 
 
 ## Local data
 
-There are distinct fictional operating modes. Launch each flag separately; the normal reset demo remains available.
+Offline workspaces use fictional data. Each launch option selects its own storage mode.
 
 | Launch argument | Storage and purpose |
 | --- | --- |
-| None | Reset-on-exit legacy demonstration using temporary text records and QSaveFile. |
+| None | Offline workspace using temporary text records and QSaveFile. Changes reset on exit. |
 | `--persistent-fictional-demo` | Separate persistent legacy sample records. |
 | `--persistent-sqlite-demo` | Explicit primary SQLite workspace under Qt's AppLocalDataLocation, with backup-first v1/v2/v3 activation, exact integer cents, and the shared native interface. |
 | `--p7-fictional-sql-lab` | Separate temporary SQLite Lab, selected from the sidebar; not the primary workspace. |

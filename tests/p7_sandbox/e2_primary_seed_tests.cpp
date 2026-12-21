@@ -46,7 +46,7 @@ bool refusal(){
     auto badDate=r;badDate.replace("2026-10-30","2026-02-30");
     auto dup=v+v.left(v.indexOf('\n')+1);
     auto dupRental=r+r.left(r.indexOf('\n')+1);
-    auto activeDuplicate=r;activeDuplicate.replace("R002|Demo Customer B|0000000000|C001","R002|Demo Customer B|0000000000|C002");
+    auto activeDuplicate=r;activeDuplicate.replace("R002|Leo Maseko|0000000000|C001","R002|Leo Maseko|0000000000|C002");
     activeDuplicate.replace("|2026-10-22|2|450.00|900.00|1|0","||2|450.00|900.00|0|0");
     return check(!e2::parseSeed(v,wrong)&&!e2::parseSeed(v,orphan)&&
                  !e2::parseSeed(flags,r)&&!e2::parseSeed(v,badDate)&&

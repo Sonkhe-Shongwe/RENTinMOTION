@@ -3708,7 +3708,7 @@ ApplicationWindow {
                                 Label {
                                     Layout.fillWidth: true
                                     wrapMode: Text.WordWrap
-                                    text: "Use a sample customer profile. Dates include the start and exclude the return date. Values are commitments, not payments."
+                                    text: "Select a fictional customer profile. The start date is included and the return date is excluded."
                                     color: designTokens.cobaltMuted
                                 }
                                 StudioOperationButton {
@@ -3880,7 +3880,7 @@ ApplicationWindow {
                             spacing: 10
                             Label {
                                 Layout.fillWidth: true; wrapMode: Text.WordWrap
-                                text: "Sample records. Start-date filters are inclusive. Booked commitments are not payments or revenue."
+                                text: "Date filters include both endpoints. Booked value is the amount agreed on rental contracts."
                                 color: designTokens.cobaltMuted
                             }
                             RowLayout {
@@ -4324,8 +4324,8 @@ ApplicationWindow {
                             }
                             Label {
                                 text: persistentFictionalDemo
-                                      ? "This session uses a preset contact."
-                                      : "Use sample contact details for this booking."
+                                      ? "This workspace supplies fictional contact details."
+                                      : "Enter fictional contact details for this booking."
                                 color: designTokens.cobaltMuted; wrapMode: Text.WordWrap
                             }
                             RowLayout {

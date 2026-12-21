@@ -135,8 +135,8 @@ function Install-Shortcuts {
     $argsPrefix = '-NoProfile -File "{0}" -InstallRoot "{1}"' -f $manager, $Root
     foreach ($shortcut in @(
         @{ Name='Connected rental desk'; Options='-Action Launch -Mode Connected'; Style=7 },
-        @{ Name='Offline demonstration'; Options='-Action Launch -Mode Offline'; Style=7 },
-        @{ Name='Offline SQLite workspace'; Options='-Action Launch -Mode SQLite'; Style=7 },
+        @{ Name='Offline workspace'; Options='-Action Launch -Mode Offline'; Style=7 },
+        @{ Name='Offline workspace (local storage)'; Options='-Action Launch -Mode SQLite'; Style=7 },
         @{ Name='Check for updates'; Options='-Action Check'; Style=1 },
         @{ Name='Install available update'; Options='-Action Update'; Style=1 },
         @{ Name='Restore previous version'; Options='-Action Rollback'; Style=1 }

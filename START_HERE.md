@@ -2,7 +2,7 @@
 
 ## Connected platform development (this branch)
 
-On `feature/connected-platform`, verify live main and branch HEAD, then use the [extension state](docs/connected-platform/STATE.json) and [implementation contract](docs/connected-platform/IMPLEMENTATION.md) under AGENTS.md. The approved web links and verification are in the [portfolio release record](docs/connected-platform/MACRO_4.md#public-release-and-p7-acceptance). The recovery route below applies to the v1 desktop baseline.
+On `feature/connected-platform`, verify live main and branch HEAD, then use the [extension state](docs/connected-platform/STATE.json) and [implementation contract](docs/connected-platform/IMPLEMENTATION.md) under AGENTS.md. The approved live URLs and verification are in the [web release record](docs/connected-platform/MACRO_4.md#public-release-and-p7-acceptance). The recovery route below applies to the v1 desktop baseline.
 
 ## Recovery order
 
