@@ -455,7 +455,7 @@ Rectangle {
                           : appSidebar.primarySqliteMode
                           ? "Fictional records\nChanges saved on this device"
                           : appSidebar.showcaseMode
-                          ? "Fictional fleet \u00b7 " + appSidebar.vehicleCount + " vehicles\nChanges reset when you close"
+                          ? "Sample fleet \u00b7 " + appSidebar.vehicleCount + " vehicles\nChanges reset when you close"
                           : appSidebar.persistentMode
                           ? "Fictional records\nBookings saved on this device"
                           : "Fictional records\nChanges reset when you close"
