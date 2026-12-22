@@ -103,14 +103,13 @@ int main(int argc, char *argv[]) {
     registerLaunchOptions(parser);
     parser.process(app);
     const auto options = parser.optionNames();
-    if ((parser.isSet("evaluation") || parser.isSet("local")) &&
-        options.size()!=1) {
+    if (parser.isSet("local") && options.size()!=1) {
         qCritical() << "Choose one workspace to open.";
         return 1;
     }
     if (parser.isSet("connected") || parser.isSet("connected-smoke")) {
         if (parser.optionNames().size() != 1) {
-            qCritical() << "Connected mode runs independently of offline and test switches.";
+            qCritical() << "Choose one workspace to open.";
             return 1;
         }
         return runConnectedWorkspace(app, parser.isSet("connected-smoke"));
@@ -238,7 +237,7 @@ int main(int argc, char *argv[]) {
         qCritical() << "Local parity smoke runs only in the temporary workspace.";
         return 1;
     }
-    const bool portfolioShowcase=livePreview || offlineParitySmoke || parser.isSet("evaluation") ||
+    const bool portfolioShowcase=livePreview || offlineParitySmoke ||
         parser.isSet("portfolio-catalog-smoke") || portfolioDemoCapture || runtimeProbe || startupProbe;
     if(sessionTest) {
         // The UI and non-UI fixture sequences have separate test roots.
@@ -559,7 +558,7 @@ int main(int argc, char *argv[]) {
     QQuickStyle::setStyle("Basic");
     QQmlApplicationEngine engine;
     bindWorkspaceContext(engine, fleetPhotos, motion, r2FontTrialFamily,
-        persistentDemo||primarySql, portfolioShowcase, fleet, fleetAdmin, fleetRemove,
+        persistentDemo||primarySql, fleet, fleetAdmin, fleetRemove,
         rentalModel, rentalActions, bookingActions, archiveActions, archivedDelete,
         p7SqlLabEnabled,
 #ifdef RENTAL_STUDIO_P7_SQL_LAB

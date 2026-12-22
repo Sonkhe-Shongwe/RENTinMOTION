@@ -555,15 +555,12 @@ int runNativeUiSmoke(
                 qCritical()<<"Startup Qt Quick operator shell is empty";
                 app.exit(602);return;
             }
-            // Normal portable sessions discard changes on exit.
-            // The actual Qt shell must disclose this, not just the CMD log.
             auto *mode=startupWindow->findChild<QQuickItem*>("sessionModeNotice");
             auto *sidebar=startupWindow->findChild<QQuickItem*>("sessionModeSidebar");
             if(!mode||!sidebar||!mode->isVisible()||!sidebar->isVisible()||
-               !mode->property("text").toString().contains("Resets on exit",Qt::CaseInsensitive)||
-               !sidebar->property("text").toString().contains("reset when you close")||
-               !sidebar->property("text").toString().contains("Temporary evaluation",Qt::CaseInsensitive)) {
-                qCritical()<<"Temporary workspace retention notice missing";
+               mode->property("text").toString()!="Local Workspace"||
+               sidebar->property("text").toString()!="Fictional records") {
+                qCritical()<<"Workspace identification or fictional-record disclosure missing";
                 app.exit(603);return;
             }
             qInfo()<<"FUNC-D1 native desktop-fit startup PASS"
@@ -1350,7 +1347,7 @@ int runNativeUiSmoke(
             auto *fleetVisible=find(find,root,"p7AppFleetVisibleCount");
             auto *rentalVisible=find(find,root,"p7AppRentalVisibleCount");
             if(!nav||!mode||
-               !mode->property("text").toString().contains(QStringLiteral("SQLite Lab · Isolated"),Qt::CaseInsensitive)||
+               mode->property("text").toString()!="SQLite Lab"||
                !fleetCard||!rentalsCard||
                !overviewFleet||!overviewRentals||!overviewValue||
                !fleetText||!rentalsText||!receipt||!lab||!demoStep||
@@ -1685,7 +1682,7 @@ int runNativeUiSmoke(
                 auto *value=find(find,root,"overviewValueCard");
                 auto *mode=find(find,root,"sessionModeNotice");
                 if(!active||!value||!mode||
-                   !mode->property("text").toString().contains("Bookings saved",Qt::CaseInsensitive)||
+                   mode->property("text").toString()!="Local Workspace"||
                    active->property("value").toString()!="2" ||
                    value->property("value").toString()!="R 2750.00" ||
                    rentalModel.activeCount()!=2 ||

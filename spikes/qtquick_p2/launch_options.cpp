@@ -6,7 +6,6 @@ void registerLaunchOptions(QCommandLineParser &parser) {
     parser.addVersionOption();
     parser.addOption({"local", "Open the Local Workspace with records saved on this device (default)."});
     parser.addOption({"connected", "Open the Connected Workspace."});
-    parser.addOption({"evaluation", "Open a temporary workspace that resets on exit."});
     parser.addOption({"connected-smoke", "Verify the connected workspace against an isolated loopback Worker."});
     parser.addOption({"ldw-preview", "Explicit LIVE disposable fictional preview from a local QML directory.", "directory"});
     parser.addOption({"ldw-preview-smoke", "CI-only verify external title and real fictional portfolio counts.", "expected-title"});

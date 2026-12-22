@@ -15,7 +15,7 @@
 void bindWorkspaceContext(
     QQmlApplicationEngine &engine,
     FleetPhotoStore &fleetPhotos, MotionPolicy &motion, const QString &r2FontTrialFamily,
-    bool persistentDemo, bool portfolioShowcase, FleetController &fleet,
+    bool persistentDemo, FleetController &fleet,
     FleetAddController &fleetAdmin, FleetRemoveController &fleetRemove,
     RentalListModel &rentalModel, RentalReturnController &rentalActions,
     RentalBookingController &bookingActions, RentalArchiveController &archiveActions,
@@ -28,7 +28,6 @@ void bindWorkspaceContext(
     engine.rootContext()->setContextProperty("motionPolicy", &motion);
     engine.rootContext()->setContextProperty("r2FontTrialFamily",r2FontTrialFamily);
     engine.rootContext()->setContextProperty("persistentFictionalDemo",persistentDemo);
-    engine.rootContext()->setContextProperty("portfolioShowcase",portfolioShowcase);
     engine.rootContext()->setContextProperty("fleet", &fleet);
     engine.rootContext()->setContextProperty("fleetAdmin", &fleetAdmin);
     engine.rootContext()->setContextProperty("fleetRemove", &fleetRemove);

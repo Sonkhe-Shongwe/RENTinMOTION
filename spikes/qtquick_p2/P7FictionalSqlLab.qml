@@ -28,7 +28,7 @@ Flickable {
             anchors.margins: 16
             spacing: 7
             Label {
-                text: "Temporary database"
+                text: "SQLite diagnostics"
                 color: "#F5F4EF"
                 font.pixelSize: 23
                 font.bold: true
@@ -36,7 +36,7 @@ Flickable {
             }
             Label {
                 Layout.fillWidth: true
-                text: "The lab uses a separate database. Changes reset when you close the app."
+                text: "The lab uses a separate database with fictional records."
                 wrapMode: Text.WordWrap
                 color: "#D6D4CA"
                 font.pixelSize: 12
@@ -48,7 +48,7 @@ Flickable {
                 objectName: "p7AppNextStep"
                 Layout.fillWidth: true
                 text: !p7SqlController.ready ?
-                      "LAB UNAVAILABLE · Could not open the sample database" :
+                      "LAB UNAVAILABLE · Could not open the diagnostics database" :
                       p7SqlController.stage === "READY" ?
                       "STEP 1/5 · Preview a 3-day quote" :
                       p7SqlController.stage === "QUOTED" ?
@@ -60,7 +60,7 @@ Flickable {
                       p7SqlController.stage === "ARCHIVED" ?
                       "STEP 5/5 · Retire C001 while preserving history" :
                       p7SqlController.stage === "RETIRED" ?
-                      "COMPLETE · Archived history retained; test data resets on exit" :
+                      "COMPLETE · Archived history retained" :
                       "LAB UNAVAILABLE · No further action available"
                 color: "#C6D5B7"
                 font.pixelSize: 12

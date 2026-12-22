@@ -222,7 +222,7 @@ inline int nativeRestartStage(const QString &stage,QQuickWindow &window,
     };
     QTest::qWait(650);
     auto *mode=window.findChild<QObject*>("sessionModeNotice");
-    if(!check(window.isVisible()&&mode&&mode->property("text").toString().contains("Saved on this device",Qt::CaseInsensitive)&&
+    if(!check(window.isVisible()&&mode&&mode->property("text").toString()=="Local Workspace"&&
               fleet.snapshotAvailable()&&rentals.snapshotAvailable(),"actual Cobalt window and SQLite disclosure"))return 830;
     if(stage=="seed") {
         if(!check(fleet.totalCount()==131&&fleet.availableCount()==130&&

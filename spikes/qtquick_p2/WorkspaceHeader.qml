@@ -8,11 +8,6 @@ RowLayout {
     required property int activeWorkspace
     required property int viewportHeight
     required property bool sqlLab
-    required property bool showcaseMode
-    property bool primarySqliteMode: false
-    property bool livePreview: false
-    required property bool persistentMode
-    required property int vehicleCount
     required property color inkColor
 
     Layout.fillWidth: true
@@ -96,12 +91,7 @@ RowLayout {
             id: sessionModeNotice
             objectName: "sessionModeNotice"
             anchors.centerIn: parent
-            text: workspaceHeader.sqlLab ? "SQLite Lab · Isolated"
-                  : workspaceHeader.primarySqliteMode ? "Local Workspace · Saved on this device"
-                  : workspaceHeader.livePreview ? "Fictional preview · Resets on exit"
-                  : workspaceHeader.showcaseMode ? "Temporary Evaluation · Resets on exit"
-                  : workspaceHeader.persistentMode ? "Bookings saved"
-                  : "Temporary Evaluation · Resets on exit"
+            text: workspaceHeader.sqlLab ? "SQLite Lab" : "Local Workspace"
             color: workspaceHeader.tokens.overviewMuted
             font.pixelSize: 11
             font.weight: Font.Medium

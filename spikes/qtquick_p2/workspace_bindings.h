@@ -20,7 +20,7 @@ class P6ArchivedDeleteController;
 void bindWorkspaceContext(
     QQmlApplicationEngine &engine,
     FleetPhotoStore &fleetPhotos, MotionPolicy &motion, const QString &r2FontTrialFamily,
-    bool persistentDemo, bool portfolioShowcase, FleetController &fleet,
+    bool persistentDemo, FleetController &fleet,
     FleetAddController &fleetAdmin, FleetRemoveController &fleetRemove,
     RentalListModel &rentalModel, RentalReturnController &rentalActions,
     RentalBookingController &bookingActions, RentalArchiveController &archiveActions,

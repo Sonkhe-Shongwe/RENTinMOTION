@@ -12,10 +12,6 @@ Rectangle {
     required property int viewportWidth
     required property int viewportHeight
     required property bool sqlLab
-    required property bool showcaseMode
-    property bool primarySqliteMode: false
-    required property bool persistentMode
-    required property int vehicleCount
     required property var returnLookupFocus
     property alias primaryAction: sidebarNewRentalButton
     property alias navigationItems: navigationRepeater
@@ -450,15 +446,7 @@ Rectangle {
                     Label {
                     objectName: "sessionModeSidebar"
                     Layout.fillWidth: true
-                    text: appSidebar.sqlLab
-                          ? "SQLite Lab\nIsolated workspace"
-                          : appSidebar.primarySqliteMode
-                          ? "Fictional records\nChanges saved on this device"
-                          : appSidebar.showcaseMode
-                          ? appSidebar.vehicleCount + " vehicles · Temporary evaluation\nChanges reset when you close"
-                          : appSidebar.persistentMode
-                          ? "Fictional records\nBookings saved on this device"
-                          : "Temporary evaluation\nChanges reset when you close"
+                    text: "Fictional records"
                     color: appSidebar.tokens.shellMuted
                     font.pixelSize: 11
                     font.family: appSidebar.tokens.shellFontFamily

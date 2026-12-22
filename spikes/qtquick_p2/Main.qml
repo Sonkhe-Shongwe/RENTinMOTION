@@ -8,9 +8,7 @@ ApplicationWindow {
     width: 1500; height: 860
     minimumWidth: 1024; minimumHeight: 660
     visible: true
-    title: p7SqlLabEnabled ? "RENTinMOTION · SQLite Lab"
-                          : primarySqliteWorkspace ? "RENTinMOTION · Local Workspace"
-                          : "RENTinMOTION · Temporary Evaluation"
+    title: p7SqlLabEnabled ? "RENTinMOTION · SQLite Lab" : "RENTinMOTION · Local Workspace"
 
     DesignTokens { id: designTokens }
     palette.window: designTokens.overviewPaper
@@ -1242,10 +1240,6 @@ ApplicationWindow {
             viewportWidth: window.width
             viewportHeight: window.height
             sqlLab: p7SqlLabEnabled
-            showcaseMode: portfolioShowcase
-            primarySqliteMode: primarySqliteWorkspace
-            persistentMode: persistentFictionalDemo
-            vehicleCount: fleet.totalCount
             returnLookupFocus: function() { return window.focusReturnLookup() }
             onToggleRequested: window.sidebarCollapsed = !window.sidebarCollapsed
             onNewRentalRequested: window.beginNewRental(true)
@@ -1269,15 +1263,10 @@ ApplicationWindow {
                 Layout.rightMargin: window.workspace === 0
                     ? Math.max(0, overviewScroll.width - overviewScroll.spreadWidth - overviewInset) : 0
                 // LDW review marker follows the native opt-in window title; normal QA unchanged.
-                livePreview: window.title.endsWith(" | LIVE fictional preview")
                 tokens: designTokens
                 activeWorkspace: window.workspace
                 viewportHeight: window.height
                 sqlLab: p7SqlLabEnabled
-                showcaseMode: portfolioShowcase
-                primarySqliteMode: primarySqliteWorkspace
-                persistentMode: persistentFictionalDemo
-                vehicleCount: fleet.totalCount
                 inkColor: window.ink
             }
             Rectangle {
