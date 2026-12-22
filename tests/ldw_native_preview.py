@@ -25,7 +25,9 @@ def main():
             shutil.copyfile(file, root / file.name)
         main = root / "Main.qml"
         original = main.read_text(encoding="utf-8")
-        anchor = 'title: p7SqlLabEnabled ? "RENTinMOTION · SQLite Lab" : "RENTinMOTION"'
+        anchor = ('title: p7SqlLabEnabled ? "RENTinMOTION · SQLite Lab"\n'
+                  '                          : primarySqliteWorkspace ? "RENTinMOTION · Local Workspace"\n'
+                  '                          : "RENTinMOTION · Temporary Evaluation"')
         assert original.count(anchor) == 1
         for title in ("LIVE review A", "LIVE review B", "LIVE review A"):
             main.write_text(original.replace(anchor, 'title: "' + title + '"'), encoding="utf-8")

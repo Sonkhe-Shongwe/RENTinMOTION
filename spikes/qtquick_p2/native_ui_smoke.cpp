@@ -4495,8 +4495,7 @@ int runNativeUiSmoke(
                 qCritical()<<"PA Fleet 003 protected source baseline mismatch";
                 app.exit(1062);return;
             }
-            // Grand Tour composition: photo and disclosure precede identity and
-            // exact daily rate. Preserve the original minimum readable photo height.
+            // The photo precedes identity, with disclosure beside the vehicle metadata.
             auto *firstCard=get("fleetGalleryCard");
             auto *cardIdentity=find(find,firstCard,"fleetCardIdentity");
             auto *cardMeta=find(find,firstCard,"fleetCardIdentityMeta");
@@ -4517,9 +4516,10 @@ int runNativeUiSmoke(
                cardIdentity->property("text").toString().isEmpty() ||
                cardMeta->property("text").toString().isEmpty() ||
                bottomY(cardStage)>topY(cardIdentity)+1 ||
-               bottomY(cardDisclosure)>topY(cardIdentity)+1 ||
                bottomY(cardIdentity)>topY(cardMeta)+1 ||
+               bottomY(cardIdentity)>topY(cardDisclosure)+1 ||
                bottomY(cardMeta)>topY(cardPrice)+1 ||
+               bottomY(cardDisclosure)>topY(cardPrice)+1 ||
                bottomY(cardPrice)>bottomY(firstCard)+1) {
                 qCritical()<<"FEF catalogue identity/media/rate hierarchy clipped or out of order";
                 app.exit(1071);return;
@@ -4633,7 +4633,7 @@ int runNativeUiSmoke(
                !identityPhoto->isVisible() || !identityDisclosure->isVisible() ||
                photoRect.bottom()>sceneBounds(heroIdentity).top()+1 ||
                identityPhoto->height() < (compact ? 122 : 140) ||
-               !photoRect.contains(disclosureRect) || !changeFits) {
+               disclosureRect.top()<photoRect.bottom() || !changeFits) {
                 qCritical()<<"Selected identity overlaps media or photo region shrank"
                            <<photoRect<<disclosureRect<<changeRect;
                 app.exit(1071);return;
