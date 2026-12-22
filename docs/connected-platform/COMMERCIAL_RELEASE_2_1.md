@@ -2,6 +2,8 @@
 
 The commercial refinement introduces a graphical Windows installer, makes Local Workspace persistent by default, and refines product terminology and vehicle photography disclosures across Windows and web. Production remains on the [accepted web release](RELEASE.md) and the [public Windows 2.0.4 release](WINDOWS_RELEASE_2_0_4.md). The connected-platform and original desktop acceptance registers remain at 100/100. This candidate earns 0 additional points.
 
+The [product language checkpoint](#product-language-checkpoint) identifies the current local MSI. The earlier candidate evidence below continues to document the installer lifecycle.
+
 ## Windows distribution
 
 The x64 MSI uses WiX 5.0.2 and Windows Installer's standard maintenance and feature interfaces. Installation targets `C:\Program Files\RENTinMOTION` with administrator approval. Start includes Local Workspace and Connected Workspace. The optional desktop shortcut opens Local Workspace. Windows Installer registers the application in Installed Apps, manages repair and versioned updates, rejects older MSI versions, and removes its registered programs and shortcuts during uninstall. [Setup and maintenance](WINDOWS.md)
@@ -14,7 +16,7 @@ WiX 5.0.2 and its UI extension introduce no additional project cost under the [v
 
 Connected Workspace uses the existing shared service and role checks. Local Workspace opens by default and saves changes to its local ledger. Both present fleet, rental and reporting workflows. Public web access remains read-only with fictional records. Illustrative photography is disclosed in vehicle information and credits. Internal test entry points, compatible API paths and historical evidence remain available.
 
-## Verification
+## Initial candidate verification
 
 The installer was built from application commit `fbf1238feb2f90d64b22a10dd016853231241dce` using Qt 6.10.2, MinGW 13.1 and WiX 5.0.2 on Windows 11 Pro x64 (build 26300). It is retained in the development workspace as `build/commercial-2.1.0-two-workspaces/RENTinMOTION-2.1.0-Windows-x64.msi`.
 
@@ -41,6 +43,14 @@ The extracted executable passed the native Local Workspace analytics and scoped 
 | `workspace-connected.png` | `b2c0d223f301a154b24bb40a04f6152fd4567476347cda6fe485f2e78769f35b` |
 
 `npm run typecheck` and `npm test` passed, with all 11 web checks green. Browser review on the local Worker verified that customer and rental desk sign-in expose read-only access and that the vehicle image disclosure appears in the site footer.
+
+## Product language checkpoint
+
+The follow-up reviewed user-visible metadata, sign-in, customer quotes and bookings, the rental desk, Windows workspaces, reservation labels, action messages and setup text. Public sign-in explains read-only access and that records are for illustration. Product documentation links to the release archive for earlier screenshots and videos. The design system now requires a copy review alongside visual acceptance.
+
+The current local package is `build/commercial-2.1.0-product-language/RENTinMOTION-2.1.0-Windows-x64.msi`. Application source is `8bc0006a269b6562f9644dd8ac5a3d017079fd63`. The MSI SHA-256 is `6ad24fb104043d64c7fc10a91354e34d16ba73d359174cc31a53cf56ae7f20c4`. Windows Installer extraction produced an executable matching the compiled SHA-256 `74bb44faad38f79b51820e47e7b0c05cb16e84aebafacd5a439946b4fe2e1c24`. The MSI is unsigned. The revised setup terms were verified in its compiled licence dialog. Installer configuration remains covered by the earlier Windows lifecycle test.
+
+The 16 targeted Windows tests passed. The packaged executable opened Local Workspace, its rental and reservation forms, and Connected Workspace sign-in. The reservation form displayed `Customer 01`. The Local Workspace database was unchanged after review. The packaged Connected Workspace passed the shared booking, analytics drill-down and rate-update test against disposable D1. A local browser run checked customer sign-in, catalogue, quote form and bookings, plus staff sign-in, overview, analytics, bookings and fleet. Web type checking and all 11 tests passed. The revised HTML description was verified in the web build.
 
 ## Approval
 

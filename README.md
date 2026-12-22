@@ -19,8 +19,6 @@ The public portals offer read-only access to rental records provided for illustr
 | Connected Workspace | Run the rental desk in the Windows Royal Graphite workspace. Booking operations and reporting use the same service as the web desk. |
 | Local Workspace | Manage a 131-vehicle catalogue, customer records, reservations, inspections, extensions, maintenance, returns, reports, CSV exports and backups on the current device. |
 
-[Vehicle catalogue](docs/showcase/media/vehicles.png) · [Rental register](docs/showcase/media/rentals.png) · [Reporting](docs/showcase/media/reports.png) · [Windows walkthrough](docs/showcase/media/walkthrough.mp4?raw=true)
-
 ## Architecture and technology
 
 - **Web** uses React, TypeScript and Vite. Cloudflare Workers serves the web application and same-origin API. Cloudflare D1 stores connected rental records, with versioned SQL migrations.
