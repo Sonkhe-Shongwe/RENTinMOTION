@@ -28,7 +28,7 @@ Flickable {
             anchors.margins: 16
             spacing: 7
             Label {
-                text: "Isolated sample database"
+                text: "Temporary database"
                 color: "#F5F4EF"
                 font.pixelSize: 23
                 font.bold: true
@@ -36,7 +36,7 @@ Flickable {
             }
             Label {
                 Layout.fillWidth: true
-                text: "The lab uses a separate sample database that resets when you close the app."
+                text: "The lab uses a separate database. Changes reset when you close the app."
                 wrapMode: Text.WordWrap
                 color: "#D6D4CA"
                 font.pixelSize: 12

@@ -25,7 +25,7 @@ Button {
     activeFocusOnTab: true
     Accessible.name: "View available " + vehicleName + ", " + vehicleId +
                      ", rate R " + dailyRateText + " per day"
-    Accessible.description: "Open the real Fleet view and select this vehicle"
+    Accessible.description: "Open this vehicle in Fleet"
     onClicked: selected(vehicleId)
     background: Rectangle {
         color: card.down ? colors.feedbackPressed : card.hovered ? colors.overviewHover : "transparent"
@@ -67,18 +67,6 @@ Button {
                 scale: card.compact ? 0.43 : 0.54
                 vehicleType: card.vehicleType
                 visible: !photo.visible
-            }
-            Label {
-                anchors.bottom: parent.bottom
-                anchors.left: parent.left
-                anchors.margins: 2
-                visible: photo.visible
-                text: "Reference"
-                font.pixelSize: 8
-                font.weight: Font.Medium
-                color: colors.overviewInk
-                padding: 2
-                background: Rectangle { radius: 3; color: colors.whiteMetal }
             }
         }
         ColumnLayout {
