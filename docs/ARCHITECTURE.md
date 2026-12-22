@@ -1,6 +1,6 @@
 # RENTinMOTION | Architecture
 
-RENTinMOTION has two data boundaries. The connected service uses Cloudflare Workers and D1. The customer portal, web rental desk and Windows Connected workspace call the shared API. Qt Quick renders the independent offline workspace, with C++ application services handling pricing, availability and changes to rental records. The persistent offline workspace stores records in local SQLite. [Connected service and API](../web/README.md) · [Windows setup](connected-platform/WINDOWS.md)
+RENTinMOTION has two data boundaries. The connected service uses Cloudflare Workers and D1. The customer portal, web rental desk and Windows Connected Workspace call the shared API. Qt Quick renders Local Workspace, whose C++ application services handle pricing, availability and changes to rental records. Local Workspace stores records in a per-user SQLite database. [Connected service and API](../web/README.md) · [Windows setup](connected-platform/WINDOWS.md)
 
 | Area | Entry point |
 | --- | --- |
@@ -19,20 +19,20 @@ The app shows a booking confirmation after the save succeeds. A return releases 
 
 ## Local data
 
-Offline workspaces use fictional data. Each launch option selects its own storage mode.
+Local Workspace uses fictional data. Program files and per-user records have separate lifecycles.
 
 | Launch argument | Storage and purpose |
 | --- | --- |
-| None | Offline workspace using temporary text records and QSaveFile. Changes reset on exit. |
-| `--persistent-fictional-demo` | Separate persistent legacy sample records. |
-| `--persistent-sqlite-demo` | Explicit primary SQLite workspace under Qt's AppLocalDataLocation, with backup-first v1/v2/v3 activation, exact integer cents, and the shared native interface. |
-| `--p7-fictional-sql-lab` | Separate temporary SQLite Lab, selected from the sidebar; not the primary workspace. |
+| None or `--local` | Persistent SQLite profile under Qt's AppLocalDataLocation, with backup-first v1/v2/v3 activation and exact integer cents. |
+| `--connected` | Rental operations through the shared Worker API. |
+| `--persistent-sqlite-demo` | Compatibility alias for older Local Workspace shortcuts. |
+| `--persistent-fictional-demo` / `--p7-fictional-sql-lab` | Internal compatibility modes for the original text profile and the SQLite Lab. |
 | `--persistent-sqlite-backup` / `--persistent-sqlite-restore-candidate` | Separate recovery commands; do not activate a new schema or silently replace the live ledger. |
 
-The primary workspace is fictional only. Its verified expanded operations include fleet editing/retirement, generated customer profiles, reservations, extensions, checkout/return inspections, maintenance, filtered operations reports, explicit new local CSV export and independently saved report/Fleet preferences. Booked commitments are not payments or revenue. The legacy demo retains its original decimal-rate behavior; the SQLite ledger stores authoritative monetary amounts in integer cents. The primary workspace has no real customer import or cloud dependency.
+Local Workspace offers fleet editing and retirement, fictional customer profiles, reservations, extensions, checkout and return inspections, maintenance, filtered operations reports, local CSV export, and saved reporting and Fleet preferences. Booked commitments are distinct from payments and revenue. The SQLite ledger uses integer cents and operates independently of the connected service.
 
 Detailed contracts: [primary persistence](engineering/E2_PRIMARY_PERSISTENCE_PROPOSAL.md), [approved expanded operations](engineering/E3_EXPANDED_OPERATIONS_PROPOSAL.md), [reservations](engineering/E3_RESERVATION_CONTRACT.md), [extensions and maintenance](engineering/E3_OPERATIONS_CONTRACT.md), [reports and preferences](engineering/E3_REPORTING_CONTRACT.md). See [continuation state](../CONTINUATION_STATE.json) for current verification and remaining acceptance gates.
 
 ## Interface
 
-Gallery and Table share the same vehicle selection. Rentals tracks the selected contract by ID across filters. The interface provides keyboard navigation, accessible labels and reduced-motion handling. See [asset credits](ASSET_CREDITS.md) for the vehicle reference photos.
+Gallery and Table share the same vehicle selection. Rentals tracks the selected contract by ID across filters. The interface provides keyboard navigation, accessible labels and reduced-motion handling. Vehicle photography is illustrative. [Asset credits](ASSET_CREDITS.md)

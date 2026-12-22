@@ -79,7 +79,8 @@
   "presentation_checkpoint": "PRODUCT_PRESENTATION.md",
   "release_record": "RELEASE.md",
   "windows_release_record": "WINDOWS_RELEASE_2_0_4.md",
-  "next_action": "Web and Windows 2.0.4 releases verified. Future Windows binary redistribution requires separate owner approval.",
+  "commercial_refinement": "COMMERCIAL_RELEASE_2_1.md",
+  "next_action": "Review the 2.1.0 candidate evidence on the development branch. Production promotion, deployment and Windows installer redistribution retain their separate owner approvals.",
   "current_macro": 4,
   "macro_targets": [
     {

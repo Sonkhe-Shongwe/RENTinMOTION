@@ -1,0 +1,61 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="RENTinMOTION" Manufacturer="RENTinMOTION" Version="$(ProductVersion)"
+           UpgradeCode="72902E95-A742-4F06-AEAD-B613BA1B91D6" Scope="perMachine" InstallerVersion="500">
+    <MajorUpgrade Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="A newer version of RENTinMOTION is installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Launch Condition="VersionNT64" Message="RENTinMOTION requires 64-bit Windows." />
+
+    <Icon Id="ProductIcon" SourceFile="$(BrandIcon)" />
+    <Property Id="ARPPRODUCTICON" Value="ProductIcon" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/Sonkhe-Shongwe/RENTinMOTION" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/Sonkhe-Shongwe/RENTinMOTION/blob/main/docs/connected-platform/WINDOWS.md" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="RENTinMOTION" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="WorkspaceMenu" Name="RENTinMOTION" />
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder" />
+
+    <Feature Id="Workspace" Title="RENTinMOTION Workspaces" Level="1" AllowAbsent="no"
+             Description="Installs the Local Workspace and Connected Workspace.">
+      <ComponentGroupRef Id="WorkspaceFiles" />
+      <ComponentRef Id="WorkspaceShortcuts" />
+    </Feature>
+    <Feature Id="DesktopShortcut" Title="Desktop shortcut" Level="2"
+             Description="Adds a desktop shortcut that opens the Local Workspace.">
+      <ComponentRef Id="LocalDesktopShortcut" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_FeatureTree" />
+    <WixVariable Id="WixUIBannerBmp" Value="$(WizardAssets)/banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="$(WizardAssets)/welcome.bmp" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(InstallerTerms)" />
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="WorkspaceFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(PayloadDirectory)/**/*" />
+    </ComponentGroup>
+    <Component Id="WorkspaceShortcuts" Directory="WorkspaceMenu"
+               Guid="A8519789-6F78-4E82-925A-8E8883E372DC" Bitness="always64">
+      <Shortcut Id="LocalShortcut" Name="Local Workspace" Target="[INSTALLFOLDER]RENTinMOTION.exe"
+                WorkingDirectory="INSTALLFOLDER" Icon="ProductIcon" />
+      <Shortcut Id="ConnectedShortcut" Name="Connected Workspace" Target="[INSTALLFOLDER]RENTinMOTION.exe"
+                Arguments="--connected" WorkingDirectory="INSTALLFOLDER" Icon="ProductIcon" />
+      <RemoveFolder Id="RemoveWorkspaceMenu" On="uninstall" />
+      <RegistryValue Root="HKLM" Key="Software\RENTinMOTION\Installer" Name="StartMenu" Type="integer"
+                     Value="1" KeyPath="yes" />
+    </Component>
+    <Component Id="LocalDesktopShortcut" Directory="DesktopFolder"
+               Guid="7AB4A870-5069-4D62-B5DC-11C09F04DECB" Bitness="always64">
+      <Shortcut Id="DesktopEntry" Name="RENTinMOTION" Target="[INSTALLFOLDER]RENTinMOTION.exe"
+                WorkingDirectory="INSTALLFOLDER" Icon="ProductIcon" />
+      <RegistryValue Root="HKLM" Key="Software\RENTinMOTION\Installer" Name="DesktopShortcut" Type="integer"
+                     Value="1" KeyPath="yes" />
+    </Component>
+  </Fragment>
+</Wix>

@@ -30,11 +30,11 @@ Open the [local customer portal](http://127.0.0.1:8787) or the [local rental des
 | `GET /api/health`, `GET /api/catalogue` | Anonymous |
 | `POST /api/auth/login` | Same-origin JSON `{ email, accessKey }`. Returns a browser session cookie. |
 | `POST /api/auth/token` | Native-client JSON `{ email, accessKey }` over HTTPS. Returns an opaque bearer token. |
-| `POST /api/auth/demo` | Same-origin JSON `{ experience }` with `customer` or `operations`. Returns a read-only demo session. |
+| `POST /api/auth/demo` | Same-origin JSON `{ experience }` with `customer` or `operations`. Returns a public read-only session. |
 | `GET /api/auth/session`, `POST /api/auth/logout` | Browser cookie or native bearer token. A successful logout revokes the session in D1. |
 | `GET /api/bookings`, `GET /api/bookings/:id` | Staff see their workspace. Customers see their own records within it. |
 | `GET /api/admin/summary` | Administrator only. |
-| `GET /api/staff/insights?days=30` | Administrator and the read-only operations demo, scoped to their workspace. Periods are 7, 30 or 90 days. |
+| `GET /api/staff/insights?days=30` | Administrator and public read-only operations sessions, scoped to their workspace. Periods are 7, 30 or 90 days. |
 | `GET /api/staff/bookings` | Staff register with server-side filtering, sorting and pagination. Filters include `q`, `status`, `vehicle`, `from`, and `through`. Use `sort`, `order` and `page` to choose the ordering and page. |
 | `GET /api/quote?vehicleId=…&pickup=…&returnDue=…` | Anonymous or signed-in. Dates are `YYYY-MM-DD`. |
 | `POST /api/bookings` | Customer review account. Supply the quote's `vehicleId`, `pickup`, `returnDue`, `dailyRateCents`, and a new UUIDv4 `requestId`. Reuse the ID when retrying the same request. |

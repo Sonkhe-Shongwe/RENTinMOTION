@@ -269,3 +269,7 @@ On 2026-12-21 the owner approved promotion of checkpoint `dce45e0` to `main` and
 ## DEC-058 | Windows 2.0.4 installer redistribution (checkpoint 249)
 
 On 2026-12-21 the owner approved public redistribution of the verified RENTinMOTION 2.0.4 Windows installer, subject to successful licensing and package integrity verification. The approval covers publication through GitHub Releases with release notes, SHA-256 checksums, installation instructions and security disclosures under strict R0. Future binary versions require separate owner approval. [Windows release and verification](../connected-platform/WINDOWS_RELEASE_2_0_4.md)
+
+## DEC-059 | Commercial Windows release candidate (checkpoint 250)
+
+The owner approved preparing the graphical Windows release under strict R0 and clarified that the installed application should present Local Workspace and Connected Workspace as its two operating modes. Local Workspace is persistent by default. Connected Workspace uses the shared rental service. Local test fixtures remain available to engineering. The scope preserves the accepted desktop and connected platform baselines. Production promotion, web deployment and public Windows redistribution retain their separate approvals. [2.1.0 candidate record](../connected-platform/COMMERCIAL_RELEASE_2_1.md)

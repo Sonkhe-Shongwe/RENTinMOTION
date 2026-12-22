@@ -89,3 +89,7 @@ DEC-057 approved fast-forwarding `main` to `dce45e0` and deploying the refined c
 ## 249 | Windows 2.0.4 installer redistribution (2026-12-21)
 
 DEC-058 approved the verified Windows 2.0.4 package for public redistribution after licensing and integrity verification. GitHub Releases provides the installer, corresponding runtime source, security disclosures and SHA-256 checksums at R0. The accepted application binary, progress registers and earlier evidence remain preserved. [Windows redistribution evidence](../connected-platform/WINDOWS_RELEASE_2_0_4.md)
+
+## 250 | Commercial Windows release candidate (2026-12-22)
+
+The development candidate introduces a graphical machine-wide installer, a persistent default Local Workspace, Connected Workspace, and refined product language. DEC-059 records the scope and publication gates. Acceptance delta is 0 points. [2.1.0 candidate and verification](../connected-platform/COMMERCIAL_RELEASE_2_1.md)
