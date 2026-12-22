@@ -8,7 +8,9 @@ ApplicationWindow {
     width: 1500; height: 860
     minimumWidth: 1024; minimumHeight: 660
     visible: true
-    title: p7SqlLabEnabled ? "RENTinMOTION · SQLite Lab" : "RENTinMOTION"
+    title: p7SqlLabEnabled ? "RENTinMOTION · SQLite Lab"
+                          : primarySqliteWorkspace ? "RENTinMOTION · Local Workspace"
+                          : "RENTinMOTION · Temporary Evaluation"
 
     DesignTokens { id: designTokens }
     palette.window: designTokens.overviewPaper
@@ -511,7 +513,7 @@ ApplicationWindow {
     StudioDialog {
         id: fleetFullPhotoDialog
         objectName: "fleetFullPhotoDialog"
-        title: "Full reference image"
+        title: "Vehicle photo and credits"
         padding: 14
         modal: true
         focus: true
@@ -563,7 +565,7 @@ ApplicationWindow {
                     fillMode: Image.PreserveAspectFit
                     cache: false
                     asynchronous: false
-                    Accessible.name: "Full uncropped illustrative reference photo for " +
+                    Accessible.name: "Full illustrative photo for " +
                                      window.fullPhotoTargetName
                     Accessible.description: "Complete source image fitted within the viewing area, " +
                                             "not a photograph of the actual rented vehicle"
@@ -573,7 +575,7 @@ ApplicationWindow {
                 objectName: "fleetFullPhotoDisclosure"
                 Layout.fillWidth: true
                 wrapMode: Text.WordWrap
-                text: "Illustrative model reference only. This is not a verified photo of an actual fleet vehicle."
+                text: "Vehicle photography is illustrative. The image shows the model."
                 color: window.ink
                 font.pixelSize: 12
                 Accessible.name: text
@@ -601,7 +603,7 @@ ApplicationWindow {
                 font.pixelSize: 11
                 elide: Text.ElideMiddle
                 Accessible.name: text
-                Accessible.description: "Offline source reference; no network request is made"
+                Accessible.description: "Source address displayed for attribution"
             }
             RowLayout {
                 Layout.fillWidth: true
@@ -1435,17 +1437,6 @@ ApplicationWindow {
                                             vehicleType: editorialOverviewHero.needsAttention || !fleet.availableHighlights.length
                                                 ? "Car" : fleet.availableHighlights[0].vehicleType
                                             visible: !overviewHeroPhoto.visible
-                                        }
-                                        Label {
-                                            visible: overviewHeroPhoto.visible
-                                            anchors.right: parent.right
-                                            anchors.bottom: parent.bottom
-                                            anchors.margins: 10
-                                            text: "Model reference · not a unit photo"
-                                            color: designTokens.whiteMetal
-                                            font.pixelSize: 11
-                                            padding: 5
-                                            background: Rectangle { color: designTokens.photoLabel; radius: 3 }
                                         }
                                     }
 
@@ -2371,33 +2362,6 @@ ApplicationWindow {
                                                     Accessible.ignored: true
                                                 }
                                             }
-                                            // Every card must state whether its media is a decoded
-                                            // reference picture or neutral non-photographic artwork.
-                                            // A loading/failed image never masquerades as a photo.
-                                            Label {
-                                                objectName: "fleetGalleryMediaStatus"
-                                                anchors.left: parent.left
-                                                anchors.bottom: parent.bottom
-                                                anchors.margins: 6
-                                                height: 20
-                                                leftPadding: 6
-                                                rightPadding: 6
-                                                verticalAlignment: Text.AlignVCenter
-                                                font.pixelSize: 10
-                                                font.weight: Font.Medium
-                                                text: cardPhoto.visible ? "Reference image" :
-                                                    cardPhoto.status === Image.Loading ? "Loading image" :
-                                                    cardPhoto.photoAvailable && cardPhoto.status === Image.Error ? "Image unavailable" : "Illustration"
-                                                color: designTokens.whiteMetal
-                                                Accessible.name: text
-                                                Accessible.description: cardPhoto.visible
-                                                    ? "Illustrative reference only, not the actual rental vehicle"
-                                                    : "Generic vehicle artwork; no photograph is displayed"
-                                                background: Rectangle {
-                                                    color: designTokens.photoLabel
-                                                    radius: 4
-                                                }
-                                            }
                                         }
                                         // Identity and exact rate follow the media.
                                         Label {
@@ -2411,14 +2375,26 @@ ApplicationWindow {
                                             elide: Text.ElideRight
                                             Layout.fillWidth: true
                                         }
-                                        Label {
-                                            objectName: "fleetCardIdentityMeta"
-                                            font.features: designTokens.numericFeatures
-                                            text: vehicleCard.vehicleId + "  ·  " + vehicleCard.vehicleType
-                                            color: designTokens.cobaltMuted
-                                            font.pixelSize: 11
+                                        RowLayout {
                                             Layout.fillWidth: true
-                                            elide: Text.ElideRight
+                                            Label {
+                                                objectName: "fleetCardIdentityMeta"
+                                                font.features: designTokens.numericFeatures
+                                                text: vehicleCard.vehicleId + "  ·  " + vehicleCard.vehicleType
+                                                color: designTokens.cobaltMuted
+                                                font.pixelSize: 11
+                                                Layout.fillWidth: true
+                                                elide: Text.ElideRight
+                                            }
+                                            Label {
+                                                objectName: "fleetGalleryMediaStatus"
+                                                font.pixelSize: 10
+                                                text: cardPhoto.visible ? "Illustrative photo"
+                                                    : cardPhoto.status === Image.Loading ? "Loading image"
+                                                    : cardPhoto.photoAvailable && cardPhoto.status === Image.Error ? "Image unavailable" : "Illustration"
+                                                color: designTokens.cobaltMuted
+                                                Accessible.name: text
+                                            }
                                         }
                                         RowLayout {
                                             Layout.fillWidth: true
@@ -2828,6 +2804,17 @@ ApplicationWindow {
                                         font.pixelSize: window.height < 800 ? 11 : 12
                                         elide: Text.ElideRight
                                     }
+                                    Label {
+                                        objectName: "fleetPhotoDisclaimer"
+                                        width: parent.width
+                                        font.pixelSize: 10
+                                        text: inspectorPhoto.visible ? "Illustrative photo"
+                                            : inspectorPhoto.status === Image.Loading ? "Loading image"
+                                            : inspectorPhoto.photoAvailable && inspectorPhoto.status === Image.Error ? "Image unavailable" : "Illustration"
+                                        color: designTokens.shellMuted
+                                        elide: Text.ElideRight
+                                        Accessible.name: text
+                                    }
                                 }
                                 Image {
                                     id: inspectorPhoto
@@ -2857,7 +2844,7 @@ ApplicationWindow {
                                     fillMode: Image.PreserveAspectCrop
                                     cache: false
                                     Accessible.name: "Illustrative model photo for " + fleet.selectedName
-                                    Accessible.description: "Reference picture only, not the actual rental vehicle"
+                                    Accessible.description: "Illustrative photograph of the vehicle model"
                                 }
                                 VehicleSilhouette {
                                     objectName: "fleetInspectorFallbackArt"
@@ -2892,37 +2879,13 @@ ApplicationWindow {
                                         radius: 5
                                     }
                                 }
-                                // A compact top-left marker never overflows into the
-                                // vehicle heading or fights the photo action.
-                                Label {
-                                    objectName: "fleetPhotoDisclaimer"
-                                    anchors.top: parent.top
-                                    anchors.left: parent.left
-                                    anchors.margins: 6
-                                    anchors.topMargin: 7
-                                    font.pixelSize: 10
-                                    padding: 4
-                                    text: inspectorPhoto.visible ? "Reference image" :
-                                          inspectorPhoto.status === Image.Loading ? "Loading image" :
-                                          inspectorPhoto.photoAvailable && inspectorPhoto.status === Image.Error ? "Image unavailable" : "Illustration"
-                                    color: designTokens.shellText
-                                    visible: fleet.selectedId !== ""
-                                    Accessible.name: text
-                                    Accessible.description: inspectorPhoto.visible
-                                        ? "Reference picture only, not the actual rental vehicle"
-                                        : "Generic vehicle artwork; no photograph is displayed"
-                                    background: Rectangle {
-                                        color: designTokens.shell
-                                        radius: 4
-                                    }
-                                }
                                 // Optional full-size, uncropped inspection of
                                 // already decoded media. Does not modify source
                                 // images or imply this is the stock unit.
                                 StudioPhotoButton {
                                     id: fleetViewFullPhotoButton
                                     objectName: "fleetViewFullPhotoButton"
-                                    text: "View full"
+                                    text: "Photo details"
                                     // The restore control occupies bottom-right
                                     // when a disposable custom photo is present.
                                     // Keep both read-only/photo actions reachable.
@@ -4419,19 +4382,11 @@ ApplicationWindow {
                                                 visible: !bookingReferencePhoto.visible
                                                 text: bookingQuoteCard.modelName === ""
                                                     ? "Enter a valid vehicle ID"
-                                                    : "Reference photo unavailable"
+                                                    : "Photo unavailable"
                                                 horizontalAlignment: Text.AlignHCenter
                                                 wrapMode: Text.WordWrap
                                                 color: designTokens.inverseMuted
                                             }
-                                        }
-                                        Label {
-                                            visible: bookingReferencePhoto.visible
-                                            text: "Model reference · not a unit photo"
-                                            font.pixelSize: 9
-                                            color: designTokens.inverseMuted
-                                            Layout.fillWidth: true
-                                            wrapMode: Text.WordWrap
                                         }
                                         Label {
                                             text: bookingActions.canConfirm ? "Quote ready" : "Quote preview"
@@ -5071,9 +5026,9 @@ ApplicationWindow {
                                                 fillMode: Image.PreserveAspectCrop
                                                 asynchronous: true
                                                 visible: hasReference && status === Image.Ready
-                                                Accessible.name: "Vehicle model reference"
+                                                Accessible.name: "Illustrative photo of the vehicle model"
                                                 ToolTip.visible: referenceHover.hovered
-                                                ToolTip.text: "Model reference, not a unit photo"
+                                                ToolTip.text: "Illustrative photo"
                                                 HoverHandler { id: referenceHover }
                                             }
 
@@ -5303,17 +5258,6 @@ ApplicationWindow {
                                             readonly property bool photoReady: status === Image.Ready && source.toString() !== ""
                                             visible: photoReady
                                             Accessible.ignored: true
-                                        }
-                                        Label {
-                                            objectName: "rentalInspectorPhotoDisclosure"
-                                            text: "Model reference · not a unit photo"
-                                            anchors.right: parent.right
-                                            anchors.bottom: parent.bottom
-                                            anchors.margins: 7
-                                            padding: 4
-                                            color: designTokens.whiteMetal
-                                            font.pixelSize: 10
-                                            background: Rectangle { color: designTokens.overviewGraphite; radius: 3 }
                                         }
                                     }
                                     ColumnLayout {

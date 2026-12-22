@@ -371,7 +371,7 @@ int runNativeUiSmoke(
                     findVisibleItem,startupWindow->contentItem(),
                     QStringLiteral("fleetPhotoDisclaimer"));
                 const QString expectedMedia=hasReference
-                    ? QStringLiteral("Reference image")
+                    ? QStringLiteral("Illustrative photo")
                     : QStringLiteral("Illustration");
                 if(!mediaLabel || !mediaLabel->isVisible() ||
                    mediaLabel->property("text").toString()!=expectedMedia ||
@@ -562,9 +562,8 @@ int runNativeUiSmoke(
             if(!mode||!sidebar||!mode->isVisible()||!sidebar->isVisible()||
                !mode->property("text").toString().contains("Resets on exit",Qt::CaseInsensitive)||
                !sidebar->property("text").toString().contains("reset when you close")||
-               !sidebar->property("text").toString().contains("Sample",Qt::CaseInsensitive)||
-               sidebar->property("text").toString().contains("Fictional",Qt::CaseInsensitive)) {
-                qCritical()<<"Fictional disposable session notice missing";
+               !sidebar->property("text").toString().contains("Temporary evaluation",Qt::CaseInsensitive)) {
+                qCritical()<<"Temporary workspace retention notice missing";
                 app.exit(603);return;
             }
             qInfo()<<"FUNC-D1 native desktop-fit startup PASS"
@@ -648,7 +647,7 @@ int runNativeUiSmoke(
             auto *galleryMedia=find(find,window->contentItem(),
                                     "fleetGalleryMediaStatus");
             if(!galleryMedia ||
-               galleryMedia->property("text").toString()!="Reference image") {
+               galleryMedia->property("text").toString()!="Illustrative photo") {
                 qCritical()<<"Fleet Gallery reference photo lacks truthful media label";
                 app.exit(754);return;
             }
@@ -681,7 +680,7 @@ int runNativeUiSmoke(
             auto *selectedArt=find(find,window->contentItem(),
                                     "fleetInspectorSelectedArt");
             if(!photoDisclaimer || !selectedArt ||
-               photoDisclaimer->property("text").toString()!="Reference image" ||
+               photoDisclaimer->property("text").toString()!="Illustrative photo" ||
                selectedArt->height()<84 || changePhoto->height()>33 ||
                !inWindow(photoDisclaimer)) {
                 qCritical()<<"Fleet Inspector photo action/disclaimer not contained";
@@ -794,7 +793,7 @@ int runNativeUiSmoke(
                fullPhoto->property("status").toInt()!=1 ||
                !fullPhoto->property("source").toString().contains("C001") ||
                !fullHeading->property("text").toString().contains("Toyota Corolla") ||
-               !fullDisclosure->property("text").toString().contains("not a verified photo") ||
+               !fullDisclosure->property("text").toString().contains("photography is illustrative") ||
                // QtQuick Image.PreserveAspectFit = 1, no misleading source crop.
                fullPhoto->property("fillMode").toInt()!=1 ||
                !inWindow(fullHeading) || !inWindow(fullDisclosure) ||
@@ -922,7 +921,7 @@ int runNativeUiSmoke(
             for(const QString &id:reviewIds) {
                 const bool expectPhoto=id.startsWith(QLatin1Char('C'));
                 const QString expectedLabel=expectPhoto
-                    ? QStringLiteral("Reference image")
+                    ? QStringLiteral("Illustrative photo")
                     : QStringLiteral("Illustration");
                 fleet.setQuery(id);
                 fleet.selectById(id);
@@ -1294,7 +1293,7 @@ int runNativeUiSmoke(
                                      "fleetInspectorPhoto");
             if(!recoveredPhoto || recoveredPhoto->property("status").toInt()!=1 ||
                find(find,window->contentItem(),"fleetInspectorFallbackArt") ||
-               photoDisclaimer->property("text").toString()!="Reference image") {
+               photoDisclaimer->property("text").toString()!="Illustrative photo") {
                 qCritical()<<"Inspector photo/media label did not recover after valid image restored";
                 app.exit(751);return;
             }

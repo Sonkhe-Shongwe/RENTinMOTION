@@ -4,7 +4,7 @@ import QtQuick.Layouts
 
 ApplicationWindow {
     id: window
-    title: "RENTinMOTION · Connected rental desk"
+    title: "RENTinMOTION · Connected Workspace"
     width: 1280
     height: 840
     minimumWidth: 630
@@ -171,7 +171,7 @@ ApplicationWindow {
                 Layout.preferredHeight: 32
             }
             Item { Layout.fillWidth: true }
-            Label { text: "Connected desk"; color: colors.shellText; font.pixelSize: 13 }
+            Label { text: "Connected Workspace"; color: colors.shellText; font.pixelSize: 13 }
             Label { text: "v" + connectedVersion; color: colors.shellMuted; font.pixelSize: 12 }
             Button {
                 visible: connectedClient.signedIn
@@ -384,7 +384,7 @@ ApplicationWindow {
                 id: search
                 Layout.fillWidth: true
                 fieldPurpose: "Search online bookings"
-                placeholderText: "Vehicle, customer or reference"
+                placeholderText: "Vehicle, customer or booking ID"
                 maximumLength: 120
                 enabled: !connectedClient.busy
                 onAccepted: window.refresh(1)
@@ -432,8 +432,8 @@ ApplicationWindow {
             AccessibleTextField {
                 id: vehicleFilter
                 Layout.fillWidth: true
-                fieldPurpose: "Vehicle reference"
-                placeholderText: "Vehicle reference"
+                fieldPurpose: "Vehicle ID"
+                placeholderText: "Vehicle ID"
                 maximumLength: 64
                 onAccepted: window.refresh(1)
             }
@@ -443,7 +443,7 @@ ApplicationWindow {
             visible: connectedClient.signedIn && window.fleetMode
             Layout.fillWidth: true
             columns: window.width > 925 ? 5 : 2
-            AccessibleTextField { id: fleetSearch; Layout.fillWidth: true; fieldPurpose: "Search fleet"; placeholderText: "Model or reference" }
+            AccessibleTextField { id: fleetSearch; Layout.fillWidth: true; fieldPurpose: "Search fleet"; placeholderText: "Model or vehicle ID" }
             StudioComboBox { id: fleetKind; Accessible.name: "Vehicle type"; model: ["All types", "Cars", "Motorcycles"] }
             StudioComboBox {
                 id: fleetAvailability
@@ -699,7 +699,7 @@ ApplicationWindow {
                 }
             }
         }
-        Caption { Layout.fillWidth: true; visible: !connectedClient.signedIn; text: "The offline workspace opens separately and uses local records." }
+        Caption { Layout.fillWidth: true; visible: !connectedClient.signedIn; text: "Local Workspace opens separately and saves records on this device." }
     }
     }
 

@@ -316,7 +316,7 @@ public:
         if((v.brand.trimmed().compare(brand.trimmed(),Qt::CaseInsensitive)!=0||
             v.model.trimmed().compare(model.trimmed(),Qt::CaseInsensitive)!=0)&&
             m_customPhoto&&m_customPhoto(v.id))
-            return setEditMessage("Restore the reference photo or remove the custom photo before changing make or model.");
+            return setEditMessage("Restore the original image or remove the custom photo before changing make or model.");
         const auto result=m_repository->editVehicle({v,brand,model,spec,cents});
         return finishLifecycle(result,"Vehicle changes saved.");
     }

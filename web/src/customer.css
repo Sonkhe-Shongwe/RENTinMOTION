@@ -10,7 +10,6 @@
 .hero-media { position: absolute; inset: 0; border-radius: 0; }
 .hero-media img { object-position: 50% 53%; }
 .hero-media::after { position: absolute; inset: 0; content: ""; background: linear-gradient(90deg, var(--rg-shell) 0%, rgb(12 12 14 / .42) 15%, transparent 38%), linear-gradient(0deg, rgb(12 12 14 / .62), transparent 43%); }
-.hero-media figcaption { z-index: 1; inset: auto 12px 56px auto; }
 .hero-photo-label { position: absolute; display: flex; align-items: center; gap: 8px; inset: auto auto 56px 32px; color: var(--rg-shell-text); font-size: .9rem; font-weight: 650; text-shadow: 0 1px 6px var(--rg-shell); }
 .customer-content { position: relative; padding-bottom: 52px; }
 .quote-panel { position: relative; margin-top: -38px; padding: 18px var(--rg-space-6) var(--rg-space-6); box-shadow: 0 10px 28px rgb(12 12 14 / .07); }
@@ -75,7 +74,6 @@
   .hero-vehicle { min-height: 176px; }
   .hero-media { border-radius: var(--rg-photo-radius) var(--rg-photo-radius) 0 0; }
   .hero-media::after { background: linear-gradient(0deg, rgb(12 12 14 / .72), transparent 57%); }
-  .hero-media figcaption { bottom: 30px; }
   .hero-photo-label { bottom: 30px; }
   .quote-panel { margin-top: -20px; padding: var(--rg-space-4); }
   .quote-form label:first-child, .quote-form button { grid-column: 1 / -1; }

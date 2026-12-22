@@ -28,6 +28,9 @@
 #include <QStandardPaths>
 #include <QSaveFile>
 #include <QLockFile>
+#ifdef Q_OS_WIN
+#include <qt_windows.h>
+#endif
 #include "src/application/e2/fictional_workspace.h"
 #include "src/application/e2/workspace_recovery.h"
 #include "src/application/e2/sqlite_application_repository.h"
@@ -93,11 +96,18 @@ int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationDisplayName(QStringLiteral("RENTinMOTION"));
     QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/rim-brand/app-icon-dark.svg")));
+    // Keep the Qt data and settings identity used by existing Local Workspace profiles.
     QCoreApplication::setApplicationName("RentalStudioP2Spike");
     QCoreApplication::setApplicationVersion(connectedDesktopVersion());
     QCommandLineParser parser;
     registerLaunchOptions(parser);
     parser.process(app);
+    const auto options = parser.optionNames();
+    if ((parser.isSet("evaluation") || parser.isSet("local")) &&
+        options.size()!=1) {
+        qCritical() << "Choose one workspace to open.";
+        return 1;
+    }
     if (parser.isSet("connected") || parser.isSet("connected-smoke")) {
         if (parser.optionNames().size() != 1) {
             qCritical() << "Connected mode runs independently of offline and test switches.";
@@ -123,7 +133,8 @@ int main(int argc, char *argv[]) {
         if(parser.isSet("e2-native-child-"+stage))e2Stage=stage;
     const bool e2Child=!e2Stage.isEmpty();
     const bool operationsChild=e2Stage=="operations"||e2Stage=="operations-verify";
-    const bool explicitPrimary=parser.isSet("persistent-sqlite-demo");
+    const bool defaultPrimary=options.isEmpty();
+    const bool explicitPrimary=parser.isSet("local") || parser.isSet("persistent-sqlite-demo");
     const QString e2Root=e2Child?e2::nativeTestRoot():QString{};
     // A marked CI child may exercise the explicit operator flag. Other
     // combined modes and unmarked directories are still refused.
@@ -218,16 +229,16 @@ int main(int argc, char *argv[]) {
     const bool persistentDemo=parser.isSet("persistent-fictional-demo") || sessionTest;
     const bool sqlBackup=parser.isSet("persistent-sqlite-backup");
     const bool sqlRestore=parser.isSet("persistent-sqlite-restore-candidate");
-    const bool primarySql=explicitPrimary||sqlBackup||sqlRestore||e2Child;
-    if(primarySql && parser.optionNames().size()!=((e2Child&&explicitPrimary)?2:1)) {
+    const bool primarySql=defaultPrimary||explicitPrimary||sqlBackup||sqlRestore||e2Child;
+    if(primarySql && !defaultPrimary && options.size()!=((e2Child&&explicitPrimary)?2:1)) {
         qCritical()<<"Persistent SQLite mode must run alone";return 801;
     }
     const bool offlineParitySmoke = parser.isSet("offline-parity-smoke");
     if (offlineParitySmoke && parser.optionNames().size() != 1) {
-        qCritical() << "Offline parity smoke runs only in the disposable default workspace.";
+        qCritical() << "Local parity smoke runs only in the temporary workspace.";
         return 1;
     }
-    const bool portfolioShowcase=livePreview || offlineParitySmoke || parser.optionNames().isEmpty() ||
+    const bool portfolioShowcase=livePreview || offlineParitySmoke || parser.isSet("evaluation") ||
         parser.isSet("portfolio-catalog-smoke") || portfolioDemoCapture || runtimeProbe || startupProbe;
     if(sessionTest) {
         // The UI and non-UI fixture sequences have separate test roots.
@@ -341,20 +352,34 @@ int main(int argc, char *argv[]) {
         failureTest ? std::static_pointer_cast<RentalStorage>(
             std::make_shared<P5RejectWriteStorage>())
             : std::shared_ptr<RentalStorage>{});
-    // SQL is an explicitly selected primary backend, never a fallback from text.
+    // Local Workspace uses the same guarded SQLite storage as earlier releases.
     std::unique_ptr<QLockFile> sqlLock;
     std::unique_ptr<p7fiction::Repository> sqlRepository;
     std::unique_ptr<e2::SqliteApplicationRepository> sqlAdapter;
     QString sqlParent;
+    const auto localStartupFailure = [&](int status, const QString &message) {
+        if (!e2Child && (defaultPrimary || explicitPrimary)) {
+            qWarning().noquote() << message;
+#ifdef Q_OS_WIN
+            MessageBoxW(nullptr, reinterpret_cast<LPCWSTR>(message.utf16()),
+                        L"RENTinMOTION | Local Workspace", MB_OK | MB_ICONWARNING);
+#endif
+        }
+        return status;
+    };
     if(primarySql) {
         if(e2Child)qInfo()<<"E2 startup: isolated SQL workspace";
         const QString parent=e2Child?e2Root:QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
         sqlParent=parent;
         if(parent.isEmpty()||!QDir().mkpath(parent)||QFileInfo(parent).isSymLink()) {
-            qCritical()<<"Cannot open local SQLite workspace parent";return 802;
+            qCritical()<<"Cannot open local SQLite workspace parent";
+            return localStartupFailure(802, QObject::tr("The Local Workspace data folder could not be opened. Check access to your application data and try again."));
         }
         sqlLock=std::make_unique<QLockFile>(QDir(parent).filePath("e2-fictional-v1.lock"));
-        if(!sqlLock->tryLock(0)) {qCritical()<<"Fictional SQLite workspace is already open";return 803;}
+        if(!sqlLock->tryLock(0)) {
+            qCritical()<<"Local SQLite workspace lock is unavailable";
+            return localStartupFailure(803, QObject::tr("The Local Workspace could not be opened. Close any other Local Workspace window and try again."));
+        }
         if(sqlBackup||sqlRestore) {
             QString reason;
             const bool ok=sqlBackup?e2::WorkspaceRecovery::backup(parent,&reason):e2::WorkspaceRecovery::restoreCandidate(parent,&reason);
@@ -368,27 +393,33 @@ int main(int argc, char *argv[]) {
         if(!existing.exists()&&!existing.isSymLink()) {
             QString reason;
             if(!e2::SeedWorkspace::create(parent,&reason,QStringLiteral(":/portfolio-demo/vehicles.txt"))) {
-                qCritical()<<"SQLite fictional seed refused"<<reason;return 804;
+                qCritical()<<"SQLite fictional seed refused"<<reason;
+                return localStartupFailure(804, QObject::tr("The Local Workspace could not be created."));
             }
         }
         const QFileInfo db(QDir(path).filePath("fictional.sqlite"));
-        if(!db.isFile()||db.isSymLink()) {qCritical()<<"SQLite database missing or unsafe; no reset performed";return 805;}
+        if(!db.isFile()||db.isSymLink()) {
+            qCritical()<<"SQLite database missing or unsafe; no reset performed";
+            return localStartupFailure(805, QObject::tr("The Local Workspace database could not be opened. Existing files were preserved."));
+        }
         // Explicit primary and marker-constrained native launches share
         // the same verified backup-first migration, under the existing lock.
         // Backup/restore-only commands return above and never activate a schema.
         QString reason;
         // The first three marked stages intentionally exercise historical v2
-        // behavior. Normal explicit startup and marked v3 stages share the
+        // behavior. Normal Local Workspace startup and marked v3 stages use the
         // same complete backup-first v1/v2/v3 activation path.
         const bool useV3=!e2Child||operationsChild||e2Stage=="fresh-v3"||e2Stage=="fresh-v3-verify";
         const bool activated=useV3?e2::WorkspaceRecovery::activatePrimary(parent,&reason):
             e2::WorkspaceRecovery::activateV2(parent,&reason);
         if(!activated){
-            qCritical()<<"E3 guarded primary activation refused"<<reason;return 809;
+            qCritical()<<"E3 guarded primary activation refused"<<reason;
+            return localStartupFailure(809, QObject::tr("The Local Workspace could not be upgraded. Existing records were preserved."));
         }
         sqlRepository=std::make_unique<p7fiction::Repository>(path,true,useV3);
         if(!sqlRepository->ready()||!sqlRepository->fleetRows()) {
-            qCritical()<<"SQLite workspace unavailable; existing records retained";return 806;
+            qCritical()<<"SQLite workspace unavailable; existing records retained";
+            return localStartupFailure(806, QObject::tr("The Local Workspace is unavailable. Existing records were preserved."));
         }
         sqlAdapter=std::make_unique<e2::SqliteApplicationRepository>(*sqlRepository);
         dataDirectory=path;

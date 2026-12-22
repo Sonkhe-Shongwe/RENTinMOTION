@@ -107,7 +107,7 @@ StudioDialog {
         }
         Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: colors.overviewRule }
         Label {
-            text: "Vehicle reference photo"
+            text: "Vehicle photo"
             color: colors.overviewInk
             font.pixelSize: 17
             font.weight: Font.DemiBold

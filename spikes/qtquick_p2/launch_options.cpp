@@ -4,7 +4,9 @@
 void registerLaunchOptions(QCommandLineParser &parser) {
     parser.addHelpOption();
     parser.addVersionOption();
-    parser.addOption({"connected", "Open the separate connected rental desk."});
+    parser.addOption({"local", "Open the Local Workspace with records saved on this device (default)."});
+    parser.addOption({"connected", "Open the Connected Workspace."});
+    parser.addOption({"evaluation", "Open a temporary workspace that resets on exit."});
     parser.addOption({"connected-smoke", "Verify the connected workspace against an isolated loopback Worker."});
     parser.addOption({"ldw-preview", "Explicit LIVE disposable fictional preview from a local QML directory.", "directory"});
     parser.addOption({"ldw-preview-smoke", "CI-only verify external title and real fictional portfolio counts.", "expected-title"});
@@ -34,7 +36,9 @@ void registerLaunchOptions(QCommandLineParser &parser) {
     parser.addOption({"e2-native-child-operations-verify", "CI-only independent v3 restart verification stage."});
     parser.addOption({"e2-native-child-fresh-v3", "CI-only fresh primary v3 activation stage."});
     parser.addOption({"e2-native-child-fresh-v3-verify", "CI-only fresh primary v3 independent reopen stage."});
-    parser.addOption({"persistent-sqlite-demo", "Explicit persistent fictional SQLite workspace with the 131-vehicle catalogue, reservations, extensions, inspections and maintenance (backup-first upgrade to v3)."});
+    QCommandLineOption legacyLocal("persistent-sqlite-demo");
+    legacyLocal.setFlags(QCommandLineOption::HiddenFromHelp);
+    parser.addOption(legacyLocal);
     parser.addOption({"persistent-fictional-demo", "Opt-in fixed app-owned fictional session surviving restart; never real customer storage."});
     parser.addOption({"p5-session-seed-test", "CI-only first process persists a controlled fictional booking."});
     parser.addOption({"p5-session-reopen-test", "CI-only separate process verifies the saved rental and refuses duplicates."});

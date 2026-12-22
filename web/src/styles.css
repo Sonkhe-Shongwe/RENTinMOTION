@@ -89,7 +89,6 @@ section[id] { scroll-margin-top: var(--rg-space-4); }
 
 .model-photo { position: relative; margin: 0; overflow: hidden; background: var(--rg-photo-matte); border-radius: var(--rg-photo-radius); }
 .model-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.model-photo figcaption { position: absolute; inset: auto 8px 8px auto; padding: 3px 7px; background: var(--rg-inspector); color: var(--rg-shell-text); border-radius: var(--rg-photo-radius); font-size: .7rem; }
 .photo-fallback { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 100%; color: var(--rg-muted); }
 .status { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 6px; min-height: 24px; padding: 2px 8px; border-radius: 999px; background: var(--rg-selection); color: var(--rg-ink); font-size: .78rem; font-weight: 650; white-space: nowrap; --dot: var(--rg-neutral-dot); }
 .status::before { content: ""; flex: 0 0 6px; height: 6px; background: var(--dot); border-radius: 50%; }

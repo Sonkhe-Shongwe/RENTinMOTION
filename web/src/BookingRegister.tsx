@@ -109,7 +109,7 @@ export function BookingRegister({ session, vehicles, preset, revision, invalidat
         <div className="register-heading"><h2 id="register-title" tabIndex={-1} ref={registerHeading}>Booking register</h2>
           <span role="status">{pending ? "Loading…" : total === undefined ? "" : `${total} ${total === 1 ? "booking" : "bookings"}`}</span></div>
         <div className="desk-filters operations-filters">
-          <label>Search bookings<input type="search" maxLength={120} placeholder="Vehicle, customer or reference" value={search}
+          <label>Search bookings<input type="search" maxLength={120} placeholder="Vehicle, customer or booking ID" value={search}
             onChange={event => { setSearch(event.target.value); setPage(1); }} /></label>
           <label>Booking status<select value={status} onChange={event => { setStatus(event.target.value as StaffBookingFilter); setPage(1); }}>
             {Object.entries(bookingFilters).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
@@ -132,7 +132,7 @@ export function BookingRegister({ session, vehicles, preset, revision, invalidat
         {pending && <p className="empty-state">Loading booking records…</p>}
         {total === 0 && <p className="empty-state">{filtered ? "No bookings match these filters." : "No bookings yet."}</p>}
         {rows.length > 0 && <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="register-title"><table className="booking-table">
-          <thead><tr><th scope="col">Vehicle / reference</th><th scope="col" className="customer-column">Customer</th>
+          <thead><tr><th scope="col">Vehicle / booking ID</th><th scope="col" className="customer-column">Customer</th>
             <th scope="col">Rental dates</th><th scope="col">Status</th><th scope="col" className="value-column">Contract value</th></tr></thead>
           <tbody>{rows.map(item => <tr key={item.id} className={selected?.id === item.id ? "selected-row" : ""}>
             <th scope="row"><button className="row-button" aria-pressed={selected?.id === item.id} onClick={() => chooseBooking(item.id)}>{item.vehicleName ?? item.vehicleId}<small>{item.id.slice(0, 10)}</small></button></th>
@@ -152,7 +152,7 @@ export function BookingRegister({ session, vehicles, preset, revision, invalidat
           {bookedVehicle && <VehiclePhoto imageKey={bookedVehicle.imageKey} name={vehicleName(bookedVehicle)} />}
           <h3 className="inspector-name">{selected.vehicleName ?? selected.vehicleId}</h3>
           <dl>
-            <div><dt>Reference</dt><dd className="reference">{selected.id}</dd></div><div><dt>Customer</dt><dd>{selected.customerName ?? "—"}</dd></div>
+            <div><dt>Booking ID</dt><dd className="reference">{selected.id}</dd></div><div><dt>Customer</dt><dd>{selected.customerName ?? "—"}</dd></div>
             <div><dt>Pick-up</dt><dd>{dateLabel(selected.pickup)}</dd></div><div><dt>Due back</dt><dd>{dateLabel(selected.returnDue)}</dd></div>
             <div><dt>Booked rate</dt><dd>{currency(selected.dailyRateCents)} per day</dd></div>
             <div><dt>Contract value</dt><dd>{currency(selected.bookedValueCents)}</dd></div>

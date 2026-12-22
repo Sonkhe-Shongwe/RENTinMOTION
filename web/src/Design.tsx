@@ -33,11 +33,10 @@ export function VehiclePhoto({ imageKey, name, priority = false, className = "" 
   imageKey: string; name: string; priority?: boolean; className?: string;
 }) {
   return <figure className={`model-photo ${className}`}>
-    {images[imageKey] ? <>
+    {images[imageKey] ?
       <img src={images[imageKey]} alt={name} width="1024" height="680"
         loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} />
-      <figcaption>Reference image</figcaption>
-    </> : <div className="photo-fallback"><Icon name="car" /> Image unavailable</div>}
+    : <div className="photo-fallback"><Icon name="car" /> Image unavailable</div>}
   </figure>;
 }
 

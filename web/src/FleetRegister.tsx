@@ -75,7 +75,7 @@ export function FleetRegister({ session, vehicles, insights, preset, openBooking
         <div className="register-heading"><h2 id="fleet-register" tabIndex={-1} ref={heading}>Fleet register</h2>
           <span role="status">{rows.length} {rows.length === 1 ? "vehicle" : "vehicles"}</span></div>
         <div className="desk-filters operations-filters">
-          <label>Search fleet register<input type="search" value={search} placeholder="Vehicle or reference" onChange={event => setSearch(event.target.value)} /></label>
+          <label>Search fleet register<input type="search" value={search} placeholder="Model or vehicle ID" onChange={event => setSearch(event.target.value)} /></label>
           <label>Availability<select value={filter} onChange={event => setFilter(event.target.value as FleetFilter)}>
             <option value="all">All vehicles</option><option value="listed">Listed</option>
             {Object.entries(availabilityLabels).map(([key, label]) =>

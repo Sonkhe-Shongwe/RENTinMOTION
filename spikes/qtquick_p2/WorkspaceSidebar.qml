@@ -455,10 +455,10 @@ Rectangle {
                           : appSidebar.primarySqliteMode
                           ? "Fictional records\nChanges saved on this device"
                           : appSidebar.showcaseMode
-                          ? "Sample fleet \u00b7 " + appSidebar.vehicleCount + " vehicles\nChanges reset when you close"
+                          ? appSidebar.vehicleCount + " vehicles · Temporary evaluation\nChanges reset when you close"
                           : appSidebar.persistentMode
                           ? "Fictional records\nBookings saved on this device"
-                          : "Sample workspace\nChanges reset when you close"
+                          : "Temporary evaluation\nChanges reset when you close"
                     color: appSidebar.tokens.shellMuted
                     font.pixelSize: 11
                     font.family: appSidebar.tokens.shellFontFamily
