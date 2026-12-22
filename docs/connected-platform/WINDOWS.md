@@ -1,6 +1,6 @@
 # RENTinMOTION | Windows setup and operation
 
-RENTinMOTION for Windows offers Connected Workspace and Local Workspace. Both use fictional rental records. Local Workspace keeps records and settings on the current device.
+RENTinMOTION for Windows offers Connected Workspace and Local Workspace. Included rental records are for illustration. Local Workspace keeps records and settings on the current device.
 
 ## Windows 2.1 release candidate
 

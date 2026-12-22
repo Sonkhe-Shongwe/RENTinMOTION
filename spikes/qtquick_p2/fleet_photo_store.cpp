@@ -341,7 +341,7 @@ bool FleetPhotoStore::chooseFile(const QUrl &file) {
     m_staged=(raw.width()>1280 || raw.height()>960)
         ? raw.scaled(1280,960,Qt::KeepAspectRatio,Qt::SmoothTransformation)
         : raw;
-    m_feedback=QStringLiteral("Photo ready for this fictional demo vehicle.");
+    m_feedback=QStringLiteral("Photo ready to attach.");
     ++m_revision;emit changed();return true;
 }
 bool FleetPhotoStore::replaceFor(const QString &id,const QUrl &file) {
@@ -349,7 +349,7 @@ bool FleetPhotoStore::replaceFor(const QString &id,const QUrl &file) {
     if(!m_replacementEnabled || !hasLiveVehicle(id)) {
         m_staged=QImage{};
         m_feedback=!m_replacementEnabled
-            ? QStringLiteral("Photo changes are disabled in fixed fictional-only mode.")
+            ? QStringLiteral("Photo changes are unavailable in this workspace.")
             : QStringLiteral("Photo unchanged: invalid vehicle ID.");
         ++m_revision;emit changed();return false;
     }
@@ -378,12 +378,12 @@ bool FleetPhotoStore::hasCustomPhoto(const QString &id) const {
 bool FleetPhotoStore::restoreDefaultFor(const QString &id) {
     if(!m_replacementEnabled || !hasLiveVehicle(id)) {
         m_feedback=!m_replacementEnabled
-            ? QStringLiteral("Restoring images is disabled in fixed fictional-only mode.")
+            ? QStringLiteral("Restoring images is unavailable in this workspace.")
             : QStringLiteral("Default image unchanged: invalid vehicle ID.");
         ++m_revision;emit changed();return false;
     }
     if(!safeSidecarFolder(m_root)) {
-        m_feedback=QStringLiteral("Default image unchanged: fictional photo folder is unsafe.");
+        m_feedback=QStringLiteral("Default image unchanged. The photo folder could not be accessed safely.");
         ++m_revision;emit changed();return false;
     }
     const QString file=imagePath(id);
@@ -396,7 +396,7 @@ bool FleetPhotoStore::restoreDefaultFor(const QString &id) {
         m_feedback=QStringLiteral("Default image unchanged: custom photo could not be removed.");
         ++m_revision;emit changed();return false;
     }
-    m_feedback=QStringLiteral("Default fictional vehicle image restored.");
+    m_feedback=QStringLiteral("Default vehicle image restored.");
     ++m_revision;emit changed();
     return true;
 }
@@ -424,7 +424,7 @@ bool FleetPhotoStore::saveStagedFor(const QString &id) {
     QDir dir(m_root);
     if(!dir.mkpath(QStringLiteral("fleet_images")) ||
        !safeSidecarFolder(m_root) || QFileInfo(imagePath(id)).isSymLink()) {
-        m_feedback=QStringLiteral("Photo folder is not a safe fictional directory.");
+        m_feedback=QStringLiteral("The photo folder could not be accessed safely.");
         ++m_revision;emit changed();return false;
     }
     QSaveFile out(imagePath(id));
@@ -435,7 +435,7 @@ bool FleetPhotoStore::saveStagedFor(const QString &id) {
         ++m_revision;emit changed();return false;
     }
     m_staged=QImage{};
-    m_feedback=QStringLiteral("Photo attached to fictional vehicle.");
+    m_feedback=QStringLiteral("Photo attached to the vehicle.");
     ++m_revision;emit changed();return true;
 }
 void FleetPhotoStore::forgetVehicle(const QString &id) {

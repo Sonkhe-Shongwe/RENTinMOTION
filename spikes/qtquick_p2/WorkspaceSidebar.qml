@@ -446,7 +446,7 @@ Rectangle {
                     Label {
                     objectName: "sessionModeSidebar"
                     Layout.fillWidth: true
-                    text: "Fictional records"
+                    text: "Records stored on this device"
                     color: appSidebar.tokens.shellMuted
                     font.pixelSize: 11
                     font.family: appSidebar.tokens.shellFontFamily

@@ -22,7 +22,7 @@ bool FleetAddController::addVehicle(const QString &kind,const QString &brand,
         emit messageChanged(); return false;
     }
     if(!m_disposable) {
-        m_message=QStringLiteral("Fleet additions are disabled in persistent fictional-only mode.");
+        m_message=QStringLiteral("Adding vehicles is unavailable in this workspace.");
         emit messageChanged();
         return false;
     }
@@ -83,7 +83,7 @@ bool FleetAddController::commit(const FleetAddRequest &request) {
     const bool attached=!m_photos || m_photos->saveStagedFor(result.vehicleId);
     if(m_afterCommit)m_afterCommit(result.vehicleId);
     m_message=attached
-        ? (m_sqlMode ? QStringLiteral("Vehicle %1 saved to the fictional workspace.") : QStringLiteral("Vehicle %1 added to this temporary demo.")).arg(result.vehicleId)
+        ? QStringLiteral("Vehicle %1 added to the fleet.").arg(result.vehicleId)
         : QStringLiteral("Vehicle %1 added; optional photo was not attached.").arg(result.vehicleId);
     emit messageChanged();
     return true;

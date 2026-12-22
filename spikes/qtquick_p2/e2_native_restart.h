@@ -333,8 +333,8 @@ inline int nativeRestartStage(const QString &stage,QQuickWindow &window,
         if(!check(metric("overviewValueCard","R 1400.00"),"returned overview"))return 834;
         workspace(2);
         if(!check(press("reservationOpen")&&reservations.rows().size()==2&&
-                  reservations.rows().first().toMap().value("profile").toString()=="Fictional Customer 01"&&
-                  reservations.rows().last().toMap().value("profile").toString()=="Fictional Customer 02"&&
+                  reservations.rows().first().toMap().value("profile").toString()=="Customer 01"&&
+                  reservations.rows().last().toMap().value("profile").toString()=="Customer 02"&&
                   field("reservationPicker",1,"currentIndex")&&press("reservationCancel")&&
                   press("reservationCancel")&&reservations.rows().last().toMap().value("status").toString()=="CANCELLED",
                   "E3 independent reopen and actual cancellation"))return 846;

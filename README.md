@@ -6,7 +6,7 @@ RENTinMOTION brings the customer booking journey and the rental desk together. C
 
 [Download Windows 2.0.4](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.0.4/RENTinMOTION-2.0.4-Windows-x64.zip) · [Customer portal](https://rentinmotion-connected.sonkheshongwe.workers.dev/) · [Rental desk](https://rentinmotion-connected.sonkheshongwe.workers.dev/desk) · [Windows setup](docs/connected-platform/WINDOWS.md) · [Architecture](docs/ARCHITECTURE.md)
 
-The public portals offer read-only access to fictional rental records. Vehicle photographs illustrate the models. Booked and returned contract values reflect rental agreements. The product has no payment processing.
+The public portals offer read-only access to rental records provided for illustration. Vehicle photographs show the models. Booked and returned contract values reflect rental agreements. The product has no payment processing.
 
 ![RENTinMOTION Windows fleet overview](docs/connected-platform/media/product-windows-connected-overview.png)
 
@@ -33,7 +33,7 @@ The public portals offer read-only access to fictional rental records. Vehicle p
 
 For Windows 11 x64, [download the installer](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.0.4/RENTinMOTION-2.0.4-Windows-x64.zip), verify the [SHA-256 checksum](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.0.4/SHA256SUMS.txt) and follow the [setup guide](docs/connected-platform/WINDOWS.md). Setup supports per-user installation, integrity-checked updates and rollback. The [Windows release](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/tag/v2.0.4) includes notes and corresponding third-party source.
 
-For the web application, use Node.js 24 and the [local development guide](web/README.md#local-development). The public application runs on Cloudflare Workers Free using a dedicated fictional D1 dataset. [Production release and verification](docs/connected-platform/RELEASE.md)
+For the web application, use Node.js 24 and the [local development guide](web/README.md#local-development). Public access runs on Cloudflare Workers Free with a dedicated D1 database. [Production release and verification](docs/connected-platform/RELEASE.md)
 
 ### Build from source
 

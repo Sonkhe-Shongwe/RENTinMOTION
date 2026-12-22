@@ -30,12 +30,12 @@ class PreviewController final : public QObject {
 public:
     explicit PreviewController(QObject *parent=nullptr)
         : QObject(parent), m_temp(QDir::tempPath()+"/rental-p7i-XXXXXX") {
-        if (!m_temp.isValid()) { m_message="Temporary fictional storage unavailable"; return; }
+        if (!m_temp.isValid()) { m_message="Diagnostics storage is unavailable."; return; }
         QFile marker(m_temp.filePath(".fictional-only"));
         const QByteArray exact="P7-H GENERATED FICTIONAL ONLY\n";
         if (!marker.open(QIODevice::WriteOnly|QIODevice::NewOnly) ||
             marker.write(exact)!=exact.size()) {
-            m_message="Fictional marker creation failed"; return;
+            m_message="Diagnostics storage could not be prepared."; return;
         }
         marker.close();
         m_repo=std::make_unique<Repository>(m_temp.path());
@@ -44,10 +44,10 @@ public:
             m_repo->vehicle("Car","Toyota","Corolla","450.00",4,&car)!=Status::Ok ||
             car!="C001") {
             m_repo.reset();
-            m_message="Fictional repository initialization refused"; return;
+            m_message="The diagnostics database could not be opened."; return;
         }
         m_ready=true;
-        m_message="Generated fictional Corolla C001. No customer information collected.";
+        m_message="Toyota Corolla C001 is ready. No customer information is needed.";
     }
     ~PreviewController() override = default;
     bool ready() const { return m_ready; }
@@ -73,9 +73,9 @@ public:
     Q_INVOKABLE bool previewQuote() {
         if(!canPreview())return false;
         m_quote=m_repo->quote("C001",3,m_day);
-        if(!m_quote){m_message="No available fictional vehicle";emit changed();return false;}
+        if(!m_quote){m_message="No vehicle is available.";emit changed();return false;}
         m_stage="QUOTED";
-        m_message="Quote prepared from current SQLite cents. Not a payment.";
+        m_message="Quote calculated at the current daily rate.";
         emit changed();return true;
     }
     Q_INVOKABLE bool confirmBooking() {
@@ -87,25 +87,25 @@ public:
         }
         m_rental=result.id;
         m_stage="ACTIVE";
-        m_message="Fictional "+m_rental+" committed. No payment taken.";
+        m_message="Rental "+m_rental+" confirmed. No payment was collected.";
         emit changed();emit committed();return true;
     }
     Q_INVOKABLE bool returnBooking() {
         if(!canReturn())return false;
         if(m_repo->returnRental(m_rental,m_day,m_day)!=Status::Ok)return false;
-        m_stage="RETURNED";m_message="Fictional rental returned; history preserved.";
+        m_stage="RETURNED";m_message="Return recorded. The contract is available in history.";
         emit changed();emit committed();return true;
     }
     Q_INVOKABLE bool archiveBooking() {
         if(!canArchive())return false;
         if(m_repo->archive(m_rental)!=Status::Ok)return false;
-        m_stage="ARCHIVED";m_message="Fictional history archived, not deleted.";
+        m_stage="ARCHIVED";m_message="Rental archived. The contract is retained in history.";
         emit changed();emit committed();return true;
     }
     Q_INVOKABLE bool retireAsset() {
         if(!canRetire())return false;
         if(m_repo->retire("C001")!=Status::Ok)return false;
-        m_stage="RETIRED";m_message="Fictional asset retired. Archived rental remains.";
+        m_stage="RETIRED";m_message="Vehicle retired. The archived rental remains available.";
         emit changed();emit committed();return true;
     }
     // Native harness-only checks. No general user path, PII or migration.
@@ -140,7 +140,7 @@ private:
     std::unique_ptr<Repository> m_repo;
     bool m_ready=false;
     QString m_stage="READY";
-    QString m_message="Initializing fictional preview";
+    QString m_message="Opening diagnostics…";
     QString m_rental;
     std::optional<Quote> m_quote;
     const QDate m_day=QDate(2026,11,2);

@@ -559,8 +559,8 @@ int runNativeUiSmoke(
             auto *sidebar=startupWindow->findChild<QQuickItem*>("sessionModeSidebar");
             if(!mode||!sidebar||!mode->isVisible()||!sidebar->isVisible()||
                mode->property("text").toString()!="Local Workspace"||
-               sidebar->property("text").toString()!="Fictional records") {
-                qCritical()<<"Workspace identification or fictional-record disclosure missing";
+               sidebar->property("text").toString()!="Records stored on this device") {
+                qCritical()<<"Workspace identification or storage notice missing";
                 app.exit(603);return;
             }
             qInfo()<<"FUNC-D1 native desktop-fit startup PASS"

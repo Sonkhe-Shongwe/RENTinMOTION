@@ -94,7 +94,7 @@ bool RentalBookingController::confirmWithCondition(const QString &customerName,c
     if(m_persistentFictionalOnly &&
        (customerName!=QStringLiteral("Fictional Demo Session") ||
         phoneNumber!=QStringLiteral("0000000000"))) {
-        m_message=QStringLiteral("Persistent demo accepts fictional contact only.");
+        m_message=QStringLiteral("Personal contact details are unavailable in this workspace.");
         emit messageChanged();
         emit bookingRejected(RentalConfirmationError::InvalidCustomerName);
         return false;

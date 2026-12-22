@@ -3660,7 +3660,7 @@ ApplicationWindow {
                                 Label {
                                     Layout.fillWidth: true
                                     wrapMode: Text.WordWrap
-                                    text: "Select a fictional customer profile. The start date is included and the return date is excluded."
+                                    text: "Select a customer profile. Charges start on the pickup date. The return date is excluded."
                                     color: designTokens.cobaltMuted
                                 }
                                 StudioOperationButton {
@@ -4276,8 +4276,8 @@ ApplicationWindow {
                             }
                             Label {
                                 text: persistentFictionalDemo
-                                      ? "This workspace supplies fictional contact details."
-                                      : "Enter fictional contact details for this booking."
+                                      ? "No personal contact details are needed."
+                                      : "Keep real contact details out of this booking."
                                 color: designTokens.cobaltMuted; wrapMode: Text.WordWrap
                             }
                             RowLayout {

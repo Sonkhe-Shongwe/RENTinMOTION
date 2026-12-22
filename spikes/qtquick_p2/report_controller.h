@@ -57,7 +57,7 @@ public:
         const auto a=parse(from),b=parse(to);
         if((!from.trimmed().isEmpty()&&!a.isValid())||(!to.trimmed().isEmpty()&&!b.isValid()))return notify("Use valid YYYY-MM-DD dates or leave blank.");
         m_report=e2::ReportService(*m_repo).read({kind,status,a,b});
-        return notify(m_report?"Reviewed fictional snapshot. Refresh after operations change.":"Report unavailable. Check filters and retry.",available());
+        return notify(m_report?"Report updated.":"Report unavailable. Check filters and retry.",available());
     }
     Q_INVOKABLE bool exportReviewed(const QUrl &destination){
         if(!m_report||!destination.isLocalFile())return notify("Review a report and choose a new local CSV file.");

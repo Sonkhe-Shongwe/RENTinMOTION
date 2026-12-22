@@ -49,7 +49,7 @@ void FleetRemoveController::clearMessage() {
 bool FleetRemoveController::removeVehicle(
     const QString &id,const QString &confirmation) {
     if(!m_disposable) {
-        m_message=QStringLiteral("Vehicle removal is disabled in persistent fictional-only mode.");
+        m_message=QStringLiteral("Vehicle removal is unavailable in this workspace.");
         emit messageChanged();
         return false;
     }
@@ -78,7 +78,7 @@ bool FleetRemoveController::removeVehicle(
         return false;
     }
     if(m_afterCommit)m_afterCommit();
-    m_message=(m_repository?QStringLiteral("Vehicle %1 removed from the fictional workspace."):QStringLiteral("Vehicle %1 removed from this temporary demo.")).arg(result.vehicleId);
+    m_message=QStringLiteral("Vehicle %1 removed from the fleet.").arg(result.vehicleId);
     emit messageChanged();
     return true;
 }

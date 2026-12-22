@@ -35,10 +35,11 @@ public:
             const auto profiles=m_repo->profiles();
             const auto rows=m_repo->reservations();
             if(profiles&&rows){
-                for(const auto &p:*profiles)m_profiles.append(QVariantMap{{"id",p.id},{"name",p.name}});
+                const auto customerLabel=[](int id){return QStringLiteral("Customer %1").arg(id,2,10,QChar('0'));};
+                for(const auto &p:*profiles)m_profiles.append(QVariantMap{{"id",p.id},{"name",customerLabel(p.id)}});
                 const auto today=m_repo->today();
                 for(const auto &r:*rows)m_rows.append(QVariantMap{
-                    {"id",QString::number(r.id)},{"profile",QString("Fictional Customer %1").arg(r.profileId,2,10,QChar('0'))},
+                    {"id",QString::number(r.id)},{"profile",customerLabel(r.profileId)},
                     {"vehicle",r.vehicleId},{"start",r.start.toString(Qt::ISODate)},{"end",r.end.toString(Qt::ISODate)},
                     {"total",formatBookingCents(r.totalCents)},{"status",r.status=="RESERVED"&&r.start<today?QString("OVERDUE"):r.status},
                     {"rental",r.rentalId},{"canCancel",r.status=="RESERVED"},

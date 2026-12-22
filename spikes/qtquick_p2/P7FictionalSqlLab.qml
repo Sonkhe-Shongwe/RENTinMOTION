@@ -36,7 +36,7 @@ Flickable {
             }
             Label {
                 Layout.fillWidth: true
-                text: "The lab uses a separate database with fictional records."
+                text: "Diagnostics use a separate database."
                 wrapMode: Text.WordWrap
                 color: "#D6D4CA"
                 font.pixelSize: 12

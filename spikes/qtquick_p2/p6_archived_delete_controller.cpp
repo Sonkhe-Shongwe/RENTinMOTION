@@ -34,7 +34,7 @@ void P6ArchivedDeleteController::clearMessage() {
 bool P6ArchivedDeleteController::permanentlyDelete(
     const QString &rentalId,const QString &confirmation) {
     if(!m_disposable) {
-        m_message=QStringLiteral("Permanent deletion is disabled in the persistent fictional-only session.");
+        m_message=QStringLiteral("Permanent deletion is unavailable in this workspace.");
         emit stateChanged();
         return false;
     }
@@ -73,7 +73,7 @@ bool P6ArchivedDeleteController::permanentlyDelete(
     // The C++ domain and its atomic writer have committed. Only now refresh.
     // This clears the removed selection, updates Overview totals and history.
     m_rentals.refresh();
-    m_message=QStringLiteral("Archived rental %1 permanently deleted from this temporary demo.").arg(result.rentalId);
+    m_message=QStringLiteral("Archived rental %1 permanently deleted.").arg(result.rentalId);
     emit stateChanged();
     return true;
 }

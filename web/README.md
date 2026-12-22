@@ -1,6 +1,6 @@
 # RENTinMOTION | Web application and API
 
-The customer portal supports vehicle discovery, dated quotes and personal reservations. The rental desk brings together fleet performance, booking operations and return queues. Public access uses fictional rental records and is read-only. [Customer portal](https://rentinmotion-connected.sonkheshongwe.workers.dev/) · [Rental desk](https://rentinmotion-connected.sonkheshongwe.workers.dev/desk)
+The customer portal supports vehicle discovery, dated quotes and personal reservations. The rental desk brings together fleet performance, booking operations and return queues. Public access is read-only and the records shown are for illustration. [Customer portal](https://rentinmotion-connected.sonkheshongwe.workers.dev/) · [Rental desk](https://rentinmotion-connected.sonkheshongwe.workers.dev/desk)
 
 ## Architecture and reporting
 

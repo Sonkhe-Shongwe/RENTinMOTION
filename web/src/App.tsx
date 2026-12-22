@@ -95,7 +95,7 @@ export function App() {
         {error && <p className="feedback error" role="alert">{error}</p>}
         <button className="primary" disabled={busy}>{busy ? "Please wait…" : "Sign in"} <Icon name="chevron" /></button>
       </form>
-      <div className="demo-entry"><p>Public access is read-only and uses fictional rental records.</p><button className="demo-button" disabled={busy} onClick={() => void authenticate("/auth/demo", { experience: onDesk ? "operations" : "customer" })}>
+      <div className="demo-entry"><p>Public access is read-only. Rental records shown here are for illustration.</p><button className="demo-button" disabled={busy} onClick={() => void authenticate("/auth/demo", { experience: onDesk ? "operations" : "customer" })}>
         {onDesk ? "Explore rental desk" : "Explore customer account"}
       </button></div>
     </div>}
