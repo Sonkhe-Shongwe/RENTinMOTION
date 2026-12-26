@@ -7,34 +7,44 @@ Flickable {
     property var report: ({})
     property bool busy: false
     property bool offline: false
-    property bool showHeading: true
-    property alias initialFocus: periodPicker
-    property bool full: false
+    property int period: 30
+    property string vehicleFilter: ""
     property int measure: 0
     property int intervalIndex: -1
-    property int queueIndex: 0
     property int rank: 0
-    property int period: 30
+    property alias initialFocus: periodPicker
     signal bookingsRequested(var filters)
-    signal fleetRequested(string vehicle, string availability, bool noStarts)
+    signal fleetRequested(string vehicle, string availability, bool withoutUse)
     signal periodRequested(int days)
+    signal vehicleRequested(string id)
+
     readonly property var totals: report.summary || null
+    readonly property var prior: report.previous?.hasRecords ? report.previous : null
     readonly property var intervals: report.intervals || []
-    readonly property var selectedInterval: intervals[intervalIndex] || defaultInterval()
-    readonly property var measures: offline ? ["Booked value", "Completed value", "Rental starts"]
-                                             : ["Booked value", "Returned value", "Utilisation", "Bookings"]
-    readonly property var keys: offline ? ["bookedValueCents", "returnedValueCents", "bookingCount"]
-                                         : ["bookedValueCents", "returnedValueCents", "utilisationPercent", "bookingCount"]
-    readonly property var statuses: offline ? ["all", "history", "all"] : ["booked", "returned", "usage", "all"]
-    readonly property var queueKeys: offline ? ["overdue", "dueToday"] : ["overdue", "upcoming", "pastPickup"]
-    readonly property var queueNames: offline ? ["Overdue returns", "Due today"] : ["Overdue returns", "Upcoming pickups", "Past pickups"]
-    readonly property var operationalQueue: report.queues ? report.queues[queueKeys[queueIndex]] : null
-    readonly property var fleetRanking: rankVehicles()
-    readonly property bool percentMeasure: !offline && measure === 2
-    readonly property real chartMax: percentMeasure ? 100 : Math.max(1, ...intervals.map(item => item[keys[measure]]))
+    readonly property var vehicles: report.vehicles || []
+    readonly property var selection: intervals[intervalIndex] || intervals[intervals.length - 1]
+    readonly property var measures: offline ? ["Booked value", "Completed value", "Utilisation", "Rental starts"]
+        : ["Booked value", "Returned value", "Utilisation", "Bookings", "Cancellations"]
+    readonly property var keys: offline ? ["bookedValueCents", "returnedValueCents", "utilisationPercent", "bookingCount"]
+        : ["bookedValueCents", "returnedValueCents", "utilisationPercent", "bookingCount", "cancellations"]
+    readonly property var statuses: offline ? ["all", "history", "usage", "all"] : ["booked", "returned", "usage", "all", "cancelled"]
+    readonly property bool percentMeasure: measure === 2
     readonly property int plottedIntervals: intervals.length
-    readonly property int rankedVehicles: fleetRanking.length
-    readonly property real plotWidth: trendPlot.width
+    readonly property int rankedVehicles: ranking.length
+    readonly property real plotWidth: trendPlot.graphWidth
+    readonly property bool wide: width >= 760
+    readonly property var ranking: rankVehicles()
+    readonly property var idle: report.idleVehicleIds
+    readonly property var contracts: report.contracts
+    readonly property var lengths: [{key:"short", label:"1–2 days"}, {key:"standard", label:"3–6 days"}, {key:"extended", label:"7+ days"}]
+    readonly property var points: intervals.map((bucket, index) => {
+        const earlier = prior?.intervals[index]
+        return {value: bucket[keys[measure]], previous: earlier?.[keys[measure]] || 0,
+            label: date(bucket.from, false) + (period !== 7 && index === intervals.length - 1 ? "*" : ""),
+            detail: range(bucket.from, bucket.through) + " · " + valueText(bucket[keys[measure]])
+                + (earlier ? "\nPrior " + range(earlier.from, earlier.through) + " · " + valueText(earlier[keys[measure]]) : "")}
+    })
+    readonly property real chartMax: percentMeasure ? 100 : Math.max(1, ...points.map(point => Math.max(point.value, point.previous)))
 
     clip: true
     boundsBehavior: Flickable.StopAtBounds
@@ -44,69 +54,58 @@ Flickable {
     DesignTokens { id: colors }
 
     function money(value) { return "R " + Number(value / 100).toLocaleString(Qt.locale("en_GB"), "f", 2) }
-    function percent(value) { return Number(value).toLocaleString(Qt.locale("en_GB"), "g", 4) + "%" }
-    function date(value, year) {
-        return value ? Qt.formatDate(new Date(value + "T12:00:00"), year ? "d MMM yyyy" : "d MMM") : "—"
-    }
-    function range(item) {
-        return item.from === item.through ? date(item.from, true) : date(item.from, false) + " – " + date(item.through, true)
-    }
-    function number(item) {
-        if (!item) return "—"
-        const value = item[keys[measure]]
-        return measure < 2 ? money(value) : percentMeasure ? percent(value) : String(value)
-    }
-    function scale(value) {
-        if (insights.percentMeasure) return insights.percent(value)
-        if (insights.measure >= 2) return String(Math.round(value))
+    function percent(value) { return Number(Number(value).toFixed(1)) + "%" }
+    function date(value, year) { return value ? Qt.formatDate(new Date(value + "T12:00:00"), year ? "d MMM yyyy" : "d MMM") : "—" }
+    function range(from, through) { return from === through ? date(from, true) : date(from, false) + " – " + date(through, true) }
+    function valueText(value) { return measure < 2 ? money(value) : percentMeasure ? percent(value) : String(value) }
+    function scopeLabel(value) {
+        if (percentMeasure) return percent(value)
+        if (measure >= 2) return String(Math.round(value))
         return value >= 100000 ? "R " + (value / 100000).toFixed(1) + "k" : "R " + Math.round(value / 100)
     }
-    function defaultInterval() {
-        for (let i = intervals.length - 1; i >= 0; --i)
-            if (intervals[i][keys[measure]] > 0) return intervals[i]
-        return intervals[intervals.length - 1] || null
+    function signed(value) { return value < 0 ? "−" : value > 0 ? "+" : "" }
+    function delta(value, earlier, rate) {
+        if (earlier === undefined) return "No prior benchmark"
+        const change = value - earlier
+        if (rate) return signed(change) + Number(Math.abs(change).toFixed(1)) + " pp vs prior"
+        if (earlier === 0) return value === 0 ? "No change vs prior" : "Started from zero"
+        return signed(change) + percent(Math.abs(change) * 100 / earlier) + " vs prior"
     }
     function rankVehicles() {
-        const field = offline ? ["bookedValueCents", "starts"][rank] : ["bookedValueCents", "occupiedDays", "starts"][rank]
-        const vehicles = (report.vehicles || []).filter(item => !offline || item.starts > 0)
-        return vehicles.sort((left, right) => (right[field] - left[field]) || left.id.localeCompare(right.id)).slice(0, offline ? 8 : vehicles.length)
+        const field = ["bookedValueCents", "occupiedDays", "starts"][rank]
+        return vehicles.filter(item => vehicleFilter ? item.id === vehicleFilter : !offline || item.starts > 0 || item.occupiedDays > 0)
+            .sort((left, right) => right[field] - left[field] || left.id.localeCompare(right.id)).slice(0, offline ? 12 : vehicles.length)
     }
-    function availability(status) {
-        return ({available:"Available", onRent:"On rent", reserved:"Reserved", outOfService:"Out of service"})[status] || "—"
+    function drill(status, from, through, vehicle, length) {
+        bookingsRequested({status, from: from || "", through: through || "", vehicle: vehicle || "", length: length || ""})
     }
-    function drill(status, interval, vehicle, query) {
-        bookingsRequested({status: status || "all", from: interval?.from || "", through: interval?.through || "",
-                           vehicle: vehicle || "", q: query || ""})
+    function openTrendRecord() {
+        if (selection) drill(statuses[measure], selection.from, selection.through, vehicleFilter)
     }
-    function openTrendRecord() { if (selectedInterval) drill(statuses[measure], selectedInterval) }
+    function openLength(length) { drill(offline ? "all" : "booked", report.start, report.today, vehicleFilter, length) }
     onReportChanged: intervalIndex = -1
 
-    component TextLabel: Label {
-        font.family: colors.shellFontFamily
-        font.pixelSize: 13
-        color: colors.overviewInk
-    }
+    component TextLabel: Label { color: colors.overviewInk; font.pixelSize: 13 }
     component Muted: TextLabel { color: colors.overviewMuted; font.pixelSize: 12; wrapMode: Text.WordWrap }
-    component Title: TextLabel { font.pixelSize: 19; font.weight: Font.DemiBold }
+    component Title: TextLabel { font.pixelSize: 19; font.weight: Font.DemiBold; Accessible.role: Accessible.Heading }
     component Card: Rectangle {
+        Layout.fillWidth: true
         color: colors.surface
         border.color: colors.overviewRule
         radius: colors.panelRadius
-        Layout.fillWidth: true
     }
     component Metric: ItemDelegate {
         id: metric
-        property string detail: ""
         property string value: ""
+        property string detail: ""
         Layout.fillWidth: true
+        Layout.preferredHeight: 101
         Layout.minimumWidth: 0
-        Layout.preferredWidth: 230
-        Layout.preferredHeight: 102
+        enabled: !insights.busy
         Accessible.name: text + ", " + value + ", " + detail
         background: Rectangle {
             radius: colors.panelRadius
             color: metric.hovered || metric.visualFocus ? colors.overviewHover : colors.surface
-            border.width: metric.visualFocus ? 2 : 1
             border.color: metric.visualFocus ? colors.overviewInk : colors.overviewRule
         }
         contentItem: ColumnLayout {
@@ -116,8 +115,8 @@ Flickable {
                 TextLabel { Layout.fillWidth: true; text: metric.text; elide: Text.ElideRight; font.weight: Font.DemiBold }
                 Muted { text: "›" }
             }
-            Title { Layout.fillWidth: true; elide: Text.ElideRight; font.pixelSize: 27; font.features: colors.numericFeatures; text: metric.value }
-            Muted { Layout.fillWidth: true; maximumLineCount: 2; elide: Text.ElideRight; text: metric.detail }
+            TextLabel { Layout.fillWidth: true; elide: Text.ElideRight; font.pixelSize: 26; font.weight: Font.DemiBold; font.features: colors.numericFeatures; text: metric.value }
+            Muted { Layout.fillWidth: true; text: metric.detail }
         }
     }
 
@@ -127,349 +126,326 @@ Flickable {
         spacing: 12
         RowLayout {
             Layout.fillWidth: true
-            ColumnLayout {
-                spacing: 3
-                Title { visible: insights.showHeading; text: insights.full ? "Rental analytics" : "Fleet overview" }
-                Muted {
-                    text: insights.report.today ? "As of " + insights.date(insights.report.today, true) + (insights.offline ? " · Local records" : " · SAST")
-                                                  : insights.offline ? "Local snapshots are unavailable." : "Monitor fleet availability, contract value and handovers."
-                }
+            StudioComboBox {
+                id: vehiclePicker
+                Accessible.name: "Reporting vehicle"
+                Layout.fillWidth: true
+                Layout.preferredWidth: 220
+                Layout.maximumWidth: 250
+                model: ["All vehicles", ...insights.vehicles.map(item => item.name + " · " + item.id)]
+                currentIndex: insights.vehicles.findIndex(item => item.id === insights.vehicleFilter) + 1
+                enabled: !insights.busy
+                onActivated: insights.vehicleRequested(insights.vehicles[currentIndex - 1]?.id || "")
             }
-            Item { Layout.fillWidth: true }
             StudioComboBox {
                 id: periodPicker
                 Accessible.name: "Reporting period"
-                Layout.preferredWidth: 152
+                Layout.preferredWidth: 142
                 model: ["Last 7 days", "Last 30 days", "Last 90 days"]
                 currentIndex: [7, 30, 90].indexOf(insights.period)
                 enabled: !insights.busy
                 onActivated: insights.periodRequested([7, 30, 90][currentIndex])
             }
+            Item { Layout.fillWidth: true }
         }
-        Card {
-            visible: !insights.totals
-            Layout.preferredHeight: 87
-            Muted { anchors.centerIn: parent; text: insights.busy ? "Loading fleet intelligence…" : "Refresh the workspace to load fleet intelligence." }
+        Muted {
+            Layout.fillWidth: true
+            text: !insights.totals ? (insights.busy ? "Loading performance…" : "Refresh to load performance.")
+                : insights.prior ? insights.range(insights.report.start, insights.report.today) + " · Prior "
+                    + insights.range(insights.prior.start, insights.prior.through)
+                : "No recorded activity in the previous equivalent period."
         }
         GridLayout {
+            visible: !!insights.totals
             Layout.fillWidth: true
+            columns: insights.width >= 780 ? 4 : 2
+            uniformCellWidths: true
             columnSpacing: 8
             rowSpacing: 8
-            columns: insights.width >= 780 ? 4 : 2
-            visible: !!insights.totals
             Metric {
                 text: "Booked value"
-                value: insights.totals ? insights.money(insights.totals.bookedValueCents) : "—"
-                detail: insights.totals ? insights.totals.starts + (insights.offline ? " rental starts" : " non-cancelled pickups") : ""
-                onClicked: insights.drill("booked", {from:insights.report.start, through:insights.report.today})
+                value: insights.money(insights.totals?.bookedValueCents || 0)
+                detail: insights.delta(insights.totals?.bookedValueCents || 0, insights.prior?.summary.bookedValueCents, false)
+                onClicked: insights.drill(insights.offline ? "all" : "booked", insights.report.start, insights.report.today, insights.vehicleFilter)
             }
             Metric {
-                text: insights.offline ? "Completed value" : "Returned rental value"
-                value: insights.totals ? insights.money(insights.totals.returnedValueCents) : "—"
-                detail: "Contract value at scheduled pickup"
-                onClicked: insights.drill(insights.offline ? "history" : "returned", {from:insights.report.start, through:insights.report.today})
+                text: "Recorded utilisation"
+                value: insights.percent(insights.totals?.utilisationPercent || 0)
+                detail: insights.delta(insights.totals?.utilisationPercent || 0, insights.prior?.summary.utilisationPercent, true)
+                onClicked: insights.drill("usage", insights.report.start, insights.report.today, insights.vehicleFilter)
             }
             Metric {
-                text: insights.offline ? "Rental starts" : "Recorded utilisation"
-                value: insights.totals ? (insights.offline ? String(insights.totals.starts) : insights.percent(insights.totals.utilisationPercent)) : "—"
-                detail: insights.totals ? (insights.offline ? "Contracts started in this period" : insights.totals.occupiedDays + " recorded vehicle-days") : ""
-                onClicked: insights.drill(insights.offline ? "all" : "usage", {from:insights.report.start, through:insights.report.today})
+                text: insights.offline ? "Rental starts" : "Scheduled pickups"
+                value: String(insights.totals?.bookingCount || 0)
+                detail: insights.delta(insights.totals?.bookingCount || 0, insights.prior?.summary.bookingCount, false)
+                onClicked: insights.drill("all", insights.report.start, insights.report.today, insights.vehicleFilter)
             }
             Metric {
-                text: "Available today"
-                value: insights.totals ? insights.totals.available + " / " + insights.totals.registered : "—"
-                detail: insights.offline ? "Available in the local vehicle register" : "Listed with no current hold"
-                onClicked: insights.fleetRequested("", "available", false)
+                text: insights.offline ? "Contract length" : "Cancellation share"
+                value: insights.offline ? (insights.contracts?.averageDays != null ? Number(insights.contracts.averageDays).toFixed(1) + " days" : "—")
+                    : insights.totals?.bookingCount ? insights.percent(insights.totals.cancellationPercent) : "—"
+                detail: insights.offline ? "Average scheduled term"
+                    : insights.totals?.bookingCount ? insights.delta(insights.totals.cancellationPercent, insights.prior?.summary.bookingCount ? insights.prior.summary.cancellationPercent : undefined, true) : "No scheduled pickups"
+                onClicked: insights.drill(insights.offline ? "all" : "cancelled", insights.report.start, insights.report.today, insights.vehicleFilter)
             }
         }
 
-        GridLayout {
-            Layout.fillWidth: true
-            columns: insights.full && !insights.offline || insights.width < 840 ? 1 : 2
-            columnSpacing: 12
-            rowSpacing: 12
-            visible: !!insights.totals
-            Card {
-                Layout.preferredWidth: 570
-                Layout.preferredHeight: chartCard.implicitHeight + 28
-                ColumnLayout {
-                    id: chartCard
-                    anchors.fill: parent
-                    anchors.margins: 14
-                    spacing: 8
-                    Title { text: "Rental trends" }
-                    Muted { text: insights.date(insights.report.start, false) + " – " + insights.date(insights.report.today, true) }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Repeater {
-                            model: insights.measures
-                            StudioButton {
-                                required property int index
-                                required property string modelData
-                                text: modelData
-                                baseWidth: 75
-                                primaryCommand: index === insights.measure
-                                onClicked: { insights.measure = index; insights.intervalIndex = -1 }
-                            }
-                        }
-                    }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 6
-                        Item {
-                            Layout.preferredWidth: insights.measure < 2 ? 53 : 33
-                            Layout.maximumWidth: Layout.preferredWidth
-                            Layout.preferredHeight: (insights.full ? 188 : 154) - 28
-                            Layout.alignment: Qt.AlignTop
-                            Repeater {
-                                model: [1, 0.5, 0]
-                                Muted {
-                                    required property real modelData
-                                    anchors.right: parent.right
-                                    y: 5 + (parent.height - height - 4) * (1 - modelData)
-                                    horizontalAlignment: Text.AlignRight
-                                    text: insights.scale(insights.chartMax * modelData)
-                                }
-                            }
-                        }
-                    Rectangle {
-                        id: trendPlot
-                        Layout.fillWidth: true
-                        Layout.minimumWidth: 140
-                        Layout.preferredHeight: insights.full ? 188 : 154
-                        color: colors.whiteMetal
-                        radius: colors.controlRadius
-                        border.color: colors.overviewRule
-                        ColumnLayout {
-                            anchors.fill: parent
-                            anchors.margins: 8
-                            anchors.bottomMargin: 28
-                            Repeater {
-                                model: 3
-                                ColumnLayout {
-                                    Layout.fillWidth: true
-                                    Rectangle { Layout.fillWidth: true; height: 1; color: colors.overviewRule }
-                                    Item { Layout.fillHeight: true }
-                                }
-                            }
-                        }
-                        RowLayout {
-                            anchors.fill: parent
-                            anchors.margins: 8
-                            spacing: 3
-                            Repeater {
-                                model: insights.intervals
-                                ItemDelegate {
-                                    id: bar
-                                    required property int index
-                                    required property var modelData
-                                    Layout.fillWidth: true
-                                    Layout.fillHeight: true
-                                    padding: 0
-                                    readonly property bool selected: insights.selectedInterval?.from === modelData.from
-                                    Accessible.name: insights.range(modelData) + ", " + insights.number(modelData)
-                                    ToolTip.visible: hovered
-                                    ToolTip.text: Accessible.name
-                                    onClicked: insights.intervalIndex = index
-                                    background: Rectangle {
-                                        color: bar.selected || bar.hovered ? colors.selectionSurface : "transparent"
-                                        border.color: bar.visualFocus ? colors.overviewInk : "transparent"
-                                        radius: colors.imageRadius
-                                    }
-                                    contentItem: Item {
-                                        Rectangle {
-                                            anchors.horizontalCenter: parent.horizontalCenter
-                                            anchors.bottom: parent.bottom
-                                            anchors.bottomMargin: 20
-                                            width: Math.min(39, parent.width * .65)
-                                            height: Math.max(0, ((parent?.height || 0) - 26) * (bar.modelData?.[insights.keys[insights.measure]] || 0) / insights.chartMax)
-                                            radius: 3
-                                            color: bar.selected ? colors.activeInk : colors.cobaltHover
-                                        }
-                                        Muted {
-                                            anchors.bottom: parent.bottom
-                                            anchors.horizontalCenter: parent.horizontalCenter
-                                            width: parent.width
-                                            visible: width >= 42 || bar.index % 2 === 0
-                                            horizontalAlignment: Text.AlignHCenter
-                                            elide: Text.ElideRight
-                                            wrapMode: Text.NoWrap
-                                            text: insights.date(bar.modelData.from, false)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        Muted {
-                            anchors.centerIn: parent
-                            visible: !insights.intervals.some(item => item[insights.keys[insights.measure]] > 0)
-                            text: "No activity for this measure in the selected period."
-                        }
-                    }
-                    }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        StudioComboBox {
-                            id: intervalPicker
-                            Accessible.name: "Chart interval"
-                            Layout.fillWidth: true
-                            model: insights.intervals.map(insights.range)
-                            currentIndex: insights.intervals.findIndex(item => item.from === insights.selectedInterval?.from)
-                            onActivated: insights.intervalIndex = currentIndex
-                        }
-                        TextLabel { text: insights.number(insights.selectedInterval); font.weight: Font.DemiBold }
-                        StudioButton { text: insights.offline ? "View rentals" : "View bookings"; enabled: !!insights.selectedInterval && !insights.busy; onClicked: insights.openTrendRecord() }
-                    }
-                    Muted {
-                        Layout.fillWidth: true
-                        text: insights.offline ? ["Stored contract totals. Payment data is unavailable.",
-                               "Returned and archived contract totals by start date.", "Contracts grouped by their local start date."][insights.measure] :
-                              ["Stored daily rates × contract days. Payment data is unavailable.",
-                               "Returned rental contract value by scheduled pickup.",
-                               "Recorded occupied days / registered vehicle-days.",
-                               "All scheduled pickups, including cancellations."][insights.measure]
-                    }
-                }
-            }
-            Card {
-                visible: !insights.full || insights.offline
-                Layout.preferredWidth: 340
-                Layout.preferredHeight: queueCard.implicitHeight + 28
-                Layout.alignment: Qt.AlignTop
-                ColumnLayout {
-                    id: queueCard
-                    anchors.fill: parent
-                    anchors.margins: 14
-                    spacing: 8
-                    Title { text: "Operations queue" }
-                    Muted { text: "Prioritise handovers and follow-ups" }
-                    StudioComboBox {
-                        Accessible.name: "Operational alerts"
-                        Layout.fillWidth: true
-                        model: insights.queueNames.map((name, index) => name + "  ·  " + (insights.report.queues?.[insights.queueKeys[index]]?.total || 0))
-                        currentIndex: insights.queueIndex
-                        onActivated: insights.queueIndex = currentIndex
-                    }
-                    Muted {
-                        Layout.fillWidth: true
-                        text: insights.offline ? ["Follow up and record the return after handover.", "Prepare for today’s scheduled returns."][insights.queueIndex] :
-                              ["Confirm the vehicle’s location and record the return after handover.",
-                               "Confirm vehicle readiness before the next seven days of pickups.",
-                               "Confirm collection or release the reservation."][insights.queueIndex]
-                    }
-                    Muted { visible: !insights.operationalQueue?.total; text: "No records in this queue." }
-                    Repeater {
-                        model: insights.operationalQueue?.bookings || []
-                        StudioButton {
-                            required property var modelData
-                            Layout.fillWidth: true
-                            text: modelData.vehicleName + "  ·  " + insights.date(insights.queueIndex === 0 || insights.offline ? modelData.returnDue : modelData.pickup, false)
-                            Accessible.name: text + " " + modelData.id
-                            enabled: !insights.busy
-                            onClicked: insights.drill("all", null, "", modelData.id)
-                        }
-                    }
-                    StudioButton {
-                        text: "Open queue"
-                        enabled: !!insights.operationalQueue?.total && !insights.busy
-                        onClicked: insights.drill(insights.queueKeys[insights.queueIndex])
-                    }
-                }
-            }
-        }
         Card {
-            visible: insights.full && !insights.offline && !!insights.totals
-            Layout.preferredHeight: analyticsActions.implicitHeight + 24
-            RowLayout {
-                id: analyticsActions
+            visible: !!insights.totals
+            Layout.preferredHeight: chartBody.implicitHeight + 32
+            ColumnLayout {
+                id: chartBody
                 anchors.fill: parent
-                anchors.margins: 12
-                StudioButton {
-                    text: "Cancellation share  " + (insights.totals?.cancellationPercent ?? 0) + "%"
-                    onClicked: insights.drill("cancelled", {from:insights.report.start, through:insights.report.today})
+                anchors.margins: 16
+                spacing: 8
+                RowLayout {
+                    Layout.fillWidth: true
+                    Title { Layout.fillWidth: true; text: "Performance over time" }
+                    Muted { text: insights.prior ? "Solid · Selected      Dashed · Prior" : "Selected period"; color: colors.activeInk }
+                }
+                RowLayout {
+                    visible: insights.wide
+                    Layout.fillWidth: true
+                    Repeater {
+                        model: insights.measures
+                        StudioButton {
+                            required property int index
+                            required property string modelData
+                            text: modelData
+                            baseWidth: 75
+                            primaryCommand: index === insights.measure
+                            onClicked: { insights.measure = index; insights.intervalIndex = -1 }
+                        }
+                    }
+                }
+                StudioComboBox {
+                    visible: !insights.wide
+                    Layout.fillWidth: true
+                    Accessible.name: "Trend measure"
+                    model: insights.measures
+                    currentIndex: insights.measure
+                    onActivated: { insights.measure = currentIndex; insights.intervalIndex = -1 }
+                }
+                InsightLinePlot {
+                    id: trendPlot
+                    Layout.fillWidth: true
+                    points: insights.points
+                    plotHeight: insights.height < 580 ? 184 : 216
+                    ceiling: insights.chartMax
+                    compare: !!insights.prior
+                    selected: insights.intervalIndex >= 0 ? insights.intervalIndex : insights.points.length - 1
+                    axisText: insights.scopeLabel
+                    onPointSelected: index => insights.intervalIndex = index
+                }
+                Muted {
+                    visible: !insights.points.some(point => point.value > 0 || point.previous > 0)
+                    text: "No activity for this measure in either displayed period."
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    StudioComboBox {
+                        Accessible.name: "Chart interval"
+                        Layout.fillWidth: true
+                        model: insights.intervals.map(item => insights.range(item.from, item.through))
+                        currentIndex: trendPlot.selected
+                        onActivated: insights.intervalIndex = currentIndex
+                    }
+                    TextLabel {
+                        text: insights.selection ? insights.valueText(insights.selection[insights.keys[insights.measure]]) : "—"
+                        font.weight: Font.DemiBold
+                        font.features: colors.numericFeatures
+                    }
+                    StudioButton { text: insights.offline ? "View rentals" : "View bookings"; enabled: !!insights.selection && !insights.busy; onClicked: insights.openTrendRecord() }
                 }
                 Muted {
                     Layout.fillWidth: true
-                    text: insights.totals?.availableWithoutStarts?.length
-                        ? insights.totals.availableWithoutStarts.length + " available vehicles have no pickups in this period. Review their listing and rate."
-                        : "All available vehicles have recorded pickups in this period."
+                    visible: !!insights.prior && !!insights.prior.intervals[trendPlot.selected]
+                    text: {
+                        const item = insights.prior?.intervals[trendPlot.selected]
+                        return item ? "Prior " + insights.range(item.from, item.through) + " · " + insights.valueText(item[insights.keys[insights.measure]]) : ""
+                    }
                 }
-                StudioButton {
-                    visible: !!insights.totals?.availableWithoutStarts?.length
-                    text: "Review fleet"
-                    onClicked: insights.fleetRequested("", "available", true)
+                Muted {
+                    Layout.fillWidth: true
+                    text: (insights.offline ? ["Stored contract totals. Payment data is unavailable.",
+                        "Returned and archived contract value by start date.", "Recorded rental date ranges as a share of registered vehicle-days.",
+                        "Contracts grouped by local start date."][insights.measure]
+                        : ["Non-cancelled contract value by scheduled pickup. Payment data is unavailable.",
+                           "Returned contract value by scheduled pickup. Payment data is unavailable.",
+                           "Recorded occupied days as a share of registered vehicle-days.",
+                           "Scheduled pickups, including cancellations.", "Cancellations by scheduled pickup date."][insights.measure])
+                        + (insights.period !== 7 ? " * Short interval, matched by number of days. " : " ") + "Today is in progress."
+                }
+            }
+        }
+        GridLayout {
+            visible: !!insights.totals
+            Layout.fillWidth: true
+            columns: insights.wide ? 2 : 1
+            columnSpacing: 12
+            rowSpacing: 12
+            Card {
+                Layout.preferredWidth: 360
+                Layout.alignment: Qt.AlignTop
+                Layout.preferredHeight: durationBody.implicitHeight + 32
+                ColumnLayout {
+                    id: durationBody
+                    anchors.fill: parent
+                    anchors.margins: 16
+                    spacing: 6
+                    Title { text: "Contract length" }
+                    Muted {
+                        Layout.fillWidth: true
+                        text: insights.contracts?.averageDays != null ? Number(insights.contracts.averageDays).toFixed(1) + " days on average"
+                            : insights.contracts ? "No recorded contract lengths in this period." : "Length analysis is unavailable on this service."
+                    }
+                    Repeater {
+                        model: insights.contracts ? insights.lengths : []
+                        ItemDelegate {
+                            id: term
+                            required property var modelData
+                            readonly property int count: insights.contracts?.lengths[modelData.key] || 0
+                            Layout.fillWidth: true
+                            implicitHeight: 41
+                            enabled: count > 0 && !insights.busy
+                            Accessible.name: modelData.label + ", " + count + " contracts"
+                            onClicked: insights.openLength(modelData.key)
+                            background: Rectangle { color: term.hovered || term.visualFocus ? colors.overviewHover : colors.surface; radius: 5 }
+                            contentItem: RowLayout {
+                                TextLabel { Layout.preferredWidth: 68; text: term.modelData.label }
+                                Rectangle {
+                                    Layout.fillWidth: true
+                                    height: 8
+                                    radius: 4
+                                    color: colors.whiteMetal
+                                    Rectangle {
+                                        height: parent.height; radius: parent.radius; color: colors.activeInk
+                                        width: parent.width * term.count / Math.max(1, insights.contracts?.timedContracts || insights.totals?.starts || 0)
+                                    }
+                                }
+                                TextLabel { Layout.preferredWidth: 24; horizontalAlignment: Text.AlignRight; text: term.count; font.features: colors.numericFeatures }
+                            }
+                        }
+                    }
+                    Muted { Layout.fillWidth: true; text: "Scheduled days on recorded contracts." }
+                }
+            }
+            Card {
+                Layout.preferredWidth: 360
+                Layout.alignment: Qt.AlignTop
+                Layout.preferredHeight: findings.implicitHeight + 32
+                ColumnLayout {
+                    id: findings
+                    anchors.fill: parent
+                    anchors.margins: 16
+                    spacing: 8
+                    Title { text: insights.offline ? "Reporting coverage" : "Review priorities" }
+                    Muted {
+                        Layout.fillWidth: true
+                        text: insights.offline ? "Utilisation uses dates from the local rental ledger. Cancellation analytics requires the connected booking history."
+                          : insights.idle?.length ? insights.idle.length + " available " + (insights.idle.length === 1 ? "vehicle has" : "vehicles have")
+                                + " no recorded use or pickups. Review listings, rates and future reservations."
+                          : insights.idle ? "Every available vehicle recorded use or a pickup in this period." : "Idle vehicle analysis is unavailable on this service."
+                    }
+                    StudioButton {
+                        visible: !!insights.idle?.length
+                        text: "Review these vehicles"
+                        onClicked: insights.fleetRequested(insights.vehicleFilter, "available", true)
+                    }
+                    StudioButton {
+                        visible: !insights.offline && (insights.totals?.cancellations || 0) > 0
+                        text: "Review cancellations · " + (insights.totals?.cancellations || 0)
+                        onClicked: insights.drill("cancelled", insights.report.start, insights.report.today, insights.vehicleFilter)
+                    }
+                    Muted {
+                        Layout.fillWidth: true
+                        text: (insights.totals?.occupiedDays || 0) + " of " + insights.period * (insights.totals?.registered || 0) + " registered vehicle-days had recorded use."
+                    }
                 }
             }
         }
         Card {
             visible: !!insights.totals
-            Layout.preferredHeight: ranking.implicitHeight + 28
+            Layout.preferredHeight: rankingBody.implicitHeight + 32
             ColumnLayout {
-                id: ranking
+                id: rankingBody
                 anchors.fill: parent
-                anchors.margins: 14
-                spacing: 5
+                anchors.margins: 16
+                spacing: 6
                 RowLayout {
                     Layout.fillWidth: true
-                    Title { text: "Vehicle performance" }
-                    Item { Layout.fillWidth: true }
+                    Title { Layout.fillWidth: true; text: "Vehicle performance" }
                     StudioComboBox {
                         Accessible.name: "Rank vehicles by"
-                        Layout.preferredWidth: 140
-                        model: insights.offline ? ["Booked value", "Rental starts"] : ["Booked value", "Recorded use", "Bookings"]
+                        Layout.preferredWidth: 142
+                        model: ["Booked value", "Recorded use", insights.offline ? "Rental starts" : "Bookings"]
                         currentIndex: insights.rank
                         onActivated: insights.rank = currentIndex
                     }
                 }
-                Muted { visible: insights.fleetRanking.length === 0; text: "No vehicle starts in this reporting period." }
+                Muted { Layout.fillWidth: true; text: insights.offline ? "Top 12 by selected measure. Share uses the total booked value." : "Share of booked contract value in the selected period." }
+                Muted { visible: !insights.ranking.length; text: "No ranked vehicles in this period." }
+                RowLayout {
+                    visible: insights.ranking.length > 0
+                    Layout.fillWidth: true
+                    spacing: 6
+                    Muted { Layout.fillWidth: true; Layout.leftMargin: 6; text: "Vehicle" }
+                    Muted { Layout.preferredWidth: 96; horizontalAlignment: Text.AlignRight; text: "Booked value" }
+                    Muted { Layout.preferredWidth: 48; horizontalAlignment: Text.AlignRight; text: "Share" }
+                    Muted { visible: insights.wide && !insights.offline && !!insights.prior; Layout.preferredWidth: 105; horizontalAlignment: Text.AlignRight; text: "Value change" }
+                    Muted { Layout.preferredWidth: 104; horizontalAlignment: Text.AlignHCenter; text: insights.rank === 2 ? "Starts" : "Utilisation" }
+                }
                 Repeater {
-                    model: insights.fleetRanking
+                    model: insights.ranking
                     RowLayout {
-                        required property int index
+                        id: ranked
                         required property var modelData
+                        readonly property string share: insights.totals?.bookedValueCents
+                            ? insights.percent(modelData.bookedValueCents * 100 / insights.totals.bookedValueCents) : "—"
+                        readonly property real change: modelData.bookedValueCents - (modelData.previousBookedValueCents ?? 0)
+                        readonly property string changeText: insights.signed(change) + insights.money(Math.abs(change))
                         Layout.fillWidth: true
-                        spacing: 10
-                        Muted { Layout.preferredWidth: 20; text: index + 1; horizontalAlignment: Text.AlignRight; font.features: colors.numericFeatures }
+                        spacing: 6
                         ItemDelegate {
                             id: vehicleLink
                             Layout.fillWidth: true
-                            text: modelData.name
-                            implicitHeight: 44
+                            text: ranked.modelData.name
+                            implicitHeight: 42
                             enabled: !insights.busy
-                            Accessible.name: modelData.name + ", open fleet record"
-                            onClicked: insights.fleetRequested(modelData.id, "", false)
+                            Accessible.name: text + ", open fleet record"
+                            ToolTip.visible: hovered && !insights.offline && !!insights.prior
+                            ToolTip.text: "Booked value change · " + ranked.changeText
+                            onClicked: insights.fleetRequested(ranked.modelData.id, "", false)
                             contentItem: TextLabel { text: vehicleLink.text; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter; font.weight: Font.DemiBold }
-                            background: Rectangle {
-                                radius: colors.controlRadius
-                                color: vehicleLink.hovered || vehicleLink.visualFocus ? colors.overviewHover : colors.surface
-                                border.color: vehicleLink.visualFocus ? colors.overviewInk : "transparent"
-                            }
+                            background: Rectangle { color: vehicleLink.hovered || vehicleLink.visualFocus ? colors.overviewHover : colors.surface; radius: 5 }
                         }
+                        TextLabel { Layout.preferredWidth: 96; horizontalAlignment: Text.AlignRight; font.features: colors.numericFeatures; text: insights.money(ranked.modelData.bookedValueCents) }
+                        Muted { Layout.preferredWidth: 48; horizontalAlignment: Text.AlignRight; font.features: colors.numericFeatures; text: ranked.share }
                         Muted {
-                            visible: !insights.offline
-                            Layout.minimumWidth: colors.registerStatusWidth
-                            Layout.maximumWidth: Layout.minimumWidth
-                            text: insights.availability(modelData.availability)
-                        }
-                        TextLabel {
-                            Layout.minimumWidth: colors.registerAmountWidth
-                            Layout.maximumWidth: Layout.minimumWidth
+                            visible: insights.wide && !insights.offline && !!insights.prior
+                            Layout.preferredWidth: 105
                             horizontalAlignment: Text.AlignRight
                             font.features: colors.numericFeatures
-                            text: insights.money(modelData.bookedValueCents)
+                            text: ranked.changeText
                         }
                         StudioButton {
-                            Layout.minimumWidth: 82
-                            Layout.maximumWidth: Layout.minimumWidth
+                            Layout.preferredWidth: 104
                             font.features: colors.numericFeatures
-                            text: insights.offline || insights.rank === 2 ? modelData.starts + (modelData.starts === 1 ? " start" : " starts") : insights.percent(modelData.utilisationPercent)
-                            Accessible.name: (insights.offline || insights.rank === 2 ? "Rental starts for " : "Recorded use for ") + modelData.name + " " + text
+                            text: insights.rank === 2 ? ranked.modelData.starts + " starts" : insights.percent(ranked.modelData.utilisationPercent)
+                            Accessible.name: "Open rentals for " + ranked.modelData.name + ", " + text
                             enabled: !insights.busy
-                            onClicked: insights.drill(insights.offline || insights.rank === 2 ? "all" : "usage", {from:insights.report.start, through:insights.report.today}, modelData.id)
+                            onClicked: insights.drill(insights.rank === 2 ? "all" : "usage", insights.report.start, insights.report.today, ranked.modelData.id)
                         }
                     }
                 }
             }
+        }
+        FleetAvailabilityCard {
+            visible: !insights.offline && !!insights.totals
+            Layout.fillWidth: true
+            busy: insights.busy
+            vehicles: insights.vehicles.filter(vehicle => !insights.vehicleFilter || vehicle.id === insights.vehicleFilter)
+            onFleetRequested: availability => insights.fleetRequested(insights.vehicleFilter, availability, false)
         }
     }
 }

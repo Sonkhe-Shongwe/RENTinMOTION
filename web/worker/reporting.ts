@@ -1,5 +1,5 @@
-import { canReadInsights, insightPeriods } from "../shared/api";
-import type { FleetAvailability, InsightDay, InsightPeriod, OperationsQueue, PeriodTotals, StaffBooking, StaffBookingPage, StaffInsights, VehicleInsight } from "../shared/api";
+import { canReadInsights, contractLengths, insightPeriods } from "../shared/api";
+import type { ContractLength, FleetAvailability, InsightDay, InsightPeriod, OperationsQueue, PeriodTotals, StaffBooking, StaffBookingPage, StaffInsights, VehicleInsight } from "../shared/api";
 import { requireSession } from "./auth";
 import type { Env } from "./auth";
 import { HttpError, json } from "./http";
@@ -7,14 +7,20 @@ import { readDate, todayInSouthAfrica } from "./operations";
 
 const dayMs = 86_400_000;
 const addDays = (date: string, count: number) => new Date(Date.parse(date) + count * dayMs).toISOString().slice(0, 10);
-const bookedValue = "(CAST(julianday(b.return_due) - julianday(b.pickup) AS INTEGER) * b.daily_rate_cents)";
+const contractDays = "CAST(julianday(b.return_due) - julianday(b.pickup) AS INTEGER)";
+const bookedValue = `(${contractDays} * b.daily_rate_cents)`;
+const durationScope: Record<ContractLength, string> = {
+  short: `${contractDays} BETWEEN 1 AND 2`, standard: `${contractDays} BETWEEN 3 AND 6`, extended: `${contractDays} >= 7`,
+};
 const hasRecordedRental = "b.status IN ('active', 'returned') AND b.checked_out_at IS NOT NULL";
 const useStart = "datetime(b.checked_out_at, '+2 hours')";
 const useEnd = "datetime(b.returned_at, '+2 hours')";
 const emptyTotals = (): PeriodTotals => ({ starts: 0, cancellations: 0, bookedValueCents: 0, returnedValueCents: 0, occupiedDays: 0 });
 
 interface VehicleState { id: string; name: string; availability: FleetAvailability; nextPickup: string | null }
-interface PickupTotals extends Omit<PeriodTotals, "occupiedDays"> { date: string; id: string }
+interface PickupTotals extends Omit<PeriodTotals, "occupiedDays"> {
+  date: string; id: string; contractDays: number; short: number; standard: number; extended: number;
+}
 interface OccupiedDay { date: string; id: string }
 type QueueRow = StaffInsights["queues"][OperationsQueue]["bookings"][number] & { queue: OperationsQueue; total: number };
 
@@ -32,16 +38,37 @@ function totalDays(days: InsightDay[]) {
 
 const usagePercent = (occupied: number, capacity: number) => capacity ? Math.round(1000 * occupied / capacity) / 10 : 0;
 
+function summarise(days: InsightDay[], vehicles: number) {
+  const totals = totalDays(days);
+  return { ...totals, cancellationPercent: totals.bookingCount ? Math.round(100 * totals.cancellations / totals.bookingCount) : 0,
+    utilisationPercent: usagePercent(totals.occupiedDays, days.length * vehicles) };
+}
+
+function bucketDays(days: InsightDay[], step: number, vehicles: number) {
+  return Array.from({ length: Math.ceil(days.length / step) }, (_, index) => {
+    const group = days.slice(index * step, (index + 1) * step);
+    const totals = totalDays(group);
+    return { ...totals, from: group[0].date, through: group[group.length - 1].date, dayCount: group.length,
+      utilisationPercent: usagePercent(totals.occupiedDays, group.length * vehicles) };
+  });
+}
+
 export async function staffInsights(request: Request, env: Env): Promise<Response> {
   const session = await requireSession(request, env);
   const demo = session.workspace === "demo";
   if (!canReadInsights(session.role, demo)) {
     throw new HttpError(403, "administrator_required", "This report requires an administrator.");
   }
-  const period = Number(new URL(request.url).searchParams.get("days") ?? 30) as InsightPeriod;
+  const params = new URL(request.url).searchParams;
+  const period = Number(params.get("days") ?? 30) as InsightPeriod;
   if (!insightPeriods.includes(period)) throw new HttpError(400, "invalid_period", "Choose 7, 30 or 90 days.");
+  const selectedVehicle = params.get("vehicle") || "";
+  if (selectedVehicle && !/^[a-zA-Z0-9-]{1,64}$/.test(selectedVehicle)) {
+    throw new HttpError(400, "invalid_vehicle", "Choose a vehicle from the fleet.");
+  }
   const today = todayInSouthAfrica();
   const start = addDays(today, 1 - period);
+  const previousStart = addDays(start, -period);
   const upcomingEnd = addDays(today, 7);
   const workspace = session.workspace;
 
@@ -50,9 +77,13 @@ export async function staffInsights(request: Request, env: Env): Promise<Respons
       SUM(CASE WHEN b.status <> 'cancelled' THEN 1 ELSE 0 END) AS starts,
       SUM(CASE WHEN b.status = 'cancelled' THEN 1 ELSE 0 END) AS cancellations,
       SUM(CASE WHEN b.status <> 'cancelled' THEN ${bookedValue} ELSE 0 END) AS bookedValueCents,
-      SUM(CASE WHEN b.status = 'returned' THEN ${bookedValue} ELSE 0 END) AS returnedValueCents
+      SUM(CASE WHEN b.status = 'returned' THEN ${bookedValue} ELSE 0 END) AS returnedValueCents,
+      SUM(CASE WHEN b.status <> 'cancelled' THEN ${contractDays} ELSE 0 END) AS contractDays,
+      SUM(CASE WHEN b.status <> 'cancelled' AND (${durationScope.short}) THEN 1 ELSE 0 END) AS short,
+      SUM(CASE WHEN b.status <> 'cancelled' AND (${durationScope.standard}) THEN 1 ELSE 0 END) AS standard,
+      SUM(CASE WHEN b.status <> 'cancelled' AND (${durationScope.extended}) THEN 1 ELSE 0 END) AS extended
       FROM bookings b WHERE b.workspace = ? AND b.pickup BETWEEN ? AND ?
-      GROUP BY b.pickup, b.vehicle_id`).bind(workspace, start, today),
+      GROUP BY b.pickup, b.vehicle_id`).bind(workspace, previousStart, today),
     env.DB.prepare(`WITH RECURSIVE calendar(date) AS (
       SELECT ? UNION ALL SELECT date(date, '+1 day') FROM calendar WHERE date < ?
     ), rental_intervals AS MATERIALIZED (
@@ -62,7 +93,7 @@ export async function staffInsights(request: Request, env: Env): Promise<Respons
     )
     SELECT DISTINCT calendar.date, rental_intervals.vehicle_id AS id FROM calendar
     JOIN rental_intervals ON checkedOut < datetime(calendar.date, '+1 day')
-      AND (returned IS NULL OR returned > datetime(calendar.date))`).bind(start, today, workspace, today, start),
+      AND (returned IS NULL OR returned > datetime(calendar.date))`).bind(previousStart, today, workspace, today, previousStart),
     env.DB.prepare(`SELECT v.id, v.make || ' ' || v.model AS name, CASE WHEN NOT v.listed THEN 'outOfService'
       WHEN EXISTS (SELECT 1 FROM bookings b WHERE b.vehicle_id = v.id AND b.workspace = ? AND b.status = 'active') THEN 'onRent'
       WHEN EXISTS (SELECT 1 FROM bookings b WHERE b.vehicle_id = v.id AND b.workspace = ? AND b.status = 'reserved'
@@ -85,12 +116,27 @@ export async function staffInsights(request: Request, env: Env): Promise<Respons
     ORDER BY queue, position`).bind(today, workspace, today, upcomingEnd),
   ]);
 
-  const days = Array.from({ length: period }, (_, offset): InsightDay => ({ date: addDays(start, offset), ...emptyTotals() }));
-  const vehicles = (fleet.results as VehicleState[]).map((vehicle): VehicleInsight => ({ ...vehicle, ...emptyTotals(), utilisationPercent: 0 }));
-  const daysByDate = new Map(days.map(day => [day.date, day]));
+  const allDays = Array.from({ length: period * 2 }, (_, offset): InsightDay => ({ date: addDays(previousStart, offset), ...emptyTotals() }));
+  const previousDays = allDays.slice(0, period);
+  const days = allDays.slice(period);
+  const vehicles = (fleet.results as VehicleState[]).map((vehicle): VehicleInsight => ({ ...vehicle, ...emptyTotals(), utilisationPercent: 0, previousBookedValueCents: 0 }));
+  const daysByDate = new Map(allDays.map(day => [day.date, day]));
   const vehiclesById = new Map(vehicles.map(vehicle => [vehicle.id, vehicle]));
+  if (selectedVehicle && !vehiclesById.has(selectedVehicle)) throw new HttpError(404, "unknown_vehicle", "This vehicle is unavailable.");
+  const matchesVehicle = (id: string) => !selectedVehicle || selectedVehicle === id;
+  const lengths = { short: 0, standard: 0, extended: 0 };
+  let lengthDays = 0;
   for (const row of pickups.results as PickupTotals[]) {
-    for (const totals of [daysByDate.get(row.date), vehiclesById.get(row.id)]) {
+    const vehicle = vehiclesById.get(row.id);
+    const matches = matchesVehicle(row.id);
+    if (row.date >= start && matches) {
+      lengths.short += row.short;
+      lengths.standard += row.standard;
+      lengths.extended += row.extended;
+      lengthDays += row.contractDays;
+    }
+    if (row.date < start && vehicle) vehicle.previousBookedValueCents = (vehicle.previousBookedValueCents ?? 0) + row.bookedValueCents;
+    for (const totals of [matches ? daysByDate.get(row.date) : undefined, row.date >= start ? vehicle : undefined]) {
       if (!totals) continue;
       totals.starts += row.starts;
       totals.cancellations += row.cancellations;
@@ -99,28 +145,26 @@ export async function staffInsights(request: Request, env: Env): Promise<Respons
     }
   }
   for (const row of occupancy.results as OccupiedDay[]) {
-    for (const totals of [daysByDate.get(row.date), vehiclesById.get(row.id)]) {
+    for (const totals of [matchesVehicle(row.id) ? daysByDate.get(row.date) : undefined, row.date >= start ? vehiclesById.get(row.id) : undefined]) {
       if (totals) totals.occupiedDays += 1;
     }
   }
   for (const vehicle of vehicles) vehicle.utilisationPercent = usagePercent(vehicle.occupiedDays, period);
-  const totals = totalDays(days);
-  const available = vehicles.filter(vehicle => vehicle.availability === "available");
+  const registered = selectedVehicle ? 1 : vehicles.length;
+  const current = summarise(days, registered);
+  const available = vehicles.filter(vehicle => matchesVehicle(vehicle.id) && vehicle.availability === "available");
   const summary = {
-    ...totals,
-    cancellationPercent: totals.bookingCount ? Math.round(100 * totals.cancellations / totals.bookingCount) : 0,
-    utilisationPercent: usagePercent(totals.occupiedDays, period * vehicles.length),
+    ...current,
     available: available.length,
-    registered: vehicles.length,
+    registered,
     availableWithoutStarts: available.filter(vehicle => !vehicle.starts).map(vehicle => vehicle.id),
   };
   const intervalSize = period === 7 ? 1 : 7;
-  const intervals = Array.from({ length: Math.ceil(days.length / intervalSize) }, (_, index) => {
-    const group = days.slice(index * intervalSize, (index + 1) * intervalSize);
-    const totals = totalDays(group);
-    return { ...totals, from: group[0].date, through: group[group.length - 1].date,
-      utilisationPercent: usagePercent(totals.occupiedDays, group.length * vehicles.length) };
-  });
+  const intervals = bucketDays(days, intervalSize, registered);
+  const previousSummary = summarise(previousDays, registered);
+  const previous = { start: previousStart, through: addDays(start, -1),
+    hasRecords: previousSummary.bookingCount + previousSummary.occupiedDays > 0,
+    summary: previousSummary, intervals: bucketDays(previousDays, intervalSize, registered) };
   const queues: StaffInsights["queues"] = {
     overdue: { total: 0, bookings: [] }, upcoming: { total: 0, bookings: [] }, pastPickup: { total: 0, bookings: [] },
   };
@@ -128,7 +172,10 @@ export async function staffInsights(request: Request, env: Env): Promise<Respons
     queues[queue].total = total;
     queues[queue].bookings.push(booking);
   }
-  return json({ start, today, period, demo, days, intervals, summary, vehicles, queues } satisfies StaffInsights);
+  const contracts = { averageDays: current.starts ? Math.round(10 * lengthDays / current.starts) / 10 : null, lengths };
+  const idleVehicleIds = available.filter(vehicle => !vehicle.starts && !vehicle.occupiedDays).map(vehicle => vehicle.id);
+  return json({ start, today, period, demo, days, intervals, summary, vehicles, queues,
+    vehicle: selectedVehicle, previous, contracts, idleVehicleIds } satisfies StaffInsights);
 }
 
 const statuses = ["reserved", "active", "returned", "cancelled"];
@@ -146,6 +193,7 @@ export async function staffBookings(request: Request, env: Env): Promise<Respons
   const through = params.get("through");
   const search = (params.get("q") ?? "").trim();
   const vehicle = params.get("vehicle");
+  const length = params.get("length");
   const sort = sortOrders.get(params.get("sort") ?? "pickup");
   const order = params.get("order") ?? "asc";
   const page = Number(params.get("page") ?? 1);
@@ -175,6 +223,10 @@ export async function staffBookings(request: Request, env: Env): Promise<Respons
   if (from) { scope.push(filter === "usage" ? `(b.returned_at IS NULL OR ${useEnd} > datetime(?))` : "b.pickup >= ?"); values.push(from); }
   if (through) { scope.push(filter === "usage" ? `${useStart} < datetime(?, '+1 day')` : "b.pickup <= ?"); values.push(through); }
   if (vehicle) { scope.push("b.vehicle_id = ?"); values.push(vehicle); }
+  if (length) {
+    if (!Object.hasOwn(contractLengths, length)) throw new HttpError(400, "invalid_length", "Choose a contract length.");
+    scope.push(`b.status <> 'cancelled' AND ${durationScope[length as ContractLength]}`);
+  }
   if (search) { scope.push("instr(lower(b.id || ' ' || v.make || ' ' || v.model || ' ' || a.display_name), lower(?)) > 0"); values.push(search); }
   const query = `FROM bookings b JOIN vehicles v ON v.id = b.vehicle_id JOIN accounts a ON a.id = b.owner_id WHERE ${scope.join(" AND ")}`;
   const [count, rows] = await env.DB.batch([

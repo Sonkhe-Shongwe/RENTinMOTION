@@ -172,7 +172,7 @@ void ConnectedClient::loadBookings(const QString &search, const QString &status,
 void ConnectedClient::queryBookings(const QVariantMap &filters, int page) {
     if (!signedIn() || busy_) return;
     bookingQuery_.clear();
-    for (const auto &field : {"q", "status", "vehicle", "from", "through", "sort", "order"}) {
+    for (const auto &field : {"q", "status", "vehicle", "length", "from", "through", "sort", "order"}) {
         const QString value = filters.value(QLatin1String(field)).toString().trimmed().left(120);
         if (!value.isEmpty()) bookingQuery_.addQueryItem(QLatin1String(field), value);
     }
@@ -214,16 +214,18 @@ void ConnectedClient::fetchFleet(const QString &success) {
     });
 }
 
-void ConnectedClient::loadReport(int days) {
-    if (busy_ || role_ != "administrator" || (days != 7 && days != 30 && days != 90)) return;
-    fetchReport(days);
+void ConnectedClient::loadReport(int days, const QString &vehicle) {
+    if (busy_ || role_ != "administrator" || (days != 7 && days != 30 && days != 90)
+        || (!vehicle.isEmpty() && !bookingId.match(vehicle).hasMatch())) return;
+    fetchReport(days, false, {}, vehicle);
 }
 
-void ConnectedClient::fetchReport(int days, bool thenFleet, const QString &success) {
+void ConnectedClient::fetchReport(int days, bool thenFleet, const QString &success, const QString &vehicle) {
     reportPeriod_ = days;
     auto endpoint = url("/api/staff/insights");
     QUrlQuery query;
     query.addQueryItem("days", QString::number(days));
+    if (!vehicle.isEmpty()) query.addQueryItem("vehicle", vehicle);
     endpoint.setQuery(query);
     request(endpoint, "GET", {}, true, [this, thenFleet, success](int status, const QJsonObject &body) {
         if (!accept(status, body)) { report_.clear(); emit changed(); return; }

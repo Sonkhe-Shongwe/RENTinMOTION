@@ -101,3 +101,7 @@ DEC-060 places final release preparation on hold. The 2.1.0 review uses local au
 ## 252 | Consolidated 2.1.0 owner review
 
 The candidate opens Connected Workspace automatically and preserves explicit Local Workspace entry. It uses one production Worker configuration, shares account and rental functions across Windows and web, and includes a first-administrator password setup link. The owner review remains local pending the published release gates. Acceptance delta is 0 points. [Consolidated candidate](../connected-platform/COMMERCIAL_RELEASE_2_1.md)
+
+## 253 | Operations and performance review
+
+Fleet Overview prioritises fleet availability and handover queues. Analytics compares equivalent reporting periods, ranks vehicle contributions, and opens the records behind utilisation, activity and contract length. The web and Windows Connected use the same reporting source. Local Workspace calculates its applicable measures from its independent ledger. Acceptance delta is 0 points. [Owner review and verification](../connected-platform/OWNER_ACCEPTANCE.md#rental-desk-on-web-and-windows-connected)

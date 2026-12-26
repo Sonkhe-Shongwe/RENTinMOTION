@@ -860,7 +860,7 @@ ApplicationWindow {
         return false // Lab is a separate opt-in surface with its own focus.
     }
     function openLocalAnalyticsRentals(filters) {
-        rentalsModel.setInsightScope(filters.from || "", filters.through || "", filters.vehicle || "")
+        rentalsModel.setInsightScope(filters.from || "", filters.through || "", filters.vehicle || "", filters.length || "", filters.status === "usage")
         rentalsModel.statusFilter = ({history: "History", overdue: "Overdue", dueToday: "DueToday"})[filters.status] || "All"
         rentalsModel.searchText = filters.q || ""
         if (filters.q) rentalsModel.selectById(filters.q)
@@ -4748,7 +4748,7 @@ ApplicationWindow {
                                 text: "Analytics filter · " + rentalsModel.insightScope
                                 wrapMode: Text.WordWrap
                             }
-                            StudioButton { text: "Clear dates and vehicle"; onClicked: rentalsModel.setInsightScope("", "", "") }
+                            StudioButton { text: "Clear analysis filters"; onClicked: rentalsModel.setInsightScope("", "", "") }
                         }
 
                         RowLayout {
@@ -5787,15 +5787,14 @@ Button {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     offline: true
-                    full: true
-                    showHeading: false
                     period: window.localReportPeriod
                     function updateReport() {
                         if (visible) report = fleet.snapshotAvailable && rentalsModel.snapshotAvailable
-                            ? rentalsModel.localInsights(period, fleet.vehicleNames, fleet.availableCount) : ({})
+                            ? rentalsModel.localInsights(period, fleet.vehicleNames, fleet.availableCount, vehicleFilter) : ({})
                     }
                     onVisibleChanged: updateReport()
                     onPeriodChanged: updateReport()
+                    onVehicleFilterChanged: updateReport()
                     Connections {
                         target: rentalsModel
                         function onMetricsChanged() { offlineAnalytics.updateReport() }
@@ -5806,6 +5805,7 @@ Button {
                         function onFleetChanged() { offlineAnalytics.updateReport() }
                     }
                     onPeriodRequested: days => window.localReportPeriod = days
+                    onVehicleRequested: vehicle => offlineAnalytics.vehicleFilter = vehicle
                     onBookingsRequested: filters => window.openLocalAnalyticsRentals(filters)
                     onFleetRequested: (vehicle, availability) => window.openLocalAnalyticsFleet(vehicle, availability)
                 }

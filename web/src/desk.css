@@ -19,7 +19,7 @@
 .rail-title { position: sticky; top: var(--rg-space-6); }
 .desk-nav { position: sticky; top: 62px; }
 .report-asof { color: var(--rg-muted); font-size: .82rem; }
-.report-toolbar { display: flex; justify-content: flex-end; margin-block: var(--rg-space-2) var(--rg-space-3); }
+.report-toolbar { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px 16px; margin-block: var(--rg-space-2) var(--rg-space-3); }
 .report-period { display: flex; align-items: center; gap: var(--rg-space-2); }
 .report-period select { width: auto; min-width: 125px; }
 .report-period span { color: var(--rg-muted); }
@@ -40,11 +40,37 @@
 .insights-panel-head p { margin-top: 3px; font-size: .82rem; }
 .trend-switch { width: fit-content; max-width: calc(100% - 32px); margin: 0 16px 8px; flex-wrap: wrap; }
 .trend-switch button { padding-inline: 10px; font-size: .82rem; }
-.trend-plot { position: relative; height: 210px; min-width: 0; margin: 0 10px 0 2px; }
-.trend-full .trend-plot { height: 265px; }
+.trend-plot { position: relative; height: clamp(215px, 29vw, 288px); min-width: 0; margin: 0 10px 0 2px; }
 .chart-empty, .chart-loading { display: grid; place-items: center; text-align: center; }
 .chart-empty { position: absolute; inset: 0; z-index: 1; pointer-events: none; margin: auto; font-size: .9rem; }
-.trend-plot .recharts-bar-rectangle { cursor: pointer; }
+.trend-plot .recharts-surface { cursor: crosshair; }
+.comparison-range { margin: 0; color: var(--rg-muted); font-size: .83rem; }
+.metric-delta { padding: 3px 7px; border-radius: var(--rg-control-radius); background: var(--rg-metal); font-variant-numeric: tabular-nums; }
+.chart-key { display: flex; flex-wrap: wrap; gap: 10px 16px; font-size: .8rem; color: var(--rg-muted); }
+.chart-key span { display: flex; align-items: center; gap: 6px; }
+.chart-key span::before { content: ""; width: 20px; border-top: 3px solid var(--rg-active); }
+.chart-key .prior-series::before { border-top: 2px dashed var(--rg-muted); }
+.operations-overdue strong, .operations-pastPickup strong { color: var(--rg-danger); }
+.fleet-snapshot { padding: 16px; }
+.fleet-snapshot h2, .insight-side h2 { font-size: 1.15rem; }
+.snapshot-total { display: flex; align-items: baseline; gap: 8px; margin-block: 6px 10px; color: var(--rg-muted); }
+.snapshot-total strong { color: var(--rg-ink); font-size: 1.95rem; font-variant-numeric: tabular-nums; }
+.fleet-stack { display: flex; gap: 3px; height: 12px; overflow: hidden; border-radius: 4px; background: var(--rg-metal); margin-bottom: 8px; }
+.fleet-stack > span { flex-basis: 0; }
+.fleet-available { background: var(--rg-success); }
+.fleet-onRent { background: var(--rg-active); }
+.fleet-reserved { background: var(--rg-warning); }
+.fleet-outOfService { background: var(--rg-muted); }
+.fleet-mix button { display: grid; width: 100%; grid-template-columns: 8px minmax(0, 1fr) auto 14px; gap: 9px; border: 0; text-align: start; padding-inline: 4px; }
+.fleet-mix button > span:first-child { width: 8px; height: 8px; border-radius: 2px; }
+.fleet-mix strong, .duration-list strong { font-variant-numeric: tabular-nums; }
+.analysis-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rg-space-4); }
+.insight-side { padding: 15px 16px; display: grid; gap: 8px; align-content: start; justify-items: start; }
+.insight-side p, .insight-side small { color: var(--rg-muted); font-size: .84rem; }
+.duration-list { width: 100%; }
+.duration-list button { display: grid; grid-template-columns: 78px minmax(36px, 1fr) auto; gap: 8px; width: 100%; border: 0; text-align: start; padding-inline: 0; }
+.duration-track { height: 8px; border-radius: 4px; background: var(--rg-metal); overflow: hidden; }
+.duration-track > span { display: block; height: 100%; background: var(--rg-active); }
 .trend-drill { display: grid; grid-template-columns: minmax(125px, 1fr) minmax(82px, .9fr) auto; align-items: end; gap: var(--rg-space-2); padding: 0 16px 12px; }
 .drill-value { align-self: center; display: grid; gap: 2px; }
 .drill-value span, .metric-note { color: var(--rg-muted); font-size: .78rem; }
@@ -66,12 +92,6 @@
 .performance-panel { min-width: 0; }
 .performance-panel .insights-panel-head select { min-width: 130px; }
 .performance-panel .table-scroll table { min-width: 36rem; }
-.performance-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--rg-space-3); }
-.performance-summary button { display: flex; justify-content: start; flex-wrap: wrap; min-height: 56px; border-radius: var(--rg-panel-radius); }
-.performance-summary strong { font-variant-numeric: tabular-nums; font-size: 1.16rem; }
-.opportunity-panel { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--rg-space-3); padding: var(--rg-space-4); }
-.opportunity-panel h2 { font-size: 1.03rem; }
-.opportunity-panel p { margin-top: 5px; font-size: .85rem; }
 .number-link { border-color: transparent; font-variant-numeric: tabular-nums; background: transparent; text-decoration: underline; padding-inline: var(--rg-space-2); }
 .numeric { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
 .register-reset { margin: 0 16px var(--rg-space-3); }
@@ -128,7 +148,7 @@ tbody .selected-row { background: var(--rg-selection); box-shadow: inset 3px 0 v
 
 @media (max-width: 1180px) {
   .desk-shell { grid-template-columns: 160px minmax(0, 1fr); }
-  .insights-columns { grid-template-columns: minmax(0, 1fr); }
+  .insights-columns, .analysis-pair { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 960px) {
   .desk-shell { grid-template-columns: minmax(0, 1fr); }
@@ -155,7 +175,6 @@ tbody .selected-row { background: var(--rg-selection); box-shadow: inset 3px 0 v
   .desk-nav button { gap: 4px; padding-inline: 6px; font-size: .8rem; }
   .trend-drill { grid-template-columns: minmax(0, 1fr) minmax(0, .7fr); }
   .trend-drill button { grid-column: 1 / -1; }
-  .trend-full .trend-plot { height: 220px; }
   .report-toolbar { justify-content: flex-start; }
   th, td { padding-inline: 7px; }
   thead th { white-space: normal; }

@@ -23,8 +23,8 @@ ApplicationWindow {
     readonly property bool accessMode: section === "accounts" || section === "sessions" || section === "my account"
     readonly property bool compactRail: width < 840
     readonly property var sectionDetails: ({
-        overview: ["Fleet overview", "Monitor contract value, fleet availability and handovers."],
-        analytics: ["Rental analytics", "Compare contract value, booking activity and recorded fleet use."],
+        overview: ["Fleet overview", "Manage availability, handovers and rentals that need attention."],
+        analytics: ["Rental analytics", "Compare performance across periods and see which vehicles drove it."],
         bookings: ["Bookings", "Manage reservations, check-outs and returns."],
         fleet: ["Fleet", "Review availability, daily rates and listing status."],
         accounts: ["Accounts", "Manage account access, roles and active sessions."],
@@ -32,7 +32,11 @@ ApplicationWindow {
         "my account": ["My account", "Manage your display name, email and password."]
     })
     property string fleetId: ""
-    property bool fleetWithoutStarts: false
+    property bool fleetWithoutUse: false
+    property string fleetIdleVehicle: ""
+    property string reportVehicle: ""
+    readonly property string scopedVehicle: section === "analytics" ? reportVehicle : ""
+    readonly property var contractLengthKeys: ["", "short", "standard", "extended"]
     property string selectedId: ""
     property string pendingAction: ""
     property string pendingId: ""
@@ -71,18 +75,18 @@ ApplicationWindow {
 
     function refresh(page) {
         if (!connectedClient.signedIn || connectedClient.busy) return
-        if (isReport) connectedClient.loadReport(reportPeriod)
+        if (isReport) connectedClient.loadReport(reportPeriod, scopedVehicle)
         else if (section === "my account") connectedClient.loadAccountSettings()
         else if (accessMode) accountAccess.refresh()
         else if (fleetMode) connectedClient.loadFleet(reportPeriod)
         else connectedClient.queryBookings({q: search.text, status: currentFilter, from: bookingFrom.text, through: bookingThrough.text,
-                                              vehicle: vehicleFilter.text, sort: sortFields[bookingSort.currentIndex],
+                                              vehicle: vehicleFilter.text, length: contractLengthKeys[lengthFilter.currentIndex], sort: sortFields[bookingSort.currentIndex],
                                               order: orderSort.currentIndex === 0 ? "desc" : "asc"}, page)
     }
 
     function navigate(view) {
         section = view
-        if (!isReport || connectedClient.report.period !== reportPeriod) refresh(1)
+        if (!isReport || connectedClient.report.period !== reportPeriod || (connectedClient.report.vehicle || "") !== scopedVehicle) refresh(1)
     }
 
     function openBookingView(filters) {
@@ -91,14 +95,16 @@ ApplicationWindow {
         bookingFrom.text = filters.from || ""
         bookingThrough.text = filters.through || ""
         vehicleFilter.text = filters.vehicle || ""
+        lengthFilter.currentIndex = Math.max(0, contractLengthKeys.indexOf(filters.length || ""))
         selectedId = filters.q || ""
         navigate("bookings")
         search.forceActiveFocus(Qt.OtherFocusReason)
     }
 
-    function openFleetView(vehicle, availability, noStarts) {
+    function openFleetView(vehicle, availability, withoutUse) {
         fleetId = vehicle
-        fleetWithoutStarts = noStarts
+        fleetWithoutUse = withoutUse
+        fleetIdleVehicle = withoutUse ? vehicle : ""
         fleetSearch.clear()
         fleetKind.currentIndex = 0
         fleetAvailability.currentIndex = Math.max(0, availabilityKeys.indexOf(availability))
@@ -122,7 +128,7 @@ ApplicationWindow {
             const info = fleetInsight(row.id)
             return (kind === "all" || row.kind === kind)
                 && (availability === "all" || info?.availability === availability)
-                && (!fleetWithoutStarts || (connectedClient.report.summary?.availableWithoutStarts || []).includes(row.id))
+                && (!fleetWithoutUse || (connectedClient.report.idleVehicleIds || []).includes(row.id) && (!fleetIdleVehicle || row.id === fleetIdleVehicle))
                 && (!query || (row.make + " " + row.model + " " + row.id).toLowerCase().includes(query))
         }).sort((left, right) => {
             const fallback = (left.make + " " + left.model).localeCompare(right.make + " " + right.model)
@@ -405,20 +411,29 @@ ApplicationWindow {
             }
         }
 
+        OperationsOverview {
+            visible: connectedClient.signedIn && window.section === "overview"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            report: connectedClient.report.vehicle ? ({}) : connectedClient.report
+            busy: connectedClient.busy
+            onBookingsRequested: filters => window.openBookingView(filters)
+            onFleetRequested: availability => window.openFleetView("", availability, false)
+        }
         AdministratorInsights {
             id: intelligence
             objectName: "administratorInsights"
-            visible: connectedClient.signedIn && window.isReport
+            visible: connectedClient.signedIn && window.section === "analytics"
             Layout.fillWidth: true
             Layout.fillHeight: true
             report: connectedClient.report
             busy: connectedClient.busy
-            showHeading: false
-            full: window.section === "analytics"
             period: window.reportPeriod
+            vehicleFilter: window.reportVehicle
             onBookingsRequested: filters => window.openBookingView(filters)
             onFleetRequested: (vehicle, availability, noStarts) => window.openFleetView(vehicle, availability, noStarts)
             onPeriodRequested: days => { window.reportPeriod = days; window.refresh(1) }
+            onVehicleRequested: vehicle => { window.reportVehicle = vehicle; window.refresh(1) }
         }
 
         AccountAccess {
@@ -455,7 +470,7 @@ ApplicationWindow {
                 Accessible.name: "Booking status"
                 Layout.preferredWidth: 184
                 Layout.fillWidth: true
-                model: ["All bookings", "Non-cancelled pickups", "Recorded rental use", "Upcoming pickups", "Overdue returns", "Past pickups", "Reserved", "On rent", "Returned", "Cancelled"]
+                model: ["All bookings", "Non-cancelled pickups", "Recorded rental use", "Upcoming pickups", "Overdue returns", "Missed pickups", "Reserved", "On rent", "Returned", "Cancelled"]
                 currentIndex: 0
                 enabled: !connectedClient.busy
                 onActivated: window.refresh(1)
@@ -498,6 +513,14 @@ ApplicationWindow {
                 maximumLength: 64
                 onAccepted: window.refresh(1)
             }
+            StudioComboBox {
+                id: lengthFilter
+                Layout.fillWidth: true
+                visible: currentIndex > 0
+                Accessible.name: "Contract length"
+                model: ["All lengths", "1–2 days", "3–6 days", "7+ days"]
+                onActivated: window.refresh(1)
+            }
             StudioButton { text: "Search"; enabled: !connectedClient.busy; onClicked: window.refresh(1) }
         }
         GridLayout {
@@ -524,7 +547,7 @@ ApplicationWindow {
                 Accessible.name: "Availability"
                 visible: window.administrator && !!connectedClient.report.summary
                 model: ["All availability", "Available today", "On rent", "Reserved", "Out of service"]
-                onActivated: window.fleetWithoutStarts = false
+                onActivated: window.fleetWithoutUse = false
             }
             StudioComboBox {
                 id: fleetSort
@@ -543,9 +566,9 @@ ApplicationWindow {
             }
         }
         RowLayout {
-            visible: connectedClient.signedIn && window.fleetMode && window.fleetWithoutStarts
-            Caption { Layout.fillWidth: true; text: "Available vehicles with no pickups in this reporting period" }
-            StudioButton { text: "Clear filter"; onClicked: { window.fleetWithoutStarts = false; fleetAvailability.currentIndex = 0 } }
+            visible: connectedClient.signedIn && window.fleetMode && window.fleetWithoutUse
+            Caption { Layout.fillWidth: true; text: "Available vehicles with no recorded use or pickups in this period" }
+            StudioButton { text: "Clear filter"; onClicked: { window.fleetWithoutUse = false; fleetAvailability.currentIndex = 0 } }
         }
 
         GridLayout {
@@ -858,7 +881,9 @@ ApplicationWindow {
                 window.reportPeriod = 30
                 window.selectedId = ""
                 window.fleetId = ""
-                window.fleetWithoutStarts = false
+                window.fleetWithoutUse = false
+                window.fleetIdleVehicle = ""
+                window.reportVehicle = ""
                 fleetSearch.clear()
                 fleetKind.currentIndex = 0
                 fleetAvailability.currentIndex = 0
@@ -867,6 +892,7 @@ ApplicationWindow {
                 bookingFrom.clear()
                 bookingThrough.clear()
                 vehicleFilter.clear()
+                lengthFilter.currentIndex = 0
                 statusFilter.currentIndex = 0
             } else if (connectedClient.signedIn && !window.openedSession) {
                 window.openedSession = true

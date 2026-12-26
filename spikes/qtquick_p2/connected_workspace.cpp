@@ -71,11 +71,10 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
         return 2;
     }
     client.signIn(origin, qEnvironmentVariable("RIM_SMOKE_EMAIL"), qEnvironmentVariable("RIM_SMOKE_ACCESS_KEY"));
-    if (!expect("administrator sees shared analytics", [&] {
+    if (!expect("administrator sees the operational overview", [&] {
         const auto summary = client.report().value("summary").toMap();
         return client.signedIn() && !client.busy() && window.property("showingIntelligence").toBool()
-            && window.property("chartIntervalCount").toInt() == 5 && window.property("rankedVehicleCount").toInt() == 6
-            && window.property("chartPlotWidth").toReal() >= 220
+            && window.property("section").toString() == "overview"
             && summary.value("bookedValueCents").toInt() == 1648000 && summary.value("returnedValueCents").toInt() == 1210000
             && client.report().value("queues").toMap().value("overdue").toMap().value("total").toInt() == 1;
     })) return 3;
@@ -83,21 +82,41 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
     const QString captureStem = QFileInfo(capture).absolutePath() + '/' + QFileInfo(capture).completeBaseName();
     auto dashboard = window.findChild<QObject *>("administratorInsights");
     if (!dashboard) return 10;
-    if (!capture.isEmpty()) {
-        const auto quickWindow = qobject_cast<QQuickWindow *>(&window);
-        if (!quickWindow || !captureRegisterSizes(*quickWindow, captureStem, QSize(650, 720))) {
-            qCritical() << "The connected review capture could not be produced.";
-            return 9;
-        }
-        const auto wideSize = quickWindow->size();
-        quickWindow->resize(650, 820);
-        window.setProperty("section", "analytics");
-        QTest::qWait(200);
-        const auto compact = captureStem + "-analytics-compact.png";
-        if (window.property("chartPlotWidth").toReal() < 220 || !quickWindow->grabWindow().save(compact, "PNG")) return 9;
-        quickWindow->resize(wideSize);
-        window.setProperty("section", "overview");
+    auto *quickWindow = qobject_cast<QQuickWindow *>(&window);
+    if (!quickWindow) return 10;
+    if (!capture.isEmpty() && !captureRegisterSizes(*quickWindow, captureStem, QSize(650, 720))) {
+        qCritical() << "The connected review capture could not be produced.";
+        return 9;
     }
+    auto *analyticsNavigation = visibleControl(quickWindow->contentItem(), "connectedNavAnalytics");
+    if (!analyticsNavigation || !QMetaObject::invokeMethod(analyticsNavigation, "clicked")) return 10;
+    if (!expect("analytics opens a separate period comparison and vehicle ranking", [&] {
+        return window.property("section").toString() == "analytics" && window.property("chartIntervalCount").toInt() == 5
+            && window.property("rankedVehicleCount").toInt() == 6 && window.property("chartPlotWidth").toReal() >= 220
+            && client.report().value("previous").toMap().value("intervals").toList().size() == 5;
+    })) return 10;
+    if (!capture.isEmpty() && !captureRegisterSizes(*quickWindow, captureStem + "-analytics", QSize(650, 720))) return 9;
+    if (!QMetaObject::invokeMethod(dashboard, "vehicleRequested", Q_ARG(QString, QStringLiteral("C005")))) return 22;
+    if (!expect("the Windows vehicle filter updates the shared report", [&] {
+        return !client.busy() && !client.failed() && client.report().value("vehicle").toString() == "C005"
+            && window.property("rankedVehicleCount").toInt() == 1;
+    })) return 22;
+    const int shortContracts = client.report().value("contracts").toMap().value("lengths").toMap().value("short").toInt();
+    if (shortContracts < 1 || !QMetaObject::invokeMethod(dashboard, "openLength", Q_ARG(QVariant, QVariant("short")))) return 22;
+    if (!expect("the Windows duration drill-down retains vehicle and contract length", [&] {
+        const auto rows = client.bookings();
+        return !client.busy() && !client.failed() && window.property("showingRegister").toBool() && client.total() == shortContracts
+            && std::all_of(rows.cbegin(), rows.cend(), [](const QVariant &booking) {
+                return booking.toMap().value("vehicleId").toString() == "C005";
+            });
+    })) return 22;
+    if (!QMetaObject::invokeMethod(analyticsNavigation, "clicked")
+        || !expect("return to the selected vehicle analysis", [&] { return !client.busy() && !client.failed(); })
+        || !QMetaObject::invokeMethod(dashboard, "vehicleRequested", Q_ARG(QString, QString()))) return 22;
+    if (!expect("clear the analytical vehicle filter", [&] {
+        return !client.busy() && !client.failed() && client.report().value("vehicle").toString().isEmpty()
+            && window.property("rankedVehicleCount").toInt() == 6;
+    })) return 22;
     if (!QMetaObject::invokeMethod(dashboard, "openTrendRecord")) return 10;
     const auto visible = [&](const QString &status) {
         return !client.busy() && !client.failed() && window.property("visibleBookingCount").toInt() == 1

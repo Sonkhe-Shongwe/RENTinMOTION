@@ -91,6 +91,7 @@ export interface VehicleInsight extends PeriodTotals {
   availability: FleetAvailability;
   nextPickup: string | null;
   utilisationPercent: number;
+  previousBookedValueCents?: number;
 }
 
 export interface InsightInterval extends PeriodTotals {
@@ -98,7 +99,13 @@ export interface InsightInterval extends PeriodTotals {
   through: string;
   bookingCount: number;
   utilisationPercent: number;
+  dayCount?: number;
 }
+
+export const contractLengths = { short: "1–2 days", standard: "3–6 days", extended: "7+ days" } as const;
+export type ContractLength = keyof typeof contractLengths;
+
+export type InsightTotals = PeriodTotals & { bookingCount: number; cancellationPercent: number; utilisationPercent: number };
 
 export interface StaffInsights {
   start: string;
@@ -107,14 +114,15 @@ export interface StaffInsights {
   demo: boolean;
   days: InsightDay[];
   intervals: InsightInterval[];
-  summary: PeriodTotals & {
-    bookingCount: number;
-    cancellationPercent: number;
-    utilisationPercent: number;
+  summary: InsightTotals & {
     available: number;
     registered: number;
     availableWithoutStarts: string[];
   };
+  vehicle?: string;
+  idleVehicleIds?: string[];
+  previous?: { start: string; through: string; hasRecords: boolean; summary: InsightTotals; intervals: InsightInterval[] };
+  contracts?: { averageDays: number | null; lengths: Record<ContractLength, number> };
   vehicles: VehicleInsight[];
   queues: Record<OperationsQueue, {
     total: number;

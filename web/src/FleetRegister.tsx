@@ -15,6 +15,7 @@ export function FleetRegister({ session, vehicles, insights, preset, openBooking
 }) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<FleetFilter>(preset.availability ?? "all");
+  const [withoutUse, setWithoutUse] = useState(Boolean(preset.withoutUse));
   const [kind, setKind] = useState("all");
   const [sort, setSort] = useState<FleetSort>("name");
   const [selectedId, setSelectedId] = useState(preset.vehicleId ?? "");
@@ -34,6 +35,7 @@ export function FleetRegister({ session, vehicles, insights, preset, openBooking
   }
 
   const rows = vehicles.filter(item => (kind === "all" || item.kind === kind) && matchesFilter(item)
+    && (!withoutUse || Boolean(insights?.idleVehicleIds?.includes(item.id)) && (!preset.vehicleId || item.id === preset.vehicleId))
     && `${item.id} ${vehicleName(item)}`.toLowerCase().includes(search.trim().toLowerCase()));
   rows.sort((left, right) => {
     if (sort === "rate") return right.dailyRateCents - left.dailyRateCents || vehicleName(left).localeCompare(vehicleName(right));
@@ -45,7 +47,7 @@ export function FleetRegister({ session, vehicles, insights, preset, openBooking
   });
   const selected = rows.find(item => item.id === selectedId) ?? rows[0];
   const selectedData = selected && byVehicle.get(selected.id);
-  const hasFilters = filter !== "all" || kind !== "all" || Boolean(search);
+  const hasFilters = filter !== "all" || kind !== "all" || Boolean(search) || withoutUse;
 
   async function save(event: FormEvent<HTMLFormElement>, item: FleetVehicle) {
     event.preventDefault();
@@ -89,8 +91,9 @@ export function FleetRegister({ session, vehicles, insights, preset, openBooking
             {insights && <><option value="value">Booked value ↓</option><option value="usage">Recorded use ↓</option></>}
           </select></label>
         </div>
+        {withoutUse && <p className="metric-note">Available with no recorded use or pickups in this reporting period.</p>}
         {hasFilters && <div className="register-reset"><button onClick={() => {
-          setFilter("all"); setKind("all"); setSearch(""); heading.current?.focus({ preventScroll: true });
+          setFilter("all"); setKind("all"); setSearch(""); setWithoutUse(false); heading.current?.focus({ preventScroll: true });
         }}>Clear filters</button></div>}
         {rows.length === 0 ? <p className="empty-state">{hasFilters ? "No vehicles match these filters." : "No vehicles in the fleet."}</p>
           : <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="fleet-register"><table>

@@ -55,7 +55,7 @@ public:
     Q_INVOKABLE void signOut();
     Q_INVOKABLE void loadBookings(const QString &search, const QString &status, int page = 1);
     Q_INVOKABLE void queryBookings(const QVariantMap &filters, int page);
-    Q_INVOKABLE void loadReport(int days);
+    Q_INVOKABLE void loadReport(int days, const QString &vehicle = {});
     Q_INVOKABLE void loadFleet(int days = 30);
     Q_INVOKABLE void saveVehicle(const QString &id, int dailyRateCents, bool listed);
     Q_INVOKABLE void changeBooking(const QString &id, const QString &action);
@@ -86,7 +86,7 @@ private:
     bool accept(int status, const QJsonObject &body);
     void fetchBookings(const QString &success = {});
     void fetchFleet(const QString &success = {});
-    void fetchReport(int days, bool thenFleet = false, const QString &success = {});
+    void fetchReport(int days, bool thenFleet = false, const QString &success = {}, const QString &vehicle = {});
     void fetchAccounts(const QString &success = {});
     void fetchAccountSessions(const QString &id, const QString &success = {});
     QString accountSessionsPath(const QString &id) const;

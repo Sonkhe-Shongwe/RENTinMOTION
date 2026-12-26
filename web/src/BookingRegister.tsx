@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { BookingAction, FleetVehicle, Session, StaffBooking, StaffBookingFilter, StaffBookingPage, StaffBookingSort } from "../shared/api";
+import { contractLengths } from "../shared/api";
+import type { BookingAction, ContractLength, FleetVehicle, Session, StaffBooking, StaffBookingFilter, StaffBookingPage, StaffBookingSort } from "../shared/api";
 import { api, currency, dateLabel, errorText, today, write } from "./client";
 import { bookingLabels, bookingStatuses, BookingStatus, ConfirmCancellation, Icon, VehiclePhoto } from "./Design";
 import { queueLabels, vehicleName } from "./desk-model";
@@ -17,6 +18,7 @@ export function BookingRegister({ session, vehicles, preset, revision, invalidat
   const [status, setStatus] = useState<StaffBookingFilter>(preset.status ?? "all");
   const [search, setSearch] = useState(preset.bookingId ?? "");
   const [vehicle, setVehicle] = useState(preset.vehicle ?? "");
+  const [length, setLength] = useState<ContractLength | "">(preset.length ?? "");
   const [from, setFrom] = useState(preset.from ?? "");
   const [through, setThrough] = useState(preset.through ?? "");
   const [sort, setSort] = useState<StaffBookingSort>("pickup");
@@ -34,6 +36,7 @@ export function BookingRegister({ session, vehicles, preset, revision, invalidat
   const params = new URLSearchParams({ status, sort, order, page: String(page) });
   if (search.trim()) params.set("q", search.trim());
   if (vehicle) params.set("vehicle", vehicle);
+  if (length) params.set("length", length);
   if (from) params.set("from", from);
   if (through) params.set("through", through);
   const query = params.toString();
@@ -90,7 +93,7 @@ export function BookingRegister({ session, vehicles, preset, revision, invalidat
   }
 
   function clearFilters() {
-    setStatus("all"); setSearch(""); setVehicle(""); setFrom(""); setThrough(""); setPage(1);
+    setStatus("all"); setSearch(""); setVehicle(""); setLength(""); setFrom(""); setThrough(""); setPage(1);
     registerHeading.current?.focus({ preventScroll: true });
   }
 
@@ -100,7 +103,7 @@ export function BookingRegister({ session, vehicles, preset, revision, invalidat
     if (window.matchMedia("(max-width: 900px)").matches) requestAnimationFrame(() => detailHeading.current?.focus());
   }
 
-  const filtered = Boolean(search || status !== "all" || vehicle || from || through);
+  const filtered = Boolean(search || status !== "all" || vehicle || length || from || through);
   return <>
     {notice && <p className="feedback notice" role="status"><Icon name="check" /> {notice}</p>}
     {actionError && <p className="feedback error" role="alert">{actionError}</p>}
@@ -117,6 +120,9 @@ export function BookingRegister({ session, vehicles, preset, revision, invalidat
           <label>Vehicle<select value={vehicle} onChange={event => { setVehicle(event.target.value); setPage(1); }}>
             <option value="">All vehicles</option>{vehicles.map(item => <option key={item.id} value={item.id}>{vehicleName(item)}</option>)}
           </select></label>
+          {length && <label>Contract length<select value={length} onChange={event => { setLength(event.target.value as ContractLength | ""); setPage(1); }}>
+            <option value="">All lengths</option>{Object.entries(contractLengths).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select></label>}
           <label>{status === "usage" ? "Use from" : "Pickup from"}<input type="date" value={from} onChange={event => { setFrom(event.target.value); setPage(1); }} /></label>
           <label>{status === "usage" ? "Use through" : "Pickup through"}<input type="date" value={through} onChange={event => { setThrough(event.target.value); setPage(1); }} /></label>
           <label>Sort bookings<select value={`${sort}:${order}`} onChange={event => {

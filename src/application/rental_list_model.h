@@ -88,8 +88,8 @@ public:
     QString searchText() const { return m_searchText; }
     void setSearchText(const QString &text);
     QString insightScope() const;
-    Q_INVOKABLE void setInsightScope(const QString &from, const QString &through, const QString &vehicle);
-    Q_INVOKABLE QVariantMap localInsights(int days, const QVariantMap &vehicleNames, int availableVehicles) const;
+    Q_INVOKABLE void setInsightScope(const QString &from, const QString &through, const QString &vehicle, const QString &length = {}, bool usage = false);
+    Q_INVOKABLE QVariantMap localInsights(int days, const QVariantMap &vehicleNames, int availableVehicles, const QString &vehicle = {}) const;
     QString selectedRentalId() const { return m_selectedRentalId; }
     int selectedRow() const;
 
@@ -137,6 +137,8 @@ private:
     QDate m_insightFrom;
     QDate m_insightThrough;
     QString m_insightVehicle;
+    QString m_insightLength;
+    bool m_insightUsage = false;
     QString m_selectedRentalId;
 };
 

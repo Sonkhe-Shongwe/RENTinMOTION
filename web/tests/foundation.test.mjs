@@ -236,6 +236,13 @@ test("staff reporting uses scoped D1 records, stored values and observed vehicle
   assert.deepEqual(report.intervals.map(item => item.through), [6, 13, 20, 27, 29].map(index => report.days[index].date));
   assert.equal(report.intervals.reduce((sum, item) => sum + item.bookedValueCents, 0), report.summary.bookedValueCents);
   assert.equal(report.intervals.reduce((sum, item) => sum + item.occupiedDays, 0), report.summary.occupiedDays);
+  assert.deepEqual(report.intervals.map(item => item.dayCount), [7, 7, 7, 7, 2]);
+  assert.deepEqual(report.previous.intervals.map(item => item.dayCount), [7, 7, 7, 7, 2]);
+  const previousDate = offset => new Date(Date.parse(report.start) + offset * 86_400_000).toISOString().slice(0, 10);
+  assert.equal(report.previous.through, previousDate(-1));
+  assert.equal(report.previous.start, previousDate(-30));
+  assert.equal(report.previous.intervals.reduce((sum, item) => sum + item.bookedValueCents, 0), report.previous.summary.bookedValueCents);
+  assert.equal(Object.values(report.contracts.lengths).reduce((sum, count) => sum + count, 0), report.summary.starts);
   assert.ok(report.days.at(-1).occupiedDays >= 2);
   assert.equal(report.days.reduce((sum, day) => sum + day.occupiedDays, 0),
     report.vehicles.reduce((sum, vehicle) => sum + vehicle.occupiedDays, 0));
@@ -246,6 +253,16 @@ test("staff reporting uses scoped D1 records, stored values and observed vehicle
   assert.equal(swift.name, "Suzuki Swift");
   assert.equal(swift.availability, "onRent");
   assert.equal(swift.utilisationPercent, Math.round(1000 * swift.occupiedDays / 30) / 10);
+  const scoped = await (await request("/api/staff/insights?days=30&vehicle=C004", 200, { headers: demo })).json();
+  assert.equal(scoped.summary.registered, 1);
+  assert.equal(scoped.summary.bookedValueCents, swift.bookedValueCents);
+  assert.equal(scoped.summary.utilisationPercent, swift.utilisationPercent);
+  assert.equal(scoped.previous.summary.bookedValueCents, swift.previousBookedValueCents);
+  assert.equal(scoped.vehicles.length, report.vehicles.length);
+  for (const [length, count] of Object.entries(scoped.contracts.lengths)) {
+    const result = await (await request(`/api/staff/bookings?status=booked&vehicle=C004&from=${scoped.start}&through=${scoped.today}&length=${length}`, 200, { headers: demo })).json();
+    assert.equal(result.total, count);
+  }
 });
 
 test("staff booking drill-down keeps pagination, filters and sort scoped", async () => {

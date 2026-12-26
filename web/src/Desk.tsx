@@ -8,14 +8,15 @@ import { FleetRegister } from "./FleetRegister";
 import { DeskInsights, InsightPeriodSelect } from "./DeskInsights";
 import type { TrendMeasure } from "./DeskInsights";
 import type { BookingView, DeskSection, FleetView } from "./desk-model";
+import { vehicleName } from "./desk-model";
 import { Accounts } from "./Accounts";
 import type { IssuedCredential } from "./Accounts";
 import { AccountSessions } from "./AccountSessions";
 import { AccountSettings } from "./PasswordSettings";
 
 const sections = {
-  overview: { label: "Overview", icon: "grid", title: "Fleet overview", description: "Monitor the fleet, rental value and handovers." },
-  analytics: { label: "Analytics", icon: "layers", title: "Rental analytics", description: "Compare rental value, booking activity and recorded fleet use." },
+  overview: { label: "Overview", icon: "grid", title: "Fleet overview", description: "Manage availability, handovers and rentals that need attention." },
+  analytics: { label: "Analytics", icon: "layers", title: "Rental analytics", description: "Compare performance across periods and see which vehicles drove it." },
   bookings: { label: "Bookings", icon: "clipboard", title: "Bookings", description: "Manage reservations, check-outs and returns." },
   fleet: { label: "Fleet", icon: "car", title: "Fleet", description: "Review availability and manage listing and daily rates." },
   accounts: { label: "Accounts", icon: "key", title: "Accounts", description: "Manage account access, roles and active sessions." },
@@ -30,6 +31,7 @@ export function Desk({ session, onIssued, passwords, onNameSaved, onCredentialsS
   const canReport = canReadInsights(session.role, session.demo);
   const [section, setSection] = useState<DeskSection>(canReport ? "overview" : "bookings");
   const [period, setPeriod] = useState<InsightPeriod>(30);
+  const [reportVehicle, setReportVehicle] = useState("");
   const [measure, setMeasure] = useState<TrendMeasure>("booked");
   const [revision, setRevision] = useState(0);
   const [fleet, setFleet] = useState<FleetVehicle[] | null>(null);
@@ -39,7 +41,8 @@ export function Desk({ session, onIssued, passwords, onNameSaved, onCredentialsS
   const [bookingView, setBookingView] = useState<{ key: number; preset: BookingView }>({ key: 0, preset: {} });
   const [fleetView, setFleetView] = useState<{ key: number; preset: FleetView }>({ key: 0, preset: {} });
   const title = useRef<HTMLHeadingElement>(null);
-  const requestKey = `${period}:${revision}`;
+  const scopedVehicle = section === "analytics" ? reportVehicle : "";
+  const requestKey = `${period}:${scopedVehicle}:${revision}`;
   const data = report?.key === requestKey ? report.data : null;
   const insightFailure = reportError?.key === requestKey ? reportError.message : "";
   const reportSection = section === "overview" || section === "analytics";
@@ -64,11 +67,13 @@ export function Desk({ session, onIssued, passwords, onNameSaved, onCredentialsS
   useEffect(() => {
     if (!canReport) return;
     const controller = new AbortController();
-    void api<StaffInsights>(`/staff/insights?days=${period}`, { signal: controller.signal })
+    const parameters = new URLSearchParams({ days: String(period) });
+    if (scopedVehicle) parameters.set("vehicle", scopedVehicle);
+    void api<StaffInsights>(`/staff/insights?${parameters}`, { signal: controller.signal })
       .then(result => { if (!controller.signal.aborted) setReport({ key: requestKey, data: result }); })
       .catch(failure => { if (!controller.signal.aborted) setReportError({ key: requestKey, message: errorText(failure) }); });
     return () => controller.abort();
-  }, [canReport, period, requestKey]);
+  }, [canReport, period, scopedVehicle, requestKey]);
 
   function invalidate() {
     setFleetError("");
@@ -115,7 +120,12 @@ export function Desk({ session, onIssued, passwords, onNameSaved, onCredentialsS
       </div>
       {fleetError && <p className="feedback error" role="alert">{fleetError}</p>}
       {reportSection && <>
-        <div className="report-toolbar"><InsightPeriodSelect period={period} setPeriod={setPeriod} /></div>
+        {section === "analytics" && <div className="report-toolbar">
+          <label className="report-period"><span>Vehicle</span><select value={reportVehicle} onChange={event => setReportVehicle(event.target.value)}>
+            <option value="">All vehicles</option>{fleet?.map(vehicle => <option value={vehicle.id} key={vehicle.id}>{vehicleName(vehicle)}</option>)}
+          </select></label>
+          <InsightPeriodSelect period={period} setPeriod={setPeriod} />
+        </div>}
         {insightFailure && <div className="report-state panel"><p className="feedback error" role="alert">{insightFailure}</p><button onClick={invalidate}>Retry report</button></div>}
         {reportLoading && <p className="report-state panel" role="status">Loading fleet reports…</p>}
         {data && <DeskInsights data={data} full={section === "analytics"} measure={measure} setMeasure={setMeasure}
@@ -127,7 +137,7 @@ export function Desk({ session, onIssued, passwords, onNameSaved, onCredentialsS
         {canReport && <div className="report-toolbar"><InsightPeriodSelect period={period} setPeriod={setPeriod} /></div>}
         {insightFailure && <p className="feedback error" role="alert">{insightFailure}</p>}
         {reportLoading && <p className="report-state panel" role="status">Updating fleet availability…</p>}
-        {fleet ? <FleetRegister key={fleetView.key} session={session} vehicles={fleet} insights={data ?? report?.data ?? null}
+        {fleet ? <FleetRegister key={fleetView.key} session={session} vehicles={fleet} insights={data ?? (report?.data.vehicle ? null : report?.data ?? null)}
           preset={fleetView.preset} openBookings={openBookings} onSaved={saved => {
             setFleet(current => current?.map(item => item.id === saved.id ? saved : item) ?? [saved]);
             invalidate();
