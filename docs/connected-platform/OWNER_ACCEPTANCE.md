@@ -8,9 +8,9 @@ The local password pilot is available for manual review. Use the privately issue
 
 | Experience | Entry point | Sign-in |
 | --- | --- | --- |
-| Customer portal | [Local customer portal](http://127.0.0.1:8788/) | Select **Sign in**. Use Ari or Leo's email and access key. |
-| Web rental desk | [Local rental desk](http://127.0.0.1:8788/desk) | Use Nomsa or Sipho's email and access key. |
-| Windows Connected Workspace | Open the **Connected Workspace** review shortcut | Service address `http://127.0.0.1:8788`. Use Nomsa or Sipho's email and access key. |
+| Customer portal | [Local customer portal](http://127.0.0.1:8788/#access) | Use an enrolled customer email and password. |
+| Web rental desk | [Local rental desk](http://127.0.0.1:8788/desk) | Use an enrolled administrator or rental agent email and password. |
+| Windows Connected Workspace | Open the **Connected Workspace** review shortcut | Use the same staff email and password. Its service address is preconfigured as `http://127.0.0.1:8788`. |
 | Windows Local Workspace | Open the **Local Workspace** review shortcut | The Windows user opens its separate review ledger directly. |
 
 | Account | Role | Local email |
@@ -20,7 +20,7 @@ The local password pilot is available for manual review. Use the privately issue
 | Ari Mokoena | Customer | `ari@rentinmotion.invalid` |
 | Leo Maseko | Customer | `leo@rentinmotion.invalid` |
 
-Use your saved access key with the local service address above. Existing keys from the initial local setup remain valid until reset. An administrator issues new keys, manages accounts and reviews sessions from **Accounts**. Copy a newly issued key into your password manager while it is shown. **Explore customer account** and **Explore rental desk** open the public read-only experiences. Browser tabs in the same profile and origin share one session. Sign out when changing role or use separate browser profiles. Windows Connected has its own sign-in and session. [Account management and initial setup](ACCOUNT_MANAGEMENT.md)
+Use **Accounts** to manage people and sessions and to issue password setup or reset links. Links expire after 30 minutes and work once. **Explore customer account** and **Explore rental desk** open the public read-only experiences. Browser tabs in the same profile and origin share one session. Use a private browser window or another browser for a second web role. Windows Connected has its own independent session. [Account management and initial setup](ACCOUNT_MANAGEMENT.md)
 
 The Windows review shortcuts are in `build/owner-acceptance`. After a reboot, open **Start local service**, then reopen the review shortcuts or local URLs. Existing review accounts and data are reused. The service runs on this PC while its process is open. The desktop uses the Qt runtime in the review directory.
 
@@ -70,7 +70,25 @@ For the account-management revision, local migration 0007 preserved the seven ac
 
 ## Manual checklist
 
-Record each result as **Pass**, **Issue** or **Deferred**. Include the experience, role, contract or vehicle ID, expected and observed result. Keep access keys out of screenshots and feedback.
+Record each result as **Pass**, **Issue** or **Deferred**. Include the experience, role, contract or vehicle ID, expected and observed result. Keep credentials and private links out of screenshots and feedback.
+
+### Authentication and owner control
+
+1. Open the private administrator setup link in a browser and choose a password of at least 15 characters. Sign in to the local rental desk with `admin@rentinmotion.invalid` and your new password.
+2. Go to **My account**, enter your preferred email and the current password, and leave the two new-password fields blank to keep the password you just set. Select **Save sign-in details**. Your existing sessions end. Use your new email and password from then on.
+
+Use a separate review account to test recovery and deactivation. Keep your administrator session for managing that account.
+
+| Check | Steps and expected result |
+| --- | --- |
+| Password sign-in | Sign in to both the local rental desk and Windows Connected with your updated details. Check **Show** and **Hide** on either client. |
+| Account creation and roles | In **Accounts**, select **New account** and create a rental agent. Copy the setup link, open it in a separate browser session, and choose that account's password. Sign in as the agent and confirm the rental desk is available and **Accounts** is absent. Assign the Customer role and sign back in at the customer portal. Confirm staff features are restricted. |
+| Change your password | In one client, open **My account**, enter the current and new passwords, and save. Refresh the other client and confirm it requires sign-in. Verify both clients accept the new password and reject the old one. |
+| Reset a user's password | In **Accounts**, select the review account and choose **Reset password**. Redeem the link in a separate browser session. Confirm the previous password, existing sessions and reuse of the link are refused. |
+| Deactivate and reactivate | Set the review account to inactive and save. Check that its session ends on the next protected request and sign-in is refused. Set it active, save and confirm its current password works again. |
+| Revoke one session | Sign in as the administrator on web and Windows. In the web rental desk, open **Accounts**, select your account, and choose **End session** beside the Windows session. In Windows choose **Refresh**. Confirm Windows returns to sign-in and the web session stays active. |
+
+For a forgotten password, another administrator issues a private reset link. If every administrator loses access, a trusted operator is still required. The pilot uses administrator-assisted recovery and has no automatic email delivery.
 
 - [ ] Compare standard, maximised and compact layouts. Check card geometry and daily-rate placement, Recent Contracts reference, vehicle, status and value columns, and access to controls inside scrollable registers and details panels. Confirm model photo information is available in vehicle details or catalogue information.
 
@@ -105,8 +123,6 @@ Record each result as **Pass**, **Issue** or **Deferred**. Include the experienc
 
 - [ ] Accept or request changes to wording, visual polish, parity, data realism and ease of completing each role's work.
 - [ ] Decide whether structured branch, pickup/return location or registration data is needed. Existing configuration uses internal fleet IDs, no location fields and no registration capture.
-- [ ] In the web rental desk and Windows Connected, open **Accounts** as an administrator. Create a review account, copy the one-time setup link, set a password and sign in as the assigned role. Verify that the other client sees the same sessions. Issue a reset link, redeem it, and check that the old password, previous sessions and used link are refused. Change the role, deactivate and reactivate the account. Verify an agent or customer can manage their own sessions while account administration remains restricted.
-- [ ] In **My account**, change your own email and password with the current credential. Verify the old sessions end and both clients accept the updated sign-in details. Check the Show and Hide controls in sign-in, setup and password change.
 - [ ] Decide whether to evaluate passkeys, more flexible Local Workspace customer profiles, or human-readable references for new connected bookings. Current connected booking IDs retain their full request identity and Local Workspace reports use its own sequence.
 - [ ] Decide whether the approved scope needs any new payments, deposits, invoices, profit/tax reporting, sync or extra fleet management in the connected service. The current build has no payments, no synchronisation between Local and Connected, no native customer sign-in and no connected vehicle creation/deletion.
 - [ ] Record explicit owner acceptance or the changes required. Give release approval separately when ready. Installer visual review and final distribution remain paused during this acceptance.
