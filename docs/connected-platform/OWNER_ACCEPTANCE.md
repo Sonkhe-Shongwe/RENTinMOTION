@@ -4,7 +4,7 @@ Final installer creation, publication, deployment and promotion are on hold unti
 
 ## Open and sign in
 
-The local password pilot is available for manual review. Use the privately issued one-time setup link to choose your initial password, then sign in with the same email and password in the web rental desk or Windows Connected. Change the email or password at any time under **My account**. Only accounts that have yet to enroll use **Use existing access key**. [Password pilot and limitations](ACCOUNT_MANAGEMENT.md#password-pilot-for-owner-review)
+Use the email and password you configured to sign in to the web rental desk or Windows Connected. If an account still needs a password, issue a private setup link in **Accounts**. The account holder chooses their password in the browser. Change your display name, email or password under **My account**. Only accounts awaiting migration need **Use existing access key**. [Password pilot and limitations](ACCOUNT_MANAGEMENT.md#password-pilot-for-owner-review)
 
 | Experience | Entry point | Sign-in |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ The local password pilot is available for manual review. Use the privately issue
 
 | Account | Role | Local email |
 | --- | --- | --- |
-| Nomsa Jacobs | Administrator | `admin@rentinmotion.invalid` |
+| Initial administrator | Administrator | `admin@rentinmotion.invalid` until changed in **My account** |
 | Sipho Naidoo | Rental agent | `agent@rentinmotion.invalid` |
 | Ari Mokoena | Customer | `ari@rentinmotion.invalid` |
 | Leo Maseko | Customer | `leo@rentinmotion.invalid` |
@@ -33,7 +33,7 @@ The Windows review shortcuts are in `build/owner-acceptance`. After a reboot, op
 | Cancel, check out and return | Cancel own reserved booking through pickup day. No staff actions. | Cancel eligible reservations, record check-out in the pickup window and record returns | Same as rental agent | Cancel a reservation, book immediately or convert a reservation, record vehicle condition, extend eligible rentals, return and archive. |
 | Manage fleet | View listed vehicles and current rates | View fleet and current availability | Change listing and daily rate. Active and outstanding reservations can prevent delisting. | Add/edit vehicles, choose or restore photos, set dated maintenance, complete maintenance, retire vehicles. Removal is constrained by history and usage. |
 | Analyse | Own history | Operational register and filters | Overview, 7/30/90-day reports, booked and returned contract value, occupancy-based utilisation, booking trends, availability, vehicle ranking and operational queues with drill-down | Overview and local reporting, contract totals, starts, local vehicle ranking, due/overdue queues, period drill-down to rentals, filtered CSV export |
-| Maintain record settings | Browser session expires and can be revoked through sign-out | Staff access key and server role, separate browser and Windows sessions | Same as rental agent | Report and Fleet preferences, SQLite data and photos in the separate review profile, backup and restore-candidate verification |
+| Account and workspace settings | Password sign-in, display name, email and password changes, manage own sessions | Same account settings with separate browser and Windows sessions | Same as rental agent, plus user creation, role assignment, activation, password resets and session management | Report and Fleet preferences, SQLite data and photos in the separate review profile, backup and restore-candidate verification |
 
 Customers cannot list another customer's records or use staff pages. Rental agents cannot change rates/listings or open administrator reporting. Initial and refresher web views enforce the roles assigned by the service. Connected bearer sessions live in memory. Local Workspace relies on the Windows user and local profile, with no application accounts or shared staff roles. The Local Workspace does not accept personal contact information in its rental form. Customer profiles are fixed names for the review. Its archived contracts are retained. Permanent archived deletion belongs to the separate historical diagnostics path, outside normal acceptance.
 
@@ -60,7 +60,7 @@ Customer and employee names are invented. The review contains no actual personal
 
 The running service passed sign-in for all four local accounts. An administrator saw 90-day analytics, the overdue return and today's eligible pickup. The agent could access the booking register, and the service refused administrator reporting for that role. The two customer histories were disjoint, and customer sessions were refused access to the staff register. Both database files passed SQLite integrity and foreign-key checks. Local Workspace held 131 vehicles and 27 contracts, of which 3 were active, 18 returned and 6 archived. The connected review register held 33 bookings, including the 31 Johannesburg scenarios. The audit checked vehicle and contract identity, representative vehicle configurations, chronology, handover timestamps, rates and terms. Four native E2 checks, web type checking and all 11 web tests passed.
 
-The **Connected Workspace** review shortcut launches `build/owner-acceptance/app/RENTinMOTION-Profile.exe` with SHA-256 `c3ad0e6c1fc822d75d9f6af467fb9480f0467a8f7e7fc6957040c2a7c65c755f`. The **Local Workspace** review shortcut uses `RENTinMOTION-Passwords.exe` with SHA-256 `3eae2b8ffa831f2a1b69eee9a725ffe40209b325f0cd63571d5e6946f1147dcc`. Both use the existing owner review stores. The account management build was `RENTinMOTION-Accounts.exe` with SHA-256 `d0122a027bb2ca2794dbef2b17d708f7694b09d1d7de6636eea098c710e37f57`. The visual and first readiness build hashes are recorded at checkpoint `41ad8f4`.
+Both review shortcuts launch `build/owner-acceptance/app/RENTinMOTION-2.1.0-RC.exe` with SHA-256 `afd6c976b7eb59358f3d772be547ff6ebe237e61c857fece80675095f0a16a42`. They select their respective workspace and reuse its existing owner review store. Earlier executable digests and verification records remain in the history of this workbook.
 
 The visual pass checked uniform catalogue cards, aligned register columns, right-aligned monetary values and the placement of photo disclosures. Both web portals were checked at 1440 × 900, 1920 × 1050 and 390 × 844. On Windows with Qt 6.10.2, Local Workspace was checked at 1280 × 820 and 1024 × 700, and Connected Workspace at 1280 × 840 and 650 × 720. Windows maximised to 1366 × 697 during the final captures. Compact web tables scroll horizontally within their panels. Compact Windows Connected registers stack their details below the list, with scrollable content in both panels. Captures and Windows smoke logs are in the local directory `build/owner-acceptance/visual-review-final`. The connected regression used an isolated database to verify analytics, booking drill-down, check-out, return, rate editing and role access. Final installer creation and publication are paused pending owner acceptance.
 
@@ -74,7 +74,7 @@ Record each result as **Pass**, **Issue** or **Deferred**. Include the experienc
 
 ### Authentication and owner control
 
-1. Open the private administrator setup link in a browser and choose a password of at least 15 characters. Sign in to the local rental desk with `admin@rentinmotion.invalid` and your new password.
+1. If your administrator account is awaiting setup, open its private link in a browser and choose a password of at least 15 characters. Sign in to the local rental desk with your administrator email and password.
 2. Go to **My account**, enter your preferred email and the current password, and leave the two new-password fields blank to keep the password you just set. Select **Save sign-in details**. Your existing sessions end. Use your new email and password from then on.
 
 Use a separate review account to test recovery and deactivation. Keep your administrator session for managing that account.
@@ -108,7 +108,7 @@ For a forgotten password, another administrator issues a private reset link. If 
 - [ ] Repeat these role checks in both clients. With Sipho, sign in, search booking ID/customer/vehicle, use status and date filters, change sorting and page through results. Select a record and verify rates, dates, state and action availability. Confirm rate/listing controls and administrator analytics are unavailable.
 - [ ] Check out `R-JHB-2428` on its pickup day, or create a free reservation for today. Confirm the other client sees the new active state after refresh. Return the car in the other client and confirm the first client sees the return and the vehicle becomes available.
 - [ ] Cancel an eligible reservation in one desk and check the result in the other desk and the owner's customer history. Try a future check-out or action on a closed booking and check that the interface prevents it.
-- [ ] Sign in as Nomsa. Change the Kia Picanto daily rate and compare an existing contract rate with a new quote. Try to take it out of service while an outstanding reservation remains. After the Suzuki Swift handover and return, take it out of service, verify it disappears from the customer fleet, then restore the listing and rate.
+- [ ] Sign in as the administrator. Change the Kia Picanto daily rate and compare an existing contract rate with a new quote. Try to take it out of service while an outstanding reservation remains. After the Suzuki Swift handover and return, take it out of service, verify it disappears from the customer fleet, then restore the listing and rate.
 - [ ] Open Overview and Analytics. Compare 7/30/90 days, trend measures, booked and returned contract values, utilisation, ranking, availability, overdue returns, upcoming and missed pickups. Follow record and metric drill-downs to filtered bookings or fleet. Confirm matching results for the same filters in the other client.
 - [ ] Check the vehicle inspector, fleet type/availability filters, sorting and vehicle-to-booking navigation. Review narrow and wide layouts, keyboard focus, loading, empty states, confirmation and failed sign-in. Sign out and back in to confirm the record changes were saved.
 

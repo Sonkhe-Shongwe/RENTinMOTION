@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rentinmotion-connected",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-14",
+  "account_id": "a3e2e812e47f56139e2a47175b0a92fa",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*"]
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "rentinmotion-macro1-preview",
+    "database_id": "8cc14ab7-d6ed-41be-8fff-25d2632c7ecf",
+    "migrations_dir": "./migrations"
+  }],
+  "durable_objects": {
+    "bindings": [{ "name": "PASSWORDS", "class_name": "PasswordVerifier" }]
+  },
+  "migrations": [{ "tag": "password-verifier-v1", "new_sqlite_classes": ["PasswordVerifier"] }],
+  "ratelimits": [
+    { "name": "AUTH_LIMIT", "namespace_id": "1", "simple": { "limit": 10, "period": 60 } },
+    { "name": "DEMO_LIMIT", "namespace_id": "2", "simple": { "limit": 15, "period": 60 } }
+  ]
+}

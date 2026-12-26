@@ -152,6 +152,17 @@ inline int nativeRestartParent() {
        !freshRows||freshRows->vehicles.size()!=131||freshRows->rentals.size()!=2||
        !freshRows->extensions.isEmpty()||!freshRows->inspections.isEmpty()||
        freshRows->maintenance.size()!=1||freshRows->maintenance.first().status!="COMPLETED")return 865;
+    QTemporaryDir rentalHistory;
+    QString seedError;
+    if (!rentalHistory.isValid() || !SeedWorkspace::create(rentalHistory.path(), &seedError,
+            QStringLiteral(":/portfolio-demo/vehicles.txt"), false, true)) {
+        qCritical() << "Local rental history seed failed:" << seedError;
+        return 865;
+    }
+    p7fiction::Repository rentalHistoryRepo(SeedWorkspace::location(rentalHistory.path()));
+    const auto rentalHistoryRows = rentalHistoryRepo.fleetRows();
+    if (!rentalHistoryRepo.integrity() || !rentalHistoryRows || rentalHistoryRows->vehicles.size() != 131
+        || rentalHistoryRows->rentals.size() != 27) return 865;
     // Export only the explicitly named synthetic UI captures from the
     // independently verified disposable root into the existing CTest output
     // directory. The ledger and other temporary files never leave the root.

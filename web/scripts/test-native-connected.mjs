@@ -62,7 +62,7 @@ try {
   const { booking } = await (await request("/api/bookings", 201, post({ ...quote, requestId: randomUUID() }, cookie))).json();
   assert.equal(booking.status, "reserved");
   try {
-    const result = await run(resolve(application), ["--connected-smoke"], { timeout: 90_000, windowsHide: !process.argv[3], env: {
+    const result = await run(resolve(application), ["--connected-smoke"], { timeout: 90_000, env: {
       ...process.env, RIM_CONNECTED_ORIGIN: origin, RIM_SMOKE_EMAIL: admin.email,
       RIM_SMOKE_ACCESS_KEY: admin.accessKey, RIM_SMOKE_BOOKING_ID: booking.id,
       RIM_SMOKE_AGENT_EMAIL: agent.email, RIM_SMOKE_AGENT_PASSWORD: agentPassword, RIM_SMOKE_ADMIN_PASSWORD: adminPassword,

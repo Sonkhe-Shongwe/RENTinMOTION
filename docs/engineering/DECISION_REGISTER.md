@@ -277,3 +277,7 @@ The owner approved preparing the graphical Windows release under strict R0 and c
 ## DEC-060 | Owner-led product acceptance before final distribution
 
 The owner paused final installer creation, packaging and publication until completing interactive 2.1.0 acceptance and explicitly approving the product. This authorizes a local, authenticated review with the implemented roles, realistic South African records and separate persistent review stores. Existing user-created and production records stay outside provisioning. The existing product scope, separate promotion and redistribution gates, strict R0 and previously accepted weights are retained. [Owner acceptance workbook](../connected-platform/OWNER_ACCEPTANCE.md)
+
+## DEC-061 | Connected-first 2.1.0 candidate (checkpoint 252)
+
+The owner directed the candidate to use the hosted service for shared Windows and web rental operations, with a persistent Local Workspace selected explicitly. The candidate opens Connected Workspace by default, includes the verified password pilot for owner review, and uses the existing approved Worker and D1 for an eventual hosted rollout. Password adoption, production changes, final packaging and installer distribution remain subject to the applicable owner approvals. [Consolidated candidate and release gates](../connected-platform/COMMERCIAL_RELEASE_2_1.md#consolidated-candidate)

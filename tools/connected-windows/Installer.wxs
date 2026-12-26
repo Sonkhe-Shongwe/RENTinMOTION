@@ -26,7 +26,7 @@
       <ComponentRef Id="WorkspaceShortcuts" />
     </Feature>
     <Feature Id="DesktopShortcut" Title="Desktop shortcut" Level="2"
-             Description="Adds a desktop shortcut that opens the Local Workspace.">
+             Description="Adds a desktop shortcut that opens the Connected Workspace.">
       <ComponentRef Id="LocalDesktopShortcut" />
     </Feature>
 
@@ -43,7 +43,7 @@
     <Component Id="WorkspaceShortcuts" Directory="WorkspaceMenu"
                Guid="A8519789-6F78-4E82-925A-8E8883E372DC" Bitness="always64">
       <Shortcut Id="LocalShortcut" Name="Local Workspace" Target="[INSTALLFOLDER]RENTinMOTION.exe"
-                WorkingDirectory="INSTALLFOLDER" Icon="ProductIcon" />
+                Arguments="--local" WorkingDirectory="INSTALLFOLDER" Icon="ProductIcon" />
       <Shortcut Id="ConnectedShortcut" Name="Connected Workspace" Target="[INSTALLFOLDER]RENTinMOTION.exe"
                 Arguments="--connected" WorkingDirectory="INSTALLFOLDER" Icon="ProductIcon" />
       <RemoveFolder Id="RemoveWorkspaceMenu" On="uninstall" />

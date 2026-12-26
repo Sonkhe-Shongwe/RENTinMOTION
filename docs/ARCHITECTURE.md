@@ -23,8 +23,8 @@ Local Workspace uses fictional data. Program files and per-user records have sep
 
 | Launch argument | Storage and purpose |
 | --- | --- |
-| None or `--local` | Persistent SQLite profile under Qt's AppLocalDataLocation, with backup-first v1/v2/v3 activation and exact integer cents. |
-| `--connected` | Rental operations through the shared Worker API. |
+| None or `--connected` | Rental operations through the shared HTTPS Worker API. |
+| `--local` | Persistent SQLite profile under Qt's AppLocalDataLocation, with backup-first v1/v2/v3 activation and exact integer cents. |
 | `--persistent-sqlite-demo` | Compatibility alias for older Local Workspace shortcuts. |
 | `--persistent-fictional-demo` / `--p7-fictional-sql-lab` | Internal compatibility modes for the original text profile and the SQLite Lab. |
 | `--persistent-sqlite-backup` / `--persistent-sqlite-restore-candidate` | Separate recovery commands; do not activate a new schema or silently replace the live ledger. |

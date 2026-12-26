@@ -49,7 +49,7 @@ function Assert-Installation([string]$Version, [bool]$HasDesktop) {
     if ($registration.Count -ne 1 -or $registration[0].DisplayVersion -ne $Version -or !(Test-Path -LiteralPath $target)) {
         throw "Expected exactly one Installed Apps entry and program files for $Version."
     }
-    $shortcuts = [ordered]@{'Local Workspace' = ''; 'Connected Workspace' = '--connected'}
+    $shortcuts = [ordered]@{'Local Workspace' = '--local'; 'Connected Workspace' = '--connected'}
     if ($Version -eq '2.1.0' -and @(Get-ChildItem -LiteralPath $startMenu -Filter '*.lnk' -File).Count -ne $shortcuts.Count) {
         throw 'The Start menu should contain exactly two workspace shortcuts.'
     }
@@ -65,7 +65,7 @@ function Assert-Installation([string]$Version, [bool]$HasDesktop) {
     if ((Test-Path -LiteralPath $desktop) -ne $HasDesktop) { throw 'Unexpected desktop shortcut state.' }
     if ($HasDesktop) {
         $link = $shell.CreateShortcut($desktop)
-        if ($link.TargetPath -ne $target -or $link.Arguments -ne '') { throw 'Desktop shortcut does not open Local Workspace.' }
+        if ($link.TargetPath -ne $target -or $link.Arguments -ne '') { throw 'Desktop shortcut does not use the default Connected launch.' }
     }
 }
 

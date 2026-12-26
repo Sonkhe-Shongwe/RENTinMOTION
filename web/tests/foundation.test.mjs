@@ -31,9 +31,15 @@ before(async () => {
   const proxy = await getPlatformProxy({ configPath: "wrangler.jsonc", persist: { path: join(directory, "v3") }, remoteBindings: false });
   try {
     const { DB } = proxy.env;
-    assert.equal((await bootstrapAdministrator(DB, digest(review[0].accessKey))).meta.changes, 1);
+    const bootstrapHash = digest(randomBytes(32).toString("base64url"));
+    assert.equal((await bootstrapAdministrator(DB, bootstrapHash)).meta.changes, 1);
     assert.equal((await bootstrapAdministrator(DB, digest(randomBytes(32).toString("base64url")))).meta.changes, 0);
-    await provisionReviewAccounts(DB, review.slice(1));
+    const pending = await DB.prepare(`SELECT access_key_hash, recovery_hash, recovery_expires > unixepoch() AS valid
+      FROM accounts WHERE id = 'review-admin'`).first();
+    assert.deepEqual(pending, { access_key_hash: null, recovery_hash: bootstrapHash, valid: 1 });
+    await DB.prepare("UPDATE accounts SET recovery_hash = NULL, recovery_expires = NULL WHERE id = 'review-admin'").run();
+    await provisionReviewAccounts(DB, review);
+    assert.equal((await bootstrapAdministrator(DB, bootstrapHash)).meta.changes, 0);
     await DB.prepare("UPDATE accounts SET recovery_hash = ?, recovery_expires = 1 WHERE id = 'review-leo'")
       .bind(digest("x".repeat(43))).run();
     await DB.prepare(`INSERT INTO sessions (token_hash, account_id, workspace, channel, expires_at)

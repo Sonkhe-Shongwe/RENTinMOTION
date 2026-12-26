@@ -2,13 +2,37 @@
 
 The commercial refinement introduces a graphical Windows installer, makes Local Workspace persistent by default, and refines product terminology and vehicle photography disclosures across Windows and web. Production remains on the [accepted web release](RELEASE.md) and the [public Windows 2.0.4 release](WINDOWS_RELEASE_2_0_4.md). The connected-platform and original desktop acceptance registers remain at 100/100. This candidate earns 0 additional points.
 
-The [product language checkpoint](#product-language-checkpoint) identifies the current local MSI. The earlier candidate evidence below continues to document the installer lifecycle.
+The [owner acceptance workbook](OWNER_ACCEPTANCE.md) identifies the executable and services for manual review. The MSI from the [product language checkpoint](#product-language-checkpoint) predates the current candidate and is retained as installer evidence.
 
-The owner has paused final release preparation. Use the [interactive owner acceptance workbook](OWNER_ACCEPTANCE.md) and its local review runtime. The previously generated MSI remains historical evidence for this acceptance round.
+## Consolidated candidate
+
+| Requirement | Owner review and release evidence |
+| --- | --- |
+| Connected service | Windows opens Connected Workspace by default and connects to the established HTTPS Worker. Customer and staff portals use their shared origin. A single Worker and D1 own accounts, roles, fleet and booking transitions. The owner review service uses the same application paths against a separate local D1 store. |
+| Accounts and access | The web and Windows use password sign-in, private setup and reset links, account creation, roles, activation, session revocation, and self-service display name, email and password changes. Existing enrolled accounts keep their passwords. The trusted operator's first-admin step issues an expiring one-time link. Public sessions remain read-only. [Authentication evidence](ACCOUNT_MANAGEMENT.md) |
+| Design and workflows | The Royal Graphite workspaces provide role-appropriate analytics, booking and fleet controls. Connected staff share reporting and rental operations with the web desk. The [capability matrix](OWNER_ACCEPTANCE.md#capabilities-and-role-boundaries) records intentional differences in Local Workspace. |
+| Records | The owner review uses named South African rental scenarios. Fresh Local Workspace ledgers receive the richer rental history. Existing ledgers and user-created records retain their identities and history. Public access and photograph disclosures remain visible at the relevant entry points. |
+| Windows distribution | The WiX source targets Program Files and registers through Windows Installer. The optional desktop shortcut opens Connected Workspace, and an explicit Start shortcut opens Local Workspace. Previous lifecycle verification covers the earlier package. The final MSI must be built and tested after the packaging gate opens. |
+
+The production [Wrangler configuration](../../web/wrangler.production.jsonc) reuses the approved Worker and D1 IDs, rate limits and public URLs. The configured Durable Object uses SQLite under Workers Free, matching the private hosted pilot. `wrangler deploy --dry-run --config wrangler.production.jsonc` resolves the bundle and bindings locally. The hosted pilot established password feasibility, and full 2.1.0 production migration and deployment still require approval. [Cloudflare Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)
+
+### Candidate verification
+
+- On Windows with Qt 6.10.2 and MinGW 13.1, `web/scripts/test-native-connected.mjs` passed using the review executable and disposable D1. It verified browser reservation, Windows handover and return, rate parity, analytics drill-down, administrator and agent boundaries, display name and password enrollment. The Windows smoke harness now opens a normal window so the account register can lay out before inspection.
+- A 17-check native pass covered startup, catalogue, fleet photos, keyboard resize and focus, Overview, Recent Contracts, integrated rentals and SQLite commands. The subsequent Windows windowed retest passed keyboard resize and E2 restart, verification of the 131-vehicle and 27-contract fresh Local seed, and older schema migrations. The subsequent account-register layout change was exercised in the connected smoke.
+- Web type checking and all 12 tests passed. The suite used disposable D1 and covered bootstrap link storage, authorization, session revocation, reporting, booking changes, and role isolation. The production dry run resolved 23 assets and all bindings. Both public frontends and the live health route returned HTTP 200. The live password options route remains unavailable until an approved deployment.
+- WiX source inspection confirmed the Program Files destination, per-machine scope and both explicit Start paths. The existing product-language MSI still matched its recorded SHA-256. The current MSI was not generated. Logs and windowed captures are retained in `build/owner-acceptance/rc-review`.
+
+### Release gates
+
+1. Complete owner review in both Windows workspaces and both authenticated web experiences. Explicitly accept the candidate and the documented password recovery approach.
+2. Obtain approval to package the final MSI. Then verify its checksum, clean installation, update, repair, uninstall, shortcuts, graphical screens and user-data retention with the current executable. Retain the previous MSI evidence as a separate historical result.
+3. Obtain approval for source promotion and production deployment. Confirm the named Cloudflare target, Free plan, production D1 backup and the pending 0007/0008 migrations before any write. After the approved deployment, smoke test the established HTTPS address from both Windows and web, public read-only access and authorized roles before calling 2.1.0 active.
+4. Obtain separate approval to redistribute the verified unsigned installer. Keep public links pointing to the previously approved releases until their replacements are verified.
 
 ## Windows distribution
 
-The x64 MSI uses WiX 5.0.2 and Windows Installer's standard maintenance and feature interfaces. Installation targets `C:\Program Files\RENTinMOTION` with administrator approval. Start includes Local Workspace and Connected Workspace. The optional desktop shortcut opens Local Workspace. Windows Installer registers the application in Installed Apps, manages repair and versioned updates, rejects older MSI versions, and removes its registered programs and shortcuts during uninstall. [Setup and maintenance](WINDOWS.md)
+The x64 MSI design uses WiX 5.0.2 and Windows Installer's standard maintenance and feature interfaces. Installation targets `C:\Program Files\RENTinMOTION` with administrator approval. Start includes Local Workspace and Connected Workspace. Windows Installer registers the application in Installed Apps, manages repair and versioned updates, rejects older MSI versions, and removes its registered programs and shortcuts during uninstall. [Setup and maintenance](WINDOWS.md)
 
 The installer has no custom action that moves, creates or removes user profiles. Each Local Workspace continues to use its existing per-user SQLite data, settings and media locations under Qt's application-data directory. The application handles older ledger schemas through the existing backup-first migration and workspace lock. Users who previously installed the 2.0.4 per-user package can keep or separately remove that program copy. Close one version before opening the same Local Workspace profile in the other.
 
@@ -16,7 +40,7 @@ WiX 5.0.2 and its UI extension introduce no additional project cost under the [v
 
 ## Product presentation
 
-Connected Workspace uses the existing shared service and role checks. Local Workspace opens by default and saves changes to its local ledger. Both present fleet, rental and reporting workflows. Public web access remains read-only with fictional records. Illustrative photography is disclosed in vehicle information and credits. Internal test entry points, compatible API paths and historical evidence remain available.
+Connected Workspace uses the existing shared service and role checks. Local Workspace is selected explicitly and saves changes to its own ledger. Both present fleet, rental and reporting workflows. Public web access remains read-only with fictional records. Illustrative photography is disclosed in vehicle information and credits.
 
 ## Initial candidate verification
 
@@ -50,7 +74,7 @@ The extracted executable passed the native Local Workspace analytics and scoped 
 
 The follow-up reviewed user-visible metadata, sign-in, customer quotes and bookings, the rental desk, Windows workspaces, reservation labels, action messages and setup text. Public sign-in explains read-only access and that records are for illustration. Product documentation links to the release archive for earlier screenshots and videos. The design system now requires a copy review alongside visual acceptance.
 
-The current local package is `build/commercial-2.1.0-product-language/RENTinMOTION-2.1.0-Windows-x64.msi`. Application source is `8bc0006a269b6562f9644dd8ac5a3d017079fd63`. The MSI SHA-256 is `6ad24fb104043d64c7fc10a91354e34d16ba73d359174cc31a53cf56ae7f20c4`. Windows Installer extraction produced an executable matching the compiled SHA-256 `74bb44faad38f79b51820e47e7b0c05cb16e84aebafacd5a439946b4fe2e1c24`. The MSI is unsigned. The revised setup terms were verified in its compiled licence dialog. Installer configuration remains covered by the earlier Windows lifecycle test.
+That local package is `build/commercial-2.1.0-product-language/RENTinMOTION-2.1.0-Windows-x64.msi`. Application source is `8bc0006a269b6562f9644dd8ac5a3d017079fd63`. The MSI SHA-256 is `6ad24fb104043d64c7fc10a91354e34d16ba73d359174cc31a53cf56ae7f20c4`. Windows Installer extraction produced an executable matching the compiled SHA-256 `74bb44faad38f79b51820e47e7b0c05cb16e84aebafacd5a439946b4fe2e1c24`. The MSI is unsigned. The revised setup terms were verified in its compiled licence dialog.
 
 The 16 targeted Windows tests passed. The packaged executable opened Local Workspace, its rental and reservation forms, and Connected Workspace sign-in. The reservation form displayed `Customer 01`. The Local Workspace database was unchanged after review. The packaged Connected Workspace passed the shared booking, analytics drill-down and rate-update test against disposable D1. A local browser run checked customer sign-in, catalogue, quote form and bookings, plus staff sign-in, overview, analytics, bookings and fleet. Web type checking and all 11 tests passed. The revised HTML description was verified in the web build.
 

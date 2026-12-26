@@ -115,6 +115,7 @@ int main(int argc, char *argv[]) {
         qCritical() << "Choose one workspace to open.";
         return 1;
     }
+    if (options.isEmpty()) return runConnectedWorkspace(app, false, false);
     if (parser.isSet("connected") || parser.isSet("connected-smoke")) {
         if (options.size() != 1 && !connectedOwnerReview) {
             qCritical() << "Choose one workspace to open.";
@@ -140,7 +141,6 @@ int main(int argc, char *argv[]) {
         if(parser.isSet("e2-native-child-"+stage))e2Stage=stage;
     const bool e2Child=!e2Stage.isEmpty();
     const bool operationsChild=e2Stage=="operations"||e2Stage=="operations-verify";
-    const bool defaultPrimary=options.isEmpty();
     const bool explicitPrimary=parser.isSet("local") || parser.isSet("persistent-sqlite-demo");
     const QString e2Root=e2Child?e2::nativeTestRoot():QString{};
     // A marked CI child may exercise the explicit operator flag. Other
@@ -236,8 +236,8 @@ int main(int argc, char *argv[]) {
     const bool persistentDemo=parser.isSet("persistent-fictional-demo") || sessionTest;
     const bool sqlBackup=parser.isSet("persistent-sqlite-backup");
     const bool sqlRestore=parser.isSet("persistent-sqlite-restore-candidate");
-    const bool primarySql=defaultPrimary||explicitPrimary||sqlBackup||sqlRestore||e2Child||ownerReview;
-    if(primarySql && !defaultPrimary && !ownerReview && options.size()!=((e2Child&&explicitPrimary)?2:1)) {
+    const bool primarySql=explicitPrimary||sqlBackup||sqlRestore||e2Child||ownerReview;
+    if(primarySql && !ownerReview && options.size()!=((e2Child&&explicitPrimary)?2:1)) {
         qCritical()<<"Persistent SQLite mode must run alone";return 801;
     }
     const bool offlineParitySmoke = parser.isSet("offline-parity-smoke");
@@ -365,7 +365,7 @@ int main(int argc, char *argv[]) {
     std::unique_ptr<e2::SqliteApplicationRepository> sqlAdapter;
     QString sqlParent;
     const auto localStartupFailure = [&](int status, const QString &message) {
-        if (!e2Child && (defaultPrimary || explicitPrimary || ownerReview)) {
+        if (!e2Child && (explicitPrimary || ownerReview)) {
             qWarning().noquote() << message;
 #ifdef Q_OS_WIN
             MessageBoxW(nullptr, reinterpret_cast<LPCWSTR>(message.utf16()),
@@ -401,7 +401,7 @@ int main(int argc, char *argv[]) {
         const QFileInfo existing(path);
         if(!existing.exists()&&!existing.isSymLink()) {
             QString reason;
-            if(!e2::SeedWorkspace::create(parent,&reason,QStringLiteral(":/portfolio-demo/vehicles.txt"),false,ownerReview)) {
+            if(!e2::SeedWorkspace::create(parent,&reason,QStringLiteral(":/portfolio-demo/vehicles.txt"),false,!e2Child)) {
                 qCritical()<<"SQLite fictional seed refused"<<reason;
                 return localStartupFailure(804, QObject::tr("The Local Workspace could not be created."));
             }

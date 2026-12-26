@@ -4,9 +4,9 @@ RENTinMOTION for Windows offers Connected Workspace and Local Workspace. Include
 
 ## Windows 2.1 release candidate
 
-Open the verified Windows x64 MSI and follow the RENTinMOTION setup wizard. Windows asks for administrator approval because the installer registers the program for all users. The default program folder is `C:\Program Files\RENTinMOTION`. The features page lets you add an optional desktop shortcut.
+Once the Windows x64 MSI is approved, open it and follow the RENTinMOTION setup wizard. Windows asks for administrator approval because the installer registers the program for all users. The default program folder is `C:\Program Files\RENTinMOTION`. The features page lets you add an optional desktop shortcut.
 
-From **Start → RENTinMOTION**, choose **Local Workspace** or **Connected Workspace**. The desktop shortcut opens Local Workspace. Each Windows user has a separate local profile. Windows Installer maintains the program files.
+From **Start → RENTinMOTION**, choose **Connected Workspace** or **Local Workspace**. The desktop shortcut opens Connected Workspace. Each Windows user has a separate local profile. Windows Installer maintains the program files.
 
 - **Update** by opening the MSI for a newer release. Windows Installer replaces the program files and keeps the selected shortcuts.
 - **Repair** by reopening the MSI for the installed version and selecting **Repair**. Keep the original installer available as a repair source.
@@ -26,10 +26,10 @@ The [2.0.4 release notes](https://github.com/Sonkhe-Shongwe/RENTinMOTION/release
 
 ## Choose a workspace
 
-- **Connected Workspace** uses the same service, reporting definitions and booking filters as the web rental desk. Enter your rental service address, email and access key. Staff can search Bookings and Fleet, manage handovers and returns, and cancel reservations. Administrators can edit rates and listings, compare booking trends and recorded use, and open the records behind a metric.
-- **Local Workspace** is the default in Windows 2.1. It saves records in SQLite and independently offers reservations, rentals, operational reports, fleet management and analytics from its own records.
+- **Connected Workspace** opens the configured rental service automatically. Sign in with your email and password. Use **Connection settings** only when connecting to a different authorized service. Staff can search Bookings and Fleet, manage handovers and returns, and cancel reservations. Administrators can edit rates and listings, compare rental performance and manage users. **My account** manages personal sign-in details and display name.
+- **Local Workspace** opens from its separate Start entry. It saves records in SQLite and independently offers reservations, rentals, operational reports, fleet management and analytics from its own records.
 
-For local connected use, apply D1 migrations, create fictional staff accounts and start the local Worker as described in the [web setup guide](../../web/README.md#local-development). Enter `http://127.0.0.1:8787` as the service address.
+For owner review, open the preconfigured shortcuts and follow the [acceptance workbook](OWNER_ACCEPTANCE.md). Developers running a separate loopback service can use **Connection settings**. [Development setup](../../web/README.md#local-development)
 
 <a id="install-and-maintain"></a>
 

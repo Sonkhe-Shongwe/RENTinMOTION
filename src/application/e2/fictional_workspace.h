@@ -79,7 +79,7 @@ inline std::optional<Seed> parseSeed(const QByteArray &vehicleBytes,const QByteA
 }
 
 class SeedWorkspace final {
-    static void addReviewHistory(Seed &seed,const QDate &today) {
+    static void addRentalHistory(Seed &seed,const QDate &today) {
         // Body configurations selected for the catalogue. Keep model keys and
         // photo assignments compatible with the baseline.
         const QSet<QString> fiveDoors={"i20","Swift","Picanto","Fortuner","Corolla Cross","Staria",
@@ -164,7 +164,7 @@ public:
     // seed is compiled into the executable, never supplied by an operator.
     static bool create(const QString &parent,QString *reason=nullptr,
                        const QString &vehicleResource=QStringLiteral(":/e2seed/portfolio/vehicles.txt"),
-                       bool interruptBeforePublishForTest=false,bool ownerReview=false){
+                       bool interruptBeforePublishForTest=false,bool includeRentalHistory=false){
         const auto fail=[&](const QString &message){if(reason)*reason=message;return false;};
         if(reason)reason->clear();
         const QFileInfo folder(parent), target(location(parent));
@@ -176,7 +176,7 @@ public:
         auto seed=parseSeed(*v,*r);
         if(!seed||seed->rows.vehicles.size()!=131||seed->rows.rentals.size()!=2||
            seed->bookedCents!=230000)return fail("Fictional seed reconciliation failed.");
-        if(ownerReview)addReviewHistory(*seed,QDate::currentDate());
+        if(includeRentalHistory)addRentalHistory(*seed,QDate::currentDate());
         QTemporaryDir stage(QDir(parent).filePath(".e2-stage-XXXXXX"));
         if(!stage.isValid())return fail("Cannot stage fictional database.");
         {

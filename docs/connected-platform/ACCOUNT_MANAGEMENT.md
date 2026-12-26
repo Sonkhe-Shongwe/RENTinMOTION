@@ -44,9 +44,9 @@ Windows Connected defaults to the existing HTTPS Workers address. Launching it w
 
 ## Initial administrator setup
 
-For a fresh database, the trusted operator applies the repository migrations and runs `node scripts/bootstrap-admin.mjs --owner-review` from `web` in a private terminal. Use `--local` for the default development database. The command provisions the seeded administrator only when no enabled administrator already has a credential. The operator saves the key displayed once, then uses **Accounts** to issue keys to existing seeded users or create new users. A service restart reuses the stored accounts and does not reapply old credentials.
+For a fresh database, the trusted operator applies the repository migrations and runs `node scripts/bootstrap-admin.mjs --owner-review` from `web` in a private terminal. Use `--local` for the default development database. The command issues a private 30-minute password setup link only when the initial account is enabled and no active administrator or unexpired administrator setup link exists. The account holder opens the link and chooses their password. All routine account and session management takes place in the application. A service restart reuses the stored accounts.
 
-The operator command also supports `--remote --config <authorised-config>` using the existing Wrangler and D1 authority. That path requires separate approval for the selected hosted target and has not been exercised. There is no public setup endpoint.
+The operator command also supports `--remote --config <authorised-config> --origin <https-origin>` using the existing Wrangler and D1 authority. That path requires deployment authorization for the selected hosted target and has not been exercised. The account holder uses the same password form on the approved service.
 
 ## Password feasibility and owner decision
 

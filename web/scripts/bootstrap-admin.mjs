@@ -5,17 +5,18 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { getPlatformProxy } from "wrangler";
 
 const initialEmail = "admin@rentinmotion.invalid";
-const seedAdministrator = `UPDATE accounts SET access_key_hash = ?, enabled = 1
-  WHERE workspace = 'review' AND email = '${initialEmail}' AND role = 'administrator'
+const seedAdministrator = `UPDATE accounts SET recovery_hash = ?, recovery_expires = unixepoch() + 1800
+  WHERE workspace = 'review' AND email = '${initialEmail}' AND role = 'administrator' AND enabled = 1
     AND NOT EXISTS (SELECT 1 FROM accounts WHERE workspace = 'review' AND role = 'administrator'
-      AND enabled = 1 AND (access_key_hash IS NOT NULL OR password_verifier IS NOT NULL))`;
+      AND enabled = 1 AND (access_key_hash IS NOT NULL OR password_verifier IS NOT NULL
+        OR (recovery_hash IS NOT NULL AND recovery_expires > unixepoch())))`;
 
-export function bootstrapAdministrator(db, accessKeyHash) {
-  return db.prepare(seedAdministrator).bind(accessKeyHash).run();
+export function bootstrapAdministrator(db, recoveryHash) {
+  return db.prepare(seedAdministrator).bind(recoveryHash).run();
 }
 
 function bootstrapRemote(config, hash) {
-  // Only the digest is sent to Wrangler. The generated key stays in this process.
+  // Only the digest is sent to Wrangler. The setup code stays in this process.
   const sql = seedAdministrator.replace("?", `'${hash}'`);
   const data = execFileSync(process.execPath, ["node_modules/wrangler/bin/wrangler.js", "d1", "execute", "DB",
     "--remote", "--config", config, "--command", sql, "--json"], {
@@ -27,17 +28,22 @@ function bootstrapRemote(config, hash) {
 
 async function main() {
   const args = process.argv.slice(2);
-  const remote = args.length === 3 && args[0] === "--remote" && args[1] === "--config";
+  const remote = args.length === 5 && args[0] === "--remote" && args[1] === "--config" && args[3] === "--origin";
   const ownerReview = args.length === 1 && args[0] === "--owner-review";
   if (!process.stdout.isTTY || (!remote && !ownerReview && args.join(" ") !== "--local")) {
-    throw new Error("Run in a private interactive terminal with --local, --owner-review, or --remote --config <authorised-config>.");
+    throw new Error("Use --local, --owner-review, or --remote --config <authorised-config> --origin <https-origin>.");
   }
+  const origin = remote ? new URL(args[4]) : new URL(`http://127.0.0.1:${ownerReview ? 8788 : 8787}`);
+  if (remote && (origin.protocol !== "https:" || origin.href !== `${origin.origin}/`)) {
+    throw new Error("Use the authorised HTTPS service origin.");
+  }
+  const config = remote ? resolve(args[2]) : undefined;
   process.chdir(fileURLToPath(new URL("../", import.meta.url)));
-  const accessKey = randomBytes(32).toString("base64url");
-  const hash = createHash("sha256").update(accessKey).digest("hex");
+  const code = randomBytes(32).toString("base64url");
+  const hash = createHash("sha256").update(code).digest("hex");
   let result;
   if (remote) {
-    result = bootstrapRemote(resolve(args[2]), hash);
+    result = bootstrapRemote(config, hash);
   } else {
     const proxy = await getPlatformProxy({
       configPath: "wrangler.jsonc", remoteBindings: false,
@@ -47,9 +53,9 @@ async function main() {
     finally { await proxy.dispose(); }
   }
   if (result?.meta?.changes !== 1) {
-    throw new Error("No account changed. The seeded administrator is missing or an active administrator already exists.");
+    throw new Error("No account changed. An administrator or unexpired setup link already exists, or the initial account is unavailable.");
   }
-  console.log(`Save the first administrator credential in your password manager.\nEmail: ${initialEmail}\nAccess key: ${accessKey}`);
+  console.log(`Share this one-time setup link privately with the administrator. It expires in 30 minutes.\nEmail: ${initialEmail}\n${new URL(`/password#code=${code}`, origin)}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

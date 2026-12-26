@@ -97,3 +97,7 @@ The development candidate introduces a graphical machine-wide installer, a persi
 ## 251 | Interactive owner acceptance prepared
 
 DEC-060 places final release preparation on hold. The 2.1.0 review uses local authenticated access, working Windows modes and dedicated persistent records for the South African scenarios. The manual checklist and readiness evidence are recorded together. Acceptance delta is 0 points. [Owner acceptance workbook](../connected-platform/OWNER_ACCEPTANCE.md)
+
+## 252 | Consolidated 2.1.0 owner review
+
+The candidate opens Connected Workspace automatically and preserves explicit Local Workspace entry. It uses one production Worker configuration, shares account and rental functions across Windows and web, and includes a first-administrator password setup link. The owner review remains local pending the published release gates. Acceptance delta is 0 points. [Consolidated candidate](../connected-platform/COMMERCIAL_RELEASE_2_1.md)

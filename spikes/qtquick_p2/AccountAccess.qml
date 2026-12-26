@@ -123,8 +123,9 @@ Flickable {
                 }
                 ListView {
                     id: register
+                    readonly property int rowHeight: 50
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Math.min(contentHeight, 277)
+                    Layout.preferredHeight: Math.min(count * rowHeight + Math.max(0, count - 1) * spacing, 277)
                     model: access.client.accounts
                     spacing: 2
                     clip: true
@@ -133,7 +134,7 @@ Flickable {
                         required property var modelData
                         objectName: "connectedAccountRow_" + modelData.id
                         width: register.width
-                        height: 50
+                        height: register.rowHeight
                         highlighted: access.selectedId === modelData.id && !access.creating
                         enabled: !access.client.busy
                         onClicked: access.select(modelData)
