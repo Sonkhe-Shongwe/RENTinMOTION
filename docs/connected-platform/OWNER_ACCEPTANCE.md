@@ -79,9 +79,12 @@ Record each result as **Pass**, **Issue** or **Deferred**. Include the experienc
 
 Use a separate review account to test recovery and deactivation. Keep your administrator session for managing that account.
 
+Local display-name verification passed with `npm run typecheck` and `npm test` (12 tests). The account test confirms the change is visible to browser and desktop sessions without ending them. The local browser account view was opened for owner verification.
+
 | Check | Steps and expected result |
 | --- | --- |
 | Password sign-in | Sign in to both the local rental desk and Windows Connected with your updated details. Check **Show** and **Hide** on either client. |
+| Change your display name | In the web rental desk, open **My account**, edit **Display name** under **Profile**, and select **Save display name**. Confirm the sidebar updates and you stay signed in. Sign back in to Windows Connected to verify the same name appears there. |
 | Account creation and roles | In **Accounts**, select **New account** and create a rental agent. Copy the setup link, open it in a separate browser session, and choose that account's password. Sign in as the agent and confirm the rental desk is available and **Accounts** is absent. Assign the Customer role and sign back in at the customer portal. Confirm staff features are restricted. |
 | Change your password | In one client, open **My account**, enter the current and new passwords, and save. Refresh the other client and confirm it requires sign-in. Verify both clients accept the new password and reject the old one. |
 | Reset a user's password | In **Accounts**, select the review account and choose **Reset password**. Redeem the link in a separate browser session. Confirm the previous password, existing sessions and reuse of the link are refused. |

@@ -11,7 +11,7 @@ import type { BookingView, DeskSection, FleetView } from "./desk-model";
 import { Accounts } from "./Accounts";
 import type { IssuedCredential } from "./Accounts";
 import { AccountSessions } from "./AccountSessions";
-import { PasswordSettings } from "./PasswordSettings";
+import { AccountSettings } from "./PasswordSettings";
 
 const sections = {
   overview: { label: "Overview", icon: "grid", title: "Fleet overview", description: "Monitor the fleet, rental value and handovers." },
@@ -20,11 +20,12 @@ const sections = {
   fleet: { label: "Fleet", icon: "car", title: "Fleet", description: "Review availability and manage listing and daily rates." },
   accounts: { label: "Accounts", icon: "key", title: "Accounts", description: "Manage account access, roles and active sessions." },
   sessions: { label: "Sessions", icon: "key", title: "Sessions", description: "Review where your account is signed in." },
-  settings: { label: "My account", icon: "key", title: "My account", description: "Manage your email and password." },
+  settings: { label: "My account", icon: "key", title: "My account", description: "Manage your display name, email and password." },
 } as const;
 
-export function Desk({ session, onIssued, passwords, onCredentialsSaved }: {
-  session: Session; onIssued: (value: IssuedCredential) => void; passwords: boolean; onCredentialsSaved: () => void;
+export function Desk({ session, onIssued, passwords, onNameSaved, onCredentialsSaved }: {
+  session: Session; onIssued: (value: IssuedCredential) => void; passwords: boolean;
+  onNameSaved: (name: string) => void; onCredentialsSaved: () => void;
 }) {
   const canReport = canReadInsights(session.role, session.demo);
   const [section, setSection] = useState<DeskSection>(canReport ? "overview" : "bookings");
@@ -134,7 +135,8 @@ export function Desk({ session, onIssued, passwords, onCredentialsSaved }: {
       </>}
       {section === "accounts" && session.role === "administrator" && !session.demo && <Accounts onIssued={onIssued} passwords={passwords} />}
       {section === "sessions" && !session.demo && <div className="panel account-fields"><AccountSessions path="/auth/sessions" /></div>}
-      {section === "settings" && !session.demo && passwords && <PasswordSettings onSaved={onCredentialsSaved} />}
+      {section === "settings" && !session.demo && passwords && <AccountSettings displayName={session.displayName}
+        onNameSaved={onNameSaved} onCredentialsSaved={onCredentialsSaved} />}
     </div>
   </main>;
 }

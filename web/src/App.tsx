@@ -7,7 +7,7 @@ import { Brand, Icon } from "./Design";
 import { IssuedKey } from "./Accounts";
 import type { IssuedCredential } from "./Accounts";
 import { AccountSessions } from "./AccountSessions";
-import { PasswordRecovery, PasswordSettings, SecretField } from "./PasswordSettings";
+import { AccountSettings, PasswordRecovery, SecretField } from "./PasswordSettings";
 
 const onDesk = window.location.pathname === "/desk" || window.location.pathname === "/desk/";
 const onRecovery = window.location.pathname.replace(/\/$/, "") === "/password";
@@ -97,6 +97,12 @@ export function App() {
     setNotice("Sign in again with your updated details.");
   }
 
+  function nameSaved(displayName: string) {
+    authVersion.current += 1;
+    setSession(current => current && { ...current, displayName });
+    setNotice("");
+  }
+
   function showKey(value: IssuedCredential) {
     setIssued(value);
     if (value.signInAgain) {
@@ -121,7 +127,8 @@ export function App() {
         {showSessions && <AccountSessions path="/auth/sessions" key={session.expiresAt} />}</>}
       {!session.demo && passwords && <><button type="button" aria-expanded={showSettings}
         onClick={() => setShowSettings(!showSettings)}>Account settings</button>
-        {showSettings && <PasswordSettings onSaved={credentialsSaved} />}</>}
+        {showSettings && <AccountSettings displayName={session.displayName}
+          onNameSaved={nameSaved} onCredentialsSaved={credentialsSaved} />}</>}
       {error && <p className="feedback error" role="alert">{error}</p>}</div> : <div className="access-fields">
       <form onSubmit={signIn}>
         <label>Email address<input name="email" type="email" autoComplete="username" maxLength={254} required disabled={busy} /></label>
@@ -157,8 +164,8 @@ export function App() {
     {onRecovery ? <PasswordRecovery /> : viewingDesk ? <>
       {error && <p className="shell feedback error" role="alert">{error}</p>}
       <Suspense fallback={<p className="shell report-state" role="status">Loading the rental desk…</p>}>
-        <Desk key={`${session.displayName}-${session.expiresAt}`} session={session} onIssued={showKey}
-          passwords={passwords} onCredentialsSaved={credentialsSaved} />
+        <Desk key={`${session.role}-${session.expiresAt}`} session={session} onIssued={showKey}
+          passwords={passwords} onNameSaved={nameSaved} onCredentialsSaved={credentialsSaved} />
       </Suspense>
     </>
       : onDesk ? <main id="main" className="shell desk-entry" tabIndex={-1}><h1>Rental desk</h1>{access}</main>

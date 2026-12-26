@@ -382,6 +382,21 @@ test("administrators manage accounts and revoke sessions without changing record
   const webSession = await login(contact, "rental_agent", browserOrigin);
   const nativeLogin = await request("/api/auth/token", 200, post(contact, deviceAddress));
   const desktop = { Authorization: `Bearer ${(await nativeLogin.json()).token}` };
+  const settingsRoute = "/api/auth/settings";
+  const renamed = "Merle Daniels-Smith";
+  const rename = patch({ displayName: ` ${renamed} ` }, { ...webSession, Origin: origin });
+  await request(settingsRoute, 401, patch({ displayName: renamed }, browserOrigin));
+  await request(settingsRoute, 403, patch({ displayName: renamed }, { ...reportHeaders[3], Origin: origin }));
+  await request(settingsRoute, 403, patch({ displayName: renamed }, { ...webSession, Origin: "https://elsewhere.invalid" }));
+  await request(settingsRoute, 400, patch({ displayName: "   " }, { ...webSession, Origin: origin }));
+  assert.deepEqual(await (await request(settingsRoute, 200, rename)).json(), { displayName: renamed });
+  for (const headers of [webSession, desktop]) {
+    const { session } = await (await request("/api/auth/session", 200, { headers })).json();
+    assert.equal(session.displayName, renamed);
+    assert.equal(session.role, "rental_agent");
+  }
+  const renamedAccounts = await (await request(`${route}?q=${registration.email}`, 200, { headers: admin })).json();
+  assert.deepEqual(renamedAccounts.accounts, [{ ...account, displayName: renamed, provisioned: true }]);
   const detail = `${route}/${account.id}`;
   const { sessions } = await (await request(`${detail}/sessions`, 200, { headers: admin })).json();
   assert.deepEqual(sessions.map(item => item.channel).sort(), ["browser", "desktop"]);
@@ -409,7 +424,6 @@ test("administrators manage accounts and revoke sessions without changing record
   await request("/api/auth/session", 401, { headers: fresh });
   await request("/api/auth/login", 401, post(contact, laterOrigin));
   const afterReset = await login({ ...contact, password: replacement }, "customer", laterOrigin);
-  const settingsRoute = "/api/auth/settings";
   const userOrigin = { ...afterReset, ...laterOrigin };
   assert.deepEqual(await (await request(settingsRoute, 200, { headers: afterReset })).json(), {
     email: contact.email, hasPassword: true,

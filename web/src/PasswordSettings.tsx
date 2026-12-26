@@ -22,7 +22,43 @@ function confirmed(form: HTMLFormElement) {
   return values;
 }
 
-export function PasswordSettings({ onSaved }: { onSaved: () => void }) {
+export function AccountSettings({ displayName, onNameSaved, onCredentialsSaved }: {
+  displayName: string; onNameSaved: (name: string) => void; onCredentialsSaved: () => void;
+}) {
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [failure, setFailure] = useState("");
+
+  async function saveName(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = new FormData(event.currentTarget).get("displayName");
+    setSaving(true);
+    setSaved(false);
+    setFailure("");
+    try {
+      const result = await write<{ displayName: string }>("/auth/settings", { displayName: name }, "PATCH");
+      onNameSaved(result.displayName);
+      setSaved(true);
+    } catch (error) { setFailure(errorText(error)); }
+    finally { setSaving(false); }
+  }
+
+  return <div className="account-settings">
+    <section className="panel account-fields" aria-label="Profile">
+      <h2>Profile</h2>
+      <form onSubmit={saveName}>
+        <label>Display name<input key={displayName} name="displayName" autoComplete="name" defaultValue={displayName}
+          minLength={2} maxLength={100} disabled={saving} required onChange={() => { setSaved(false); setFailure(""); }} /></label>
+        <button className="primary" disabled={saving}>Save display name</button>
+        {saved && <p className="feedback notice" role="status">Display name saved.</p>}
+        {failure && <p className="feedback error" role="alert">{failure}</p>}
+      </form>
+    </section>
+    <PasswordSettings onSaved={onCredentialsSaved} />
+  </div>;
+}
+
+function PasswordSettings({ onSaved }: { onSaved: () => void }) {
   const [profile, setProfile] = useState<{ email: string; hasPassword: boolean }>();
   const [feedback, setFeedback] = useState("");
   const [busy, setBusy] = useState(false);

@@ -30,6 +30,11 @@ function assignment(role: unknown, enabled: unknown): asserts role is Role {
   }
 }
 
+function displayName(value: unknown) {
+  const name = typeof value === "string" ? value.trim() : "";
+  return name.length >= 2 && name.length <= 100 && !/[\u0000-\u001f\u007f]/.test(name) ? name : null;
+}
+
 async function administrator(request: Request, env: Env, write: boolean) {
   const actor = await (write ? requireWriteSession : requireSession)(request, env);
   if (actor.workspace !== "review" || actor.role !== "administrator") {
@@ -64,10 +69,9 @@ export async function accountRegister(request: Request, env: Env) {
 
   const data = await readObject(request);
   const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
-  const name = typeof data.displayName === "string" ? data.displayName.trim() : "";
+  const name = displayName(data.displayName);
   assignment(data.role, true);
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      name.length < 2 || name.length > 100 || /[\u0000-\u001f\u007f]/.test(name)) {
+  if (!name || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new HttpError(400, "invalid_account", "Enter a name and valid email address.");
   }
   const id = randomUUID();
@@ -85,6 +89,20 @@ export async function accountRegister(request: Request, env: Env) {
   }
   return json({ account: accountView(await accountById(db, id), actor),
     ...(passwords ? { recoveryCode: accessKey } : { accessKey }) }, 201);
+}
+
+export async function renameOwnAccount(request: Request, env: Env) {
+  const actor = await requireWriteSession(request, env);
+  const data = await readObject(request);
+  const name = displayName(data.displayName);
+  if (!name) throw new HttpError(400, "invalid_display_name", "Enter a display name between 2 and 100 characters.");
+
+  const saved = await env.DB.prepare(`UPDATE accounts SET display_name = ?
+    WHERE id = ? AND workspace = 'review' AND enabled = 1
+      AND EXISTS (SELECT 1 FROM sessions WHERE account_id = accounts.id AND session_id = ? AND expires_at > unixepoch())`)
+    .bind(name, actor.id, actor.sessionId).run();
+  if (!saved.meta.changes) throw new HttpError(401, "sign_in_required", "Sign in to continue.");
+  return json({ displayName: name });
 }
 
 export async function updateAccount(request: Request, env: Env, id: string, action: "update" | "reset") {

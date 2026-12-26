@@ -4,7 +4,7 @@ import type { Env } from "./auth";
 import { HttpError, json, notFound } from "./http";
 import { changeBooking, quote, readBookings, reserve, staffFleet, updateFleet, vehicleFields } from "./operations";
 import { staffBookings, staffInsights } from "./reporting";
-import { accountRegister, accountSessions, updateAccount } from "./accounts";
+import { accountRegister, accountSessions, renameOwnAccount, updateAccount } from "./accounts";
 import { recoverPassword, settings } from "./passwords";
 import { timingSafeEqual } from "node:crypto";
 import { Buffer } from "node:buffer";
@@ -15,6 +15,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
   const { method } = request;
   if (pathname === "/api/auth/options" && method === "GET") return json({ passwords: !!env.PASSWORDS });
   if (pathname === "/api/auth/settings" && (method === "GET" || method === "POST")) return settings(request, env);
+  if (pathname === "/api/auth/settings" && method === "PATCH") return renameOwnAccount(request, env);
   if (pathname === "/api/auth/recover" && method === "POST") return recoverPassword(request, env);
   if ((method === "GET" || method === "POST") && pathname === "/api/admin/accounts") return accountRegister(request, env);
   if ((method === "GET" || method === "POST") && pathname === "/api/auth/sessions") return accountSessions(request, env);

@@ -120,6 +120,7 @@ tbody .selected-row { background: var(--rg-selection); box-shadow: inset 3px 0 v
 .account-search, .account-fields { padding: var(--rg-space-4); }
 .account-search input, .account-fields select, .account-fields input { width: 100%; }
 .account-fields, .account-fields form { display: grid; gap: var(--rg-space-3); min-width: 0; }
+.account-settings { display: grid; gap: var(--rg-space-3); min-width: 0; width: 100%; }
 .account-fields > p { overflow-wrap: anywhere; }
 .account-fields .account-sessions { border-top: 1px solid var(--rg-rule); padding-top: var(--rg-space-3); }
 .checkbox { display: flex; align-items: center; gap: var(--rg-space-2); min-height: var(--rg-target); }
