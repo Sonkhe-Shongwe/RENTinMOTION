@@ -20,7 +20,7 @@ ApplicationWindow {
     readonly property bool administrator: connectedClient.role === "administrator"
     readonly property bool isReport: section === "overview" || section === "analytics"
     readonly property bool fleetMode: section === "fleet"
-    readonly property bool accessMode: section === "accounts" || section === "sessions"
+    readonly property bool accessMode: section === "accounts" || section === "sessions" || section === "my account"
     readonly property bool compactRail: width < 840
     readonly property var sectionDetails: ({
         overview: ["Fleet overview", "Monitor contract value, fleet availability and handovers."],
@@ -28,7 +28,8 @@ ApplicationWindow {
         bookings: ["Bookings", "Manage reservations, check-outs and returns."],
         fleet: ["Fleet", "Review availability, daily rates and listing status."],
         accounts: ["Accounts", "Manage account access, roles and active sessions."],
-        sessions: ["Sessions", "Review where your account is signed in."]
+        sessions: ["Sessions", "Review where your account is signed in."],
+        "my account": ["My account", "Manage your email and password."]
     })
     property string fleetId: ""
     property bool fleetWithoutStarts: false
@@ -71,6 +72,7 @@ ApplicationWindow {
     function refresh(page) {
         if (!connectedClient.signedIn || connectedClient.busy) return
         if (isReport) connectedClient.loadReport(reportPeriod)
+        else if (section === "my account") connectedClient.loadAccountSettings()
         else if (accessMode) accountAccess.refresh()
         else if (fleetMode) connectedClient.loadFleet(reportPeriod)
         else connectedClient.queryBookings({q: search.text, status: currentFilter, from: bookingFrom.text, through: bookingThrough.text,
@@ -220,7 +222,8 @@ ApplicationWindow {
                 }
                 Repeater {
                     id: connectedNavigation
-                    model: window.administrator ? ["Overview", "Analytics", "Fleet", "Bookings", "Accounts"] : ["Fleet", "Bookings", "Sessions"]
+                    model: window.administrator ? ["Overview", "Analytics", "Fleet", "Bookings", "Accounts", "My account"]
+                        : ["Fleet", "Bookings", "Sessions", "My account"]
                     WorkspaceNavButton {
                         objectName: "connectedNav" + modelData
                         workspaceLabel: modelData
@@ -311,13 +314,14 @@ ApplicationWindow {
             ColumnLayout {
                 id: signInForm
                 property bool showConnection: false
+                property bool legacySignIn: false
                 anchors.fill: parent
                 anchors.margins: 20
                 spacing: 8
 
                 function submit() {
-                    connectedClient.signIn(serviceOrigin.text, email.text, accessKey.text)
-                    accessKey.clear()
+                    connectedClient.signIn(serviceOrigin.text, email.text, signInSecret.text, !legacySignIn)
+                    signInSecret.clear()
                 }
                 Label { text: "Staff sign-in"; color: colors.overviewInk; font.weight: Font.DemiBold; font.pixelSize: 18 }
                 Label { text: "Email address"; color: colors.overviewInk }
@@ -329,14 +333,12 @@ ApplicationWindow {
                     maximumLength: 254
                     inputMethodHints: Qt.ImhEmailCharactersOnly
                 }
-                Label { text: "Access key"; color: colors.overviewInk }
-                AccessibleTextField {
-                    id: accessKey
+                Label { text: signInSecret.purpose; color: colors.overviewInk }
+                SecretEntry {
+                    id: signInSecret
                     Layout.fillWidth: true
-                    fieldPurpose: "Access key"
-                    echoMode: TextInput.Password
-                    inputMethodHints: Qt.ImhHiddenText | Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
-                    maximumLength: 43
+                    purpose: signInForm.legacySignIn ? "Access key" : "Password"
+                    maxLength: signInForm.legacySignIn ? 43 : 256
                     enabled: !connectedClient.busy
                     onAccepted: if (submitButton.enabled) signInForm.submit()
                 }
@@ -344,12 +346,18 @@ ApplicationWindow {
                     id: submitButton
                     text: "Sign in"
                     primaryCommand: true
-                    enabled: !connectedClient.busy && serviceOrigin.text.length > 0 && email.text.length > 0 && accessKey.length === 43
+                    enabled: !connectedClient.busy && serviceOrigin.text.length > 0 && email.text.length > 0
+                        && (signInForm.legacySignIn ? signInSecret.text.length === 43 : signInSecret.text.length > 0)
                     onClicked: signInForm.submit()
                 }
                 Caption {
                     Layout.fillWidth: true
-                    text: "Use the access key issued for your staff email. Save it in your password manager."
+                    text: "Need a password reset? Contact an administrator for a private reset link."
+                }
+                StudioButton {
+                    text: signInForm.legacySignIn ? "Use password" : "Use existing access key"
+                    enabled: !connectedClient.busy
+                    onClicked: { signInSecret.clear(); signInForm.legacySignIn = !signInForm.legacySignIn }
                 }
                 StudioButton {
                     text: signInForm.showConnection ? "Hide connection settings" : "Connection settings"
@@ -402,11 +410,17 @@ ApplicationWindow {
         AccountAccess {
             id: accountAccess
             objectName: "connectedAccountAccess"
-            visible: connectedClient.signedIn && window.accessMode
+            visible: connectedClient.signedIn && (window.section === "accounts" || window.section === "sessions")
             Layout.fillWidth: true
             Layout.fillHeight: true
             client: connectedClient
             administrator: window.administrator
+        }
+        PasswordSettings {
+            visible: connectedClient.signedIn && window.section === "my account"
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            client: connectedClient
         }
 
         GridLayout {
@@ -815,17 +829,19 @@ ApplicationWindow {
 
     Connections {
         target: connectedClient
-        function onAccessKeyIssued(email, accessKey, needsSignIn) {
+        function onAccessKeyIssued(email, accessKey, needsSignIn, recovery) {
             issuedKey.issuedEmail = email
             issuedKey.keyText = accessKey
             issuedKey.needsSignIn = needsSignIn
             issuedKey.copied = false
+            issuedKey.recovery = recovery
             issuedKey.open()
         }
         function onChanged() {
             if (!connectedClient.signedIn && !connectedClient.busy) {
                 window.section = "bookings"
                 window.openedSession = false
+                signInForm.legacySignIn = false
                 window.reportPeriod = 30
                 window.selectedId = ""
                 window.fleetId = ""
@@ -852,12 +868,13 @@ ApplicationWindow {
         property string keyText: ""
         property bool needsSignIn: false
         property bool copied: false
+        property bool recovery: false
         parent: Overlay.overlay
         anchors.centerIn: parent
         width: Math.min(500, window.width - 48)
         modal: true
         closePolicy: Popup.NoAutoClose
-        title: "New access key"
+        title: recovery ? "Password setup link" : "New access key"
         standardButtons: Dialog.Ok
         onClosed: { issuedKey.keyText = ""; issuedKey.issuedEmail = ""; issuedKey.copied = false }
         background: Rectangle { color: colors.surface; radius: colors.panelRadius; border.color: colors.overviewRule }
@@ -866,19 +883,24 @@ ApplicationWindow {
             Caption { Layout.fillWidth: true; text: issuedKey.issuedEmail }
             Caption {
                 Layout.fillWidth: true
-                text: "Save this key in a password manager or share it securely with the account holder. It is shown once."
-                    + (issuedKey.needsSignIn ? " Sign in again using the new key." : "")
+                text: issuedKey.recovery ? "Share this link privately with the account holder. It expires in 30 minutes and can be used once."
+                    : "Save this key in a password manager or share it securely with the account holder. It is shown once."
+                        + (issuedKey.needsSignIn ? " Sign in again using the new key." : "")
             }
             AccessibleTextField {
                 Layout.fillWidth: true
-                fieldPurpose: "New access key"
-                text: issuedKey.keyText
+                fieldPurpose: issuedKey.recovery ? "Password setup link" : "New access key"
+                text: issuedKey.recovery ? connectedClient.recoveryLink(issuedKey.keyText) : issuedKey.keyText
                 readOnly: true
                 selectByMouse: true
             }
             StudioButton {
-                text: issuedKey.copied ? "Access key copied" : "Copy access key"
-                onClicked: { connectedClient.copyAccessKey(issuedKey.keyText); issuedKey.copied = true }
+                text: issuedKey.copied ? "Copied" : issuedKey.recovery ? "Copy link" : "Copy access key"
+                onClicked: {
+                    if (issuedKey.recovery) connectedClient.copyRecoveryLink(issuedKey.keyText)
+                    else connectedClient.copyAccessKey(issuedKey.keyText)
+                    issuedKey.copied = true
+                }
             }
         }
     }

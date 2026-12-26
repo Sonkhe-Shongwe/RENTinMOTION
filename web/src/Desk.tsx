@@ -11,6 +11,7 @@ import type { BookingView, DeskSection, FleetView } from "./desk-model";
 import { Accounts } from "./Accounts";
 import type { IssuedCredential } from "./Accounts";
 import { AccountSessions } from "./AccountSessions";
+import { PasswordSettings } from "./PasswordSettings";
 
 const sections = {
   overview: { label: "Overview", icon: "grid", title: "Fleet overview", description: "Monitor the fleet, rental value and handovers." },
@@ -19,9 +20,12 @@ const sections = {
   fleet: { label: "Fleet", icon: "car", title: "Fleet", description: "Review availability and manage listing and daily rates." },
   accounts: { label: "Accounts", icon: "key", title: "Accounts", description: "Manage account access, roles and active sessions." },
   sessions: { label: "Sessions", icon: "key", title: "Sessions", description: "Review where your account is signed in." },
+  settings: { label: "My account", icon: "key", title: "My account", description: "Manage your email and password." },
 } as const;
 
-export function Desk({ session, onIssued }: { session: Session; onIssued: (value: IssuedCredential) => void }) {
+export function Desk({ session, onIssued, passwords, onCredentialsSaved }: {
+  session: Session; onIssued: (value: IssuedCredential) => void; passwords: boolean; onCredentialsSaved: () => void;
+}) {
   const canReport = canReadInsights(session.role, session.demo);
   const [section, setSection] = useState<DeskSection>(canReport ? "overview" : "bookings");
   const [period, setPeriod] = useState<InsightPeriod>(30);
@@ -43,7 +47,8 @@ export function Desk({ session, onIssued }: { session: Session; onIssued: (value
   const role = session.role === "administrator" ? "Administrator" : "Rental agent";
   const availableSections: DeskSection[] = canReport ? ["overview", "analytics", "bookings", "fleet"] : ["bookings", "fleet"];
   if (!session.demo) availableSections.push(session.role === "administrator" ? "accounts" : "sessions");
-  const accessSection = section === "accounts" || section === "sessions";
+  if (!session.demo && passwords) availableSections.push("settings");
+  const accessSection = section === "accounts" || section === "sessions" || section === "settings";
 
   useEffect(() => {
     const controller = new AbortController();
@@ -127,8 +132,9 @@ export function Desk({ session, onIssued }: { session: Session; onIssued: (value
             invalidate();
           }} /> : !fleetError && <p className="report-state panel" role="status">Loading fleet records…</p>}
       </>}
-      {section === "accounts" && session.role === "administrator" && !session.demo && <Accounts onIssued={onIssued} />}
+      {section === "accounts" && session.role === "administrator" && !session.demo && <Accounts onIssued={onIssued} passwords={passwords} />}
       {section === "sessions" && !session.demo && <div className="panel account-fields"><AccountSessions path="/auth/sessions" /></div>}
+      {section === "settings" && !session.demo && passwords && <PasswordSettings onSaved={onCredentialsSaved} />}
     </div>
   </main>;
 }

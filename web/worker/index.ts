@@ -5,10 +5,17 @@ import { HttpError, json, notFound } from "./http";
 import { changeBooking, quote, readBookings, reserve, staffFleet, updateFleet, vehicleFields } from "./operations";
 import { staffBookings, staffInsights } from "./reporting";
 import { accountRegister, accountSessions, updateAccount } from "./accounts";
+import { recoverPassword, settings } from "./passwords";
+import { timingSafeEqual } from "node:crypto";
+import { Buffer } from "node:buffer";
+export { PasswordVerifier } from "./password-verifier";
 
 async function handle(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
   const { method } = request;
+  if (pathname === "/api/auth/options" && method === "GET") return json({ passwords: !!env.PASSWORDS });
+  if (pathname === "/api/auth/settings" && (method === "GET" || method === "POST")) return settings(request, env);
+  if (pathname === "/api/auth/recover" && method === "POST") return recoverPassword(request, env);
   if ((method === "GET" || method === "POST") && pathname === "/api/admin/accounts") return accountRegister(request, env);
   if ((method === "GET" || method === "POST") && pathname === "/api/auth/sessions") return accountSessions(request, env);
   const account = pathname.match(/^\/api\/admin\/accounts\/([a-zA-Z0-9-]{1,64})(?:\/(sessions|reset))?$/);
@@ -69,6 +76,12 @@ async function handle(request: Request, env: Env): Promise<Response> {
 export default {
   async fetch(request, env): Promise<Response> {
     try {
+      if (env.PILOT_PRIVATE === "1" && !env.PILOT_GATE) throw notFound();
+      if (env.PILOT_GATE) {
+        const supplied = Buffer.from(request.headers.get("X-RIM-Pilot") ?? "");
+        const expected = Buffer.from(env.PILOT_GATE);
+        if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) throw notFound();
+      }
       return await handle(request, env);
     } catch (error) {
       if (error instanceof HttpError) return json({ error: error.code, message: error.message }, error.status);

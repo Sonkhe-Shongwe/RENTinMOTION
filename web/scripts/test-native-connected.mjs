@@ -46,6 +46,13 @@ try {
       body: JSON.stringify(payload) };
   }
   const [admin, agent, customer] = accounts;
+  const agentPassword = randomUUID() + " rental agent";
+  const adminPassword = randomUUID() + " administrator";
+  const agentSignIn = await request("/api/auth/login", 200, post(agent));
+  const agentCookie = agentSignIn.headers.getSetCookie()[0].split(";")[0];
+  await request("/api/auth/settings", 200, post({
+    email: agent.email, currentCredential: agent.accessKey, newPassword: agentPassword,
+  }, agentCookie));
   const signedIn = await request("/api/auth/login", 200, post(customer));
   const cookie = signedIn.headers.getSetCookie()[0].split(";")[0];
   const date = offset => new Date(Date.now() + 7_200_000 + offset * 86_400_000).toISOString().slice(0, 10);
@@ -57,7 +64,7 @@ try {
     const result = await run(resolve(application), ["--connected-smoke"], { timeout: 90_000, windowsHide: !process.argv[3], env: {
       ...process.env, RIM_CONNECTED_ORIGIN: origin, RIM_SMOKE_EMAIL: admin.email,
       RIM_SMOKE_ACCESS_KEY: admin.accessKey, RIM_SMOKE_BOOKING_ID: booking.id,
-      RIM_SMOKE_AGENT_EMAIL: agent.email, RIM_SMOKE_AGENT_KEY: agent.accessKey,
+      RIM_SMOKE_AGENT_EMAIL: agent.email, RIM_SMOKE_AGENT_PASSWORD: agentPassword, RIM_SMOKE_ADMIN_PASSWORD: adminPassword,
       RIM_SMOKE_CAPTURE: process.argv[3] ? resolve(process.argv[3]) : "",
       QT_QPA_PLATFORM: process.env.QT_QPA_PLATFORM ?? (process.platform === "win32" ? "windows" : "offscreen"),
       QT_QUICK_BACKEND: "software", QT_FORCE_STDERR_LOGGING: "1",
@@ -75,8 +82,11 @@ try {
     vehicleId: "C005", pickup: date(4), returnDue: date(5),
   })}`, 200)).json();
   assert.equal(updatedRate.dailyRateCents, 32000, "the web uses the rate committed from the desktop");
+  const updatedAdmin = await request("/api/auth/login", 200, post({ email: admin.email, password: adminPassword }));
+  const adminCookie = updatedAdmin.headers.getSetCookie()[0].split(";")[0];
+  await request("/api/auth/logout", 200, post({}, adminCookie));
   await request("/api/auth/logout", 200, post({}, cookie));
-  process.stdout.write("PASS: web reservation → Windows analytics and drill-down → native check-out/return → same booking and the native rate edit in the web API.\n");
+  process.stdout.write("PASS: web/native rental operations, in-app password enrollment, and cross-client password sign-in.\n");
 } finally {
   try {
     await worker?.stop();

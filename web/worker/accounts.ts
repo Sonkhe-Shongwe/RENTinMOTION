@@ -11,7 +11,8 @@ type AccountRow = Omit<ManagedAccount, "enabled" | "provisioned" | "currentAccou
 
 const roles = new Set<Role>(["administrator", "rental_agent", "customer"]);
 const publicFields = `id, email, display_name AS displayName, role, enabled,
-  access_key_hash IS NOT NULL AS provisioned`;
+  (access_key_hash IS NOT NULL OR password_verifier IS NOT NULL) AS provisioned`;
+const setupSeconds = 30 * 60;
 const pageSize = 30;
 const liveAdmin = `EXISTS (
   SELECT 1 FROM sessions AS actor_session JOIN accounts AS actor ON actor.id = actor_session.account_id
@@ -71,15 +72,19 @@ export async function accountRegister(request: Request, env: Env) {
   }
   const id = randomUUID();
   const accessKey = randomBytes(32).toString("base64url");
-  const result = await db.prepare(`INSERT INTO accounts (id, workspace, email, display_name, role, access_key_hash)
-    SELECT ?, 'review', ?, ?, ?, ? WHERE ${liveAdmin}
+  const passwords = !!env.PASSWORDS;
+  const result = await db.prepare(`INSERT INTO accounts (id, workspace, email, display_name, role, access_key_hash,
+      recovery_hash, recovery_expires)
+    SELECT ?, 'review', ?, ?, ?, ?, ?, ? WHERE ${liveAdmin}
     ON CONFLICT(email) DO NOTHING`)
-    .bind(id, email, name, data.role, digest(accessKey), actor.sessionId, actor.id).run();
+    .bind(id, email, name, data.role, passwords ? null : digest(accessKey), passwords ? digest(accessKey) : null,
+      passwords ? Math.floor(Date.now() / 1000) + setupSeconds : null, actor.sessionId, actor.id).run();
   if (!result.meta.changes) {
     await administrator(request, env, true);
     throw new HttpError(409, "email_in_use", "An account with that email address already exists.");
   }
-  return json({ account: accountView(await accountById(db, id), actor), accessKey }, 201);
+  return json({ account: accountView(await accountById(db, id), actor),
+    ...(passwords ? { recoveryCode: accessKey } : { accessKey }) }, 201);
 }
 
 export async function updateAccount(request: Request, env: Env, id: string, action: "update" | "reset") {
@@ -88,6 +93,13 @@ export async function updateAccount(request: Request, env: Env, id: string, acti
   const account = await accountById(db, id);
   if (action === "reset") {
     const accessKey = randomBytes(32).toString("base64url");
+    if (env.PASSWORDS) {
+      const saved = await db.prepare(`UPDATE accounts SET recovery_hash = ?, recovery_expires = unixepoch() + ?
+        WHERE id = ? AND workspace = 'review' AND enabled = 1 AND ${liveAdmin}`)
+        .bind(digest(accessKey), setupSeconds, id, actor.sessionId, actor.id).run();
+      if (!saved.meta.changes) throw new HttpError(409, "reset_unavailable", "Activate the account before issuing a reset link.");
+      return json({ recoveryCode: accessKey, signInAgain: false });
+    }
     const saved = await db.prepare(`UPDATE accounts SET access_key_hash = ?
       WHERE id = ? AND workspace = 'review' AND ${liveAdmin}`)
       .bind(digest(accessKey), id, actor.sessionId, actor.id).run();
@@ -99,7 +111,7 @@ export async function updateAccount(request: Request, env: Env, id: string, acti
   if (account.id === actor.id && (role !== account.role || !enabled)) {
     throw new HttpError(409, "own_account", "Ask another administrator to change your own role or account status.");
   }
-  if (enabled && !account.provisioned) {
+  if (enabled && !account.provisioned && !env.PASSWORDS) {
     throw new HttpError(409, "key_required", "Issue an access key before activating this account.");
   }
   try {

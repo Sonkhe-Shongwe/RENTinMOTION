@@ -34,6 +34,8 @@ before(async () => {
     assert.equal((await bootstrapAdministrator(DB, digest(review[0].accessKey))).meta.changes, 1);
     assert.equal((await bootstrapAdministrator(DB, digest(randomBytes(32).toString("base64url")))).meta.changes, 0);
     await provisionReviewAccounts(DB, review.slice(1));
+    await DB.prepare("UPDATE accounts SET recovery_hash = ?, recovery_expires = 1 WHERE id = 'review-leo'")
+      .bind(digest("x".repeat(43))).run();
     await DB.prepare(`INSERT INTO sessions (token_hash, account_id, workspace, channel, expires_at)
       VALUES (?, 'review-admin', 'review', 'desktop', 1)`).bind(digest(expiredToken)).run();
     const expires = Math.floor(Date.now() / 1000) + 600;
@@ -129,7 +131,7 @@ test("anonymous, expired and cross-origin requests cannot acquire or use a sessi
   await request("/api/auth/demo", 415, { method: "POST", headers: { Origin: origin } });
   await request("/api/auth/demo", 413, post({ experience: "customer", padding: "x".repeat(2048) }));
   await request("/api/auth/login", 401, post({ ...review[0], accessKey: randomBytes(32).toString("base64url") }));
-  await request("/api/auth/login", 400, post({ email: review[0].email, password: "obsolete" }));
+  await request("/api/auth/login", 401, post({ email: review[0].email, password: "obsolete" }));
 });
 
 test("review roles are server-assigned, with staff access and isolated customer records", async () => {
@@ -268,10 +270,11 @@ test("staff booking drill-down keeps pagination, filters and sort scoped", async
 });
 
 test("customer quote, competing reservations and staff checkout and return share one lifecycle", async () => {
-  const admin = await login(review[0], "administrator");
-  const agent = await login(review[1], "rental_agent");
-  const ari = await login(review[2], "customer");
-  const leo = await login(review[3], "customer");
+  const rentalTestOrigin = { Origin: origin, "CF-Connecting-IP": "192.0.2.40" };
+  const admin = await login(review[0], "administrator", rentalTestOrigin);
+  const agent = await login(review[1], "rental_agent", rentalTestOrigin);
+  const ari = await login(review[2], "customer", rentalTestOrigin);
+  const leo = await login(review[3], "customer", rentalTestOrigin);
   const now = Date.now() + 7_200_000;
   const date = offset => new Date(now + offset * 86_400_000).toISOString().slice(0, 10);
   const vehicleId = "C005";
@@ -358,16 +361,24 @@ test("administrators manage accounts and revoke sessions without changing record
   const registration = { email: "merle@rentinmotion.invalid", displayName: "Merle Daniels", role: "rental_agent" };
   const adminOrigin = { ...admin, Origin: origin };
   await request(route, 403, post(registration, { ...admin, Origin: "https://elsewhere.invalid" }));
-  const { account, accessKey } = await (await request(route, 201, post(registration, adminOrigin))).json();
-  assert.match(accessKey, /^[A-Za-z0-9_-]{43}$/);
+  const { account, recoveryCode } = await (await request(route, 201, post(registration, adminOrigin))).json();
+  assert.match(recoveryCode, /^[A-Za-z0-9_-]{43}$/);
   assert.equal(account.role, "rental_agent");
+  assert.equal(account.provisioned, false);
   await request(route, 409, post(registration, adminOrigin));
   await request(route, 400, post({ ...registration, email: "another@rentinmotion.invalid", role: "owner" }, adminOrigin));
   const { accounts } = await (await request(`${route}?q=merle`, 200, { headers: admin })).json();
   assert.deepEqual(accounts, [account]);
   assert.equal(Object.hasOwn(accounts[0], "accessKey"), false);
+  assert.equal(Object.hasOwn(accounts[0], "recoveryCode"), false);
 
-  const contact = { email: registration.email, accessKey };
+  const password = "Orchard fixture across nine hills";
+  await request("/api/auth/recover", 400, post({ code: "x".repeat(43), password }, browserOrigin));
+  await request("/api/auth/recover", 400, post({ code: recoveryCode, password: "too short" }, browserOrigin));
+  await request("/api/auth/recover", 400, post({ code: recoveryCode, password: "passwordpassword" }, browserOrigin));
+  await request("/api/auth/recover", 200, post({ code: recoveryCode, password }, browserOrigin));
+  await request("/api/auth/recover", 400, post({ code: recoveryCode, password }, browserOrigin));
+  const contact = { email: registration.email, password };
   const webSession = await login(contact, "rental_agent", browserOrigin);
   const nativeLogin = await request("/api/auth/token", 200, post(contact, deviceAddress));
   const desktop = { Authorization: `Bearer ${(await nativeLogin.json()).token}` };
@@ -384,19 +395,34 @@ test("administrators manage accounts and revoke sessions without changing record
   await request("/api/auth/session", 200, { headers: webSession });
 
   await request(detail, 200, patch({ enabled: false, role: "rental_agent" }, adminOrigin));
-  await request("/api/auth/login", 401, post(contact, browserOrigin));
+  await request("/api/auth/login", 401, post(contact, { ...browserOrigin, "CF-Connecting-IP": "192.0.2.43" }));
   await request("/api/auth/session", 401, { headers: webSession });
   await request(detail, 200, patch({ enabled: true, role: "customer" }, adminOrigin));
   const fresh = await login(contact, "customer", browserOrigin);
   await request("/api/staff/bookings", 403, { headers: fresh });
   const reset = await (await request(`${detail}/reset`, 200, post({}, adminOrigin))).json();
-  assert.ok(reset.accessKey !== accessKey, "reset generates a fresh access key");
+  assert.ok(reset.recoveryCode !== recoveryCode, "reset generates a fresh recovery code");
+  await request("/api/auth/session", 200, { headers: fresh });
+  const replacement = "Seaside fixture with tall dunes";
+  const laterOrigin = { Origin: origin, "CF-Connecting-IP": "192.0.2.42" };
+  await request("/api/auth/recover", 200, post({ code: reset.recoveryCode, password: replacement }, laterOrigin));
   await request("/api/auth/session", 401, { headers: fresh });
-  await request("/api/auth/login", 401, post(contact, browserOrigin));
-  const afterReset = await login({ ...contact, accessKey: reset.accessKey }, "customer", browserOrigin);
+  await request("/api/auth/login", 401, post(contact, laterOrigin));
+  const afterReset = await login({ ...contact, password: replacement }, "customer", laterOrigin);
+  const settingsRoute = "/api/auth/settings";
+  const userOrigin = { ...afterReset, ...laterOrigin };
+  assert.deepEqual(await (await request(settingsRoute, 200, { headers: afterReset })).json(), {
+    email: contact.email, hasPassword: true,
+  });
+  const newEmail = "merle.updated@rentinmotion.invalid";
+  const finalPassword = "Tamarind fixture and the autumn moon";
+  await request(settingsRoute, 403, post({ email: newEmail, currentCredential: password, newPassword: finalPassword }, userOrigin));
+  await request(settingsRoute, 200, post({ email: newEmail, currentCredential: replacement, newPassword: finalPassword }, userOrigin));
+  await request("/api/auth/session", 401, { headers: afterReset });
+  const saved = await login({ email: newEmail, password: finalPassword }, "customer", laterOrigin);
   const revoked = await (await request(`${detail}/sessions`, 200, post({}, adminOrigin))).json();
   assert.equal(revoked.revoked, 1);
-  await request("/api/auth/session", 401, { headers: afterReset });
+  await request("/api/auth/session", 401, { headers: saved });
   await request(`${route}/review-admin`, 409, patch({ enabled: false, role: "administrator" }, adminOrigin));
   assert.deepEqual(await bookings(reportHeaders[2]), before);
   await request("/api/auth/logout", 200, post({}, adminOrigin));
@@ -423,6 +449,11 @@ test("D1 rejects overlapping reservations at write time and accepts adjacent dat
     await insert("T-5", "2030-01-01", "2030-01-03", "active");
     await assert.rejects(insert("T-6", "2030-01-03", "2030-01-05", "active"), /UNIQUE constraint failed/);
     await assert.rejects(DB.prepare("UPDATE accounts SET enabled = 0 WHERE id = 'review-admin'").run(), /last_administrator/);
+    const stored = await DB.prepare("SELECT password_verifier, access_key_hash, recovery_hash FROM accounts WHERE email = ?")
+      .bind("merle.updated@rentinmotion.invalid").first();
+    assert.match(stored.password_verifier, /^scrypt-v1:[0-9a-f]{32}:[0-9a-f]{64}$/);
+    assert.equal(stored.access_key_hash, null);
+    assert.equal(stored.recovery_hash, null);
     assert.equal(await DB.prepare("SELECT COUNT(*) AS count FROM bookings WHERE id IN ('T-1', 'T-2')").first("count"), 1);
     assert.equal(await DB.prepare("SELECT COUNT(*) AS count FROM sessions WHERE expires_at = 1").first("count"), 0);
   } finally {

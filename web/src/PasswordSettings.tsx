@@ -1,0 +1,108 @@
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { api, errorText, write } from "./client";
+
+export function SecretField({ label, name, autocomplete, minimum, disabled }: {
+  label: string; name: string; autocomplete: "current-password" | "new-password";
+  minimum?: number; disabled: boolean;
+}) {
+  const [revealed, setRevealed] = useState(false);
+  return <div className="secret-field">
+    <label>{label}<input name={name} type={revealed ? "text" : "password"} autoComplete={autocomplete}
+      minLength={minimum} maxLength={256} required={minimum !== undefined} disabled={disabled} /></label>
+    <button type="button" aria-pressed={revealed} disabled={disabled} onClick={() => setRevealed(!revealed)}>
+      {revealed ? "Hide" : "Show"}<span className="visually-hidden"> {label.toLowerCase()}</span>
+    </button>
+  </div>;
+}
+
+function confirmed(form: HTMLFormElement) {
+  const values = Object.fromEntries(new FormData(form));
+  if (values.newPassword !== values.confirmPassword) throw new Error("The two passwords must match.");
+  return values;
+}
+
+export function PasswordSettings({ onSaved }: { onSaved: () => void }) {
+  const [profile, setProfile] = useState<{ email: string; hasPassword: boolean }>();
+  const [feedback, setFeedback] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    void api<{ email: string; hasPassword: boolean }>("/auth/settings", { signal: controller.signal })
+      .then(setProfile, error => { if (!controller.signal.aborted) setFailure(errorText(error)); });
+    return () => controller.abort();
+  }, []);
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setFailure("");
+    setFeedback("");
+    try {
+      const { email, currentCredential, newPassword } = confirmed(event.currentTarget);
+      const result = await write<{ signInAgain: boolean }>("/auth/settings", { email, currentCredential, newPassword });
+      if (result.signInAgain) onSaved();
+      else setFeedback("Your sign-in details are already up to date.");
+    } catch (error) { setFailure(error instanceof Error ? error.message : errorText(error)); }
+    finally { setBusy(false); }
+  }
+
+  return <section className="panel account-fields" aria-label="Sign-in details">
+    <h2>Sign-in details</h2>
+    {failure && <p className="feedback error" role="alert">{failure}</p>}
+    {feedback && <p className="feedback notice" role="status">{feedback}</p>}
+    {profile && <form onSubmit={save}>
+      <label>Email address<input name="email" type="email" autoComplete="username" maxLength={254}
+        defaultValue={profile.email} disabled={busy} required /></label>
+      <SecretField label={profile.hasPassword ? "Current password" : "Existing access key"} name="currentCredential"
+        autocomplete="current-password" minimum={1} disabled={busy} />
+      <SecretField label="New password" name="newPassword" autocomplete="new-password"
+        minimum={profile.hasPassword ? undefined : 15} disabled={busy} />
+      <SecretField label="Confirm new password" name="confirmPassword" autocomplete="new-password"
+        minimum={profile.hasPassword ? undefined : 15} disabled={busy} />
+      <p className="form-hint">{profile.hasPassword ? "Leave both new password fields blank to change only your email. " : ""}
+        Use at least 15 characters. Saving a change ends your existing sessions.</p>
+      <button className="primary" disabled={busy}>Save sign-in details</button>
+    </form>}
+  </section>;
+}
+
+export function PasswordRecovery() {
+  const [code, setCode] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get("code") ?? "");
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState("");
+  useEffect(() => {
+    if (window.location.hash) history.replaceState(null, "", window.location.pathname);
+  }, []);
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setFailure("");
+    try {
+      const { newPassword } = confirmed(event.currentTarget);
+      await write("/auth/recover", { code, password: newPassword });
+      setCode("");
+      setSaved(true);
+    } catch (error) { setFailure(error instanceof Error ? error.message : errorText(error)); }
+    finally { setBusy(false); }
+  }
+
+  return <main className="shell desk-entry">
+    <h1>{saved ? "Password saved" : "Set your password"}</h1>
+    <section className="panel account-fields">
+      {saved ? <><p>Use your email and new password to sign in.</p><a href="/desk">Rental desk</a>
+        <a href="/#access">Customer sign-in</a></>
+        : !code ? <p>Ask an administrator for a new password setup link.</p>
+        : <form onSubmit={save}>
+          <SecretField label="New password" name="newPassword" autocomplete="new-password" minimum={15} disabled={busy} />
+          <SecretField label="Confirm password" name="confirmPassword" autocomplete="new-password" minimum={15} disabled={busy} />
+          <p className="form-hint">Use at least 15 characters. This link can be used once.</p>
+          {failure && <p className="feedback error" role="alert">{failure}</p>}
+          <button className="primary" disabled={busy}>Save password</button>
+        </form>}
+    </section>
+  </main>;
+}

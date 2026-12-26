@@ -8,7 +8,7 @@ const initialEmail = "admin@rentinmotion.invalid";
 const seedAdministrator = `UPDATE accounts SET access_key_hash = ?, enabled = 1
   WHERE workspace = 'review' AND email = '${initialEmail}' AND role = 'administrator'
     AND NOT EXISTS (SELECT 1 FROM accounts WHERE workspace = 'review' AND role = 'administrator'
-      AND enabled = 1 AND access_key_hash IS NOT NULL)`;
+      AND enabled = 1 AND (access_key_hash IS NOT NULL OR password_verifier IS NOT NULL))`;
 
 export function bootstrapAdministrator(db, accessKeyHash) {
   return db.prepare(seedAdministrator).bind(accessKeyHash).run();

@@ -220,8 +220,8 @@ Flickable {
                 Caption { visible: access.administrator && !!access.selected?.currentAccount; text: "Administrator · Active" }
                 StudioButton {
                     visible: access.administrator
-                    enabled: !access.client.busy
-                    text: access.selected?.provisioned ? "Reset access key" : "Issue access key"
+                    enabled: !access.client.busy && !!access.selected?.enabled
+                    text: access.selected?.provisioned ? "Reset password" : "Issue setup link"
                     onClicked: access.confirmAction("reset", "")
                 }
                 Heading { text: "Active sessions" }
@@ -263,7 +263,7 @@ Flickable {
                 search.clear()
             }
         }
-        function onAccessKeyIssued(email, accessKey, needsSignIn) {
+        function onAccessKeyIssued(email, accessKey, needsSignIn, recovery) {
             if (access.creating) {
                 newName.clear()
                 newEmail.clear()
@@ -276,8 +276,8 @@ Flickable {
         parent: Overlay.overlay
         anchors.centerIn: parent
         cobaltStyle: true
-        title: access.pendingAction === "reset" ? "Issue an access key" : "End access"
-        question: access.pendingAction === "reset" ? "Any existing key and active sessions for this account will stop working."
+        title: access.pendingAction === "reset" ? "Issue a password link" : "End access"
+        question: access.pendingAction === "reset" ? "The link expires in 30 minutes. Sessions end when the account holder saves the new password."
             : "Affected devices will need to sign in again."
         canAccept: !access.client.busy && access.client.signedIn
         fallbackFocusTo: search

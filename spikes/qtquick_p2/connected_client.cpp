@@ -98,6 +98,7 @@ void ConnectedClient::clearSession() {
     accounts_.clear();
     accountsQuery_.clear();
     accountSessions_.clear();
+    accountSettings_.clear();
     moreAccounts_ = false;
     bookingQuery_.clear();
     page_ = pageCount_ = 1;
@@ -119,14 +120,15 @@ bool ConnectedClient::accept(int status, const QJsonObject &body) {
     return false;
 }
 
-void ConnectedClient::signIn(const QString &origin, const QString &email, const QString &accessKey) {
+void ConnectedClient::signIn(const QString &origin, const QString &email, const QString &credential, bool usePassword) {
     if (busy_ || signedIn()) return;
     origin_ = verifiedOrigin(origin);
-    if (origin_.isEmpty() || email.trimmed().isEmpty() || email.size() > 254 || !keyPattern.match(accessKey).hasMatch()) {
-        finish(tr("Enter a service address, staff email and access key. The service requires HTTPS, except on 127.0.0.1."), true);
+    if (origin_.isEmpty() || email.trimmed().isEmpty() || email.size() > 254 ||
+        (usePassword ? credential.isEmpty() || credential.size() > 256 : !keyPattern.match(credential).hasMatch())) {
+        finish(tr("Check your service address, email and sign-in details. The service requires HTTPS, except on 127.0.0.1."), true);
         return;
     }
-    request(url("/api/auth/token"), "POST", {{"email", email.trimmed()}, {"accessKey", accessKey}}, false,
+    request(url("/api/auth/token"), "POST", {{"email", email.trimmed()}, {usePassword ? "password" : "accessKey", credential}}, false,
         [this](int status, const QJsonObject &body) {
             if (!accept(status, body)) return;
             const auto session = body.value("session").toObject();
@@ -294,7 +296,9 @@ void ConnectedClient::createAccount(const QString &name, const QString &email, c
         [this](int status, const QJsonObject &body) {
             if (!accept(status, body)) return;
             const auto account = body.value("account").toObject();
-            emit accessKeyIssued(account.value("email").toString(), body.value("accessKey").toString(), false);
+            const auto recovery = body.value("recoveryCode").toString();
+            emit accessKeyIssued(account.value("email").toString(),
+                recovery.isEmpty() ? body.value("accessKey").toString() : recovery, false, !recovery.isEmpty());
             fetchAccounts(tr("Account created."));
         });
 }
@@ -317,7 +321,9 @@ void ConnectedClient::resetAccountKey(const QString &id, const QString &email) {
         [this, id, email](int status, const QJsonObject &body) {
             if (!accept(status, body)) return;
             const bool needsSignIn = body.value("signInAgain").toBool();
-            emit accessKeyIssued(email, body.value("accessKey").toString(), needsSignIn);
+            const auto recovery = body.value("recoveryCode").toString();
+            emit accessKeyIssued(email, recovery.isEmpty() ? body.value("accessKey").toString() : recovery,
+                needsSignIn, !recovery.isEmpty());
             if (needsSignIn) {
                 clearSession();
                 finish(tr("Use the new access key to sign in again."));
@@ -362,4 +368,39 @@ void ConnectedClient::endAccountSessions(const QString &id, const QString &sessi
 
 void ConnectedClient::copyAccessKey(const QString &accessKey) const {
     if (keyPattern.match(accessKey).hasMatch()) QGuiApplication::clipboard()->setText(accessKey);
+}
+
+QString ConnectedClient::recoveryLink(const QString &code) const {
+    if (origin_.isEmpty() || !keyPattern.match(code).hasMatch()) return {};
+    auto page = url("/password");
+    page.setFragment("code=" + code);
+    return page.toString();
+}
+
+void ConnectedClient::copyRecoveryLink(const QString &code) const {
+    const auto link = recoveryLink(code);
+    if (!link.isEmpty()) QGuiApplication::clipboard()->setText(link);
+}
+
+void ConnectedClient::loadAccountSettings() {
+    if (!signedIn() || busy_) return;
+    request(url("/api/auth/settings"), "GET", {}, true, [this](int status, const QJsonObject &body) {
+        if (!accept(status, body)) return;
+        accountSettings_ = body.toVariantMap();
+        finish();
+    });
+}
+
+void ConnectedClient::saveAccountSettings(const QString &email, const QString &current, const QString &password) {
+    if (!signedIn() || busy_) return;
+    request(url("/api/auth/settings"), "POST", {{"email", email}, {"currentCredential", current}, {"newPassword", password}}, true,
+        [this](int status, const QJsonObject &body) {
+            if (!accept(status, body)) return;
+            if (body.value("signInAgain").toBool()) {
+                clearSession();
+                finish(tr("Sign in again with your updated details."));
+            } else {
+                finish(tr("Your sign-in details are already up to date."));
+            }
+        });
 }

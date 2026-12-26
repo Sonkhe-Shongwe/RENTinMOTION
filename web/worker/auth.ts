@@ -2,11 +2,16 @@ import { Buffer } from "node:buffer";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Role, Session } from "../shared/api";
 import { HttpError, json, readObject } from "./http";
+import type { PasswordVerifier } from "./password-verifier";
+import { passwordService, verifyLoginPassword } from "./passwords";
 
 export interface Env {
   DB: D1Database;
   AUTH_LIMIT: RateLimit;
   DEMO_LIMIT: RateLimit;
+  PASSWORDS?: DurableObjectNamespace<PasswordVerifier>;
+  PILOT_GATE?: string;
+  PILOT_PRIVATE?: string;
 }
 
 type Channel = "browser" | "desktop";
@@ -46,7 +51,7 @@ function publicSession(account: ActiveSession): Session {
   };
 }
 
-function allowChannel(request: Request, channel: Channel) {
+export function allowChannel(request: Request, channel: Channel) {
   const url = new URL(request.url);
   const origin = request.headers.get("Origin");
   const isLocal = url.hostname === "localhost" || url.hostname === "127.0.0.1";
@@ -70,14 +75,14 @@ export function digest(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
 
-async function rateLimit(request: Request, limiter: RateLimit) {
-  const key = request.headers.get("CF-Connecting-IP") ?? "local";
+export async function rateLimit(request: Request, limiter: RateLimit, key = request.headers.get("CF-Connecting-IP") ?? "local") {
   if (!(await limiter.limit({ key })).success) {
     throw new HttpError(429, "try_later", "Too many attempts. Try again in a minute.");
   }
 }
 
-async function startSession(db: D1Database, account: Account, channel: Channel, verifiedKeyHash: string | null): Promise<Response> {
+async function startSession(db: D1Database, account: Account, channel: Channel, verifiedKeyHash: string | null,
+                            credentialVersion: number | null = null): Promise<Response> {
   const token = randomBytes(32).toString("hex");
   const now = Math.floor(Date.now() / 1000);
   const demo = account.workspace === "demo";
@@ -90,10 +95,11 @@ async function startSession(db: D1Database, account: Account, channel: Channel, 
     db.prepare(`INSERT INTO sessions (token_hash, account_id, workspace, channel, expires_at, session_id)
       SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (
         SELECT 1 FROM accounts WHERE id = ? AND enabled = 1 AND role = ? AND access_key_hash IS ?
+          AND (? IS NULL OR credential_version = ?)
       ) AND (
         SELECT COUNT(*) FROM sessions WHERE account_id = ? AND expires_at > ?
       ) < ?`).bind(digest(token), account.id, account.workspace, channel, expiresAt, randomBytes(16).toString("hex"),
-      account.id, account.role, verifiedKeyHash,
+      account.id, account.role, verifiedKeyHash, credentialVersion, credentialVersion,
       account.id, now, demo ? 30 : 8),
   ]);
   if (inserted.meta.changes !== 1) {
@@ -107,16 +113,29 @@ async function startSession(db: D1Database, account: Account, channel: Channel, 
 
 export async function login(request: Request, env: Env, channel: Channel): Promise<Response> {
   allowChannel(request, channel);
-  const { email, accessKey } = await readObject(request);
-  if (typeof email !== "string" || email.length > 254 || typeof accessKey !== "string" || !accessKeyPattern.test(accessKey)) {
+  const { email, accessKey, password } = await readObject(request);
+  const withPassword = password !== undefined;
+  if (typeof email !== "string" || email.length > 254 || (!withPassword &&
+      (typeof accessKey !== "string" || !accessKeyPattern.test(accessKey)))) {
     throw new HttpError(400, "invalid_credentials", "Enter an email address and the generated access key.");
   }
   await rateLimit(request, env.AUTH_LIMIT);
+  if (withPassword) {
+    const address = email.trim().toLowerCase();
+    await rateLimit(request, env.AUTH_LIMIT, "password-account:" + digest(address));
+    const account = await env.DB.prepare(`SELECT ${accountFields}, access_key_hash AS accessKeyHash,
+      password_verifier AS verifier, credential_version AS version
+      FROM accounts WHERE workspace = 'review' AND enabled = 1 AND email = ?`)
+      .bind(address).first<Account & { accessKeyHash: string | null; verifier: string | null; version: number }>();
+    const verified = await verifyLoginPassword(passwordService(env, address), password, account?.verifier ?? null);
+    if (!verified || !account) throw new HttpError(401, "invalid_credentials", "The email address or password is incorrect.");
+    return startSession(env.DB, account, channel, account.accessKeyHash, account.version);
+  }
   const account = await env.DB.prepare(`SELECT ${accountFields}, access_key_hash AS accessKeyHash
     FROM accounts WHERE workspace = 'review' AND email = ? AND enabled = 1 AND access_key_hash IS NOT NULL`)
     .bind(email.trim().toLowerCase()).first<Account & { accessKeyHash: string }>();
   if (!account || !tokenPattern.test(account.accessKeyHash)
-    || !timingSafeEqual(Buffer.from(digest(accessKey), "hex"), Buffer.from(account.accessKeyHash, "hex"))) {
+    || typeof accessKey !== "string" || !timingSafeEqual(Buffer.from(digest(accessKey), "hex"), Buffer.from(account.accessKeyHash, "hex"))) {
     throw new HttpError(401, "invalid_credentials", "The email address or access key is incorrect.");
   }
 

@@ -130,6 +130,8 @@ section[id] { scroll-margin-top: var(--rg-space-4); }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--rg-space-2); margin-top: var(--rg-space-6); }
 .dialog-actions button[aria-disabled="true"] { background: var(--rg-disabled); border-color: var(--rg-rule); color: var(--rg-disabled-ink); cursor: default; }
 .form-hint { color: var(--rg-muted); font-size: .82rem; }
+.secret-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--rg-space-2); }
+.secret-field input { width: 100%; }
 .issued-key { position: static; inset: auto; margin: auto; transform: none; max-height: 90vh; overflow: auto; overflow-wrap: anywhere; }
 .issued-key::backdrop { background: rgb(12 12 14 / .58); }
 .issued-key label { display: grid; gap: var(--rg-space-1); margin-top: var(--rg-space-3); }

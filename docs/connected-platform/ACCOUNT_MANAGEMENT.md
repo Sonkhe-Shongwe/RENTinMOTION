@@ -1,6 +1,26 @@
 # RENTinMOTION 2.1.0 | Authentication and account management
 
+## Password pilot for owner review
+
+The local 2.1.0 candidate supports email and a user-chosen password in the web customer portal, web rental desk and Windows Connected Workspace. The owner selects the initial password through a private setup link and can then change their own email and password under **My account** or **Account settings**. Saving an email or password change requires the current credential and ends existing sessions. The email is a sign-in identifier. The pilot does not send email or claim to verify a mailbox. Once an account sets a password, its previous access key is retired. The existing key path remains available during migration for other accounts.
+
+Administrators use **Accounts** to create users, assign roles, activate or deactivate accounts, revoke sessions and issue setup or reset links. A link expires after 30 minutes and can be redeemed once. Redemption saves the new password, ends previous sessions and retires old credentials. The account holder sets a password on the local web form even if the link came from Windows. An account can sign in through either client afterwards. A separate trusted operator recovery process is required if all administrators lose access. Keep a second administrator for the pilot if that recovery scenario needs to be tested.
+
+The browser and Windows controls mask credential fields by default and offer **Show** and **Hide** during entry. The shared Worker sends verification to one of four private SQLite-backed Durable Object instances through an internal binding. D1 stores a versioned scrypt verifier and per-password random salt, and stores only a digest of each temporary recovery code. The pilot applies the 15–128 character policy, the small offline blocklist of common and product-specific choices, and per-source and per-account login throttles. Expanding the offline blocklist and deciding the long-term recovery channel remain adoption decisions. The independent Local Workspace retains its existing ledger and launch behavior.
+
+### Local verification
+
+- Migration 0008 preserved the original seven account rows, their credential digests, 52 bookings and six vehicles. SQLite integrity and foreign-key checks passed, and a pre-migration copy is retained in the local evidence folder.
+- From `web`, `npm run typecheck` and `npm test` passed all 12 checks. The suite covered password policy, one-time and expired recovery, role and workspace isolation, deactivation and activation, self-service changes, session revocation, and the stored verifier format without a retained legacy credential on an enrolled account.
+- Windows Qt 6.10.2 ran `web/scripts/test-native-connected.mjs` and `--offline-parity-smoke` successfully. The test enrolled the administrator through the native settings path and used the resulting password in both clients. It also exercised shared rental operations and the agent role. Accounts and My account capture sets include normal and compact layouts in `build/owner-acceptance/password-review`. The browser sign-in view was checked with a real **Show/Hide** interaction and the field returned to the masked state.
+
+### Hosted verification and adoption gate
+
+The owner approved a private Cloudflare Free pilot. Current plan confirmation is pending because the available OAuth session could not read billing and the dashboard requested sign-in. No new hosted database, Worker, Durable Object namespace, preview route or production change has been made. Once the active Free plan is confirmed, a dedicated synthetic pilot can use a separate disposable D1 database and a header-gated preview with production routes disabled. Hosted CPU, latency, memory and quota results are pending. Final packaging, production promotion and publication remain paused. [Free billing limits](https://developers.cloudflare.com/durable-objects/platform/pricing/)
+
 ## Sign in and manage access
+
+This section records the earlier access-key baseline, which remains applicable to accounts awaiting password enrollment and the prior release.
 
 The local review uses the existing email addresses and generated access keys. For new accounts and resets, **Accounts** in the web rental desk or Windows Connected Workspace issues a new key and displays it once. Save it in a password manager or transfer it privately to the account holder. The web sign-in fields support browser password managers. The Windows client keeps its bearer session in memory and accepts a key pasted from an approved password manager. Existing owner keys remain valid until reset. The original sign-in file belongs to the earlier review setup and can be kept privately for still-valid keys.
 

@@ -70,7 +70,7 @@ const proxy = await getPlatformProxy({ configPath: "wrangler.jsonc", remoteBindi
 try {
   await seedReviewHistory(proxy.env.DB);
   const activeAdmin = await proxy.env.DB.prepare(`SELECT 1 FROM accounts WHERE workspace = 'review'
-    AND role = 'administrator' AND enabled = 1 AND access_key_hash IS NOT NULL LIMIT 1`).first();
+    AND role = 'administrator' AND enabled = 1 AND (access_key_hash IS NOT NULL OR password_verifier IS NOT NULL) LIMIT 1`).first();
   if (!activeAdmin) console.log("Initial account setup: node scripts/bootstrap-admin.mjs --owner-review");
 } finally { await proxy.dispose(); }
 

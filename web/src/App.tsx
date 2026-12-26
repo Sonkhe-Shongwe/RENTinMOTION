@@ -7,8 +7,10 @@ import { Brand, Icon } from "./Design";
 import { IssuedKey } from "./Accounts";
 import type { IssuedCredential } from "./Accounts";
 import { AccountSessions } from "./AccountSessions";
+import { PasswordRecovery, PasswordSettings, SecretField } from "./PasswordSettings";
 
 const onDesk = window.location.pathname === "/desk" || window.location.pathname === "/desk/";
+const onRecovery = window.location.pathname.replace(/\/$/, "") === "/password";
 const deskModule = onDesk ? import("./Desk") : null;
 const Desk = lazy(() => (deskModule ?? import("./Desk")).then(module => ({ default: module.Desk })));
 
@@ -19,6 +21,9 @@ export function App() {
   const [error, setError] = useState("");
   const [issued, setIssued] = useState<IssuedCredential | null>(null);
   const [showSessions, setShowSessions] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [passwords, setPasswords] = useState(false);
+  const [legacy, setLegacy] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const authVersion = useRef(0);
 
@@ -38,6 +43,8 @@ export function App() {
       }
     };
     void refreshSession();
+    void api<{ passwords: boolean }>("/auth/options", { signal: controller.signal })
+      .then(data => { if (!controller.signal.aborted) setPasswords(data.passwords); }, () => undefined);
     window.addEventListener("focus", refreshSession);
     return () => {
       controller.abort();
@@ -78,8 +85,16 @@ export function App() {
 
   function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const { email, accessKey } = Object.fromEntries(new FormData(event.currentTarget));
-    void authenticate("/auth/login", { email, accessKey });
+    const { email, secret } = Object.fromEntries(new FormData(event.currentTarget));
+    void authenticate("/auth/login", passwords && !legacy ? { email, password: secret } : { email, accessKey: secret });
+  }
+
+  function credentialsSaved() {
+    authVersion.current += 1;
+    setSession(null);
+    setShowSettings(false);
+    setLegacy(false);
+    setNotice("Sign in again with your updated details.");
   }
 
   function showKey(value: IssuedCredential) {
@@ -104,14 +119,23 @@ export function App() {
     {session ? <div className="access-fields"><button disabled={busy} onClick={() => { setShowSessions(false); void authenticate("/auth/logout", {}); }}>Sign out</button>
       {!session.demo && <><button type="button" aria-expanded={showSessions} onClick={() => setShowSessions(!showSessions)}>Manage sessions</button>
         {showSessions && <AccountSessions path="/auth/sessions" key={session.expiresAt} />}</>}
+      {!session.demo && passwords && <><button type="button" aria-expanded={showSettings}
+        onClick={() => setShowSettings(!showSettings)}>Account settings</button>
+        {showSettings && <PasswordSettings onSaved={credentialsSaved} />}</>}
       {error && <p className="feedback error" role="alert">{error}</p>}</div> : <div className="access-fields">
       <form onSubmit={signIn}>
         <label>Email address<input name="email" type="email" autoComplete="username" maxLength={254} required disabled={busy} /></label>
-        <label>Access key<input name="accessKey" type="password" autoComplete="current-password" minLength={43} maxLength={43} required disabled={busy} /></label>
-        <p className="form-hint">Use the access key issued for your email. You can save it in your password manager.</p>
+        <SecretField key={legacy ? "legacy" : "default"} label={passwords && !legacy ? "Password" : "Access key"}
+          name="secret" autocomplete="current-password" minimum={1} disabled={busy} />
         {error && <p className="feedback error" role="alert">{error}</p>}
         <button className="primary" disabled={busy}>{busy ? "Please wait…" : "Sign in"} <Icon name="chevron" /></button>
       </form>
+      {passwords && <div className="demo-entry">
+        <p className="form-hint">Need a password reset? Contact an administrator for a private reset link.</p>
+        <button type="button" disabled={busy} onClick={() => setLegacy(!legacy)}>
+          {legacy ? "Use password" : "Use existing access key"}
+        </button>
+      </div>}
       <div className="demo-entry"><p>Public access is read-only. Rental records shown here are for illustration.</p><button className="demo-button" disabled={busy} onClick={() => void authenticate("/auth/demo", { experience: onDesk ? "operations" : "customer" })}>
         {onDesk ? "Explore rental desk" : "Explore customer account"}
       </button></div>
@@ -130,10 +154,11 @@ export function App() {
           : !onDesk && <a className="account-link" href="#access"><Icon name="key" /> {session ? "Account" : "Sign in"}</a>}
       </nav>
     </div></header>
-    {viewingDesk ? <>
+    {onRecovery ? <PasswordRecovery /> : viewingDesk ? <>
       {error && <p className="shell feedback error" role="alert">{error}</p>}
       <Suspense fallback={<p className="shell report-state" role="status">Loading the rental desk…</p>}>
-        <Desk key={`${session.displayName}-${session.expiresAt}`} session={session} onIssued={showKey} />
+        <Desk key={`${session.displayName}-${session.expiresAt}`} session={session} onIssued={showKey}
+          passwords={passwords} onCredentialsSaved={credentialsSaved} />
       </Suspense>
     </>
       : onDesk ? <main id="main" className="shell desk-entry" tabIndex={-1}><h1>Rental desk</h1>{access}</main>

@@ -27,6 +27,7 @@ class ConnectedClient final : public QObject {
     Q_PROPERTY(QVariantList accounts READ accounts NOTIFY changed)
     Q_PROPERTY(QVariantList accountSessions READ accountSessions NOTIFY changed)
     Q_PROPERTY(bool moreAccounts READ moreAccounts NOTIFY changed)
+    Q_PROPERTY(QVariantMap accountSettings READ accountSettings NOTIFY changed)
 
 public:
     explicit ConnectedClient(QObject *parent = nullptr);
@@ -48,8 +49,9 @@ public:
     QVariantList accounts() const { return accounts_; }
     QVariantList accountSessions() const { return accountSessions_; }
     bool moreAccounts() const { return moreAccounts_; }
+    QVariantMap accountSettings() const { return accountSettings_; }
 
-    Q_INVOKABLE void signIn(const QString &origin, const QString &email, const QString &accessKey);
+    Q_INVOKABLE void signIn(const QString &origin, const QString &email, const QString &credential, bool usePassword = false);
     Q_INVOKABLE void signOut();
     Q_INVOKABLE void loadBookings(const QString &search, const QString &status, int page = 1);
     Q_INVOKABLE void queryBookings(const QVariantMap &filters, int page);
@@ -65,10 +67,14 @@ public:
     Q_INVOKABLE void loadAccountSessions(const QString &id);
     Q_INVOKABLE void endAccountSessions(const QString &id, const QString &sessionId);
     Q_INVOKABLE void copyAccessKey(const QString &accessKey) const;
+    Q_INVOKABLE QString recoveryLink(const QString &code) const;
+    Q_INVOKABLE void copyRecoveryLink(const QString &code) const;
+    Q_INVOKABLE void loadAccountSettings();
+    Q_INVOKABLE void saveAccountSettings(const QString &email, const QString &current, const QString &password);
 
 signals:
     void changed();
-    void accessKeyIssued(const QString &email, const QString &accessKey, bool needsSignIn);
+    void accessKeyIssued(const QString &email, const QString &accessKey, bool needsSignIn, bool recovery);
 
 private:
     using Response = std::function<void(int, const QJsonObject &)>;
@@ -98,6 +104,7 @@ private:
     QUrlQuery accountsQuery_;
     QVariantList accounts_;
     QVariantList accountSessions_;
+    QVariantMap accountSettings_;
     bool moreAccounts_ = false;
     int page_ = 1;
     int pageCount_ = 1;

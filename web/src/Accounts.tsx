@@ -8,26 +8,31 @@ import { ConfirmCancellation } from "./Design";
 
 export interface IssuedCredential {
   email: string;
-  accessKey: string;
+  accessKey?: string;
+  recoveryCode?: string;
   signInAgain?: boolean;
 }
 
 export function IssuedKey({ credential, close }: { credential: IssuedCredential; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [copyMessage, setCopyMessage] = useState("");
+  const recoveryLink = credential.recoveryCode ? `${location.origin}/password#code=${credential.recoveryCode}` : "";
+  const value = recoveryLink || credential.accessKey || "";
+  const label = recoveryLink ? "Password setup link" : "Access key";
   useEffect(() => { dialog.current?.showModal(); }, []);
 
   return <dialog ref={dialog} className="dialog-panel issued-key" aria-labelledby="issued-key-title" onClose={close}>
-    <h2 id="issued-key-title">Access key for {credential.email}</h2>
-    <p>Save this key in a password manager or share it securely with the account holder. It is shown once.</p>
+    <h2 id="issued-key-title">{label} for {credential.email}</h2>
+    <p>{recoveryLink ? "Share this link privately with the account holder. It expires in 30 minutes and can be used once."
+      : "Save this key in a password manager or share it securely with the account holder. It is shown once."}</p>
     {credential.signInAgain && <p>Use the new key the next time you sign in.</p>}
-    <label>Access key<input readOnly value={credential.accessKey} onFocus={event => event.currentTarget.select()} /></label>
+    <label>{label}<input readOnly value={value} onFocus={event => event.currentTarget.select()} /></label>
     {copyMessage && <p role="status">{copyMessage}</p>}
     <div className="dialog-actions">
       <button type="button" onClick={() => {
-        void navigator.clipboard.writeText(credential.accessKey)
-          .then(() => setCopyMessage("Access key copied."), () => setCopyMessage("Select the access key and copy it manually."));
-      }}>Copy access key</button>
+        void navigator.clipboard.writeText(value)
+          .then(() => setCopyMessage("Copied."), () => setCopyMessage("Select the value and copy it manually."));
+      }}>Copy {recoveryLink ? "link" : "access key"}</button>
       <button type="button" className="primary" onClick={() => dialog.current?.close()}>Done</button>
     </div>
   </dialog>;
@@ -41,8 +46,9 @@ function RoleSelect({ value, onChange, disabled }: { value: Role; onChange: (rol
   </select></label>;
 }
 
-function AccountDetails({ account, onSaved, onIssued }: {
+function AccountDetails({ account, onSaved, onIssued, passwords }: {
   account: ManagedAccount; onSaved: (account: ManagedAccount) => void; onIssued: (credential: IssuedCredential) => void;
+  passwords: boolean;
 }) {
   const [role, setRole] = useState(account.role);
   const [enabled, setEnabled] = useState(account.enabled);
@@ -80,13 +86,16 @@ function AccountDetails({ account, onSaved, onIssued }: {
       </form>
       {message && <p className="feedback notice" role="status">{message}</p>}
       {failure && <p className="feedback error" role="alert">{failure}</p>}
-      <ConfirmCancellation label={account.provisioned ? "Reset access key" : "Issue access key"}
-        title={account.provisioned ? "Reset this access key?" : "Issue an access key?"}
-        description={account.provisioned ? "The current key and active sessions will stop working immediately." : "A new key will be shown once."}
-        dismissLabel="Cancel" confirmLabel="Generate access key" pendingLabel="Generating…" disabled={busy}
+      <ConfirmCancellation label={passwords ? (account.provisioned ? "Reset password" : "Issue setup link")
+        : (account.provisioned ? "Reset access key" : "Issue access key")}
+        title={passwords ? "Issue a password link?" : "Issue an access key?"}
+        description={passwords ? "The link is valid for 30 minutes. Existing sessions end when the account holder saves the new password."
+          : "The current key and active sessions will stop working immediately. A new key will be shown once."}
+        dismissLabel="Cancel" confirmLabel={passwords ? "Issue link" : "Generate access key"}
+        pendingLabel="Generating…" disabled={busy || (passwords && !account.enabled)}
         onConfirm={async () => {
-          const result = await write<{ accessKey: string; signInAgain: boolean }>(`${path}/reset`, {});
-          onSaved({ ...account, provisioned: true });
+          const result = await write<Omit<IssuedCredential, "email">>(`${path}/reset`, {});
+          if (result.accessKey) onSaved({ ...account, provisioned: true });
           setRevision(value => value + 1);
           onIssued({ ...result, email: account.email });
         }} focusAfter={() => heading.current?.focus()} />
@@ -97,7 +106,7 @@ function AccountDetails({ account, onSaved, onIssued }: {
 
 type Register = { accounts: ManagedAccount[]; page: number; hasNext: boolean };
 
-export function Accounts({ onIssued }: { onIssued: (credential: IssuedCredential) => void }) {
+export function Accounts({ onIssued, passwords }: { onIssued: (credential: IssuedCredential) => void; passwords: boolean }) {
   const [data, setData] = useState<Register | null>(null);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -124,13 +133,13 @@ export function Accounts({ onIssued }: { onIssued: (credential: IssuedCredential
     setBusy(true);
     setCreateError("");
     try {
-      const result = await write<{ account: ManagedAccount; accessKey: string }>("/admin/accounts", { email, displayName, role });
+      const result = await write<{ account: ManagedAccount; accessKey?: string; recoveryCode?: string }>("/admin/accounts", { email, displayName, role });
       setCreating(false);
       setSearch(result.account.email);
       setPage(1);
       setSelection(result.account.id);
       setRevision(value => value + 1);
-      onIssued({ email: result.account.email, accessKey: result.accessKey });
+      onIssued({ email: result.account.email, accessKey: result.accessKey, recoveryCode: result.recoveryCode });
     } catch (failure) { setCreateError(errorText(failure)); }
     finally { setBusy(false); }
   }
@@ -169,7 +178,7 @@ export function Accounts({ onIssued }: { onIssued: (credential: IssuedCredential
         {createError && <p className="feedback error" role="alert">{createError}</p>}
         <button type="submit" className="primary" disabled={busy}>Create account</button>
       </form></div>
-    </section> : selected && <AccountDetails key={selected.id} account={selected} onIssued={onIssued}
+    </section> : selected && <AccountDetails key={selected.id} account={selected} onIssued={onIssued} passwords={passwords}
       onSaved={saved => setData(current => current && { ...current, accounts: current.accounts.map(row => row.id === saved.id ? saved : row) })} />}
   </div>;
 }

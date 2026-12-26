@@ -165,11 +165,26 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
     QObject::disconnect(issuance);
     auto *keyDialog = window.findChild<QObject *>("connectedIssuedKeyDialog");
     if (!keyDialog || !keyDialog->property("visible").toBool() || !QMetaObject::invokeMethod(keyDialog, "close")) return 17;
+    auto *settingsNavigation = visibleControl(connectedWindow->contentItem(), "connectedNavMy account");
+    if (!settingsNavigation || !QMetaObject::invokeMethod(settingsNavigation, "clicked")) return 19;
+    if (!expect("the administrator opens sign-in settings", [&] {
+        return !client.busy() && !client.failed() && !client.accountSettings().value("email").toString().isEmpty();
+    })) return 19;
+    if (!capture.isEmpty() && !captureRegisterSizes(*connectedWindow, captureStem + "-settings", QSize(650, 720))) return 9;
+    const auto password = qEnvironmentVariable("RIM_SMOKE_ADMIN_PASSWORD");
+    client.saveAccountSettings(qEnvironmentVariable("RIM_SMOKE_EMAIL"), qEnvironmentVariable("RIM_SMOKE_ACCESS_KEY"), password);
+    if (!expect("Windows password enrollment revokes the existing session", [&] {
+        return !client.signedIn() && !client.busy() && !client.failed();
+    })) return 20;
+    client.signIn(origin, qEnvironmentVariable("RIM_SMOKE_EMAIL"), password, true);
+    if (!expect("Windows accepts the administrator password", [&] {
+        return client.signedIn() && !client.busy() && !client.failed() && client.role() == "administrator";
+    })) return 20;
     client.signOut();
     if (!expect("sign-out clears the native workspace", [&] {
         return !client.signedIn() && !client.busy() && !client.failed() && client.bookings().isEmpty();
     })) return 8;
-    client.signIn(origin, qEnvironmentVariable("RIM_SMOKE_AGENT_EMAIL"), qEnvironmentVariable("RIM_SMOKE_AGENT_KEY"));
+    client.signIn(origin, qEnvironmentVariable("RIM_SMOKE_AGENT_EMAIL"), qEnvironmentVariable("RIM_SMOKE_AGENT_PASSWORD"), true);
     if (!expect("rental agent has operational access without administrator reports", [&] {
         return !client.busy() && client.role() == "rental_agent" && client.report().isEmpty()
             && window.property("showingRegister").toBool() && !window.property("showingIntelligence").toBool();
