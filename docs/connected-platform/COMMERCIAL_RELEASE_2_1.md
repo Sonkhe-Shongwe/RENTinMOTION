@@ -4,6 +4,8 @@ The commercial refinement introduces a graphical Windows installer, makes Local 
 
 The [product language checkpoint](#product-language-checkpoint) identifies the current local MSI. The earlier candidate evidence below continues to document the installer lifecycle.
 
+The owner has paused final release preparation. Use the [interactive owner acceptance workbook](OWNER_ACCEPTANCE.md) and its local review runtime. The previously generated MSI remains historical evidence for this acceptance round.
+
 ## Windows distribution
 
 The x64 MSI uses WiX 5.0.2 and Windows Installer's standard maintenance and feature interfaces. Installation targets `C:\Program Files\RENTinMOTION` with administrator approval. Start includes Local Workspace and Connected Workspace. The optional desktop shortcut opens Local Workspace. Windows Installer registers the application in Installed Apps, manages repair and versioned updates, rejects older MSI versions, and removes its registered programs and shortcuts during uninstall. [Setup and maintenance](WINDOWS.md)

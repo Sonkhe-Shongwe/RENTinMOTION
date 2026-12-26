@@ -103,6 +103,12 @@ int main(int argc, char *argv[]) {
     registerLaunchOptions(parser);
     parser.process(app);
     const auto options = parser.optionNames();
+    const bool ownerReview=parser.isSet("owner-review");
+    if(ownerReview && !(options.size()==1 || (options.size()==2 &&
+        (parser.isSet("persistent-sqlite-backup") || parser.isSet("persistent-sqlite-restore-candidate"))))) {
+        qCritical()<<"Owner review opens its own Local Workspace profile.";
+        return 1;
+    }
     if (parser.isSet("local") && options.size()!=1) {
         qCritical() << "Choose one workspace to open.";
         return 1;
@@ -228,8 +234,8 @@ int main(int argc, char *argv[]) {
     const bool persistentDemo=parser.isSet("persistent-fictional-demo") || sessionTest;
     const bool sqlBackup=parser.isSet("persistent-sqlite-backup");
     const bool sqlRestore=parser.isSet("persistent-sqlite-restore-candidate");
-    const bool primarySql=defaultPrimary||explicitPrimary||sqlBackup||sqlRestore||e2Child;
-    if(primarySql && !defaultPrimary && options.size()!=((e2Child&&explicitPrimary)?2:1)) {
+    const bool primarySql=defaultPrimary||explicitPrimary||sqlBackup||sqlRestore||e2Child||ownerReview;
+    if(primarySql && !defaultPrimary && !ownerReview && options.size()!=((e2Child&&explicitPrimary)?2:1)) {
         qCritical()<<"Persistent SQLite mode must run alone";return 801;
     }
     const bool offlineParitySmoke = parser.isSet("offline-parity-smoke");
@@ -357,7 +363,7 @@ int main(int argc, char *argv[]) {
     std::unique_ptr<e2::SqliteApplicationRepository> sqlAdapter;
     QString sqlParent;
     const auto localStartupFailure = [&](int status, const QString &message) {
-        if (!e2Child && (defaultPrimary || explicitPrimary)) {
+        if (!e2Child && (defaultPrimary || explicitPrimary || ownerReview)) {
             qWarning().noquote() << message;
 #ifdef Q_OS_WIN
             MessageBoxW(nullptr, reinterpret_cast<LPCWSTR>(message.utf16()),
@@ -368,7 +374,9 @@ int main(int argc, char *argv[]) {
     };
     if(primarySql) {
         if(e2Child)qInfo()<<"E2 startup: isolated SQL workspace";
-        const QString parent=e2Child?e2Root:QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+        const QString appData=QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+        QString parent=e2Child?e2Root:appData;
+        if(ownerReview&&!appData.isEmpty())parent=QDir(appData).filePath("OwnerAcceptance");
         sqlParent=parent;
         if(parent.isEmpty()||!QDir().mkpath(parent)||QFileInfo(parent).isSymLink()) {
             qCritical()<<"Cannot open local SQLite workspace parent";
@@ -391,7 +399,7 @@ int main(int argc, char *argv[]) {
         const QFileInfo existing(path);
         if(!existing.exists()&&!existing.isSymLink()) {
             QString reason;
-            if(!e2::SeedWorkspace::create(parent,&reason,QStringLiteral(":/portfolio-demo/vehicles.txt"))) {
+            if(!e2::SeedWorkspace::create(parent,&reason,QStringLiteral(":/portfolio-demo/vehicles.txt"),false,ownerReview)) {
                 qCritical()<<"SQLite fictional seed refused"<<reason;
                 return localStartupFailure(804, QObject::tr("The Local Workspace could not be created."));
             }

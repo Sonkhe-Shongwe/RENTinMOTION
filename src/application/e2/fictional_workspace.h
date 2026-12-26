@@ -79,6 +79,48 @@ inline std::optional<Seed> parseSeed(const QByteArray &vehicleBytes,const QByteA
 }
 
 class SeedWorkspace final {
+    static void addReviewHistory(Seed &seed,const QDate &today) {
+        // Body configurations selected for the catalogue. Keep model keys and
+        // photo assignments compatible with the baseline.
+        const QSet<QString> fiveDoors={"i20","Swift","Picanto","Fortuner","Corolla Cross","Staria",
+            "Polo","CX-5","Kiger","Jolion","Tiggo 4","Wrangler","Caddy","Starlet","Creta","Mazda3",
+            "Grand i10","Magnite","Urban Cruiser","EcoSport","T-Cross","Golf GTI","G-Class","RS6 Avant",
+            "Golf R","Civic Type R","Range Rover Sport","Defender","Land Cruiser Prado","RX","X5","GLC",
+            "Q5","XC60","Atto 3","Kwid","Corsa","Qashqai","Tucson","A 45"};
+        const QSet<QString> threeDoors={"Jimny","GR Yaris","Cooper"};
+        const QSet<QString> twoDoors={"M4","911","Mustang GT","GR Supra","GT-R","R8"};
+        QHash<QString,qint64> rates;
+        for(auto &v:seed.rows.vehicles) {
+            if(v.kind=="Car") {
+                if(fiveDoors.contains(v.model))v.spec=5;
+                else if(threeDoors.contains(v.model))v.spec=3;
+                else if(twoDoors.contains(v.model))v.spec=2;
+            }
+            rates.insert(v.id,v.rateCents);
+        }
+        seed.rows.rentals.clear();
+        seed.bookedCents=0;
+        struct Contract { const char *vehicle; int pickup; int days; int returnOffset; const char *status; };
+        const Contract history[]={
+            {"C004",-88,4,0,"ARCHIVED"}, {"C002",-83,6,1,"ARCHIVED"}, {"C008",-78,3,0,"RETURNED"},
+            {"M002",-73,2,0,"RETURNED"}, {"C005",-68,7,-1,"ARCHIVED"}, {"C002",-62,4,0,"RETURNED"},
+            {"C007",-56,5,1,"RETURNED"}, {"M001",-51,3,0,"ARCHIVED"}, {"C003",-46,6,-1,"RETURNED"},
+            {"C008",-41,4,0,"RETURNED"}, {"C009",-36,6,0,"RETURNED"}, {"C004",-31,3,1,"ARCHIVED"},
+            {"C027",-28,4,0,"RETURNED"}, {"C002",-24,5,0,"RETURNED"}, {"C005",-21,2,0,"RETURNED"},
+            {"M002",-18,3,0,"RETURNED"}, {"C008",-16,5,-1,"RETURNED"}, {"C004",-12,2,0,"RETURNED"},
+            {"C002",-9,5,0,"RETURNED"}, {"M001",-7,3,0,"RETURNED"}, {"C005",-5,3,0,"RETURNED"},
+            {"C003",-4,2,0,"ARCHIVED"}, {"C008",-3,2,0,"RETURNED"}, {"C004",-2,2,0,"RETURNED"},
+            {"C002",-3,2,0,"ACTIVE"}, {"C007",-2,2,0,"ACTIVE"}, {"M001",-1,4,0,"ACTIVE"}
+        };
+        for(const auto &contract:history) {
+            const QString vehicle=QString::fromLatin1(contract.vehicle),status=QString::fromLatin1(contract.status);
+            const QDate start=today.addDays(contract.pickup),expected=start.addDays(contract.days);
+            const auto rate=rates.value(vehicle);
+            seed.rows.rentals.append({QStringLiteral("R%1").arg(400+seed.rows.rentals.size()),vehicle,status,start,expected,
+                status=="ACTIVE"?QDate():expected.addDays(contract.returnOffset),contract.days,rate,rate*contract.days});
+            seed.bookedCents+=rate*contract.days;
+        }
+    }
     static std::optional<QByteArray> bundled(const QString &path,const QByteArray &gitSha){
         QFile file(path);
         if(!file.open(QIODevice::ReadOnly))return {};
@@ -113,7 +155,8 @@ class SeedWorkspace final {
             if(a.totalCents>std::numeric_limits<qint64>::max()-sum)return false;
             sum+=a.totalCents;
         }
-        return sum==expected.bookedCents&&repo.next("C")==122&&repo.next("M")==11&&repo.next("R")==3;
+        const auto lastRental=expected.rows.rentals.last().id.mid(1).toLongLong();
+        return sum==expected.bookedCents&&repo.next("C")==122&&repo.next("M")==11&&repo.next("R")==lastRental+1;
     }
 public:
     static QString location(const QString &parent){return QDir(parent).filePath("e2-fictional-v1");}
@@ -121,7 +164,7 @@ public:
     // seed is compiled into the executable, never supplied by an operator.
     static bool create(const QString &parent,QString *reason=nullptr,
                        const QString &vehicleResource=QStringLiteral(":/e2seed/portfolio/vehicles.txt"),
-                       bool interruptBeforePublishForTest=false){
+                       bool interruptBeforePublishForTest=false,bool ownerReview=false){
         const auto fail=[&](const QString &message){if(reason)*reason=message;return false;};
         if(reason)reason->clear();
         const QFileInfo folder(parent), target(location(parent));
@@ -130,9 +173,10 @@ public:
         const auto v=bundled(vehicleResource,"d788028c0b762e3316416677b7cc221c688b7b4c");
         const auto r=bundled(":/e2seed/demo/rentals.txt","334f6ca3c0f50b0c42644c433ed8a889f02a0bab");
         if(!v||!r)return fail("Bundled fictional seed does not match its approved identity.");
-        const auto seed=parseSeed(*v,*r);
+        auto seed=parseSeed(*v,*r);
         if(!seed||seed->rows.vehicles.size()!=131||seed->rows.rentals.size()!=2||
            seed->bookedCents!=230000)return fail("Fictional seed reconciliation failed.");
+        if(ownerReview)addReviewHistory(*seed,QDate::currentDate());
         QTemporaryDir stage(QDir(parent).filePath(".e2-stage-XXXXXX"));
         if(!stage.isValid())return fail("Cannot stage fictional database.");
         {

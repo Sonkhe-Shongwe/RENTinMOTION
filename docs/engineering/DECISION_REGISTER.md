@@ -273,3 +273,7 @@ On 2026-12-21 the owner approved public redistribution of the verified RENTinMOT
 ## DEC-059 | Commercial Windows release candidate (checkpoint 250)
 
 The owner approved preparing the graphical Windows release under strict R0 and clarified that the installed application should present Local Workspace and Connected Workspace as its two operating modes. Local Workspace is persistent by default. Connected Workspace uses the shared rental service. Local test fixtures remain available to engineering. The scope preserves the accepted desktop and connected platform baselines. Production promotion, web deployment and public Windows redistribution retain their separate approvals. [2.1.0 candidate record](../connected-platform/COMMERCIAL_RELEASE_2_1.md)
+
+## DEC-060 | Owner-led product acceptance before final distribution
+
+The owner paused final installer creation, packaging and publication until completing interactive 2.1.0 acceptance and explicitly approving the product. This authorizes a local, authenticated review with the implemented roles, realistic South African records and separate persistent review stores. Existing user-created and production records stay outside provisioning. The existing product scope, separate promotion and redistribution gates, strict R0 and previously accepted weights are retained. [Owner acceptance workbook](../connected-platform/OWNER_ACCEPTANCE.md)

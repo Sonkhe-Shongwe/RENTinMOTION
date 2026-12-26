@@ -35,7 +35,9 @@ public:
             const auto profiles=m_repo->profiles();
             const auto rows=m_repo->reservations();
             if(profiles&&rows){
-                const auto customerLabel=[](int id){return QStringLiteral("Customer %1").arg(id,2,10,QChar('0'));};
+                const QStringList names={"Ari Mokoena","Leo Maseko","Lerato Nkosi","Thabo Ndlovu",
+                    "Amelia Botha","Kabelo Dube","Zanele Khumalo","Daniel Jacobs"};
+                const auto customerLabel=[&names](int id){return names.value(id-1,QStringLiteral("Customer profile"));};
                 for(const auto &p:*profiles)m_profiles.append(QVariantMap{{"id",p.id},{"name",customerLabel(p.id)}});
                 const auto today=m_repo->today();
                 for(const auto &r:*rows)m_rows.append(QVariantMap{

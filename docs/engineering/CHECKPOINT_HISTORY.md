@@ -93,3 +93,7 @@ DEC-058 approved the verified Windows 2.0.4 package for public redistribution af
 ## 250 | Commercial Windows release candidate (2026-12-22)
 
 The development candidate introduces a graphical machine-wide installer, a persistent default Local Workspace, Connected Workspace, and refined product language. DEC-059 records the scope and publication gates. Acceptance delta is 0 points. [2.1.0 candidate and verification](../connected-platform/COMMERCIAL_RELEASE_2_1.md)
+
+## 251 | Interactive owner acceptance prepared
+
+DEC-060 places final release preparation on hold. The 2.1.0 review uses local authenticated access, working Windows modes and dedicated persistent records for the South African scenarios. The manual checklist and readiness evidence are recorded together. Acceptance delta is 0 points. [Owner acceptance workbook](../connected-platform/OWNER_ACCEPTANCE.md)
