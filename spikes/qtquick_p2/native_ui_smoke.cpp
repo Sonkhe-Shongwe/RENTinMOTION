@@ -371,7 +371,7 @@ int runNativeUiSmoke(
                     findVisibleItem,startupWindow->contentItem(),
                     QStringLiteral("fleetPhotoDisclaimer"));
                 const QString expectedMedia=hasReference
-                    ? QStringLiteral("Illustrative photo")
+                    ? QStringLiteral("Photo shows the model")
                     : QStringLiteral("Illustration");
                 if(!mediaLabel || !mediaLabel->isVisible() ||
                    mediaLabel->property("text").toString()!=expectedMedia ||
@@ -641,11 +641,10 @@ int runNativeUiSmoke(
                            <<"status"<<(galleryPhoto?galleryPhoto->property("status").toInt():-1);
                 app.exit(724);return;
             }
-            auto *galleryMedia=find(find,window->contentItem(),
+            auto *galleryMedia=find(find,galleryPhoto->parentItem()->parentItem(),
                                     "fleetGalleryMediaStatus");
-            if(!galleryMedia ||
-               galleryMedia->property("text").toString()!="Illustrative photo") {
-                qCritical()<<"Fleet Gallery reference photo lacks truthful media label";
+            if(galleryMedia) {
+                qCritical()<<"Fleet Gallery repeated the photo disclosure on a card";
                 app.exit(754);return;
             }
             fleet.selectById("C001");
@@ -677,7 +676,7 @@ int runNativeUiSmoke(
             auto *selectedArt=find(find,window->contentItem(),
                                     "fleetInspectorSelectedArt");
             if(!photoDisclaimer || !selectedArt ||
-               photoDisclaimer->property("text").toString()!="Illustrative photo" ||
+               photoDisclaimer->property("text").toString()!="Photo shows the model" ||
                selectedArt->height()<84 || changePhoto->height()>33 ||
                !inWindow(photoDisclaimer)) {
                 qCritical()<<"Fleet Inspector photo action/disclaimer not contained";
@@ -918,7 +917,7 @@ int runNativeUiSmoke(
             for(const QString &id:reviewIds) {
                 const bool expectPhoto=id.startsWith(QLatin1Char('C'));
                 const QString expectedLabel=expectPhoto
-                    ? QStringLiteral("Illustrative photo")
+                    ? QStringLiteral("Photo shows the model")
                     : QStringLiteral("Illustration");
                 fleet.setQuery(id);
                 fleet.selectById(id);
@@ -956,8 +955,9 @@ int runNativeUiSmoke(
                    !motorcycleIdentityValid ||
                    bool(visibleFullPhotoAction)!=expectPhoto ||
                    (expectPhoto && !inWindow(visibleFullPhotoAction)) ||
-                   !cardLabel || !inWindow(cardLabel) ||
-                   cardLabel->property("text").toString()!=expectedLabel ||
+                   (expectPhoto && cardLabel) ||
+                   (!expectPhoto && (!cardLabel || !inWindow(cardLabel) ||
+                                     cardLabel->property("text").toString()!="Illustration")) ||
                    photoDisclaimer->property("text").toString()!=expectedLabel ||
                    !inWindow(photoDisclaimer) ||
                    (expectPhoto && (!cardImage || !inspectorImage ||
@@ -1290,7 +1290,7 @@ int runNativeUiSmoke(
                                      "fleetInspectorPhoto");
             if(!recoveredPhoto || recoveredPhoto->property("status").toInt()!=1 ||
                find(find,window->contentItem(),"fleetInspectorFallbackArt") ||
-               photoDisclaimer->property("text").toString()!="Illustrative photo") {
+               photoDisclaimer->property("text").toString()!="Operator photo") {
                 qCritical()<<"Inspector photo/media label did not recover after valid image restored";
                 app.exit(751);return;
             }
@@ -4492,7 +4492,7 @@ int runNativeUiSmoke(
                 qCritical()<<"PA Fleet 003 protected source baseline mismatch";
                 app.exit(1062);return;
             }
-            // The photo precedes identity, with disclosure beside the vehicle metadata.
+            // A decoded photo needs no repeated card disclosure.
             auto *firstCard=get("fleetGalleryCard");
             auto *cardIdentity=find(find,firstCard,"fleetCardIdentity");
             auto *cardMeta=find(find,firstCard,"fleetCardIdentityMeta");
@@ -4507,16 +4507,15 @@ int runNativeUiSmoke(
                 return item->mapToScene(QPointF(0,item->height())).y();
             };
             if(!firstCard || !cardIdentity || !cardMeta || !cardMedia ||
-               !cardStage || !cardDisclosure || !cardPrice || cardMedia->height()<108 ||
+               !cardStage || (cardMedia->isVisible() && cardDisclosure && cardDisclosure->isVisible()) ||
+               !cardPrice || cardMedia->height()<108 ||
                cardStage->property("color").value<QColor>()!=
                    (cardMedia->isVisible()?QColor("#DBDBDF"):QColor("#F5F5F6")) ||
                cardIdentity->property("text").toString().isEmpty() ||
                cardMeta->property("text").toString().isEmpty() ||
                bottomY(cardStage)>topY(cardIdentity)+1 ||
                bottomY(cardIdentity)>topY(cardMeta)+1 ||
-               bottomY(cardIdentity)>topY(cardDisclosure)+1 ||
                bottomY(cardMeta)>topY(cardPrice)+1 ||
-               bottomY(cardDisclosure)>topY(cardPrice)+1 ||
                bottomY(cardPrice)>bottomY(firstCard)+1) {
                 qCritical()<<"FEF catalogue identity/media/rate hierarchy clipped or out of order";
                 app.exit(1071);return;
@@ -4746,14 +4745,20 @@ int runNativeUiSmoke(
             }
             if(!compact) {
                 window->setProperty("gallery",true);
+                QTest::qWait(150);
+                const auto columns=gallery->property("collectionColumns").toInt();
+                const auto cellWidth=gallery->property("cellWidth").toReal();
+                const auto cellHeight=gallery->property("cellHeight").toReal();
                 fleet.setQuery("C001");
                 QTest::qWait(180);
                 auto *featured=get("fleetGalleryCard");
                 if(gallery->property("count").toInt()!=1 ||
-                   gallery->property("collectionColumns").toInt()!=1 ||
-                   !featured || featured->width()<450 || featured->height()<320 ||
+                   gallery->property("collectionColumns").toInt()!=columns ||
+                   gallery->property("cellWidth").toReal()!=cellWidth ||
+                   gallery->property("cellHeight").toReal()!=cellHeight ||
+                   !featured || featured->width()>=cellWidth || featured->height()>=cellHeight ||
                    fleet.selectedId()!="C001" || !bookButton->isEnabled()) {
-                    qCritical()<<"Grand Tour single-result feature lost selection or geometry";
+                    qCritical()<<"Fleet filtering changed card geometry or lost selection";
                     app.exit(1068);return;
                 }
                 fleet.setQuery("");
@@ -6747,6 +6752,16 @@ int runNativeUiSmoke(
                first->property("text").toString().contains("0000000000")) {
                 qCritical()<<"P6-J recent contracts missing, unsorted or unsafe";
                 app.exit(551);return;
+            }
+            for(const char *column:{"overviewRecentReference","overviewRecentVehicleName",
+                                    "overviewRecentStatus","overviewRecentAmount","overviewRecentNavigation"}) {
+                auto *left=find(find,first,QString::fromLatin1(column)+"0");
+                auto *right=find(find,second,QString::fromLatin1(column)+"1");
+                if(!left||!right||qAbs(left->mapToScene({0,0}).x()-right->mapToScene({0,0}).x())>1 ||
+                   qAbs(left->width()-right->width())>1) {
+                    qCritical()<<"Recent Contracts column shifts between rows"<<column;
+                    app.exit(551);return;
+                }
             }
             const QPointF disclosurePos=disclosure->mapToScene(QPointF(0,0));
             if(disclosurePos.y()<0 ||

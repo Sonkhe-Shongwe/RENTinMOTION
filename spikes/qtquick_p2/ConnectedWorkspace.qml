@@ -384,7 +384,7 @@ ApplicationWindow {
                 id: search
                 Layout.fillWidth: true
                 fieldPurpose: "Search online bookings"
-                placeholderText: "Vehicle, customer or booking ID"
+                placeholderText: window.compactRail ? "Search bookings" : "Vehicle, customer or booking ID"
                 maximumLength: 120
                 enabled: !connectedClient.busy
                 onAccepted: window.refresh(1)
@@ -442,11 +442,24 @@ ApplicationWindow {
         GridLayout {
             visible: connectedClient.signedIn && window.fleetMode
             Layout.fillWidth: true
+            uniformCellWidths: columns === 2
             columns: window.width > 925 ? 5 : 2
-            AccessibleTextField { id: fleetSearch; Layout.fillWidth: true; fieldPurpose: "Search fleet"; placeholderText: "Model or vehicle ID" }
-            StudioComboBox { id: fleetKind; Accessible.name: "Vehicle type"; model: ["All types", "Cars", "Motorcycles"] }
+            AccessibleTextField {
+                id: fleetSearch
+                Layout.fillWidth: true
+                Layout.columnSpan: parent.columns === 2 ? 2 : 1
+                fieldPurpose: "Search fleet"
+                placeholderText: "Model or vehicle ID"
+            }
+            StudioComboBox {
+                id: fleetKind
+                Layout.fillWidth: true
+                Accessible.name: "Vehicle type"
+                model: ["All types", "Cars", "Motorcycles"]
+            }
             StudioComboBox {
                 id: fleetAvailability
+                Layout.fillWidth: true
                 Accessible.name: "Availability"
                 visible: window.administrator && !!connectedClient.report.summary
                 model: ["All availability", "Available today", "On rent", "Reserved", "Out of service"]
@@ -454,10 +467,12 @@ ApplicationWindow {
             }
             StudioComboBox {
                 id: fleetSort
+                Layout.fillWidth: true
                 Accessible.name: "Sort fleet"
                 model: window.administrator ? ["Name", "Daily rate", "Booked value", "Recorded use"] : ["Name", "Daily rate"]
             }
             StudioComboBox {
+                Layout.fillWidth: true
                 visible: window.administrator
                 Accessible.name: "Fleet reporting period"
                 model: ["Last 7 days", "Last 30 days", "Last 90 days"]
@@ -472,14 +487,22 @@ ApplicationWindow {
             StudioButton { text: "Clear filter"; onClicked: { window.fleetWithoutStarts = false; fleetAvailability.currentIndex = 0 } }
         }
 
-        RowLayout {
+        GridLayout {
+            id: registerLayout
+            columns: window.width < 760 ? 1 : 2
+            readonly property bool stacked: columns === 1
+            readonly property int statusWidth: window.width < 950 ? 91 : colors.registerStatusWidth
+            readonly property int amountWidth: window.width < 950 ? 100 : colors.registerAmountWidth
             Layout.fillWidth: true
             Layout.fillHeight: true
             visible: connectedClient.signedIn && !window.isReport
-            spacing: 12
+            columnSpacing: 12
+            rowSpacing: 12
             Panel {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
+                Layout.preferredHeight: registerLayout.stacked ? 168 : -1
+                Layout.verticalStretchFactor: registerLayout.stacked ? 3 : -1
                 ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: 12
@@ -498,8 +521,25 @@ ApplicationWindow {
                         implicitHeight: 28
                         color: colors.whiteMetal
                         radius: colors.imageRadius
-                        Label { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: "VEHICLE"; font.pixelSize: 10; font.weight: Font.DemiBold; color: colors.overviewMuted }
-                        Label { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: window.fleetMode ? "RATE & STATUS" : "STATUS"; font.pixelSize: 10; font.weight: Font.DemiBold; color: colors.overviewMuted }
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 10
+                            spacing: 8
+                            Caption { Layout.fillWidth: true; text: "VEHICLE" }
+                            Caption {
+                                Layout.minimumWidth: registerLayout.statusWidth
+                                Layout.maximumWidth: Layout.minimumWidth
+                                text: "STATUS"
+                            }
+                            Caption {
+                                Layout.minimumWidth: registerLayout.amountWidth
+                                Layout.maximumWidth: Layout.minimumWidth
+                                horizontalAlignment: Text.AlignRight
+                                text: window.fleetMode ? "DAILY RATE"
+                                    : registerLayout.amountWidth < 112 ? "VALUE" : "CONTRACT VALUE"
+                            }
+                        }
                     }
                     ListView {
                         id: register
@@ -513,6 +553,13 @@ ApplicationWindow {
                             required property var modelData
                             width: register.width
                             height: 54
+                            leftPadding: 10
+                            rightPadding: 10
+                            readonly property string recordStatus: window.fleetMode
+                                ? (window.fleetInsight(modelData.id)
+                                   ? window.availabilityLabel(window.fleetInsight(modelData.id).availability)
+                                   : modelData.listed ? "Listed" : "Out of service")
+                                : window.statusLabel(modelData)
                             highlighted: window.fleetMode ? window.selectedVehicle?.id === modelData.id : window.selected?.id === modelData.id
                             Accessible.name: window.fleetMode ? modelData.make + " " + modelData.model : modelData.vehicleName + " " + window.statusLabel(modelData)
                             onClicked: {
@@ -526,9 +573,10 @@ ApplicationWindow {
                                 border.width: parent.visualFocus ? 2 : 1
                             }
                             contentItem: RowLayout {
-                                spacing: 10
+                                spacing: 8
                                 ColumnLayout {
                                     Layout.fillWidth: true
+                                    Layout.minimumWidth: 0
                                     spacing: 2
                                     Label {
                                         Layout.fillWidth: true
@@ -542,11 +590,28 @@ ApplicationWindow {
                                         text: window.fleetMode ? modelData.id : window.displayDate(modelData.pickup) + " – " + window.displayDate(modelData.returnDue)
                                     }
                                 }
-                                Caption {
-                                    text: window.fleetMode ? window.money(modelData.dailyRateCents) + " / day · " +
-                                        (window.administrator && window.fleetInsight(modelData.id)
-                                         ? window.availabilityLabel(window.fleetInsight(modelData.id).availability)
-                                         : modelData.listed ? "Listed" : "Out of service") : window.statusLabel(modelData)
+                                RowLayout {
+                                    Layout.minimumWidth: registerLayout.statusWidth
+                                    Layout.maximumWidth: Layout.minimumWidth
+                                    spacing: 5
+                                    Rectangle {
+                                        implicitWidth: 5
+                                        implicitHeight: 5
+                                        radius: 3
+                                        color: recordStatus === "Available" ? colors.successDot
+                                            : recordStatus === "Overdue" || recordStatus === "Reserved" ? colors.warningDot
+                                            : recordStatus === "On rent" ? colors.activeDot : colors.neutralDot
+                                    }
+                                    Caption { Layout.fillWidth: true; text: recordStatus }
+                                }
+                                Label {
+                                    Layout.minimumWidth: registerLayout.amountWidth
+                                    Layout.maximumWidth: Layout.minimumWidth
+                                    text: window.money(window.fleetMode ? modelData.dailyRateCents : modelData.bookedValueCents)
+                                    color: colors.overviewInk
+                                    font.features: colors.numericFeatures
+                                    horizontalAlignment: Text.AlignRight
+                                    elide: Text.ElideLeft
                                 }
                             }
                         }
@@ -569,9 +634,13 @@ ApplicationWindow {
                 }
             }
             Panel {
+                objectName: "connectedBookingInspector"
                 visible: !window.fleetMode && window.selected !== null
-                Layout.preferredWidth: Math.max(210, Math.min(290, window.width * .30))
+                Layout.preferredWidth: registerLayout.stacked ? -1 : Math.max(210, Math.min(290, window.width * .30))
+                Layout.fillWidth: registerLayout.stacked
                 Layout.fillHeight: true
+                Layout.preferredHeight: registerLayout.stacked ? 115 : -1
+                Layout.verticalStretchFactor: registerLayout.stacked ? 2 : -1
                 Flickable {
                     anchors.fill: parent
                     clip: true
@@ -584,12 +653,14 @@ ApplicationWindow {
                     spacing: 8
                     InspectorHeading { text: "Booking details" }
                     Image {
+                        id: selectedBookingPhoto
                         Layout.fillWidth: true
                         Layout.preferredHeight: 110
                         visible: status === Image.Ready
                         source: connectedClient.referencePhoto(window.selected?.vehicleName || "")
                         fillMode: Image.PreserveAspectFit
                     }
+                    Caption { visible: selectedBookingPhoto.visible; text: "Photo shows the model." }
                     Label { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: window.selected?.vehicleName || ""; color: colors.overviewInk; font.weight: Font.DemiBold }
                     Caption { Layout.fillWidth: true; text: window.selected ? window.statusLabel(window.selected) + " · " + window.selected.customerName : "" }
                     Caption { Layout.fillWidth: true; wrapMode: Text.WrapAnywhere; text: window.selected?.id || "" }
@@ -623,9 +694,13 @@ ApplicationWindow {
                 }
             }
             Panel {
+                objectName: "connectedFleetInspector"
                 visible: window.fleetMode && !!window.selectedVehicle
-                Layout.preferredWidth: Math.max(215, Math.min(290, window.width * .3))
+                Layout.preferredWidth: registerLayout.stacked ? -1 : Math.max(215, Math.min(290, window.width * .3))
+                Layout.fillWidth: registerLayout.stacked
                 Layout.fillHeight: true
+                Layout.preferredHeight: registerLayout.stacked ? 115 : -1
+                Layout.verticalStretchFactor: registerLayout.stacked ? 2 : -1
                 Flickable {
                     anchors.fill: parent
                     clip: true
@@ -638,12 +713,14 @@ ApplicationWindow {
                     spacing: 8
                     InspectorHeading { text: "Vehicle details" }
                     Image {
+                        id: selectedVehiclePhoto
                         Layout.fillWidth: true
                         Layout.preferredHeight: 100
                         visible: status === Image.Ready
                         source: connectedClient.referencePhoto(window.selectedVehicle ? window.selectedVehicle.make + " " + window.selectedVehicle.model : "")
                         fillMode: Image.PreserveAspectFit
                     }
+                    Caption { visible: selectedVehiclePhoto.visible; text: "Photo shows the model." }
                     Label { Layout.fillWidth: true; elide: Text.ElideRight; font.weight: Font.DemiBold; text: window.selectedVehicle ? window.selectedVehicle.make + " " + window.selectedVehicle.model : "" }
                     Caption {
                         Layout.fillWidth: true

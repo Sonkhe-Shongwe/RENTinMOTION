@@ -1667,6 +1667,7 @@ ApplicationWindow {
                                         readonly property string vehicleName: fleet.vehicleNames[modelData.vehicleId] ||
                                             ("Vehicle " + modelData.vehicleId)
                                         readonly property string amount: window.exactMoney(rentalsModel.amountText(modelData.rentalId, false))
+                                        readonly property bool compactColumns: width < 480
                                         objectName: "overviewRecentRow" + index
                                         Layout.fillWidth: true
                                         Layout.minimumHeight: overviewScroll.shortOverview ? 49 : 56
@@ -1700,14 +1701,16 @@ ApplicationWindow {
                                             }
                                         }
                                         contentItem: RowLayout {
-                                            spacing: 12
+                                            spacing: contract.compactColumns ? 8 : 12
                                             Label {
+                                                objectName: "overviewRecentReference" + contract.index
                                                 text: contract.modelData.rentalId
                                                 color: designTokens.overviewMuted
                                                 font.features: designTokens.numericFeatures
                                                 font.pixelSize: 11
                                                 Layout.leftMargin: 6
-                                                Layout.preferredWidth: 42
+                                                Layout.minimumWidth: 45
+                                                Layout.maximumWidth: 45
                                             }
                                             ColumnLayout {
                                                 Layout.fillWidth: true
@@ -1723,15 +1726,18 @@ ApplicationWindow {
                                                     elide: Text.ElideRight
                                                 }
                                                 Label {
-                                                    text: "Started " + contract.modelData.startDate
+                                                    text: (contract.compactColumns ? "" : "Started ") + contract.modelData.startDate
                                                     color: designTokens.overviewMuted
                                                     font.pixelSize: 11
+                                                    font.features: designTokens.numericFeatures
                                                     Layout.fillWidth: true
                                                     elide: Text.ElideRight
                                                 }
                                             }
                                             RowLayout {
-                                                Layout.preferredWidth: 74
+                                                objectName: "overviewRecentStatus" + contract.index
+                                                Layout.minimumWidth: contract.compactColumns ? 72 : designTokens.registerStatusWidth
+                                                Layout.maximumWidth: Layout.minimumWidth
                                                 spacing: 5
                                                 Rectangle {
                                                     implicitWidth: 5
@@ -1755,11 +1761,13 @@ ApplicationWindow {
                                                 font.features: designTokens.numericFeatures
                                                 font.pixelSize: 12
                                                 Layout.rightMargin: 6
-                                                Layout.preferredWidth: Math.min(implicitWidth, contract.width * 0.28)
+                                                Layout.minimumWidth: contract.compactColumns ? 96 : designTokens.registerAmountWidth
+                                                Layout.maximumWidth: Layout.minimumWidth
                                                 horizontalAlignment: Text.AlignRight
                                                 elide: Text.ElideRight
                                             }
                                             SidebarGlyph {
+                                                objectName: "overviewRecentNavigation" + contract.index
                                                 kind: "right"
                                                 glyphColor: designTokens.overviewMuted
                                                 Layout.preferredWidth: 18
@@ -2141,9 +2149,7 @@ ApplicationWindow {
                                         galleryView.positionViewAtBeginning()
                                 })
                                 // Let the contact sheet make room for the selected-vehicle inspector.
-                                readonly property bool featuredResult: count === 1
-                                readonly property int collectionColumns: featuredResult ? 1 :
-                                    width >= 1000 ? 4 : width >= 690 ? 3 : width >= 414 ? 2 : 1
+                                readonly property int collectionColumns: width >= 1000 ? 4 : width >= 690 ? 3 : width >= 414 ? 2 : 1
                                 onCollectionColumnsChanged: Qt.callLater(function() {
                                     if (!galleryView.visible || !window.gallery || fleet.selectedId === "")
                                         return
@@ -2159,14 +2165,13 @@ ApplicationWindow {
                                     }
                                 })
                                 cellWidth: (width - 5) / collectionColumns
-                                // A single actual result earns a larger reference stage.
                                 readonly property int preferredCellHeight: Math.max(199,
-                                    Math.min(window.height < 800 ? 236 : 258, Math.round(cellWidth * 0.61) + 64))
+                                    Math.min(window.height < 800 ? 236 : 258,
+                                             Math.round((cellWidth - 26) / designTokens.cataloguePhotoRatio) + 94))
                                 // Use two complete readable rows where the actual
                                 // wide selected viewport has room; do not shrink
                                 // below the existing 232px two-row target.
-                                cellHeight: featuredResult ? 336 :
-                                    (fleet.selectedId !== "" && height >= 464
+                                cellHeight: (fleet.selectedId !== "" && height >= 464
                                         ? Math.min(preferredCellHeight, Math.floor(height / 2))
                                         : preferredCellHeight)
                                 ScrollBar.vertical: StudioScrollBar {}
@@ -2220,9 +2225,7 @@ ApplicationWindow {
                                     required property bool available
                                     required property bool retired
                                      required property bool maintenance
-                                    width: galleryView.featuredResult
-                                        ? Math.min(600, galleryView.cellWidth - 12)
-                                        : galleryView.cellWidth - 12
+                                    width: galleryView.cellWidth - 12
                                     height: galleryView.cellHeight - 10
                                     padding: 7
                                     readonly property bool isSelected: fleet.selectedId === vehicleId
@@ -2282,10 +2285,9 @@ ApplicationWindow {
                                                       + "?v=" + fleetPhotos.revision : ""
 
                                                 visible: photoAvailable && status === Image.Ready
-                                                // Keep the entire reference inside its approved matte.
-                                                fillMode: galleryView.featuredResult ? Image.PreserveAspectFit : Image.PreserveAspectCrop
+                                                fillMode: Image.PreserveAspectCrop
                                                 cache: false
-                                                Accessible.name: "Illustrative photo for " + vehicleCard.displayName
+                                                Accessible.name: "Photo of " + vehicleCard.displayName
                                             }
                                             VehicleSilhouette {
                                                 id: vehicleArt
@@ -2378,7 +2380,8 @@ ApplicationWindow {
                                             Label {
                                                 objectName: "fleetGalleryMediaStatus"
                                                 font.pixelSize: 10
-                                                text: cardPhoto.visible ? "Illustrative photo"
+                                                visible: !cardPhoto.visible
+                                                text: cardPhoto.visible ? ""
                                                     : cardPhoto.status === Image.Loading ? "Loading image"
                                                     : cardPhoto.photoAvailable && cardPhoto.status === Image.Error ? "Image unavailable" : "Illustration"
                                                 color: designTokens.cobaltMuted
@@ -2388,6 +2391,14 @@ ApplicationWindow {
                                         RowLayout {
                                             Layout.fillWidth: true
                                             spacing: 4
+                                            FleetStatusPill {
+                                                objectName: "fleetCardStatusPill"
+                                                available: vehicleCard.available
+                                                retired: vehicleCard.retired
+                                                maintenance: vehicleCard.maintenance
+                                                Layout.minimumWidth: designTokens.registerStatusWidth
+                                                Layout.maximumWidth: Layout.minimumWidth
+                                            }
                                             Label {
                                                 objectName: "fleetCardRate"
                                                 // Presentation-only thousands separators;
@@ -2397,18 +2408,14 @@ ApplicationWindow {
                                                 font.features: designTokens.numericFeatures
                                                 font.pixelSize: 12
                                                 font.weight: Font.DemiBold
+                                                Layout.fillWidth: true
+                                                horizontalAlignment: Text.AlignRight
+                                                elide: Text.ElideLeft
                                             }
                                             Label {
                                                 text: "/ day"
                                                 color: designTokens.cobaltMuted
                                                 font.pixelSize: 11
-                                            }
-                                            Item { Layout.fillWidth: true }
-                                            FleetStatusPill {
-                                                objectName: "fleetCardStatusPill"
-                                                available: vehicleCard.available
-                                                retired: vehicleCard.retired
-                                                 maintenance: vehicleCard.maintenance
                                             }
                                         }
                                     }
@@ -2592,7 +2599,10 @@ ApplicationWindow {
                                         Label {
                                             objectName: "fleetTableRate"
                                             text: window.exactMoney(vehicleRow.dailyRateText)
-                                            Layout.preferredWidth: 110
+                                            Layout.minimumWidth: designTokens.registerAmountWidth
+                                            Layout.maximumWidth: Layout.minimumWidth
+                                            horizontalAlignment: Text.AlignRight
+                                            font.features: designTokens.numericFeatures
                                             color: designTokens.cobaltInk
                                             font.pixelSize: 12
                                         }
@@ -2601,7 +2611,8 @@ ApplicationWindow {
                                             available: vehicleRow.available
                                             retired: vehicleRow.retired
                                              maintenance: vehicleRow.maintenance
-                                            Layout.preferredWidth: 80
+                                            Layout.minimumWidth: designTokens.registerStatusWidth
+                                            Layout.maximumWidth: Layout.minimumWidth
                                         }
                                     }
                                 }
@@ -2797,7 +2808,8 @@ ApplicationWindow {
                                         objectName: "fleetPhotoDisclaimer"
                                         width: parent.width
                                         font.pixelSize: 10
-                                        text: inspectorPhoto.visible ? "Illustrative photo"
+                                        text: inspectorPhoto.visible
+                                            ? (inspectorPhoto.photoDetails.credit?.kind === "custom" ? "Operator photo" : "Photo shows the model")
                                             : inspectorPhoto.status === Image.Loading ? "Loading image"
                                             : inspectorPhoto.photoAvailable && inspectorPhoto.status === Image.Error ? "Image unavailable" : "Illustration"
                                         color: designTokens.shellMuted
@@ -3887,14 +3899,38 @@ ApplicationWindow {
                                 delegate: Rectangle {
                                     required property var modelData
                                     width: reportRows.width
-                                    height: rowText.implicitHeight + 20
+                                    height: reportLine.implicitHeight + 20
                                     color: window.ice; radius: 6
-                                    Label {
-                                        id: rowText; anchors.fill: parent; anchors.margins: 10
-                                        wrapMode: Text.WordWrap; color: window.ink
-                                        text: modelData.label + "\n" + modelData.dates +
-                                            (modelData.actual ? " | Returned " + modelData.actual : "") +
-                                            (modelData.detail ? " | " + modelData.detail : "")
+                                    RowLayout {
+                                        id: reportLine
+                                        anchors.fill: parent
+                                        anchors.margins: 10
+                                        Label {
+                                            Layout.fillWidth: true
+                                            Layout.minimumWidth: 0
+                                            wrapMode: Text.Wrap
+                                            color: window.ink
+                                            font.features: designTokens.numericFeatures
+                                            text: modelData.label + "\n" + modelData.dates +
+                                                (modelData.actual ? " · Returned " + modelData.actual : "") +
+                                                (modelData.detail ? " · " + modelData.detail : "")
+                                        }
+                                        Label {
+                                            Layout.minimumWidth: designTokens.registerStatusWidth
+                                            Layout.maximumWidth: Layout.minimumWidth
+                                            text: modelData.status
+                                            font.pixelSize: 11
+                                            color: designTokens.overviewMuted
+                                        }
+                                        Label {
+                                            visible: modelData.amount !== ""
+                                            Layout.minimumWidth: designTokens.registerAmountWidth
+                                            Layout.maximumWidth: Layout.minimumWidth
+                                            horizontalAlignment: Text.AlignRight
+                                            font.features: designTokens.numericFeatures
+                                            text: window.exactMoney(modelData.amount)
+                                            color: window.ink
+                                        }
                                     }
                                 }
                             }
@@ -5015,10 +5051,7 @@ ApplicationWindow {
                                                 fillMode: Image.PreserveAspectCrop
                                                 asynchronous: true
                                                 visible: hasReference && status === Image.Ready
-                                                Accessible.name: "Illustrative photo of the vehicle model"
-                                                ToolTip.visible: referenceHover.hovered
-                                                ToolTip.text: "Illustrative photo"
-                                                HoverHandler { id: referenceHover }
+                                                Accessible.name: "Vehicle photo"
                                             }
 
                                             ColumnLayout {

@@ -3,7 +3,7 @@ import type { InsightInterval, InsightPeriod, OperationsQueue, StaffBookingFilte
 import { insightPeriods } from "../shared/api";
 import { currency, dateLabel } from "./client";
 import { Icon } from "./Design";
-import { availabilityLabels, queueLabels } from "./desk-model";
+import { availabilityLabels, availabilityStyles, queueLabels } from "./desk-model";
 import type { BookingView, FleetView } from "./desk-model";
 
 const TrendChart = lazy(() => import("./TrendChart"));
@@ -122,11 +122,14 @@ function Performance({ data, openFleet, openBookings }: {
       </select></label></div>
     {!ranking.length ? <p className="empty-state">No fleet records in this workspace.</p>
       : <div className="table-scroll" role="region" aria-labelledby="performance-title" tabIndex={0}><table>
-        <thead><tr><th scope="col">Vehicle</th><th scope="col">Today</th><th scope="col">Booked value</th><th scope="col">Utilisation</th><th scope="col">Bookings</th></tr></thead>
+        <thead><tr><th scope="col">Vehicle</th><th scope="col" className="status-column">Today</th>
+          <th scope="col" className="amount-column">Booked value</th><th scope="col" className="count-column">Utilisation</th>
+          <th scope="col" className="count-column">Bookings</th></tr></thead>
         <tbody>{ranking.map(vehicle => <tr key={vehicle.id}>
           <th scope="row"><button className="row-button" onClick={() => openFleet({ vehicleId: vehicle.id })}>{vehicle.name}<small>{vehicle.id}</small></button></th>
-          <td>{availabilityLabels[vehicle.availability]}</td><td className="numeric">{currency(vehicle.bookedValueCents)}</td>
-          <td><button className="number-link" aria-label={`Recorded use for ${vehicle.name}`}
+          <td><span className={`status ${availabilityStyles[vehicle.availability]}`}>{availabilityLabels[vehicle.availability]}</span></td>
+          <td className="numeric">{currency(vehicle.bookedValueCents)}</td>
+          <td className="numeric"><button className="number-link" aria-label={`Recorded use for ${vehicle.name}`}
             onClick={() => openBookings({ vehicle: vehicle.id, status: "usage", from: data.start, through: data.today })}>
             {vehicle.utilisationPercent}%</button></td><td className="numeric">{vehicle.starts}</td>
         </tr>)}</tbody>

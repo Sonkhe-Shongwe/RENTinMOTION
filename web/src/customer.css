@@ -10,7 +10,6 @@
 .hero-media { position: absolute; inset: 0; border-radius: 0; }
 .hero-media img { object-position: 50% 53%; }
 .hero-media::after { position: absolute; inset: 0; content: ""; background: linear-gradient(90deg, var(--rg-shell) 0%, rgb(12 12 14 / .42) 15%, transparent 38%), linear-gradient(0deg, rgb(12 12 14 / .62), transparent 43%); }
-.hero-photo-label { position: absolute; display: flex; align-items: center; gap: 8px; inset: auto auto 56px 32px; color: var(--rg-shell-text); font-size: .9rem; font-weight: 650; text-shadow: 0 1px 6px var(--rg-shell); }
 .customer-content { position: relative; padding-bottom: 52px; }
 .quote-panel { position: relative; margin-top: -38px; padding: 18px var(--rg-space-6) var(--rg-space-6); box-shadow: 0 10px 28px rgb(12 12 14 / .07); }
 .quote-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: var(--rg-space-3); }
@@ -40,30 +39,34 @@
 .fleet-search select { min-width: 146px; }
 .fleet, .customer-bookings { list-style: none; padding: 0; margin: 0; }
 .fleet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rg-space-4); }
-.fleet li { min-width: 0; transition: border-color var(--rg-hover-duration), box-shadow var(--rg-hover-duration); }
+.fleet li { display: grid; grid-template-rows: auto 1fr; min-width: 0; transition: border-color var(--rg-hover-duration), box-shadow var(--rg-hover-duration); }
 .fleet li:hover, .fleet li:focus-within { border-color: var(--rg-input-edge); box-shadow: 0 6px 16px rgb(12 12 14 / .06); }
-.fleet .model-photo { margin: 7px 7px 0; aspect-ratio: 1.73; }
-.vehicle-details { display: grid; gap: 5px; padding: 12px 16px 14px; }
+.fleet .model-photo { margin: var(--rg-space-2) var(--rg-space-2) 0; aspect-ratio: var(--rg-catalogue-photo-ratio); }
+.vehicle-details { display: grid; grid-template-rows: auto 1fr auto; gap: var(--rg-space-2); padding: var(--rg-space-3); }
+.vehicle-meta { display: flex; justify-content: space-between; align-items: center; gap: var(--rg-space-2); }
 .vehicle-type { font-size: .75rem; line-height: 1.2; font-weight: 650; color: var(--rg-muted); }
-.vehicle-details h3 { font-size: clamp(1.05rem, 2.1vw, 1.3rem); }
-.vehicle-rate { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 5px; }
+.vehicle-details h3 { font-size: 1.15rem; line-height: 1.25; min-block-size: 2lh; }
+.vehicle-rate { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--rg-space-2); }
+.vehicle-rate p { justify-self: end; text-align: right; }
 .vehicle-rate strong { color: var(--rg-ink); font-size: 1.14rem; font-variant-numeric: tabular-nums; }
-.vehicle-rate p span { font-size: .82rem; white-space: nowrap; }
+.vehicle-rate p span { font-size: .82rem; }
 .vehicle-rate button { border-color: var(--rg-rule); background: var(--rg-metal); }
 .vehicle-rate button:hover:not(:disabled) { background: var(--rg-hover); border-color: var(--rg-input-edge); }
 .vehicle-rate button:disabled { background: var(--rg-disabled); }
 .customer-bookings { display: grid; gap: var(--rg-space-2); }
-.customer-bookings li { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 24px; padding: var(--rg-space-4); }
-.booking-name { display: flex; flex: 1 1 200px; align-items: center; gap: var(--rg-space-3); }
+.customer-bookings li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 13rem) var(--rg-status-column) 9rem; grid-template-areas: "vehicle dates status action"; align-items: center; gap: var(--rg-space-3); padding: var(--rg-space-4); }
+.booking-name { grid-area: vehicle; display: flex; min-width: 0; align-items: center; gap: var(--rg-space-3); }
 .booking-name > .icon { margin-inline: 4px; }
 .booking-name small { color: var(--rg-muted); }
-.customer-bookings li > p { font-variant-numeric: tabular-nums; }
+.booking-dates { grid-area: dates; font-variant-numeric: tabular-nums; }
+.booking-status { grid-area: status; }
+.booking-action { grid-area: action; justify-self: end; }
 
 @media (max-width: 850px) {
   .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
   .quote-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fleet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hero-photo-label { left: 16px; }
+  .customer-bookings li { grid-template-columns: minmax(0, 1fr) var(--rg-status-column); grid-template-areas: "vehicle status" "dates action"; }
 }
 @media (max-width: 600px) {
   .hero-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
@@ -74,13 +77,13 @@
   .hero-vehicle { min-height: 176px; }
   .hero-media { border-radius: var(--rg-photo-radius) var(--rg-photo-radius) 0 0; }
   .hero-media::after { background: linear-gradient(0deg, rgb(12 12 14 / .72), transparent 57%); }
-  .hero-photo-label { bottom: 30px; }
   .quote-panel { margin-top: -20px; padding: var(--rg-space-4); }
   .quote-form label:first-child, .quote-form button { grid-column: 1 / -1; }
   .quote-result { gap: var(--rg-space-3); }
   .fleet-search { width: 100%; }
   .fleet { gap: var(--rg-space-3); }
-  .vehicle-details { padding: 10px 12px 12px; }
+  .customer-bookings li { grid-template-columns: minmax(0, 1fr) auto; }
+  .booking-name > .icon { display: none; }
 }
 @media (max-width: 440px) {
   .fleet { grid-template-columns: minmax(0, 1fr); }

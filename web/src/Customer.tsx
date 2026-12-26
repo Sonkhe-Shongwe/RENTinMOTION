@@ -126,7 +126,6 @@ export function Customer({ session, access }: { session: Session | null; access:
           </div>
           <div className="hero-vehicle">
             <VehiclePhoto imageKey="ford_ranger" name="Ford Ranger" className="hero-media" priority />
-            <div className="hero-photo-label"><Icon name="car" /><span>Ford Ranger</span></div>
           </div>
         </div>
       </section>
@@ -180,11 +179,16 @@ export function Customer({ session, access }: { session: Session | null; access:
           {matching.map(vehicle => <li key={vehicle.id} className="panel">
             <VehiclePhoto imageKey={vehicle.imageKey} name={`${vehicle.make} ${vehicle.model}`} />
             <div className="vehicle-details">
-              <p className="vehicle-type">{vehicle.kind === "car" ? "Car" : "Motorcycle"}</p>
+              <div className="vehicle-meta">
+                <p className="vehicle-type">{vehicle.kind === "car" ? "Car" : "Motorcycle"}</p>
+                <span className="status status-returned">Listed</span>
+              </div>
               <h3>{vehicle.make} {vehicle.model}</h3>
-              <div className="vehicle-rate"><p><strong>{currency(vehicle.dailyRateCents)}</strong> <span>/ day</span></p>
+              <div className="vehicle-rate">
                 <button onClick={() => { document.getElementById("quote")?.scrollIntoView(); selectVehicle(vehicle.id); }}
-                  disabled={busy} aria-label={`Get a quote for ${vehicle.make} ${vehicle.model}`}>Select <Icon name="chevron" /></button></div>
+                  disabled={busy} aria-label={`Get a quote for ${vehicle.make} ${vehicle.model}`}>Select <Icon name="chevron" /></button>
+                <p><strong>{currency(vehicle.dailyRateCents)}</strong> <span>/ day</span></p>
+              </div>
             </div>
           </li>)}
         </ul>
@@ -198,11 +202,13 @@ export function Customer({ session, access }: { session: Session | null; access:
         <ul className="customer-bookings">{bookings?.map(booking => <li key={booking.id} className="panel">
             <div className="booking-name"><Icon name="clipboard" /><div><h3>{booking.vehicleName ?? booking.vehicleId}</h3>
               <small className="reference">{booking.id}</small></div></div>
-            <p>{dateLabel(booking.pickup)} – {dateLabel(booking.returnDue)}</p>
-            <BookingStatus status={booking.status} />
+            <p className="booking-dates">{dateLabel(booking.pickup)} – {dateLabel(booking.returnDue)}</p>
+            <div className="booking-status"><BookingStatus status={booking.status} /></div>
             {!customer.demo && booking.status === "reserved" && booking.pickup >= today() &&
-              <ConfirmCancellation label="Cancel booking" description="Your reservation will be cancelled and its dates will become available again."
-                disabled={busy} onConfirm={() => cancel(booking)} focusAfter={() => bookingHeading.current?.focus()} />}
+              <div className="booking-action">
+                <ConfirmCancellation label="Cancel booking" description="Your reservation will be cancelled and its dates will become available again."
+                  disabled={busy} onConfirm={() => cancel(booking)} focusAfter={() => bookingHeading.current?.focus()} />
+              </div>}
           </li>)}</ul>
       </section>}
       {access}

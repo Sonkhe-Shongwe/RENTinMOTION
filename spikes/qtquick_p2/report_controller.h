@@ -41,9 +41,9 @@ public:
     QVariantList rows()const{
         QVariantList out;
         if(m_report)for(const auto &r:m_report->rows){
-            const auto amount=m_report->filter.kind=="MAINTENANCE"?QString():QString(" | R %1").arg(formatBookingCents(r.commitmentCents));
+            const auto amount=m_report->filter.kind=="MAINTENANCE"?QString():formatBookingCents(r.commitmentCents);
             const auto extra=r.relatedId.isEmpty()?r.detail:QString("Rental %1").arg(r.relatedId);
-            out.append(QVariantMap{{"label",r.id+" | "+r.vehicleId+" | "+r.status+amount},
+            out.append(QVariantMap{{"label",r.id+" · "+r.vehicleId},{"status",r.status},{"amount",amount},
                 {"dates",r.start.toString(Qt::ISODate)+" to "+r.end.toString(Qt::ISODate)},
                 {"detail",extra},{"actual",r.actual.toString(Qt::ISODate)}});
         }

@@ -94,7 +94,8 @@ export function FleetRegister({ session, vehicles, insights, preset, openBooking
         }}>Clear filters</button></div>}
         {rows.length === 0 ? <p className="empty-state">{hasFilters ? "No vehicles match these filters." : "No vehicles in the fleet."}</p>
           : <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="fleet-register"><table>
-            <thead><tr><th scope="col">Vehicle</th><th scope="col">Daily rate</th><th scope="col">Today</th>{insights && <th scope="col" className="value-column">Next pickup</th>}</tr></thead>
+            <thead><tr><th scope="col">Vehicle</th><th scope="col" className="amount-column">Daily rate</th>
+              <th scope="col" className="status-column">Today</th>{insights && <th scope="col" className="date-column align-end">Next pickup</th>}</tr></thead>
             <tbody>{rows.map(item => {
               const data = byVehicle.get(item.id);
               const availability = !item.listed ? "outOfService" : data?.availability;
@@ -106,7 +107,7 @@ export function FleetRegister({ session, vehicles, insights, preset, openBooking
                   }}>{vehicleName(item)}<small>{item.id}</small></button></th>
                 <td className="numeric">{currency(item.dailyRateCents)}</td>
                 <td><span className={`status ${availability ? availabilityStyles[availability] : "status-returned"}`}>{availability ? availabilityLabels[availability] : "Listed"}</span></td>
-                {insights && <td className="value-column">{data?.nextPickup ? dateLabel(data.nextPickup) : "—"}</td>}
+                {insights && <td className="numeric">{data?.nextPickup ? dateLabel(data.nextPickup) : "—"}</td>}
               </tr>;
             })}</tbody>
           </table></div>}
@@ -116,6 +117,7 @@ export function FleetRegister({ session, vehicles, insights, preset, openBooking
           <div className="inspector-title"><h2 id="vehicle-title" tabIndex={-1} ref={detailHeading}>Vehicle details</h2>
             {selectedData && <span className={`status ${availabilityStyles[selectedData.availability]}`}>{availabilityLabels[selectedData.availability]}</span>}</div>
           <VehiclePhoto imageKey={selected.imageKey} name={vehicleName(selected)} />
+          <p className="inspector-photo-note">Vehicle photography is illustrative.</p>
           <h3 className="inspector-name">{vehicleName(selected)}</h3>
           {insights && selectedData && <dl className="fleet-insight">
             <div><dt>Booked value · {insights.period} days</dt><dd>{currency(selectedData.bookedValueCents)}</dd></div>

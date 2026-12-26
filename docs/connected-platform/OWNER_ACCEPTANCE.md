@@ -58,11 +58,17 @@ Customer and employee names are invented. The review contains no actual personal
 
 The running service passed sign-in for all four local accounts. An administrator saw 90-day analytics, the overdue return and today's eligible pickup. The agent could access the booking register, and the service refused administrator reporting for that role. The two customer histories were disjoint, and customer sessions were refused access to the staff register. Both database files passed SQLite integrity and foreign-key checks. Local Workspace held 131 vehicles and 27 contracts, of which 3 were active, 18 returned and 6 archived. The connected review register held 33 bookings, including the 31 Johannesburg scenarios. The audit checked vehicle and contract identity, representative vehicle configurations, chronology, handover timestamps, rates and terms. Four native E2 checks, web type checking and all 11 web tests passed.
 
-The review executable is `build/owner-acceptance/app/RENTinMOTION.exe` and its SHA-256 is `f4f4854017fa3ebd8433bf34baf176b64623e57f99aa774ae89adc2e564ae7cd`. This is a local application run. The review creates no distribution installer. Owner acceptance remains pending.
+The review shortcuts launch `build/owner-acceptance/app/RENTinMOTION-Visual.exe` with SHA-256 `bd52c48e56fcd940f0ee347209d4e54cb5b3c22dfb649440de3cfe3e1472e0fb`. The earlier readiness executable, `build/owner-acceptance/app/RENTinMOTION.exe`, is retained with SHA-256 `f4f4854017fa3ebd8433bf34baf176b64623e57f99aa774ae89adc2e564ae7cd`. Both review shortcuts continue to use the existing owner review stores and authentication.
+
+The visual pass checked uniform catalogue cards, aligned register columns, right-aligned monetary values and the placement of photo disclosures. Both web portals were checked at 1440 × 900, 1920 × 1050 and 390 × 844. On Windows with Qt 6.10.2, Local Workspace was checked at 1280 × 820 and 1024 × 700, and Connected Workspace at 1280 × 840 and 650 × 720. Windows maximised to 1366 × 697 during the final captures. Compact web tables scroll horizontally within their panels. Compact Windows Connected registers stack their details below the list, with scrollable content in both panels. Captures and Windows smoke logs are in the local directory `build/owner-acceptance/visual-review-final`. The connected regression used an isolated database to verify analytics, booking drill-down, check-out, return, rate editing and role access. Final installer creation and publication are paused pending owner acceptance.
+
+Verification passed with `npm run typecheck`, `npm test` (11 tests) and `npm run build` in `web`, the Windows `--offline-parity-smoke` and `web/scripts/test-native-connected.mjs` runs, and 10 CTest checks for the Windows catalogue, photo details, overview and Recent Contracts.
 
 ## Manual checklist
 
 Record each result as **Pass**, **Issue** or **Deferred**. Include the experience, role, contract or vehicle ID, expected and observed result. Keep access keys out of screenshots and feedback.
+
+- [ ] Compare standard, maximised and compact layouts. Check card geometry and daily-rate placement, Recent Contracts reference, vehicle, status and value columns, and access to controls inside scrollable registers and details panels. Confirm model photo information is available in vehicle details or catalogue information.
 
 ### Customer web
 

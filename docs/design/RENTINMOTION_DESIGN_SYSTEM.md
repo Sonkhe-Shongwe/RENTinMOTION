@@ -29,6 +29,12 @@ The web uses [shared token aliases](../../web/src/design-system.css) and [shared
 
 Use operational language in navigation, forms, records, notifications and Windows setup. Keep engineering fixture and test terminology in engineering records. At public entry points, state that access is read-only and that records are provided for illustration. Keep privacy instructions next to the relevant form.
 
+## Cards and registers
+
+Use a consistent catalogue image frame, title area, rate line and status badge location within each viewport. Keep the same card dimensions when a filter leaves one result. Put photographic disclosures in catalogue information or vehicle details.
+
+Keep status and amount columns stable across records, align indicator dots at the leading edge, and use right-aligned amounts and tabular numerals where supported. Keep register headers aligned with the corresponding values. Use an internal scroll region on compact widths if the complete register needs more horizontal space.
+
 ## Visual acceptance
 
 For every UI change, record the application revision, affected surfaces, rendered evidence and limitations in the current QA or workstream record.
@@ -38,3 +44,4 @@ For every UI change, record the application revision, affected surfaces, rendere
 3. Run focused functional regressions as well as the visual review. Record any owner-approved change to the visual direction with traceable evidence. Obtain owner visual sign-off where the applicable acceptance gate calls for it.
 4. For an administrator change on either platform, review the equivalent flow on web and connected Windows. Check discoverability, data definitions and period, access permissions, filter preservation, completion or feedback, and visual consistency in both rendered interfaces. Use the Worker for shared calculations and keep platform-specific presentation native to its interface. Record any role, data or platform constraint and seek owner approval before intentionally deferring parity.
 5. Read affected interface copy, accessible names, record labels, feedback and setup text for engineering jargon. Check that public access, illustrative records and image disclosures remain clear at the relevant entry points.
+6. Verify card geometry, register alignment, and access to data and actions at standard, maximised and compact sizes. Include a filtered single result and rows with differently sized values.

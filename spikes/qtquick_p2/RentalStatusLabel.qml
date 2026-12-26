@@ -19,7 +19,9 @@ Rectangle {
     Accessible.name: statusValue + " rental status"
     RowLayout {
         id: badgeContent
-        anchors.centerIn: parent
+        anchors.left: parent.left
+        anchors.leftMargin: 9
+        anchors.verticalCenter: parent.verticalCenter
         spacing: 5
         Accessible.ignored: true
         Rectangle {

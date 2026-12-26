@@ -39,6 +39,9 @@
   --rg-danger-surface: #F8E8EB;
   --rg-control-radius: 7px;
   --rg-photo-radius: 5px;
+  --rg-catalogue-photo-ratio: 16 / 9;
+  --rg-status-column: 8rem;
+  --rg-amount-column: 8rem;
   --rg-panel-radius: 12px;
   --rg-shell-radius: 6px;
   --rg-target: 44px;

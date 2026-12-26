@@ -15,6 +15,9 @@ QtObject {
     readonly property color warningOnDark: "#FFC473"
     readonly property color neutralDot: "#777781"
     readonly property var numericFeatures: ({ "tnum": 1, "lnum": 1 })
+    readonly property real cataloguePhotoRatio: 16 / 9
+    readonly property int registerStatusWidth: 100
+    readonly property int registerAmountWidth: 112
     readonly property int controlRadius: 7
     readonly property int imageRadius: 5
     readonly property int panelRadius: 12

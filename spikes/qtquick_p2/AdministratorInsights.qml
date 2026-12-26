@@ -429,7 +429,7 @@ Flickable {
                         required property var modelData
                         Layout.fillWidth: true
                         spacing: 10
-                        Muted { Layout.preferredWidth: 20; text: index + 1; horizontalAlignment: Text.AlignHCenter }
+                        Muted { Layout.preferredWidth: 20; text: index + 1; horizontalAlignment: Text.AlignRight; font.features: colors.numericFeatures }
                         ItemDelegate {
                             id: vehicleLink
                             Layout.fillWidth: true
@@ -445,13 +445,23 @@ Flickable {
                                 border.color: vehicleLink.visualFocus ? colors.overviewInk : "transparent"
                             }
                         }
-                        Muted { visible: !insights.offline; Layout.preferredWidth: 92; text: insights.availability(modelData.availability) }
+                        Muted {
+                            visible: !insights.offline
+                            Layout.minimumWidth: colors.registerStatusWidth
+                            Layout.maximumWidth: Layout.minimumWidth
+                            text: insights.availability(modelData.availability)
+                        }
                         TextLabel {
-                            Layout.preferredWidth: 104
+                            Layout.minimumWidth: colors.registerAmountWidth
+                            Layout.maximumWidth: Layout.minimumWidth
                             horizontalAlignment: Text.AlignRight
+                            font.features: colors.numericFeatures
                             text: insights.money(modelData.bookedValueCents)
                         }
                         StudioButton {
+                            Layout.minimumWidth: 82
+                            Layout.maximumWidth: Layout.minimumWidth
+                            font.features: colors.numericFeatures
                             text: insights.offline || insights.rank === 2 ? modelData.starts + (modelData.starts === 1 ? " start" : " starts") : insights.percent(modelData.utilisationPercent)
                             Accessible.name: (insights.offline || insights.rank === 2 ? "Rental starts for " : "Recorded use for ") + modelData.name + " " + text
                             enabled: !insights.busy

@@ -29,7 +29,31 @@ QQuickItem *visibleControl(QQuickItem *item, const QString &name) {
 }
 
 bool captureReview(QQuickWindow &window, const QString &path) {
-    return QTest::qWaitFor([&] { return window.isExposed(); }, 10000) && window.grabWindow().save(path, "PNG");
+    if (!QTest::qWaitFor([&] { return window.isExposed(); }, 10000)) return false;
+    QTest::qWait(180); // Let Qt Quick polish the layout after a native resize.
+    return window.grabWindow().save(path, "PNG");
+}
+
+bool captureRegisterSizes(QQuickWindow &window, const QString &stem, const QSize &compact,
+                          const QString &compactInspector = {}) {
+    const QSize standard = window.size();
+    if (!captureReview(window, stem + ".png")) return false;
+    window.showMaximized();
+    const bool maximised = QTest::qWaitFor([&] {
+        return window.windowState() == Qt::WindowMaximized;
+    }, 4000) && captureReview(window, stem + "-maximised.png");
+    window.showNormal();
+    if (!QTest::qWaitFor([&] { return window.windowState() == Qt::WindowNoState; }, 4000)) return false;
+    window.resize(compact);
+    const bool compactCaptured = QTest::qWaitFor([&] {
+        return window.size() == compact;
+    }, 4000) && captureReview(window, stem + "-compact.png");
+    const auto *inspector = compactInspector.isEmpty() ? nullptr : visibleControl(window.contentItem(), compactInspector);
+    const bool inspectorFits = compactInspector.isEmpty() || (inspector && inspector->height() >= 100
+        && inspector->mapToScene(QPointF(0, inspector->height())).y() <= compact.height());
+    if (!inspectorFits) qCritical() << "Compact register inspector does not fit:" << compactInspector;
+    window.resize(standard);
+    return maximised && compactCaptured && inspectorFits;
 }
 
 int connectedSmoke(ConnectedClient &client, QObject &window, const QString &origin) {
@@ -56,11 +80,12 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
             && client.report().value("queues").toMap().value("overdue").toMap().value("total").toInt() == 1;
     })) return 3;
     const QString capture = qEnvironmentVariable("RIM_SMOKE_CAPTURE");
+    const QString captureStem = QFileInfo(capture).absolutePath() + '/' + QFileInfo(capture).completeBaseName();
     auto dashboard = window.findChild<QObject *>("administratorInsights");
     if (!dashboard) return 10;
     if (!capture.isEmpty()) {
         const auto quickWindow = qobject_cast<QQuickWindow *>(&window);
-        if (!quickWindow || !captureReview(*quickWindow, capture)) {
+        if (!quickWindow || !captureRegisterSizes(*quickWindow, captureStem, QSize(650, 720))) {
             qCritical() << "The connected review capture could not be produced.";
             return 9;
         }
@@ -68,7 +93,7 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
         quickWindow->resize(650, 820);
         window.setProperty("section", "analytics");
         QTest::qWait(200);
-        const auto compact = QFileInfo(capture).absolutePath() + '/' + QFileInfo(capture).completeBaseName() + "-compact.png";
+        const auto compact = captureStem + "-analytics-compact.png";
         if (window.property("chartPlotWidth").toReal() < 220 || !quickWindow->grabWindow().save(compact, "PNG")) return 9;
         quickWindow->resize(wideSize);
         window.setProperty("section", "overview");
@@ -85,9 +110,9 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
     })) return 4;
     if (!capture.isEmpty()) {
         const auto quickWindow = qobject_cast<QQuickWindow *>(&window);
-        const QString bookingsImage = QFileInfo(capture).absolutePath() + '/' + QFileInfo(capture).completeBaseName() + "-bookings.png";
         QTest::qWait(160);
-        if (!quickWindow || !captureReview(*quickWindow, bookingsImage)) return 9;
+        if (!quickWindow || !captureRegisterSizes(*quickWindow, captureStem + "-bookings", QSize(650, 720),
+                                                  "connectedBookingInspector")) return 9;
     }
     client.loadBookings(id, "all", 1);
     if (!expect("native reference search", [&] { return visible("reserved"); })) return 11;
@@ -102,6 +127,8 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
         return window.property("section").toString() == "fleet"
             && !client.busy() && !client.failed() && client.vehicles().size() == 6;
     })) return 7;
+    if (!capture.isEmpty() && !captureRegisterSizes(*connectedWindow, captureStem + "-fleet", QSize(650, 720),
+                                                    "connectedFleetInspector")) return 9;
     client.saveVehicle("C005", 32000, true);
     if (!expect("administrator daily rate update appears in refreshed fleet", [&] {
         const auto items = client.vehicles();
@@ -137,7 +164,7 @@ int verifyOfflineParity(QQuickWindow &window, RentalListModel &rentals) {
     if (!captureBase.isEmpty()) {
         window.resize(1280, 820);
         QTest::qWait(220);
-        if (!captureReview(window, captureBase + "-overview.png")) return 2;
+        if (!captureRegisterSizes(window, captureBase + "-overview", QSize(1024, 700))) return 2;
     }
     const bool opened = analytics && navigate("workspaceNavAnalytics");
     if (!opened || !QTest::qWaitFor([&] {
@@ -156,12 +183,15 @@ int verifyOfflineParity(QQuickWindow &window, RentalListModel &rentals) {
         || !report.value("queues").toMap().contains("overdue")) return 4;
     if (!captureBase.isEmpty()) {
         QTest::qWait(240);
-        if (!captureReview(window, captureBase + "-analytics.png")) return 5;
+        if (!captureRegisterSizes(window, captureBase + "-analytics", QSize(1024, 700))) return 5;
     }
     if (!QMetaObject::invokeMethod(analytics, "openTrendRecord") || workspace() != 2 || rentals.insightScope().isEmpty()) return 6;
     const int intervalCount = rentals.count();
     rentals.setInsightScope({}, {}, {});
-    if (!rentals.insightScope().isEmpty() || rentals.count() < intervalCount || !navigate("workspaceNavFleet") || workspace() != 1) return 7;
+    if (!rentals.insightScope().isEmpty() || rentals.count() < intervalCount) return 7;
+    if (!captureBase.isEmpty() && !captureRegisterSizes(window, captureBase + "-rentals", QSize(1024, 700))) return 8;
+    if (!navigate("workspaceNavFleet") || workspace() != 1) return 7;
+    if (!captureBase.isEmpty() && !captureRegisterSizes(window, captureBase + "-fleet", QSize(1024, 700))) return 8;
     qInfo() << "Offline overview, fleet, local analytics and scoped rental drill-down verified without a service";
     return 0;
 }

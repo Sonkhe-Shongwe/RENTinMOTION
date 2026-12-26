@@ -133,12 +133,12 @@ export function BookingRegister({ session, vehicles, preset, revision, invalidat
         {total === 0 && <p className="empty-state">{filtered ? "No bookings match these filters." : "No bookings yet."}</p>}
         {rows.length > 0 && <div className="table-scroll" tabIndex={0} role="region" aria-labelledby="register-title"><table className="booking-table">
           <thead><tr><th scope="col">Vehicle / booking ID</th><th scope="col" className="customer-column">Customer</th>
-            <th scope="col">Rental dates</th><th scope="col">Status</th><th scope="col" className="value-column">Contract value</th></tr></thead>
+            <th scope="col" className="date-column">Rental dates</th><th scope="col" className="status-column">Status</th><th scope="col" className="amount-column">Contract value</th></tr></thead>
           <tbody>{rows.map(item => <tr key={item.id} className={selected?.id === item.id ? "selected-row" : ""}>
             <th scope="row"><button className="row-button" aria-pressed={selected?.id === item.id} onClick={() => chooseBooking(item.id)}>{item.vehicleName ?? item.vehicleId}<small>{item.id.slice(0, 10)}</small></button></th>
             <td className="customer-column">{item.customerName ?? "—"}</td><td className="rental-dates">{dateLabel(item.pickup)}<small>to {dateLabel(item.returnDue)}</small></td>
             <td>{item.status === "active" && item.returnDue < currentDay ? <span className="status status-overdue">Overdue</span> : <BookingStatus status={item.status} />}</td>
-            <td className="value-column numeric">{currency(item.bookedValueCents)}</td>
+            <td className="numeric">{currency(item.bookedValueCents)}</td>
           </tr>)}</tbody></table></div>}
         {pageCount > 1 && <nav className="register-pagination" aria-label="Booking pages">
           <button disabled={page === 1} onClick={() => { setPage(page - 1); registerHeading.current?.focus(); }}>Previous</button>
