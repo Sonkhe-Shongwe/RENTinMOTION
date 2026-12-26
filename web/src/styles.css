@@ -129,6 +129,16 @@ section[id] { scroll-margin-top: var(--rg-space-4); }
 .dialog-panel > p { margin-top: var(--rg-space-3); }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--rg-space-2); margin-top: var(--rg-space-6); }
 .dialog-actions button[aria-disabled="true"] { background: var(--rg-disabled); border-color: var(--rg-rule); color: var(--rg-disabled-ink); cursor: default; }
+.form-hint { color: var(--rg-muted); font-size: .82rem; }
+.issued-key { position: static; inset: auto; margin: auto; transform: none; max-height: 90vh; overflow: auto; overflow-wrap: anywhere; }
+.issued-key::backdrop { background: rgb(12 12 14 / .58); }
+.issued-key label { display: grid; gap: var(--rg-space-1); margin-top: var(--rg-space-3); }
+.issued-key input { width: 100%; font-family: monospace; }
+.account-sessions { display: grid; gap: var(--rg-space-2); }
+.account-sessions ul { list-style: none; margin: 0; padding: 0; }
+.account-sessions li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--rg-space-2); padding-block: var(--rg-space-2); border-top: 1px solid var(--rg-rule); }
+.account-sessions small { display: block; color: var(--rg-muted); font-variant-numeric: tabular-nums; }
+.account-sessions > button { justify-self: start; }
 @keyframes overlay-in { from { opacity: 0; } }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(6px); } }
 

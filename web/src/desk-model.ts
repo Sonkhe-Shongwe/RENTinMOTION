@@ -1,6 +1,6 @@
 import type { FleetAvailability, FleetVehicle, OperationsQueue, StaffBookingFilter } from "../shared/api";
 
-export type DeskSection = "overview" | "analytics" | "bookings" | "fleet";
+export type DeskSection = "overview" | "analytics" | "bookings" | "fleet" | "accounts" | "sessions";
 export type BookingView = {
   status?: StaffBookingFilter;
   from?: string;

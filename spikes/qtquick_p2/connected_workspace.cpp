@@ -137,6 +137,34 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
             return row.value("id").toString() == "C005" && row.value("dailyRateCents").toInt() == 32000;
         });
     })) return 12;
+    auto *accountsNavigation = visibleControl(connectedWindow->contentItem(), "connectedNavAccounts");
+    if (!accountsNavigation || !QMetaObject::invokeMethod(accountsNavigation, "clicked")) return 15;
+    QQuickItem *ownAccount = nullptr;
+    if (!expect("administrator opens the native account register", [&] {
+        ownAccount = visibleControl(connectedWindow->contentItem(), "connectedAccountRow_review-admin");
+        return window.property("section").toString() == "accounts" && !client.busy() && client.accounts().size() == 4 && ownAccount;
+    })) return 15;
+    if (!QMetaObject::invokeMethod(ownAccount, "clicked")) return 16;
+    if (!expect("administrator sees their current Windows session", [&] {
+        const auto sessions = client.accountSessions();
+        return !client.busy() && std::any_of(sessions.cbegin(), sessions.cend(), [](const QVariant &value) {
+            const auto session = value.toMap();
+            return session.value("current").toBool() && session.value("channel").toString() == "desktop";
+        });
+    })) return 16;
+    if (!capture.isEmpty() && !captureRegisterSizes(*connectedWindow, captureStem + "-accounts", QSize(650, 720))) return 9;
+    bool issued = false;
+    auto issuance = QObject::connect(&client, &ConnectedClient::accessKeyIssued, &window,
+        [&](const QString &email, const QString &key, bool signInAgain) {
+            issued = email == "merle@rentinmotion.invalid" && key.size() == 43 && !signInAgain;
+        });
+    client.createAccount("Merle Daniels", "merle@rentinmotion.invalid", "rental_agent");
+    if (!expect("native account creation issues a key and refreshes the register", [&] {
+        return !client.busy() && !client.failed() && issued && client.accounts().size() == 5;
+    })) { QObject::disconnect(issuance); return 17; }
+    QObject::disconnect(issuance);
+    auto *keyDialog = window.findChild<QObject *>("connectedIssuedKeyDialog");
+    if (!keyDialog || !keyDialog->property("visible").toBool() || !QMetaObject::invokeMethod(keyDialog, "close")) return 17;
     client.signOut();
     if (!expect("sign-out clears the native workspace", [&] {
         return !client.signedIn() && !client.busy() && !client.failed() && client.bookings().isEmpty();
@@ -146,6 +174,12 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
         return !client.busy() && client.role() == "rental_agent" && client.report().isEmpty()
             && window.property("showingRegister").toBool() && !window.property("showingIntelligence").toBool();
     })) return 13;
+    if (visibleControl(connectedWindow->contentItem(), "connectedNavAccounts")) return 18;
+    auto *sessionsNavigation = visibleControl(connectedWindow->contentItem(), "connectedNavSessions");
+    if (!sessionsNavigation || !QMetaObject::invokeMethod(sessionsNavigation, "clicked")) return 18;
+    if (!expect("rental agent manages their own sessions", [&] {
+        return window.property("section").toString() == "sessions" && !client.busy() && !client.accountSessions().isEmpty();
+    })) return 18;
     client.signOut();
     if (!expect("rental agent logs out", [&] { return !client.busy() && !client.signedIn(); })) return 14;
     qInfo() << "Connected analytics, native drill-down, checkout, return, fleet edit and staff role boundaries verified";
@@ -196,14 +230,16 @@ int verifyOfflineParity(QQuickWindow &window, RentalListModel &rentals) {
     return 0;
 }
 
-int runConnectedWorkspace(QGuiApplication &app, bool smoke) {
+int runConnectedWorkspace(QGuiApplication &app, bool smoke, bool ownerReview) {
     QQuickStyle::setStyle("Basic");
     ConnectedClient client;
     MotionPolicy motion;
     motion.refreshFromSystem();
     app.installNativeEventFilter(&motion);
     QQmlApplicationEngine engine;
-    const QString origin = qEnvironmentVariable("RIM_CONNECTED_ORIGIN");
+    const QString productionOrigin = QStringLiteral("https://rentinmotion-connected.sonkheshongwe.workers.dev");
+    const QString defaultOrigin = ownerReview ? QStringLiteral("http://127.0.0.1:8788") : productionOrigin;
+    const QString origin = qEnvironmentVariable("RIM_CONNECTED_ORIGIN", defaultOrigin);
     auto *context = engine.rootContext();
     context->setContextProperty("connectedClient", &client);
     context->setContextProperty("connectedVersion", connectedDesktopVersion());

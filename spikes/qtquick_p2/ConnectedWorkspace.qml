@@ -20,12 +20,15 @@ ApplicationWindow {
     readonly property bool administrator: connectedClient.role === "administrator"
     readonly property bool isReport: section === "overview" || section === "analytics"
     readonly property bool fleetMode: section === "fleet"
+    readonly property bool accessMode: section === "accounts" || section === "sessions"
     readonly property bool compactRail: width < 840
     readonly property var sectionDetails: ({
         overview: ["Fleet overview", "Monitor contract value, fleet availability and handovers."],
         analytics: ["Rental analytics", "Compare contract value, booking activity and recorded fleet use."],
         bookings: ["Bookings", "Manage reservations, check-outs and returns."],
-        fleet: ["Fleet", "Review availability, daily rates and listing status."]
+        fleet: ["Fleet", "Review availability, daily rates and listing status."],
+        accounts: ["Accounts", "Manage account access, roles and active sessions."],
+        sessions: ["Sessions", "Review where your account is signed in."]
     })
     property string fleetId: ""
     property bool fleetWithoutStarts: false
@@ -68,6 +71,7 @@ ApplicationWindow {
     function refresh(page) {
         if (!connectedClient.signedIn || connectedClient.busy) return
         if (isReport) connectedClient.loadReport(reportPeriod)
+        else if (accessMode) accountAccess.refresh()
         else if (fleetMode) connectedClient.loadFleet(reportPeriod)
         else connectedClient.queryBookings({q: search.text, status: currentFilter, from: bookingFrom.text, through: bookingThrough.text,
                                               vehicle: vehicleFilter.text, sort: sortFields[bookingSort.currentIndex],
@@ -216,7 +220,7 @@ ApplicationWindow {
                 }
                 Repeater {
                     id: connectedNavigation
-                    model: window.administrator ? ["Overview", "Analytics", "Fleet", "Bookings"] : ["Fleet", "Bookings"]
+                    model: window.administrator ? ["Overview", "Analytics", "Fleet", "Bookings", "Accounts"] : ["Fleet", "Bookings", "Sessions"]
                     WorkspaceNavButton {
                         objectName: "connectedNav" + modelData
                         workspaceLabel: modelData
@@ -306,6 +310,7 @@ ApplicationWindow {
 
             ColumnLayout {
                 id: signInForm
+                property bool showConnection: false
                 anchors.fill: parent
                 anchors.margins: 20
                 spacing: 8
@@ -315,16 +320,6 @@ ApplicationWindow {
                     accessKey.clear()
                 }
                 Label { text: "Staff sign-in"; color: colors.overviewInk; font.weight: Font.DemiBold; font.pixelSize: 18 }
-                Label { text: "Service address"; color: colors.overviewInk }
-                AccessibleTextField {
-                    id: serviceOrigin
-                    Layout.fillWidth: true
-                    fieldPurpose: "Service address"
-                    placeholderText: "https://your-service.workers.dev"
-                    text: connectedDefaultOrigin
-                    enabled: !connectedClient.busy
-                    maximumLength: 260
-                }
                 Label { text: "Email address"; color: colors.overviewInk }
                 AccessibleTextField {
                     id: email
@@ -354,7 +349,35 @@ ApplicationWindow {
                 }
                 Caption {
                     Layout.fillWidth: true
-                    text: "Enter your rental service address and the access key assigned to your staff account."
+                    text: "Use the access key issued for your staff email. Save it in your password manager."
+                }
+                StudioButton {
+                    text: signInForm.showConnection ? "Hide connection settings" : "Connection settings"
+                    enabled: !connectedClient.busy
+                    onClicked: signInForm.showConnection = !signInForm.showConnection
+                }
+                Label { visible: signInForm.showConnection; text: "Service address"; color: colors.overviewInk }
+                AccessibleTextField {
+                    id: serviceOrigin
+                    objectName: "connectedServiceOrigin"
+                    visible: signInForm.showConnection
+                    Layout.fillWidth: true
+                    fieldPurpose: "Service address"
+                    placeholderText: "https://"
+                    text: connectedDefaultOrigin
+                    enabled: !connectedClient.busy
+                    maximumLength: 260
+                }
+                StudioButton {
+                    visible: signInForm.showConnection && serviceOrigin.text !== connectedDefaultOrigin
+                    enabled: !connectedClient.busy
+                    text: "Use configured address"
+                    onClicked: serviceOrigin.text = connectedDefaultOrigin
+                }
+                Caption {
+                    Layout.fillWidth: true
+                    visible: !signInForm.showConnection && serviceOrigin.text !== connectedDefaultOrigin
+                    text: "Custom service: " + serviceOrigin.text
                 }
             }
         }
@@ -374,6 +397,16 @@ ApplicationWindow {
             onBookingsRequested: filters => window.openBookingView(filters)
             onFleetRequested: (vehicle, availability, noStarts) => window.openFleetView(vehicle, availability, noStarts)
             onPeriodRequested: days => { window.reportPeriod = days; window.refresh(1) }
+        }
+
+        AccountAccess {
+            id: accountAccess
+            objectName: "connectedAccountAccess"
+            visible: connectedClient.signedIn && window.accessMode
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            client: connectedClient
+            administrator: window.administrator
         }
 
         GridLayout {
@@ -495,7 +528,7 @@ ApplicationWindow {
             readonly property int amountWidth: window.width < 950 ? 100 : colors.registerAmountWidth
             Layout.fillWidth: true
             Layout.fillHeight: true
-            visible: connectedClient.signedIn && !window.isReport
+            visible: connectedClient.signedIn && !window.isReport && !window.accessMode
             columnSpacing: 12
             rowSpacing: 12
             Panel {
@@ -782,6 +815,13 @@ ApplicationWindow {
 
     Connections {
         target: connectedClient
+        function onAccessKeyIssued(email, accessKey, needsSignIn) {
+            issuedKey.issuedEmail = email
+            issuedKey.keyText = accessKey
+            issuedKey.needsSignIn = needsSignIn
+            issuedKey.copied = false
+            issuedKey.open()
+        }
         function onChanged() {
             if (!connectedClient.signedIn && !connectedClient.busy) {
                 window.section = "bookings"
@@ -802,6 +842,43 @@ ApplicationWindow {
             } else if (connectedClient.signedIn && !window.openedSession) {
                 window.openedSession = true
                 window.section = window.administrator ? "overview" : "bookings"
+            }
+        }
+    }
+    Dialog {
+        id: issuedKey
+        objectName: "connectedIssuedKeyDialog"
+        property string issuedEmail: ""
+        property string keyText: ""
+        property bool needsSignIn: false
+        property bool copied: false
+        parent: Overlay.overlay
+        anchors.centerIn: parent
+        width: Math.min(500, window.width - 48)
+        modal: true
+        closePolicy: Popup.NoAutoClose
+        title: "New access key"
+        standardButtons: Dialog.Ok
+        onClosed: { issuedKey.keyText = ""; issuedKey.issuedEmail = ""; issuedKey.copied = false }
+        background: Rectangle { color: colors.surface; radius: colors.panelRadius; border.color: colors.overviewRule }
+        contentItem: ColumnLayout {
+            spacing: 10
+            Caption { Layout.fillWidth: true; text: issuedKey.issuedEmail }
+            Caption {
+                Layout.fillWidth: true
+                text: "Save this key in a password manager or share it securely with the account holder. It is shown once."
+                    + (issuedKey.needsSignIn ? " Sign in again using the new key." : "")
+            }
+            AccessibleTextField {
+                Layout.fillWidth: true
+                fieldPurpose: "New access key"
+                text: issuedKey.keyText
+                readOnly: true
+                selectByMouse: true
+            }
+            StudioButton {
+                text: issuedKey.copied ? "Access key copied" : "Copy access key"
+                onClicked: { connectedClient.copyAccessKey(issuedKey.keyText); issuedKey.copied = true }
             }
         }
     }

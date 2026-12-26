@@ -104,9 +104,11 @@ int main(int argc, char *argv[]) {
     parser.process(app);
     const auto options = parser.optionNames();
     const bool ownerReview=parser.isSet("owner-review");
+    const bool connectedOwnerReview = ownerReview && parser.isSet("connected") && options.size() == 2;
     if(ownerReview && !(options.size()==1 || (options.size()==2 &&
-        (parser.isSet("persistent-sqlite-backup") || parser.isSet("persistent-sqlite-restore-candidate"))))) {
-        qCritical()<<"Owner review opens its own Local Workspace profile.";
+        (parser.isSet("persistent-sqlite-backup") || parser.isSet("persistent-sqlite-restore-candidate")
+          || connectedOwnerReview)))) {
+        qCritical()<<"Owner review opens a dedicated workspace.";
         return 1;
     }
     if (parser.isSet("local") && options.size()!=1) {
@@ -114,11 +116,11 @@ int main(int argc, char *argv[]) {
         return 1;
     }
     if (parser.isSet("connected") || parser.isSet("connected-smoke")) {
-        if (parser.optionNames().size() != 1) {
+        if (options.size() != 1 && !connectedOwnerReview) {
             qCritical() << "Choose one workspace to open.";
             return 1;
         }
-        return runConnectedWorkspace(app, parser.isSet("connected-smoke"));
+        return runConnectedWorkspace(app, parser.isSet("connected-smoke"), ownerReview);
     }
     const bool livePreview=parser.isSet("ldw-preview");
     const bool liveSmoke=parser.isSet("ldw-preview-smoke");

@@ -81,6 +81,7 @@
   "windows_release_record": "WINDOWS_RELEASE_2_0_4.md",
   "commercial_refinement": "COMMERCIAL_RELEASE_2_1.md",
   "owner_acceptance": "OWNER_ACCEPTANCE.md",
+  "account_management": "ACCOUNT_MANAGEMENT.md",
   "next_action": "Owner-led 2.1.0 acceptance is in progress on the development branch. Final installer creation, promotion, deployment and publication are on hold until the applicable owner approvals. Existing accepted releases remain in service.",
   "current_macro": 4,
   "macro_targets": [

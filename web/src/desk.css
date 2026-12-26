@@ -117,6 +117,11 @@ tbody .selected-row { background: var(--rg-selection); box-shadow: inset 3px 0 v
 .inspector dl dt { font-size: .77rem; }
 .inspector-actions { display: grid; gap: var(--rg-space-2); padding: 0 var(--rg-space-4) var(--rg-space-4); }
 .inspector-actions p { font-size: .82rem; }
+.account-search, .account-fields { padding: var(--rg-space-4); }
+.account-search input, .account-fields select, .account-fields input { width: 100%; }
+.account-fields, .account-fields form { display: grid; gap: var(--rg-space-3); min-width: 0; }
+.account-fields > p { overflow-wrap: anywhere; }
+.account-fields .account-sessions { border-top: 1px solid var(--rg-rule); padding-top: var(--rg-space-3); }
 .checkbox { display: flex; align-items: center; gap: var(--rg-space-2); min-height: var(--rg-target); }
 .checkbox input { width: 19px; min-height: 19px; accent-color: var(--rg-ink); }
 

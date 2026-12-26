@@ -1,0 +1,146 @@
+import { randomBytes, randomUUID } from "node:crypto";
+import type { AccountSession, ManagedAccount, Role } from "../shared/api";
+import { digest, requireSession, requireWriteSession } from "./auth";
+import type { ActiveSession, Env } from "./auth";
+import { HttpError, json, notFound, readObject } from "./http";
+
+type AccountRow = Omit<ManagedAccount, "enabled" | "provisioned" | "currentAccount"> & {
+  enabled: number;
+  provisioned: number;
+};
+
+const roles = new Set<Role>(["administrator", "rental_agent", "customer"]);
+const publicFields = `id, email, display_name AS displayName, role, enabled,
+  access_key_hash IS NOT NULL AS provisioned`;
+const pageSize = 30;
+const liveAdmin = `EXISTS (
+  SELECT 1 FROM sessions AS actor_session JOIN accounts AS actor ON actor.id = actor_session.account_id
+  WHERE actor_session.session_id = ? AND actor.id = ? AND actor_session.workspace = 'review'
+    AND actor.role = 'administrator' AND actor.enabled = 1 AND actor_session.expires_at > unixepoch()
+)`;
+
+function accountView(row: AccountRow, actor: ActiveSession): ManagedAccount {
+  return { ...row, enabled: !!row.enabled, provisioned: !!row.provisioned, currentAccount: row.id === actor.id };
+}
+
+function assignment(role: unknown, enabled: unknown): asserts role is Role {
+  if (!roles.has(role as Role) || typeof enabled !== "boolean") {
+    throw new HttpError(400, "invalid_role_status", "Choose a role and account status.");
+  }
+}
+
+async function administrator(request: Request, env: Env, write: boolean) {
+  const actor = await (write ? requireWriteSession : requireSession)(request, env);
+  if (actor.workspace !== "review" || actor.role !== "administrator") {
+    throw new HttpError(403, "administrator_required", "Account management requires an administrator.");
+  }
+  return actor;
+}
+
+async function accountById(db: D1Database, id: string) {
+  const row = await db.prepare(`SELECT ${publicFields} FROM accounts WHERE id = ? AND workspace = 'review'`)
+    .bind(id).first<AccountRow>();
+  if (!row) throw notFound();
+  return row;
+}
+
+export async function accountRegister(request: Request, env: Env) {
+  const actor = await administrator(request, env, request.method !== "GET");
+  const db = env.DB;
+  if (request.method === "GET") {
+    const query = new URL(request.url).searchParams;
+    const term = (query.get("q") ?? "").trim().toLowerCase().slice(0, 120);
+    const page = Number(query.get("page") ?? 1);
+    if (!Number.isSafeInteger(page) || page < 1 || page > 10_000) {
+      throw new HttpError(400, "invalid_page", "Choose a valid page.");
+    }
+    const { results } = await db.prepare(`SELECT ${publicFields} FROM accounts WHERE workspace = 'review'
+      AND (instr(lower(display_name), ?) > 0 OR instr(lower(email), ?) > 0)
+      ORDER BY display_name COLLATE NOCASE, id LIMIT ? OFFSET ?`)
+      .bind(term, term, pageSize + 1, (page - 1) * pageSize).all<AccountRow>();
+    return json({ accounts: results.slice(0, pageSize).map(row => accountView(row, actor)), page, hasNext: results.length > pageSize });
+  }
+
+  const data = await readObject(request);
+  const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
+  const name = typeof data.displayName === "string" ? data.displayName.trim() : "";
+  assignment(data.role, true);
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      name.length < 2 || name.length > 100 || /[\u0000-\u001f\u007f]/.test(name)) {
+    throw new HttpError(400, "invalid_account", "Enter a name and valid email address.");
+  }
+  const id = randomUUID();
+  const accessKey = randomBytes(32).toString("base64url");
+  const result = await db.prepare(`INSERT INTO accounts (id, workspace, email, display_name, role, access_key_hash)
+    SELECT ?, 'review', ?, ?, ?, ? WHERE ${liveAdmin}
+    ON CONFLICT(email) DO NOTHING`)
+    .bind(id, email, name, data.role, digest(accessKey), actor.sessionId, actor.id).run();
+  if (!result.meta.changes) {
+    await administrator(request, env, true);
+    throw new HttpError(409, "email_in_use", "An account with that email address already exists.");
+  }
+  return json({ account: accountView(await accountById(db, id), actor), accessKey }, 201);
+}
+
+export async function updateAccount(request: Request, env: Env, id: string, action: "update" | "reset") {
+  const actor = await administrator(request, env, true);
+  const db = env.DB;
+  const account = await accountById(db, id);
+  if (action === "reset") {
+    const accessKey = randomBytes(32).toString("base64url");
+    const saved = await db.prepare(`UPDATE accounts SET access_key_hash = ?
+      WHERE id = ? AND workspace = 'review' AND ${liveAdmin}`)
+      .bind(digest(accessKey), id, actor.sessionId, actor.id).run();
+    if (!saved.meta.changes) throw new HttpError(401, "sign_in_required", "Sign in to continue.");
+    return json({ accessKey, signInAgain: id === actor.id });
+  }
+  const { role, enabled } = await readObject(request);
+  assignment(role, enabled);
+  if (account.id === actor.id && (role !== account.role || !enabled)) {
+    throw new HttpError(409, "own_account", "Ask another administrator to change your own role or account status.");
+  }
+  if (enabled && !account.provisioned) {
+    throw new HttpError(409, "key_required", "Issue an access key before activating this account.");
+  }
+  try {
+    const saved = await db.prepare(`UPDATE accounts SET role = ?, enabled = ?
+      WHERE id = ? AND workspace = 'review' AND ${liveAdmin}`)
+      .bind(role, Number(enabled), id, actor.sessionId, actor.id).run();
+    if (!saved.meta.changes) throw new HttpError(401, "sign_in_required", "Sign in to continue.");
+  } catch (error) {
+    if (error instanceof Error && error.message.includes("last_administrator")) {
+      throw new HttpError(409, "last_administrator", "Keep at least one active administrator.");
+    }
+    throw error;
+  }
+  return json({ account: accountView(await accountById(db, id), actor) });
+}
+
+export async function accountSessions(request: Request, env: Env, accountId?: string) {
+  const write = request.method === "POST";
+  const actor = await (accountId ? administrator(request, env, write)
+    : (write ? requireWriteSession(request, env) : requireSession(request, env)));
+  if (actor.workspace !== "review") throw new HttpError(403, "review_required", "Sign in with an authorised account to manage sessions.");
+  const id = accountId ?? actor.id;
+  if (accountId) await accountById(env.DB, id);
+  if (!write) {
+    const { results } = await env.DB.prepare(`SELECT session_id AS id, channel, expires_at AS expires
+      FROM sessions WHERE workspace = 'review' AND account_id = ? AND expires_at > unixepoch()
+        AND session_id IS NOT NULL ORDER BY expires_at DESC, session_id`)
+      .bind(id).all<{ id: string; channel: AccountSession["channel"]; expires: number }>();
+    return json({ sessions: results.map(({ id: sessionId, channel, expires }): AccountSession => ({
+      id: sessionId, channel, expiresAt: new Date(expires * 1000).toISOString(), current: sessionId === actor.sessionId,
+    })) });
+  }
+
+  const { sessionId } = await readObject(request);
+  if (sessionId !== undefined && (typeof sessionId !== "string" || !/^[0-9a-f]{32}$/.test(sessionId))) {
+    throw new HttpError(400, "invalid_session", "Choose a valid session.");
+  }
+  if (sessionId === actor.sessionId) throw new HttpError(409, "current_session", "Use Sign out to close this session.");
+  const scope = accountId ? `AND ${liveAdmin}` : "";
+  const result = await env.DB.prepare(`DELETE FROM sessions WHERE workspace = 'review' AND account_id = ?
+    AND session_id IS NOT ? AND (? IS NULL OR session_id = ?) ${scope}`)
+    .bind(id, actor.sessionId, sessionId ?? null, sessionId ?? null, ...(accountId ? [actor.sessionId, actor.id] : [])).run();
+  return json({ revoked: result.meta.changes });
+}

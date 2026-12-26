@@ -8,15 +8,20 @@ import { FleetRegister } from "./FleetRegister";
 import { DeskInsights, InsightPeriodSelect } from "./DeskInsights";
 import type { TrendMeasure } from "./DeskInsights";
 import type { BookingView, DeskSection, FleetView } from "./desk-model";
+import { Accounts } from "./Accounts";
+import type { IssuedCredential } from "./Accounts";
+import { AccountSessions } from "./AccountSessions";
 
 const sections = {
   overview: { label: "Overview", icon: "grid", title: "Fleet overview", description: "Monitor the fleet, rental value and handovers." },
   analytics: { label: "Analytics", icon: "layers", title: "Rental analytics", description: "Compare rental value, booking activity and recorded fleet use." },
   bookings: { label: "Bookings", icon: "clipboard", title: "Bookings", description: "Manage reservations, check-outs and returns." },
   fleet: { label: "Fleet", icon: "car", title: "Fleet", description: "Review availability and manage listing and daily rates." },
+  accounts: { label: "Accounts", icon: "key", title: "Accounts", description: "Manage account access, roles and active sessions." },
+  sessions: { label: "Sessions", icon: "key", title: "Sessions", description: "Review where your account is signed in." },
 } as const;
 
-export function Desk({ session }: { session: Session }) {
+export function Desk({ session, onIssued }: { session: Session; onIssued: (value: IssuedCredential) => void }) {
   const canReport = canReadInsights(session.role, session.demo);
   const [section, setSection] = useState<DeskSection>(canReport ? "overview" : "bookings");
   const [period, setPeriod] = useState<InsightPeriod>(30);
@@ -37,6 +42,8 @@ export function Desk({ session }: { session: Session }) {
   const header = sections[section];
   const role = session.role === "administrator" ? "Administrator" : "Rental agent";
   const availableSections: DeskSection[] = canReport ? ["overview", "analytics", "bookings", "fleet"] : ["bookings", "fleet"];
+  if (!session.demo) availableSections.push(session.role === "administrator" ? "accounts" : "sessions");
+  const accessSection = section === "accounts" || section === "sessions";
 
   useEffect(() => {
     const controller = new AbortController();
@@ -95,9 +102,9 @@ export function Desk({ session }: { session: Session }) {
         <div className="desk-heading-actions">
           {reportSection && data && <p className="report-asof">As of {dateLabel(data.today)} · SAST</p>}
           {session.demo && <span className="mode-label">Read-only access</span>}
-          <button disabled={reportSection && reportLoading} onClick={invalidate}>
+          {!accessSection && <button disabled={reportSection && reportLoading} onClick={invalidate}>
             {reportSection && reportLoading ? "Refreshing…" : "Refresh data"}
-          </button>
+          </button>}
         </div>
       </div>
       {fleetError && <p className="feedback error" role="alert">{fleetError}</p>}
@@ -120,6 +127,8 @@ export function Desk({ session }: { session: Session }) {
             invalidate();
           }} /> : !fleetError && <p className="report-state panel" role="status">Loading fleet records…</p>}
       </>}
+      {section === "accounts" && session.role === "administrator" && !session.demo && <Accounts onIssued={onIssued} />}
+      {section === "sessions" && !session.demo && <div className="panel account-fields"><AccountSessions path="/auth/sessions" /></div>}
     </div>
   </main>;
 }

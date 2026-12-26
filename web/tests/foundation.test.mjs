@@ -7,6 +7,7 @@ import { basename, dirname, join } from "node:path";
 import { after, before, test } from "node:test";
 import { getPlatformProxy, unstable_dev } from "wrangler";
 import { generateReviewAccounts, provisionReviewAccounts } from "../scripts/accounts.mjs";
+import { bootstrapAdministrator } from "../scripts/bootstrap-admin.mjs";
 
 let directory;
 let temporaryRoot;
@@ -30,7 +31,9 @@ before(async () => {
   const proxy = await getPlatformProxy({ configPath: "wrangler.jsonc", persist: { path: join(directory, "v3") }, remoteBindings: false });
   try {
     const { DB } = proxy.env;
-    await provisionReviewAccounts(DB, review);
+    assert.equal((await bootstrapAdministrator(DB, digest(review[0].accessKey))).meta.changes, 1);
+    assert.equal((await bootstrapAdministrator(DB, digest(randomBytes(32).toString("base64url")))).meta.changes, 0);
+    await provisionReviewAccounts(DB, review.slice(1));
     await DB.prepare(`INSERT INTO sessions (token_hash, account_id, workspace, channel, expires_at)
       VALUES (?, 'review-admin', 'review', 'desktop', 1)`).bind(digest(expiredToken)).run();
     const expires = Math.floor(Date.now() / 1000) + 600;
@@ -80,8 +83,8 @@ function browserCookie(response) {
   return { Cookie: value.split(";")[0] };
 }
 
-async function login(credentials, role) {
-  const response = await request("/api/auth/login", 200, post(credentials));
+async function login(credentials, role, headers) {
+  const response = await request("/api/auth/login", 200, post(credentials, headers));
   const data = await response.clone().json();
   assert.equal(data.session.role, role);
   assert.equal(data.session.demo, false);
@@ -92,6 +95,10 @@ async function login(credentials, role) {
 async function bookings(headers) {
   const response = await request("/api/bookings", 200, { headers });
   return (await response.json()).bookings.map(record => record.id);
+}
+
+function patch(body, headers) {
+  return { ...post(body, headers), method: "PATCH" };
 }
 
 test("assets and public endpoints serve the migrated D1 catalogue", async () => {
@@ -338,6 +345,63 @@ test("customer quote, competing reservations and staff checkout and return share
   await request(quotePath(date(1), date(2)));
 });
 
+test("administrators manage accounts and revoke sessions without changing record ownership", async () => {
+  const deviceAddress = { "CF-Connecting-IP": "192.0.2.41" };
+  const browserOrigin = { ...deviceAddress, Origin: origin };
+  const admin = await login(review[0], "administrator", browserOrigin);
+  await request("/api/admin/accounts", 401);
+  await request("/api/admin/accounts", 403, { headers: reportHeaders[1] });
+  await request("/api/admin/accounts", 403, { headers: reportHeaders[2] });
+  await request("/api/admin/accounts", 403, { headers: reportHeaders[3] });
+  const route = "/api/admin/accounts";
+  const before = await bookings(reportHeaders[2]);
+  const registration = { email: "merle@rentinmotion.invalid", displayName: "Merle Daniels", role: "rental_agent" };
+  const adminOrigin = { ...admin, Origin: origin };
+  await request(route, 403, post(registration, { ...admin, Origin: "https://elsewhere.invalid" }));
+  const { account, accessKey } = await (await request(route, 201, post(registration, adminOrigin))).json();
+  assert.match(accessKey, /^[A-Za-z0-9_-]{43}$/);
+  assert.equal(account.role, "rental_agent");
+  await request(route, 409, post(registration, adminOrigin));
+  await request(route, 400, post({ ...registration, email: "another@rentinmotion.invalid", role: "owner" }, adminOrigin));
+  const { accounts } = await (await request(`${route}?q=merle`, 200, { headers: admin })).json();
+  assert.deepEqual(accounts, [account]);
+  assert.equal(Object.hasOwn(accounts[0], "accessKey"), false);
+
+  const contact = { email: registration.email, accessKey };
+  const webSession = await login(contact, "rental_agent", browserOrigin);
+  const nativeLogin = await request("/api/auth/token", 200, post(contact, deviceAddress));
+  const desktop = { Authorization: `Bearer ${(await nativeLogin.json()).token}` };
+  const detail = `${route}/${account.id}`;
+  const { sessions } = await (await request(`${detail}/sessions`, 200, { headers: admin })).json();
+  assert.deepEqual(sessions.map(item => item.channel).sort(), ["browser", "desktop"]);
+  assert.ok(sessions.every(item => /^[0-9a-f]{32}$/.test(item.id)));
+  const personal = await (await request("/api/auth/sessions", 200, { headers: webSession })).json();
+  assert.equal(personal.sessions.filter(item => item.current).length, 1);
+  await request("/api/auth/sessions", 409, post({ sessionId: personal.sessions.find(item => item.current).id }, { ...webSession, Origin: origin }));
+  await request(`${detail}/sessions`, 403, post({}, { ...webSession, Origin: origin }));
+  await request("/api/auth/sessions", 200, post({ sessionId: sessions.find(item => item.channel === "desktop").id }, { ...webSession, Origin: origin }));
+  await request("/api/auth/session", 401, { headers: desktop });
+  await request("/api/auth/session", 200, { headers: webSession });
+
+  await request(detail, 200, patch({ enabled: false, role: "rental_agent" }, adminOrigin));
+  await request("/api/auth/login", 401, post(contact, browserOrigin));
+  await request("/api/auth/session", 401, { headers: webSession });
+  await request(detail, 200, patch({ enabled: true, role: "customer" }, adminOrigin));
+  const fresh = await login(contact, "customer", browserOrigin);
+  await request("/api/staff/bookings", 403, { headers: fresh });
+  const reset = await (await request(`${detail}/reset`, 200, post({}, adminOrigin))).json();
+  assert.ok(reset.accessKey !== accessKey, "reset generates a fresh access key");
+  await request("/api/auth/session", 401, { headers: fresh });
+  await request("/api/auth/login", 401, post(contact, browserOrigin));
+  const afterReset = await login({ ...contact, accessKey: reset.accessKey }, "customer", browserOrigin);
+  const revoked = await (await request(`${detail}/sessions`, 200, post({}, adminOrigin))).json();
+  assert.equal(revoked.revoked, 1);
+  await request("/api/auth/session", 401, { headers: afterReset });
+  await request(`${route}/review-admin`, 409, patch({ enabled: false, role: "administrator" }, adminOrigin));
+  assert.deepEqual(await bookings(reportHeaders[2]), before);
+  await request("/api/auth/logout", 200, post({}, adminOrigin));
+});
+
 test("D1 rejects overlapping reservations at write time and accepts adjacent dates", async () => {
   await worker.stop();
   worker = undefined;
@@ -358,6 +422,7 @@ test("D1 rejects overlapping reservations at write time and accepts adjacent dat
     await assert.rejects(insert("T-4", "2027-01-18", "2027-01-20", "reserved", "demo-guest"), /FOREIGN KEY/);
     await insert("T-5", "2030-01-01", "2030-01-03", "active");
     await assert.rejects(insert("T-6", "2030-01-03", "2030-01-05", "active"), /UNIQUE constraint failed/);
+    await assert.rejects(DB.prepare("UPDATE accounts SET enabled = 0 WHERE id = 'review-admin'").run(), /last_administrator/);
     assert.equal(await DB.prepare("SELECT COUNT(*) AS count FROM bookings WHERE id IN ('T-1', 'T-2')").first("count"), 1);
     assert.equal(await DB.prepare("SELECT COUNT(*) AS count FROM sessions WHERE expires_at = 1").first("count"), 0);
   } finally {

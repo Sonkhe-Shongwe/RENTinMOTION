@@ -19,8 +19,9 @@ interface Account {
   role: Role;
 }
 
-interface ActiveSession extends Account {
+export interface ActiveSession extends Account {
   expiresAt: number;
+  sessionId: string | null;
 }
 
 const accountFields = "id, workspace, display_name AS displayName, role";
@@ -65,7 +66,7 @@ function sessionToken(request: Request, channel: Channel): string | undefined {
   if (token && tokenPattern.test(token)) return token;
 }
 
-function digest(token: string): string {
+export function digest(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
 
@@ -76,7 +77,7 @@ async function rateLimit(request: Request, limiter: RateLimit) {
   }
 }
 
-async function startSession(db: D1Database, account: Account, channel: Channel): Promise<Response> {
+async function startSession(db: D1Database, account: Account, channel: Channel, verifiedKeyHash: string | null): Promise<Response> {
   const token = randomBytes(32).toString("hex");
   const now = Math.floor(Date.now() / 1000);
   const demo = account.workspace === "demo";
@@ -86,17 +87,20 @@ async function startSession(db: D1Database, account: Account, channel: Channel):
     db.prepare(`DELETE FROM sessions WHERE token_hash IN (
       SELECT token_hash FROM sessions WHERE expires_at <= ? ORDER BY expires_at LIMIT 32
     )`).bind(now),
-    db.prepare(`INSERT INTO sessions (token_hash, account_id, workspace, channel, expires_at)
-      SELECT ?, ?, ?, ?, ? WHERE (
+    db.prepare(`INSERT INTO sessions (token_hash, account_id, workspace, channel, expires_at, session_id)
+      SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (
+        SELECT 1 FROM accounts WHERE id = ? AND enabled = 1 AND role = ? AND access_key_hash IS ?
+      ) AND (
         SELECT COUNT(*) FROM sessions WHERE account_id = ? AND expires_at > ?
-      ) < ?`).bind(digest(token), account.id, account.workspace, channel, expiresAt,
+      ) < ?`).bind(digest(token), account.id, account.workspace, channel, expiresAt, randomBytes(16).toString("hex"),
+      account.id, account.role, verifiedKeyHash,
       account.id, now, demo ? 30 : 8),
   ]);
   if (inserted.meta.changes !== 1) {
     throw new HttpError(429, "session_limit", "Too many active sessions. Sign out of another session or wait for it to expire.");
   }
 
-  const session = publicSession({ ...account, expiresAt });
+  const session = publicSession({ ...account, expiresAt, sessionId: null });
   if (channel === "desktop") return json({ session, token, tokenType: "Bearer" });
   return json({ session }, 200, { "Set-Cookie": sessionCookie(token, maxAge) });
 }
@@ -109,14 +113,14 @@ export async function login(request: Request, env: Env, channel: Channel): Promi
   }
   await rateLimit(request, env.AUTH_LIMIT);
   const account = await env.DB.prepare(`SELECT ${accountFields}, access_key_hash AS accessKeyHash
-    FROM accounts WHERE workspace = 'review' AND email = ? AND access_key_hash IS NOT NULL`)
+    FROM accounts WHERE workspace = 'review' AND email = ? AND enabled = 1 AND access_key_hash IS NOT NULL`)
     .bind(email.trim().toLowerCase()).first<Account & { accessKeyHash: string }>();
   if (!account || !tokenPattern.test(account.accessKeyHash)
     || !timingSafeEqual(Buffer.from(digest(accessKey), "hex"), Buffer.from(account.accessKeyHash, "hex"))) {
     throw new HttpError(401, "invalid_credentials", "The email address or access key is incorrect.");
   }
 
-  return startSession(env.DB, account, channel);
+  return startSession(env.DB, account, channel, account.accessKeyHash);
 }
 
 export async function startDemo(request: Request, env: Env): Promise<Response> {
@@ -128,7 +132,7 @@ export async function startDemo(request: Request, env: Env): Promise<Response> {
   const account = await env.DB.prepare(`SELECT ${accountFields} FROM accounts WHERE id = ? AND workspace = 'demo'`)
     .bind(id).first<Account>();
   if (!account) throw new HttpError(503, "demo_unavailable", "Public access is temporarily unavailable.");
-  return startSession(env.DB, account, "browser");
+  return startSession(env.DB, account, "browser", null);
 }
 
 export async function findSession(request: Request, env: Env): Promise<ActiveSession | null> {
@@ -137,9 +141,9 @@ export async function findSession(request: Request, env: Env): Promise<ActiveSes
   const token = sessionToken(request, channel);
   if (token) {
     const session = await env.DB.prepare(`SELECT accounts.id, accounts.workspace,
-      accounts.display_name AS displayName, accounts.role, sessions.expires_at AS expiresAt
+      accounts.display_name AS displayName, accounts.role, sessions.expires_at AS expiresAt, sessions.session_id AS sessionId
       FROM sessions JOIN accounts ON accounts.id = sessions.account_id
-      WHERE token_hash = ? AND channel = ? AND expires_at > ?`)
+      WHERE token_hash = ? AND channel = ? AND expires_at > ? AND accounts.enabled = 1`)
       .bind(digest(token), channel, Math.floor(Date.now() / 1000)).first<ActiveSession>();
     return session;
   }

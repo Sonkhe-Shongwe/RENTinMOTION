@@ -4,10 +4,20 @@ import type { Env } from "./auth";
 import { HttpError, json, notFound } from "./http";
 import { changeBooking, quote, readBookings, reserve, staffFleet, updateFleet, vehicleFields } from "./operations";
 import { staffBookings, staffInsights } from "./reporting";
+import { accountRegister, accountSessions, updateAccount } from "./accounts";
 
 async function handle(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
   const { method } = request;
+  if ((method === "GET" || method === "POST") && pathname === "/api/admin/accounts") return accountRegister(request, env);
+  if ((method === "GET" || method === "POST") && pathname === "/api/auth/sessions") return accountSessions(request, env);
+  const account = pathname.match(/^\/api\/admin\/accounts\/([a-zA-Z0-9-]{1,64})(?:\/(sessions|reset))?$/);
+  if (account) {
+    const [, id, action] = account;
+    if (action === "sessions" && (method === "GET" || method === "POST")) return accountSessions(request, env, id);
+    if (method === "POST" && action === "reset") return updateAccount(request, env, id, "reset");
+    if (method === "PATCH" && !action) return updateAccount(request, env, id, "update");
+  }
   if (method === "POST") {
     switch (pathname) {
       case "/api/auth/login": return login(request, env, "browser");

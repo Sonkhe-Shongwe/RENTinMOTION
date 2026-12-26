@@ -4,6 +4,9 @@ import type { Session } from "../shared/api";
 import { api, ApiError, errorText, write } from "./client";
 import { Customer } from "./Customer";
 import { Brand, Icon } from "./Design";
+import { IssuedKey } from "./Accounts";
+import type { IssuedCredential } from "./Accounts";
+import { AccountSessions } from "./AccountSessions";
 
 const onDesk = window.location.pathname === "/desk" || window.location.pathname === "/desk/";
 const deskModule = onDesk ? import("./Desk") : null;
@@ -14,6 +17,8 @@ export function App() {
   const [busy, setBusy] = useState(true);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [issued, setIssued] = useState<IssuedCredential | null>(null);
+  const [showSessions, setShowSessions] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const authVersion = useRef(0);
 
@@ -77,6 +82,15 @@ export function App() {
     void authenticate("/auth/login", { email, accessKey });
   }
 
+  function showKey(value: IssuedCredential) {
+    setIssued(value);
+    if (value.signInAgain) {
+      authVersion.current += 1;
+      setSession(null);
+      setNotice("Your previous sessions have ended.");
+    }
+  }
+
   const access = <section id="access" className={`access panel ${session ? "access-signed-in" : ""}`} aria-labelledby="access-title" aria-busy={busy}>
     <div className="access-intro"><div className="access-symbol"><Icon name="key" /></div>
       <h2 id="access-title" ref={heading} tabIndex={-1}>{session ? session.displayName : (onDesk ? "Staff sign-in" : "My account")}</h2>
@@ -87,11 +101,14 @@ export function App() {
       </> : <p>{onDesk ? "Access the booking register, fleet and rental workflows." : "Sign in to reserve a vehicle and manage your bookings."}</p>}
       {notice && <p className="feedback notice" role="status">{notice}</p>}
     </div>
-    {session ? <div className="access-fields"><button disabled={busy} onClick={() => void authenticate("/auth/logout", {})}>Sign out</button>
+    {session ? <div className="access-fields"><button disabled={busy} onClick={() => { setShowSessions(false); void authenticate("/auth/logout", {}); }}>Sign out</button>
+      {!session.demo && <><button type="button" aria-expanded={showSessions} onClick={() => setShowSessions(!showSessions)}>Manage sessions</button>
+        {showSessions && <AccountSessions path="/auth/sessions" key={session.expiresAt} />}</>}
       {error && <p className="feedback error" role="alert">{error}</p>}</div> : <div className="access-fields">
       <form onSubmit={signIn}>
         <label>Email address<input name="email" type="email" autoComplete="username" maxLength={254} required disabled={busy} /></label>
         <label>Access key<input name="accessKey" type="password" autoComplete="current-password" minLength={43} maxLength={43} required disabled={busy} /></label>
+        <p className="form-hint">Use the access key issued for your email. You can save it in your password manager.</p>
         {error && <p className="feedback error" role="alert">{error}</p>}
         <button className="primary" disabled={busy}>{busy ? "Please wait…" : "Sign in"} <Icon name="chevron" /></button>
       </form>
@@ -116,11 +133,12 @@ export function App() {
     {viewingDesk ? <>
       {error && <p className="shell feedback error" role="alert">{error}</p>}
       <Suspense fallback={<p className="shell report-state" role="status">Loading the rental desk…</p>}>
-        <Desk key={`${session.displayName}-${session.expiresAt}`} session={session} />
+        <Desk key={`${session.displayName}-${session.expiresAt}`} session={session} onIssued={showKey} />
       </Suspense>
     </>
       : onDesk ? <main id="main" className="shell desk-entry" tabIndex={-1}><h1>Rental desk</h1>{access}</main>
       : <Customer session={session} access={access} />}
     <footer className="shell site-footer"><p>Illustrative vehicle photography. Honda CB500F image by <a href="https://commons.wikimedia.org/wiki/File:2021_Honda_CB500F.jpg">Chanokchon</a>, resized and re-encoded under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. <a href="/radix-ui-license.txt">Dialog licence</a> · <a href="/recharts-license.txt">Chart licence</a>.</p></footer>
+    {issued && <IssuedKey credential={issued} close={() => setIssued(null)} />}
   </div>;
 }

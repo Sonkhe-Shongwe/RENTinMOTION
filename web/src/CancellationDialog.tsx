@@ -2,8 +2,11 @@ import { useRef, useState } from "react";
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { errorText } from "./client";
 
-export default function CancellationDialog({ label, description, disabled, onConfirm, focusAfter }: {
+export default function CancellationDialog({ label, description, disabled, onConfirm, focusAfter,
+  title = "Cancel this reservation?", dismissLabel = "Keep booking", confirmLabel = "Confirm cancellation",
+  pendingLabel = "Cancelling…" }: {
   label: string; description: string; disabled: boolean; onConfirm: () => Promise<void>; focusAfter: () => void;
+  title?: string; dismissLabel?: string; confirmLabel?: string; pendingLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -41,13 +44,13 @@ export default function CancellationDialog({ label, description, disabled, onCon
           focusAfter();
         }
       }}>
-        <AlertDialog.Title>Cancel this reservation?</AlertDialog.Title>
+        <AlertDialog.Title>{title}</AlertDialog.Title>
         <AlertDialog.Description>{description}</AlertDialog.Description>
         {error && <p className="feedback error" role="alert">{error}</p>}
         <div className="dialog-actions">
-          <AlertDialog.Cancel asChild><button type="button" disabled={pending}>Keep booking</button></AlertDialog.Cancel>
+          <AlertDialog.Cancel asChild><button type="button" disabled={pending}>{dismissLabel}</button></AlertDialog.Cancel>
           <button type="button" className="danger" aria-disabled={pending || undefined} onClick={() => void confirm()}>
-            {pending ? "Cancelling…" : "Confirm cancellation"}
+            {pending ? pendingLabel : confirmLabel}
           </button>
         </div>
       </AlertDialog.Content>

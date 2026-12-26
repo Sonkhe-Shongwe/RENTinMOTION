@@ -1,7 +1,9 @@
 #include "connected_client.h"
 
 #include <QDateTime>
+#include <QClipboard>
 #include <QFile>
+#include <QGuiApplication>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QNetworkReply>
@@ -14,6 +16,7 @@ namespace {
 const QRegularExpression bookingId(QStringLiteral("^[A-Za-z0-9-]{1,64}$"));
 const QRegularExpression bearer(QStringLiteral("^[0-9a-f]{64}$"));
 const QRegularExpression keyPattern(QStringLiteral("^[A-Za-z0-9_-]{43}$"));
+const QRegularExpression publicSessionId(QStringLiteral("^[0-9a-f]{32}$"));
 }
 
 ConnectedClient::ConnectedClient(QObject *parent) : QObject(parent) {
@@ -92,6 +95,10 @@ void ConnectedClient::clearSession() {
     bookings_.clear();
     vehicles_.clear();
     report_.clear();
+    accounts_.clear();
+    accountsQuery_.clear();
+    accountSessions_.clear();
+    moreAccounts_ = false;
     bookingQuery_.clear();
     page_ = pageCount_ = 1;
     total_ = 0;
@@ -260,4 +267,99 @@ void ConnectedClient::changeBooking(const QString &id, const QString &action) {
         report_.clear();
         fetchBookings(result);
     });
+}
+
+void ConnectedClient::loadAccounts(const QString &search, int page) {
+    if (busy_ || role_ != "administrator") return;
+    accountsQuery_.clear();
+    accountsQuery_.addQueryItem("q", search.trimmed().left(120));
+    accountsQuery_.addQueryItem("page", QString::number(std::clamp(page, 1, 10'000)));
+    fetchAccounts();
+}
+
+void ConnectedClient::fetchAccounts(const QString &success) {
+    auto endpoint = url("/api/admin/accounts");
+    endpoint.setQuery(accountsQuery_);
+    request(endpoint, "GET", {}, true, [this, success](int status, const QJsonObject &body) {
+        if (!accept(status, body)) return;
+        accounts_ = body.value("accounts").toArray().toVariantList();
+        moreAccounts_ = body.value("hasNext").toBool();
+        finish(success);
+    });
+}
+
+void ConnectedClient::createAccount(const QString &name, const QString &email, const QString &role) {
+    if (busy_ || role_ != "administrator") return;
+    request(url("/api/admin/accounts"), "POST", {{"displayName", name}, {"email", email}, {"role", role}}, true,
+        [this](int status, const QJsonObject &body) {
+            if (!accept(status, body)) return;
+            const auto account = body.value("account").toObject();
+            emit accessKeyIssued(account.value("email").toString(), body.value("accessKey").toString(), false);
+            fetchAccounts(tr("Account created."));
+        });
+}
+
+void ConnectedClient::changeAccount(const QString &id, const QString &role, bool enabled) {
+    if (busy_ || role_ != "administrator" || !bookingId.match(id).hasMatch()) return;
+    request(url("/api/admin/accounts/" + id), "PATCH", {{"role", role}, {"enabled", enabled}}, true,
+        [this, id](int status, const QJsonObject &body) {
+            if (!accept(status, body)) return;
+            accountSessions_.clear();
+            const auto account = body.value("account").toObject().toVariantMap();
+            for (auto &item : accounts_) if (item.toMap().value("id").toString() == id) item = account;
+            fetchAccountSessions(id, tr("Account updated."));
+        });
+}
+
+void ConnectedClient::resetAccountKey(const QString &id, const QString &email) {
+    if (busy_ || role_ != "administrator" || !bookingId.match(id).hasMatch()) return;
+    request(url("/api/admin/accounts/" + id + "/reset"), "POST", {}, true,
+        [this, id, email](int status, const QJsonObject &body) {
+            if (!accept(status, body)) return;
+            const bool needsSignIn = body.value("signInAgain").toBool();
+            emit accessKeyIssued(email, body.value("accessKey").toString(), needsSignIn);
+            if (needsSignIn) {
+                clearSession();
+                finish(tr("Use the new access key to sign in again."));
+            } else {
+                accountSessions_.clear();
+                fetchAccounts(tr("Access key issued."));
+            }
+        });
+}
+
+QString ConnectedClient::accountSessionsPath(const QString &id) const {
+    if (id.isEmpty()) return "/api/auth/sessions";
+    if (role_ == "administrator" && bookingId.match(id).hasMatch()) return "/api/admin/accounts/" + id + "/sessions";
+    return {};
+}
+
+void ConnectedClient::loadAccountSessions(const QString &id) {
+    if (!signedIn() || busy_ || accountSessionsPath(id).isEmpty()) return;
+    accountSessions_.clear();
+    fetchAccountSessions(id);
+}
+
+void ConnectedClient::fetchAccountSessions(const QString &id, const QString &success) {
+    request(url(accountSessionsPath(id)), "GET", {}, true, [this, success](int status, const QJsonObject &body) {
+        if (!accept(status, body)) return;
+        accountSessions_ = body.value("sessions").toArray().toVariantList();
+        finish(success);
+    });
+}
+
+void ConnectedClient::endAccountSessions(const QString &id, const QString &sessionId) {
+    const auto path = accountSessionsPath(id);
+    if (!signedIn() || busy_ || path.isEmpty() || (!sessionId.isEmpty() && !publicSessionId.match(sessionId).hasMatch())) return;
+    QJsonObject payload;
+    if (!sessionId.isEmpty()) payload.insert("sessionId", sessionId);
+    request(url(path), "POST", payload, true, [this, id](int status, const QJsonObject &body) {
+        if (!accept(status, body)) return;
+        fetchAccountSessions(id, body.value("revoked").toInt() > 0
+            ? tr("Access ended for the selected sessions.") : tr("Those sessions have already ended."));
+    });
+}
+
+void ConnectedClient::copyAccessKey(const QString &accessKey) const {
+    if (keyPattern.match(accessKey).hasMatch()) QGuiApplication::clipboard()->setText(accessKey);
 }

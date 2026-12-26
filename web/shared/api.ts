@@ -8,6 +8,29 @@ export interface Session {
   expiresAt: string;
 }
 
+export const roleNames: Record<Role, string> = {
+  administrator: "Administrator",
+  rental_agent: "Rental agent",
+  customer: "Customer",
+};
+
+export interface ManagedAccount {
+  id: string;
+  email: string;
+  displayName: string;
+  role: Role;
+  enabled: boolean;
+  provisioned: boolean;
+  currentAccount: boolean;
+}
+
+export interface AccountSession {
+  id: string;
+  channel: "browser" | "desktop";
+  expiresAt: string;
+  current: boolean;
+}
+
 export interface Vehicle {
   id: string;
   make: string;

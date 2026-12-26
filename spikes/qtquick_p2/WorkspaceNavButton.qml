@@ -109,7 +109,7 @@ Button {
             objectName: "workspaceIcon" + nav.modelData
             visible: nav.modelData !== "SQLite Lab"
             iconName: ({Fleet: "car-front", Rentals: "clipboard-list", Bookings: "clipboard-list",
-                        Analytics: "layers"})[nav.modelData] || "layout-grid"
+                        Analytics: "layers", Accounts: "key-round", Sessions: "key-round"})[nav.modelData] || "layout-grid"
             tone: "inverse"
             width: 18
             height: 18

@@ -24,6 +24,9 @@ class ConnectedClient final : public QObject {
     Q_PROPERTY(int pageCount READ pageCount NOTIFY changed)
     Q_PROPERTY(int total READ total NOTIFY changed)
     Q_PROPERTY(QString civilDate READ civilDate NOTIFY changed)
+    Q_PROPERTY(QVariantList accounts READ accounts NOTIFY changed)
+    Q_PROPERTY(QVariantList accountSessions READ accountSessions NOTIFY changed)
+    Q_PROPERTY(bool moreAccounts READ moreAccounts NOTIFY changed)
 
 public:
     explicit ConnectedClient(QObject *parent = nullptr);
@@ -42,6 +45,9 @@ public:
     int pageCount() const { return pageCount_; }
     int total() const { return total_; }
     QString civilDate() const;
+    QVariantList accounts() const { return accounts_; }
+    QVariantList accountSessions() const { return accountSessions_; }
+    bool moreAccounts() const { return moreAccounts_; }
 
     Q_INVOKABLE void signIn(const QString &origin, const QString &email, const QString &accessKey);
     Q_INVOKABLE void signOut();
@@ -52,9 +58,17 @@ public:
     Q_INVOKABLE void saveVehicle(const QString &id, int dailyRateCents, bool listed);
     Q_INVOKABLE void changeBooking(const QString &id, const QString &action);
     Q_INVOKABLE QUrl referencePhoto(const QString &name) const;
+    Q_INVOKABLE void loadAccounts(const QString &search, int page);
+    Q_INVOKABLE void createAccount(const QString &name, const QString &email, const QString &role);
+    Q_INVOKABLE void changeAccount(const QString &id, const QString &role, bool enabled);
+    Q_INVOKABLE void resetAccountKey(const QString &id, const QString &email);
+    Q_INVOKABLE void loadAccountSessions(const QString &id);
+    Q_INVOKABLE void endAccountSessions(const QString &id, const QString &sessionId);
+    Q_INVOKABLE void copyAccessKey(const QString &accessKey) const;
 
 signals:
     void changed();
+    void accessKeyIssued(const QString &email, const QString &accessKey, bool needsSignIn);
 
 private:
     using Response = std::function<void(int, const QJsonObject &)>;
@@ -66,6 +80,9 @@ private:
     void fetchBookings(const QString &success = {});
     void fetchFleet(const QString &success = {});
     void fetchReport(int days, bool thenFleet = false, const QString &success = {});
+    void fetchAccounts(const QString &success = {});
+    void fetchAccountSessions(const QString &id, const QString &success = {});
+    QString accountSessionsPath(const QString &id) const;
 
     QNetworkAccessManager network_;
     QTimer expiry_;
@@ -78,6 +95,10 @@ private:
     QVariantList bookings_;
     QVariantList vehicles_;
     QVariantMap report_;
+    QUrlQuery accountsQuery_;
+    QVariantList accounts_;
+    QVariantList accountSessions_;
+    bool moreAccounts_ = false;
     int page_ = 1;
     int pageCount_ = 1;
     int total_ = 0;
