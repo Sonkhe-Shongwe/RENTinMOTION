@@ -9,6 +9,29 @@ const dummySalt = Buffer.alloc(16);
 const dummyHash = Buffer.alloc(32);
 
 export class PasswordVerifier extends DurableObject {
+  checkLogin(password: string, verifier: string | null, account: string): boolean | null {
+    const sql = this.ctx.storage.sql;
+    sql.exec(`CREATE TABLE IF NOT EXISTS password_attempts (
+      account TEXT PRIMARY KEY, failures INTEGER NOT NULL, expires_at INTEGER NOT NULL
+    )`);
+    const now = Date.now();
+    const state = sql.exec<{ failures: number; expires_at: number }>(
+      "SELECT failures, expires_at FROM password_attempts WHERE account = ?", account).toArray()[0];
+    if (state && state.expires_at > now && state.failures >= 10) return null;
+
+    if (this.check(password, verifier)) {
+      sql.exec("DELETE FROM password_attempts WHERE account = ?", account);
+      return true;
+    }
+    if (state && state.expires_at > now) {
+      sql.exec("UPDATE password_attempts SET failures = failures + 1 WHERE account = ?", account);
+    } else {
+      sql.exec(`INSERT INTO password_attempts (account, failures, expires_at) VALUES (?, 1, ?)
+        ON CONFLICT(account) DO UPDATE SET failures = 1, expires_at = excluded.expires_at`, account, now + 60_000);
+    }
+    return false;
+  }
+
   derive(password: string): string {
     const salt = randomBytes(16);
     return `scrypt-v1:${salt.toString("hex")}:${scryptSync(password, salt, 32, settings).toString("hex")}`;

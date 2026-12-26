@@ -24,10 +24,11 @@ function normalized(value: unknown) {
   return [...text].length <= 128 ? text : null;
 }
 
-export function verifyLoginPassword(service: ReturnType<typeof passwordService>, candidate: unknown, verifier: string | null) {
+export function verifyLoginPassword(service: ReturnType<typeof passwordService>, candidate: unknown, verifier: string | null,
+                                    account?: string) {
   const value = normalized(candidate);
   if (value === null || value.length === 0) throw new HttpError(400, "invalid_credentials", "Enter your email and password.");
-  return service.check(value, verifier);
+  return account === undefined ? service.check(value, verifier) : service.checkLogin(value, verifier, account);
 }
 
 function newPassword(value: unknown, email: string) {

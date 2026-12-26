@@ -423,6 +423,12 @@ test("administrators manage accounts and revoke sessions without changing record
   const revoked = await (await request(`${detail}/sessions`, 200, post({}, adminOrigin))).json();
   assert.equal(revoked.revoked, 1);
   await request("/api/auth/session", 401, { headers: saved });
+  for (let attempt = 0; attempt < 10; attempt++) {
+    await request("/api/auth/login", 401, post({ email: newEmail, password: "incorrect fixture password" },
+      { Origin: origin, "CF-Connecting-IP": `192.0.2.${100 + attempt}` }));
+  }
+  await request("/api/auth/login", 429, post({ email: newEmail, password: finalPassword },
+    { Origin: origin, "CF-Connecting-IP": "192.0.2.110" }));
   await request(`${route}/review-admin`, 409, patch({ enabled: false, role: "administrator" }, adminOrigin));
   assert.deepEqual(await bookings(reportHeaders[2]), before);
   await request("/api/auth/logout", 200, post({}, adminOrigin));

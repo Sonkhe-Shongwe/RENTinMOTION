@@ -122,12 +122,13 @@ export async function login(request: Request, env: Env, channel: Channel): Promi
   await rateLimit(request, env.AUTH_LIMIT);
   if (withPassword) {
     const address = email.trim().toLowerCase();
-    await rateLimit(request, env.AUTH_LIMIT, "password-account:" + digest(address));
     const account = await env.DB.prepare(`SELECT ${accountFields}, access_key_hash AS accessKeyHash,
       password_verifier AS verifier, credential_version AS version
       FROM accounts WHERE workspace = 'review' AND enabled = 1 AND email = ?`)
       .bind(address).first<Account & { accessKeyHash: string | null; verifier: string | null; version: number }>();
-    const verified = await verifyLoginPassword(passwordService(env, address), password, account?.verifier ?? null);
+    const verified = await verifyLoginPassword(passwordService(env, account?.id ?? address), password,
+      account?.verifier ?? null, account?.id ?? "unknown");
+    if (verified === null) throw new HttpError(429, "try_later", "Too many attempts. Try again in a minute.");
     if (!verified || !account) throw new HttpError(401, "invalid_credentials", "The email address or password is incorrect.");
     return startSession(env.DB, account, channel, account.accessKeyHash, account.version);
   }
