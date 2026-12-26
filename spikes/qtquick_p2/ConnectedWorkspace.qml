@@ -177,8 +177,6 @@ ApplicationWindow {
                 Layout.preferredHeight: 32
             }
             Item { Layout.fillWidth: true }
-            Label { text: "Connected Workspace"; color: colors.shellText; font.pixelSize: 13 }
-            Label { text: "v" + connectedVersion; color: colors.shellMuted; font.pixelSize: 12 }
             Button {
                 visible: connectedClient.signedIn
                 enabled: !connectedClient.busy
@@ -271,6 +269,7 @@ ApplicationWindow {
         spacing: 12
 
         RowLayout {
+            visible: connectedClient.signedIn
             Layout.fillWidth: true
             ColumnLayout {
                 Layout.fillWidth: true
@@ -279,117 +278,132 @@ ApplicationWindow {
                     id: pageHeading
                     objectName: "connectedPageHeading"
                     Layout.fillWidth: true
-                    text: connectedClient.signedIn ? window.sectionDetails[window.section][0] : "Rental desk"
+                    text: window.sectionDetails[window.section][0]
                     elide: Text.ElideRight
                 }
                 Caption {
                     Layout.fillWidth: true
-                    text: connectedClient.signedIn
-                        ? window.sectionDetails[window.section][1]
-                        : "Sign in to work with the same records as the web rental desk."
+                    text: window.sectionDetails[window.section][1]
                 }
             }
             StudioButton {
                 text: "Refresh"
-                visible: connectedClient.signedIn
                 enabled: !connectedClient.busy
                 onClicked: window.refresh(connectedClient.page)
             }
         }
         Label {
             Layout.fillWidth: true
-            visible: text.length > 0
+            visible: connectedClient.signedIn && text.length > 0
             wrapMode: Text.WordWrap
             font.pixelSize: 13
             color: connectedClient.failed ? colors.cobaltDanger : colors.overviewMuted
             text: connectedClient.busy ? "Contacting the service…" : connectedClient.message
             Accessible.name: text
         }
-        Panel {
-            Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: Math.min(540, parent.width)
-            Layout.preferredHeight: signInForm.implicitHeight + 40
+        ScrollView {
+            id: signInView
             visible: !connectedClient.signedIn
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            clip: true
+            contentWidth: availableWidth
+            contentHeight: signInPanel.y + signInPanel.height + 8
 
-            ColumnLayout {
-                id: signInForm
-                property bool showConnection: false
-                property bool legacySignIn: false
-                anchors.fill: parent
-                anchors.margins: 20
-                spacing: 8
+            Panel {
+                id: signInPanel
+                x: (signInView.availableWidth - width) / 2
+                y: 24
+                width: Math.min(480, signInView.availableWidth)
+                height: signInForm.implicitHeight + 48
 
-                function submit() {
-                    connectedClient.signIn(serviceOrigin.text, email.text, signInSecret.text, !legacySignIn)
-                    signInSecret.clear()
-                }
-                Label { text: "Staff sign-in"; color: colors.overviewInk; font.weight: Font.DemiBold; font.pixelSize: 18 }
-                Label { text: "Email address"; color: colors.overviewInk }
-                AccessibleTextField {
-                    id: email
-                    Layout.fillWidth: true
-                    fieldPurpose: "Email address"
-                    enabled: !connectedClient.busy
-                    maximumLength: 254
-                    inputMethodHints: Qt.ImhEmailCharactersOnly
-                }
-                Label { text: signInSecret.purpose; color: colors.overviewInk }
-                SecretEntry {
-                    id: signInSecret
-                    Layout.fillWidth: true
-                    purpose: signInForm.legacySignIn ? "Access key" : "Password"
-                    maxLength: signInForm.legacySignIn ? 43 : 256
-                    enabled: !connectedClient.busy
-                    onAccepted: if (submitButton.enabled) signInForm.submit()
-                }
-                StudioButton {
-                    id: submitButton
-                    text: "Sign in"
-                    primaryCommand: true
-                    enabled: !connectedClient.busy && serviceOrigin.text.length > 0 && email.text.length > 0
-                        && (signInForm.legacySignIn ? signInSecret.text.length === 43 : signInSecret.text.length > 0)
-                    onClicked: signInForm.submit()
-                }
-                Caption {
-                    Layout.fillWidth: true
-                    text: "Need a password reset? Contact an administrator for a private reset link."
-                }
-                StudioButton {
-                    text: signInForm.legacySignIn ? "Use password" : "Use existing access key"
-                    enabled: !connectedClient.busy
-                    onClicked: { signInSecret.clear(); signInForm.legacySignIn = !signInForm.legacySignIn }
-                }
-                StudioButton {
-                    text: signInForm.showConnection ? "Hide connection settings" : "Connection settings"
-                    enabled: !connectedClient.busy
-                    onClicked: signInForm.showConnection = !signInForm.showConnection
-                }
-                Label { visible: signInForm.showConnection; text: "Service address"; color: colors.overviewInk }
-                AccessibleTextField {
-                    id: serviceOrigin
-                    objectName: "connectedServiceOrigin"
-                    visible: signInForm.showConnection
-                    Layout.fillWidth: true
-                    fieldPurpose: "Service address"
-                    placeholderText: "https://"
-                    text: connectedDefaultOrigin
-                    enabled: !connectedClient.busy
-                    maximumLength: 260
-                }
-                StudioButton {
-                    visible: signInForm.showConnection && serviceOrigin.text !== connectedDefaultOrigin
-                    enabled: !connectedClient.busy
-                    text: "Use configured address"
-                    onClicked: serviceOrigin.text = connectedDefaultOrigin
-                }
-                Caption {
-                    Layout.fillWidth: true
-                    visible: !signInForm.showConnection && serviceOrigin.text !== connectedDefaultOrigin
-                    text: "Custom service: " + serviceOrigin.text
+                ColumnLayout {
+                    id: signInForm
+                    property bool showOptions: false
+                    property bool legacySignIn: false
+                    anchors.fill: parent
+                    anchors.margins: 24
+                    spacing: 8
+
+                    function submit() {
+                        connectedClient.signIn(serviceOrigin.text, email.text, signInSecret.text, !legacySignIn)
+                        signInSecret.clear()
+                    }
+                    Heading { text: "Staff sign-in"; Layout.bottomMargin: 4 }
+                    Label { text: "Email address"; color: colors.overviewInk }
+                    AccessibleTextField {
+                        id: email
+                        Layout.fillWidth: true
+                        fieldPurpose: "Email address"
+                        enabled: !connectedClient.busy
+                        maximumLength: 254
+                        inputMethodHints: Qt.ImhEmailCharactersOnly
+                    }
+                    Label { text: signInSecret.purpose; color: colors.overviewInk }
+                    SecretEntry {
+                        id: signInSecret
+                        Layout.fillWidth: true
+                        purpose: signInForm.legacySignIn ? "Access key" : "Password"
+                        maxLength: signInForm.legacySignIn ? 43 : 256
+                        enabled: !connectedClient.busy
+                        onAccepted: if (submitButton.enabled) signInForm.submit()
+                    }
+                    StudioButton {
+                        id: submitButton
+                        text: "Sign in"
+                        Layout.fillWidth: true
+                        primaryCommand: true
+                        enabled: !connectedClient.busy && serviceOrigin.text.length > 0 && email.text.length > 0
+                            && (signInForm.legacySignIn ? signInSecret.text.length === 43 : signInSecret.text.length > 0)
+                        onClicked: signInForm.submit()
+                    }
+                    Caption {
+                        Layout.fillWidth: true
+                        visible: text.length > 0
+                        color: connectedClient.failed ? colors.cobaltDanger : colors.overviewMuted
+                        text: connectedClient.busy ? "Signing in…" : connectedClient.message
+                    }
+                    Caption {
+                        Layout.fillWidth: true
+                        text: "Forgot your password? Ask an administrator for a reset link."
+                    }
+                    StudioButton {
+                        text: signInForm.showOptions ? "Hide sign-in options" : "Sign-in options"
+                        enabled: !connectedClient.busy
+                        onClicked: signInForm.showOptions = !signInForm.showOptions
+                    }
+                    StudioButton {
+                        visible: signInForm.showOptions || signInForm.legacySignIn
+                        text: signInForm.legacySignIn ? "Use password" : "Use existing access key"
+                        enabled: !connectedClient.busy
+                        onClicked: { signInSecret.clear(); signInForm.legacySignIn = !signInForm.legacySignIn }
+                    }
+                    Label { visible: signInForm.showOptions; text: "Service address"; color: colors.overviewInk }
+                    AccessibleTextField {
+                        id: serviceOrigin
+                        objectName: "connectedServiceOrigin"
+                        visible: signInForm.showOptions
+                        Layout.fillWidth: true
+                        fieldPurpose: "Service address"
+                        placeholderText: "https://"
+                        text: connectedDefaultOrigin
+                        enabled: !connectedClient.busy
+                        maximumLength: 260
+                    }
+                    StudioButton {
+                        visible: signInForm.showOptions && serviceOrigin.text !== connectedDefaultOrigin
+                        enabled: !connectedClient.busy
+                        text: "Use configured address"
+                        onClicked: serviceOrigin.text = connectedDefaultOrigin
+                    }
+                    Caption {
+                        Layout.fillWidth: true
+                        visible: !signInForm.showOptions && serviceOrigin.text !== connectedDefaultOrigin
+                        text: "Custom service: " + serviceOrigin.text
+                    }
                 }
             }
         }
-        Item { Layout.fillHeight: true; visible: !connectedClient.signedIn }
 
         AdministratorInsights {
             id: intelligence
@@ -823,7 +837,6 @@ ApplicationWindow {
                 }
             }
         }
-        Caption { Layout.fillWidth: true; visible: !connectedClient.signedIn; text: "Local Workspace opens separately and saves records on this device." }
     }
     }
 

@@ -26,10 +26,10 @@ The [2.0.4 release notes](https://github.com/Sonkhe-Shongwe/RENTinMOTION/release
 
 ## Choose a workspace
 
-- **Connected Workspace** opens the configured rental service automatically. Sign in with your email and password. Use **Connection settings** only when connecting to a different authorized service. Staff can search Bookings and Fleet, manage handovers and returns, and cancel reservations. Administrators can edit rates and listings, compare rental performance and manage users. **My account** manages personal sign-in details and display name.
+- **Connected Workspace** opens the configured rental service automatically. Sign in with your email and password. For a different authorized service, use **Sign-in options → Service address**. Staff can search Bookings and Fleet, manage handovers and returns, and cancel reservations. Administrators can edit rates and listings, compare rental performance and manage users. **My account** manages personal sign-in details and display name.
 - **Local Workspace** opens from its separate Start entry. It saves records in SQLite and independently offers reservations, rentals, operational reports, fleet management and analytics from its own records.
 
-For owner review, open the preconfigured shortcuts and follow the [acceptance workbook](OWNER_ACCEPTANCE.md). Developers running a separate loopback service can use **Connection settings**. [Development setup](../../web/README.md#local-development)
+For owner review, open the preconfigured shortcuts and follow the [acceptance workbook](OWNER_ACCEPTANCE.md). Developers running a separate loopback service can use **Sign-in options**. [Development setup](../../web/README.md#local-development)
 
 <a id="install-and-maintain"></a>
 

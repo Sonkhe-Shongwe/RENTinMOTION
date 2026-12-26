@@ -267,7 +267,6 @@ int runConnectedWorkspace(QGuiApplication &app, bool smoke, bool ownerReview) {
     const QString origin = qEnvironmentVariable("RIM_CONNECTED_ORIGIN", defaultOrigin);
     auto *context = engine.rootContext();
     context->setContextProperty("connectedClient", &client);
-    context->setContextProperty("connectedVersion", connectedDesktopVersion());
     context->setContextProperty("connectedDefaultOrigin", origin);
     context->setContextProperty("r2FontTrialFamily", QString());
     context->setContextProperty("motionPolicy", &motion);

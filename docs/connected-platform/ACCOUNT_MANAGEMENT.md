@@ -40,7 +40,7 @@ The local review uses the existing email addresses and generated access keys. Fo
 
 The service stores a digest of the generated credential. The account register never returns stored credentials. A reset, role change or activation change revokes the affected account's sessions. A disabled account cannot sign in. The current session is ended through **Sign out**, or immediately by resetting its credential. An administrator needs a second administrator to change their own role or deactivate their account. The database protects the last active administrator. Existing booking ownership remains attached to the original account ID. People need an administrator to issue a key or reset it. Email delivery and self-service recovery would require a separate product decision.
 
-Windows Connected defaults to the existing HTTPS Workers address. Launching it with `--connected --owner-review` preconfigures `http://127.0.0.1:8788`. Use **Connection settings** when a trusted service needs to be set explicitly. The normal browser portals use the origin they were opened on. Review administrator features belong to the candidate API and require that API to be available on the selected service.
+Windows Connected defaults to the existing HTTPS Workers address. Launching it with `--connected --owner-review` preconfigures `http://127.0.0.1:8788`. Use **Sign-in options → Service address** when a trusted service needs to be set explicitly. The normal browser portals use the origin they were opened on. Review administrator features belong to the candidate API and require that API to be available on the selected service.
 
 ## Initial administrator setup
 
