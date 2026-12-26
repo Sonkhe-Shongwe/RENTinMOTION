@@ -54,7 +54,7 @@ export async function settings(request: Request, env: Env) {
   const account = await env.DB.prepare(`SELECT ${credentialFields} FROM accounts WHERE id = ?`)
     .bind(actor.id).first<PasswordAccount>();
   if (!account) throw new HttpError(401, "sign_in_required", "Sign in to continue.");
-  if (read) return json({ email: account.email, hasPassword: !!account.verifier });
+  if (read) return json({ email: account.email, hasPassword: !!account.verifier, displayName: actor.displayName });
 
   const data = await readObject(request);
   const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";

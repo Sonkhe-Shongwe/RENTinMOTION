@@ -29,7 +29,7 @@ ApplicationWindow {
         fleet: ["Fleet", "Review availability, daily rates and listing status."],
         accounts: ["Accounts", "Manage account access, roles and active sessions."],
         sessions: ["Sessions", "Review where your account is signed in."],
-        "my account": ["My account", "Manage your email and password."]
+        "my account": ["My account", "Manage your display name, email and password."]
     })
     property string fleetId: ""
     property bool fleetWithoutStarts: false

@@ -5,12 +5,44 @@ import QtQuick.Layouts
 ScrollView {
     id: settings
     required property var client
+    readonly property string savedDisplayName: client.displayName
+    clip: true
     contentWidth: availableWidth
     DesignTokens { id: colors }
+
+    component Heading: Label {
+        Layout.fillWidth: true
+        font.pixelSize: 17
+        font.weight: Font.DemiBold
+        color: colors.overviewInk
+        Accessible.role: Accessible.Heading
+    }
 
     ColumnLayout {
         width: Math.min(540, settings.availableWidth)
         spacing: 8
+        Heading { text: "Profile" }
+        Label { text: "Display name"; color: colors.overviewInk }
+        AccessibleTextField {
+            id: displayName
+            objectName: "connectedDisplayName"
+            Layout.fillWidth: true
+            fieldPurpose: "Display name"
+            maximumLength: 100
+            enabled: !settings.client.busy
+            text: settings.savedDisplayName
+            onAccepted: if (saveName.enabled) saveName.clicked()
+        }
+        StudioButton {
+            id: saveName
+            objectName: "connectedSaveDisplayName"
+            primaryCommand: true
+            text: "Save display name"
+            enabled: !settings.client.busy && displayName.text.trim().length >= 2
+                && displayName.text.trim() !== settings.savedDisplayName
+            onClicked: settings.client.saveDisplayName(displayName.text)
+        }
+        Heading { Layout.topMargin: 12; text: "Sign-in details" }
         Label { text: "Email address"; color: colors.overviewInk }
         AccessibleTextField {
             id: email

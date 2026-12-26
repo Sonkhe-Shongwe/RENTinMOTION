@@ -170,6 +170,15 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
     if (!expect("the administrator opens sign-in settings", [&] {
         return !client.busy() && !client.failed() && !client.accountSettings().value("email").toString().isEmpty();
     })) return 19;
+    const auto newName = qEnvironmentVariable("RIM_SMOKE_DISPLAY_NAME");
+    auto *nameField = visibleControl(connectedWindow->contentItem(), "connectedDisplayName");
+    auto *saveName = visibleControl(connectedWindow->contentItem(), "connectedSaveDisplayName");
+    if (newName.isEmpty() || !nameField || !saveName || nameField->property("text").toString() != client.displayName()
+        || !nameField->setProperty("text", newName) || !saveName->isEnabled()
+        || !QMetaObject::invokeMethod(saveName, "clicked")) return 21;
+    if (!expect("the native Profile saves the display name without ending the session", [&] {
+        return client.signedIn() && !client.busy() && !client.failed() && client.displayName() == newName;
+    })) return 21;
     if (!capture.isEmpty() && !captureRegisterSizes(*connectedWindow, captureStem + "-settings", QSize(650, 720))) return 9;
     const auto password = qEnvironmentVariable("RIM_SMOKE_ADMIN_PASSWORD");
     client.saveAccountSettings(qEnvironmentVariable("RIM_SMOKE_EMAIL"), qEnvironmentVariable("RIM_SMOKE_ACCESS_KEY"), password);
@@ -178,7 +187,8 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
     })) return 20;
     client.signIn(origin, qEnvironmentVariable("RIM_SMOKE_EMAIL"), password, true);
     if (!expect("Windows accepts the administrator password", [&] {
-        return client.signedIn() && !client.busy() && !client.failed() && client.role() == "administrator";
+        return client.signedIn() && !client.busy() && !client.failed() && client.role() == "administrator"
+            && client.displayName() == newName;
     })) return 20;
     client.signOut();
     if (!expect("sign-out clears the native workspace", [&] {

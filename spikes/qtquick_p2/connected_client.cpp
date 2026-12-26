@@ -387,8 +387,24 @@ void ConnectedClient::loadAccountSettings() {
     request(url("/api/auth/settings"), "GET", {}, true, [this](int status, const QJsonObject &body) {
         if (!accept(status, body)) return;
         accountSettings_ = body.toVariantMap();
+        displayName_ = body.value("displayName").toString(displayName_);
         finish();
     });
+}
+
+void ConnectedClient::saveDisplayName(const QString &name) {
+    if (!signedIn() || busy_) return;
+    request(url("/api/auth/settings"), "PATCH", {{"displayName", name}}, true,
+        [this](int status, const QJsonObject &body) {
+            if (!accept(status, body)) return;
+            const auto name = body.value("displayName").toString();
+            if (name.isEmpty()) {
+                finish(tr("The service did not confirm the display name. Try again."), true);
+                return;
+            }
+            displayName_ = name;
+            finish(tr("Display name saved."));
+        });
 }
 
 void ConnectedClient::saveAccountSettings(const QString &email, const QString &current, const QString &password) {

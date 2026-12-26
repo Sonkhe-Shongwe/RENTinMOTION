@@ -70,6 +70,7 @@ public:
     Q_INVOKABLE QString recoveryLink(const QString &code) const;
     Q_INVOKABLE void copyRecoveryLink(const QString &code) const;
     Q_INVOKABLE void loadAccountSettings();
+    Q_INVOKABLE void saveDisplayName(const QString &name);
     Q_INVOKABLE void saveAccountSettings(const QString &email, const QString &current, const QString &password);
 
 signals:

@@ -426,7 +426,7 @@ test("administrators manage accounts and revoke sessions without changing record
   const afterReset = await login({ ...contact, password: replacement }, "customer", laterOrigin);
   const userOrigin = { ...afterReset, ...laterOrigin };
   assert.deepEqual(await (await request(settingsRoute, 200, { headers: afterReset })).json(), {
-    email: contact.email, hasPassword: true,
+    email: contact.email, hasPassword: true, displayName: renamed,
   });
   const newEmail = "merle.updated@rentinmotion.invalid";
   const finalPassword = "Tamarind fixture and the autumn moon";

@@ -48,6 +48,7 @@ try {
   const [admin, agent, customer] = accounts;
   const agentPassword = randomUUID() + " rental agent";
   const adminPassword = randomUUID() + " administrator";
+  const adminDisplayName = "Nandi Maseko";
   const agentSignIn = await request("/api/auth/login", 200, post(agent));
   const agentCookie = agentSignIn.headers.getSetCookie()[0].split(";")[0];
   await request("/api/auth/settings", 200, post({
@@ -65,6 +66,7 @@ try {
       ...process.env, RIM_CONNECTED_ORIGIN: origin, RIM_SMOKE_EMAIL: admin.email,
       RIM_SMOKE_ACCESS_KEY: admin.accessKey, RIM_SMOKE_BOOKING_ID: booking.id,
       RIM_SMOKE_AGENT_EMAIL: agent.email, RIM_SMOKE_AGENT_PASSWORD: agentPassword, RIM_SMOKE_ADMIN_PASSWORD: adminPassword,
+      RIM_SMOKE_DISPLAY_NAME: adminDisplayName,
       RIM_SMOKE_CAPTURE: process.argv[3] ? resolve(process.argv[3]) : "",
       QT_QPA_PLATFORM: process.env.QT_QPA_PLATFORM ?? (process.platform === "win32" ? "windows" : "offscreen"),
       QT_QUICK_BACKEND: "software", QT_FORCE_STDERR_LOGGING: "1",
@@ -83,10 +85,11 @@ try {
   })}`, 200)).json();
   assert.equal(updatedRate.dailyRateCents, 32000, "the web uses the rate committed from the desktop");
   const updatedAdmin = await request("/api/auth/login", 200, post({ email: admin.email, password: adminPassword }));
+  assert.equal((await updatedAdmin.json()).session.displayName, adminDisplayName, "the web uses the display name saved from Windows");
   const adminCookie = updatedAdmin.headers.getSetCookie()[0].split(";")[0];
   await request("/api/auth/logout", 200, post({}, adminCookie));
   await request("/api/auth/logout", 200, post({}, cookie));
-  process.stdout.write("PASS: web/native rental operations, in-app password enrollment, and cross-client password sign-in.\n");
+  process.stdout.write("PASS: shared rental operations, Windows display-name editing, password enrollment, and cross-client sign-in.\n");
 } finally {
   try {
     await worker?.stop();
