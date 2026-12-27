@@ -31,49 +31,12 @@ RowLayout {
         Accessible.name: text
     }
 
-    Item {
+    BrandSignature {
         id: headerAccent
-        Layout.fillWidth: true
-        Layout.minimumWidth: 0
-        implicitHeight: 18
-        visible: workspaceHeader.activeWorkspace === 0 &&
-            workspaceHeader.width - pageTitle.implicitWidth - sessionBadge.implicitWidth > 145
-        opacity: visible ? 1 : 0
-        Accessible.ignored: true
-        Behavior on opacity {
-            enabled: !motionPolicy.reducedMotion
-            NumberAnimation { duration: workspaceHeader.tokens.shellWorkspaceMotionMs; easing.type: Easing.OutCubic }
-        }
-
-        Canvas {
-            anchors.centerIn: parent
-            width: Math.max(0, Math.min(parent.width - 24, 440))
-            height: 32
-            onWidthChanged: requestPaint()
-            onPaint: {
-                const ctx = getContext("2d")
-                ctx.clearRect(0, 0, width, height)
-                const w = width
-                const light = ctx.createLinearGradient(0, 0, w, 0)
-                light.addColorStop(0, "#00A6A6AC")
-                light.addColorStop(0.44, "#B7B7BE")
-                light.addColorStop(0.73, "#B7B7BE")
-                light.addColorStop(1, "#00A6A6AC")
-                ctx.strokeStyle = light
-                ctx.lineWidth = 0.85
-                ctx.beginPath()
-                ctx.moveTo(0, 21.5)
-                ctx.bezierCurveTo(w * 0.21, 22, w * 0.27, 23, w * 0.41, 16)
-                ctx.bezierCurveTo(w * 0.57, 7, w * 0.67, 6, w, 13)
-                ctx.stroke()
-                ctx.globalAlpha = 0.56
-                ctx.beginPath()
-                ctx.moveTo(w * 0.14, 25.5)
-                ctx.bezierCurveTo(w * 0.33, 27, w * 0.40, 20, w * 0.54, 15)
-                ctx.bezierCurveTo(w * 0.69, 9, w * 0.79, 10, w, 17)
-                ctx.stroke()
-            }
-        }
+        objectName: "workspaceHeaderSignature"
+        visible: workspaceHeader.width - pageTitle.implicitWidth - sessionBadge.implicitWidth > 145
+        Layout.leftMargin: 12
+        Layout.rightMargin: 12
     }
 
     Rectangle {

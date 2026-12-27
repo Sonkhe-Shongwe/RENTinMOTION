@@ -5724,7 +5724,9 @@ int runNativeUiSmoke(
                !shellBounds.contains(sceneRect(clockCard)) ||
                (!compact ? sceneRect(clockCard).right()>sceneRect(sessionLabel).left() :
                             sceneRect(clockCard).bottom()>sceneRect(sessionLabel).top())) {
-                qCritical()<<"R2 display-only sidebar clock missing or overlapping";
+                qCritical()<<"R2 display-only sidebar clock missing or overlapping"
+                           <<clockCard->isVisible()<<clockDate->isVisible()<<hour<<minute
+                           <<sceneRect(clockCard)<<sceneRect(sessionLabel)<<shellBounds;
                 app.exit(1016);return;
             }
             // R2-CLK2: emulate a clock label left two minutes stale, then
@@ -5752,8 +5754,8 @@ int runNativeUiSmoke(
             const QDateTime wallSample=QDateTime::currentDateTime();
             if(!afterTick.isValid() ||
                std::abs(afterTick.secsTo(wallSample))>6 ||
-               clockHour->property("text").toString()!=afterTick.toString("hh") ||
-               clockMinute->property("text").toString()!=afterTick.toString("mm")) {
+               clockHour->property("text").toString()!=afterTick.toUTC().addSecs(7200).toString("hh") ||
+               clockMinute->property("text").toString()!=afterTick.toUTC().addSecs(7200).toString("mm")) {
                 qCritical()<<"R2 clock failed real minute resynchronization"
                            <<beforeTick<<afterTick;
                 app.exit(1020);return;

@@ -76,6 +76,7 @@ QtObject {
     readonly property color shellText: "#F4F4F6"
     readonly property color shellMuted: "#B6B6BE"
     readonly property color shellBorder: "#29292D"
+    readonly property color shellUtility: "#19191D"
     readonly property color shellHover: "#1D1D20"
     readonly property color shellSelected: "#27272B"
     readonly property color shellSelectedInk: "#F7F7F8"

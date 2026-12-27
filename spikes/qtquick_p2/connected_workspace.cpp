@@ -4,6 +4,7 @@
 #include "connected_version.h"
 #include "motion_policy.h"
 #include "src/application/rental_list_model.h"
+#include <QDateTime>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QJSValue>
@@ -84,6 +85,25 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
     if (!dashboard) return 10;
     auto *quickWindow = qobject_cast<QQuickWindow *>(&window);
     if (!quickWindow) return 10;
+    if (!expect("workspace signatures and the South African clock fit the overview", [&] {
+        auto *content = quickWindow->contentItem();
+        auto *header = visibleControl(content, "connectedHeaderSignature");
+        auto *sidebar = visibleControl(content, "connectedSidebarSignature");
+        auto *title = visibleControl(content, "connectedPageHeading");
+        auto *refresh = visibleControl(content, "connectedRefreshPage");
+        auto *clock = visibleControl(content, "editorialSidebarClock");
+        auto *identity = visibleControl(content, "connectedRailIdentity");
+        if (!header || !sidebar || !title || !refresh || !clock || !identity) return false;
+        const auto bounds = [](QQuickItem *item) {
+            return item->mapRectToScene(QRectF(0, 0, item->width(), item->height()));
+        };
+        const auto now = QDateTime::currentDateTimeUtc().addSecs(7200);
+        return header->property("assetReady").toBool() && sidebar->property("assetReady").toBool()
+            && bounds(title).right() <= bounds(header).left() && bounds(header).right() <= bounds(refresh).left()
+            && bounds(sidebar).bottom() <= bounds(clock).top() && bounds(clock).bottom() <= bounds(identity).top()
+            && clock->property("clockTime").toString() == now.toString("hh:mm")
+            && clock->property("displayDate").toDateTime().date() == now.date();
+    })) return 23;
     if (!capture.isEmpty() && !captureRegisterSizes(*quickWindow, captureStem, QSize(650, 720))) {
         qCritical() << "The connected review capture could not be produced.";
         return 9;

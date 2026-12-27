@@ -288,35 +288,14 @@ Rectangle {
             Layout.fillWidth: !appSidebar.horizontalNavigation
             Layout.minimumWidth: 0
             visible: !appSidebar.horizontalNavigation
-            Canvas {
+            BrandSignature {
                 objectName: "editorialSidebarWave"
+                sidebar: true
                 anchors.centerIn: parent
                 width: parent.width
                 height: Math.min(146, parent.height)
                 opacity: Math.max(0, 1 - 2 * appSidebar.shellProgress)
                 visible: parent.height >= 54 && opacity > 0
-                Accessible.ignored: true
-                onWidthChanged: requestPaint()
-                onHeightChanged: requestPaint()
-                onPaint: {
-                    const ctx = getContext("2d")
-                    const w = width
-                    const h = height
-                    ctx.clearRect(0, 0, w, h)
-                    const light = ctx.createLinearGradient(0, 0, w, 0)
-                    light.addColorStop(0, "rgba(100,100,106,0.06)")
-                    light.addColorStop(0.48, "rgba(100,100,106,0.42)")
-                    light.addColorStop(1, "rgba(100,100,106,0.08)")
-                    ctx.lineWidth = 0.75
-                    ctx.strokeStyle = light
-                    for (const offset of [0, 9, 20]) {
-                        ctx.beginPath()
-                        ctx.moveTo(0, h * 0.77 + offset * 0.35)
-                        ctx.bezierCurveTo(w * 0.38, h * 0.76, w * 0.55,
-                                         h * 0.33 + offset, w, h * 0.25 + offset)
-                        ctx.stroke()
-                    }
-                }
             }
         }
         Rectangle {
@@ -327,7 +306,7 @@ Rectangle {
             Layout.preferredWidth: appSidebar.horizontalNavigation ? 294 : -1
             implicitHeight: utilityContent.implicitHeight + 2 * utilityContent.inset
             radius: 9
-            color: appSidebar.horizontalNavigation ? "transparent" : "#19191D"
+            color: appSidebar.horizontalNavigation ? "transparent" : appSidebar.tokens.shellUtility
             border.width: appSidebar.horizontalNavigation ? 0 : 1
             border.color: appSidebar.tokens.shellBorder
 
@@ -339,90 +318,11 @@ Rectangle {
                 columns: appSidebar.horizontalNavigation ? 2 : 1
                 rowSpacing: 9
                 columnSpacing: 10
-                // Local presentation only; C++ owns contractual dates and statuses.
-                ColumnLayout {
-                    id: editorialClock
-                    objectName: "editorialSidebarClock"
-                    property date displayNow: new Date()
-                    // Check the wall clock at the minute boundary rather than
-                    // one minute after an arbitrary sidebar-open timestamp.
-                    // Assign only when displayed fields actually change.
-                    function refreshLocalTime() {
-                        const now = new Date()
-                        if (now.getFullYear() !== displayNow.getFullYear() ||
-                                now.getMonth() !== displayNow.getMonth() ||
-                                now.getDate() !== displayNow.getDate() ||
-                                now.getHours() !== displayNow.getHours() ||
-                                now.getMinutes() !== displayNow.getMinutes())
-                            displayNow = now
-                    }
+                WorkspaceClock {
+                    tokens: appSidebar.tokens
                     Layout.fillWidth: !appSidebar.horizontalNavigation
                     Layout.preferredWidth: appSidebar.horizontalNavigation ? 100 : -1
-                    spacing: 1
-                    onVisibleChanged: {
-                        if (visible)
-                            displayNow = new Date()
-                    }
-                    Timer {
-                        // A 60s interval drifts by up to 59s relative to the
-                        // visible clock minute. A 1Hz check changes no data.
-                        interval: 1000
-                        repeat: true
-                        running: !appSidebar.shellCollapsed
-                        onTriggered: editorialClock.refreshLocalTime()
-                    }
-                    Label {
-                        text: "LOCAL TIME"
-                        font.family: appSidebar.tokens.shellFontFamily
-                        font.pixelSize: 9
-                        font.weight: Font.DemiBold
-                        font.letterSpacing: 1.5
-                        color: appSidebar.tokens.shellMuted
-                        Accessible.ignored: true
-                    }
-                    RowLayout {
-                        spacing: 0
-                        Label {
-                            objectName: "editorialSidebarClockHour"
-                            text: Qt.formatTime(editorialClock.displayNow, "HH")
-                            font.family: appSidebar.tokens.shellFontFamily
-                            font.features: appSidebar.tokens.numericFeatures
-                            font.pixelSize: appSidebar.horizontalNavigation ? 20 : appSidebar.viewportHeight < 760 ? 30 : 34
-                            font.weight: Font.DemiBold
-                            color: appSidebar.tokens.shellText
-                            Accessible.ignored: true
-                        }
-                        Label {
-                            text: ":"
-                            font.family: appSidebar.tokens.shellFontFamily
-                            font.features: appSidebar.tokens.numericFeatures
-                            font.pixelSize: appSidebar.horizontalNavigation ? 20 : appSidebar.viewportHeight < 760 ? 28 : 32
-                            font.weight: Font.Medium
-                            color: appSidebar.tokens.shellMuted
-                            Accessible.ignored: true
-                        }
-                        Label {
-                            objectName: "editorialSidebarClockMinute"
-                            text: Qt.formatTime(editorialClock.displayNow, "mm")
-                            font.family: appSidebar.tokens.shellFontFamily
-                            font.features: appSidebar.tokens.numericFeatures
-                            font.pixelSize: appSidebar.horizontalNavigation ? 20 : appSidebar.viewportHeight < 760 ? 30 : 34
-                            font.weight: Font.DemiBold
-                            color: appSidebar.tokens.shellText
-                            Accessible.ignored: true
-                        }
-                    }
-                    Label {
-                        objectName: "editorialSidebarClockDate"
-                        text: Qt.formatDate(editorialClock.displayNow, "ddd, d MMM yyyy")
-                        color: appSidebar.tokens.shellMuted
-                        font.family: appSidebar.tokens.shellFontFamily
-                        font.pixelSize: 11
-                        Accessible.name: "Local time " +
-                            Qt.formatTime(editorialClock.displayNow, "HH:mm") +
-                            ", " + text
-                        Accessible.description: "Device local clock. Rental dates and statuses come from C++."
-                    }
+                    timeSize: appSidebar.horizontalNavigation ? 20 : appSidebar.viewportHeight < 760 ? 30 : 34
                 }
                 Rectangle {
                     visible: !appSidebar.horizontalNavigation

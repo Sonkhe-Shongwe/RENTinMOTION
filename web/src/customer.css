@@ -3,6 +3,9 @@
 .hero-copy { align-self: center; padding: 36px 0 78px; position: relative; z-index: 1; }
 .context-label { display: flex; align-items: center; gap: var(--rg-space-2); color: var(--rg-shell-muted); font-size: .8rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
 .hero h1 { margin-top: var(--rg-space-3); font-size: clamp(3.25rem, 6.3vw, 6.15rem); line-height: .98; letter-spacing: -.068em; }
+.hero-heading { margin-top: var(--rg-space-3); }
+.hero-heading h1 { flex: 0 0 auto; max-width: 100%; margin-top: 0; }
+.hero-heading .brand-signature { max-width: 170px; }
 .hero-description { max-width: 34ch; margin: var(--rg-space-4) 0 var(--rg-space-6); color: var(--rg-shell-muted); font-size: clamp(.95rem, 1.4vw, 1.09rem); }
 .hero-link { display: inline-flex; align-items: center; gap: var(--rg-space-2); min-height: var(--rg-target); color: var(--rg-shell-text); font-weight: 650; text-decoration: none; }
 .hero-link:hover { text-decoration: underline; }
@@ -14,7 +17,7 @@
 .quote-panel { position: relative; margin-top: -38px; padding: 18px var(--rg-space-6) var(--rg-space-6); box-shadow: 0 10px 28px rgb(12 12 14 / .07); }
 .quote-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: var(--rg-space-3); }
 .quote-heading h2 { display: flex; align-items: center; gap: var(--rg-space-2); font-size: 1.22rem; }
-.quote-heading > span { color: var(--rg-muted); font-size: .83rem; }
+.quote-heading > span { color: var(--rg-muted); font-size: .83rem; white-space: nowrap; }
 .quote-form { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; }
 .quote-form input, .quote-form select { background: var(--rg-metal); }
 .quote-panel > .feedback { margin-top: var(--rg-space-3); }
@@ -26,7 +29,7 @@
 
 .customer-section { padding-top: clamp(32px, 5vw, 60px); }
 .customer-content > .access { margin-top: 44px; }
-.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 8px 16px; margin-bottom: var(--rg-space-4); }
+.section-heading { margin-bottom: var(--rg-space-4); }
 .section-heading h2 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); }
 .section-heading p { margin-top: 5px; }
 .section-heading > p { flex: 0 0 auto; font-size: .86rem; }
@@ -72,6 +75,9 @@
   .hero-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .hero-copy { padding: var(--rg-space-6) 0 var(--rg-space-3); }
   .hero h1 { font-size: clamp(2.6rem, 9vw, 3.6rem); }
+  .hero-heading { flex-wrap: wrap; row-gap: 0; }
+  .hero-heading .heading-signature { flex: 0 1 100%; }
+  .hero-heading .brand-signature { height: 14px; margin-inline: 0 auto; }
   .wide-break { display: none; }
   .hero-description { margin: 10px 0 2px; }
   .hero-vehicle { min-height: 176px; }
@@ -79,6 +85,7 @@
   .hero-media::after { background: linear-gradient(0deg, rgb(12 12 14 / .72), transparent 57%); }
   .quote-panel { margin-top: -20px; padding: var(--rg-space-4); }
   .quote-form label:first-child, .quote-form button { grid-column: 1 / -1; }
+  .section-heading > div:first-child { flex: 0 1 67%; min-width: 0; }
   .quote-result { gap: var(--rg-space-3); }
   .fleet-search { width: 100%; }
   .fleet { gap: var(--rg-space-3); }

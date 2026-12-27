@@ -22,6 +22,7 @@ ApplicationWindow {
     readonly property bool fleetMode: section === "fleet"
     readonly property bool accessMode: section === "accounts" || section === "sessions" || section === "my account"
     readonly property bool compactRail: width < 840
+    readonly property bool shortRail: height < 620
     readonly property var sectionDetails: ({
         overview: ["Fleet overview", "Manage availability, handovers and rentals that need attention."],
         analytics: ["Rental analytics", "Compare performance across periods and see which vehicles drove it."],
@@ -240,10 +241,10 @@ ApplicationWindow {
             ColumnLayout {
                 anchors.fill: parent
                 anchors.margins: window.compactRail ? 8 : 14
-                spacing: 5
+                spacing: window.shortRail ? 3 : 5
                 RailHeading {
                     text: "OPERATIONS"
-                    Layout.topMargin: 14
+                    Layout.topMargin: window.shortRail ? 2 : 14
                     Layout.bottomMargin: 6
                 }
                 Repeater {
@@ -264,9 +265,36 @@ ApplicationWindow {
                     model: [window.administrator ? "Accounts" : "Sessions", "My account"]
                     ConnectedNavButton { navigationIndex: operationalNavigation.count + index }
                 }
-                Item { Layout.fillHeight: true }
-                Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: colors.shellBorder }
+                Item {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    BrandSignature {
+                        objectName: "connectedSidebarSignature"
+                        sidebar: true
+                        anchors.centerIn: parent
+                        width: parent.width
+                        height: Math.min(146, parent.height)
+                        visible: !window.compactRail && height >= 54
+                    }
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: sidebarClock.implicitHeight + (window.compactRail ? 10 : 20)
+                    radius: 9
+                    color: colors.shellUtility
+                    border.color: colors.shellBorder
+                    WorkspaceClock {
+                        id: sidebarClock
+                        tokens: colors
+                        compact: window.compactRail
+                        timeSize: compact ? 16 : window.height < 680 ? 24 : 30
+                        anchors.fill: parent
+                        anchors.margins: compact ? 3 : 10
+                    }
+                }
+                Rectangle { Layout.fillWidth: true; Layout.topMargin: 4; implicitHeight: 1; color: colors.shellBorder }
                 RowLayout {
+                    objectName: "connectedRailIdentity"
                     Layout.fillWidth: true
                     Layout.topMargin: 6
                     Layout.bottomMargin: 7
@@ -299,25 +327,45 @@ ApplicationWindow {
         Layout.margins: window.compactRail ? 16 : 24
         spacing: 12
 
-        RowLayout {
+        GridLayout {
+            id: pageHeader
             visible: connectedClient.signedIn
             Layout.fillWidth: true
-            ColumnLayout {
+            columns: pageSignature.visible ? 3 : 2
+            rowSpacing: 4
+            Heading {
+                id: pageHeading
+                objectName: "connectedPageHeading"
+                Layout.row: 0
+                Layout.column: 0
+                Layout.fillWidth: !pageSignature.visible
+                Layout.minimumWidth: 0
+                text: window.sectionDetails[window.section][0]
+                elide: Text.ElideRight
+            }
+            BrandSignature {
+                id: pageSignature
+                objectName: "connectedHeaderSignature"
+                Layout.row: 0
+                Layout.column: 1
+                Layout.leftMargin: 12
+                Layout.rightMargin: 12
+                visible: pageHeader.width - pageHeading.implicitWidth - refreshPage.implicitWidth > 100
+            }
+            Caption {
+                Layout.row: 1
+                Layout.column: 0
+                Layout.columnSpan: pageSignature.visible ? 2 : 1
                 Layout.fillWidth: true
-                spacing: 4
-                Heading {
-                    id: pageHeading
-                    objectName: "connectedPageHeading"
-                    Layout.fillWidth: true
-                    text: window.sectionDetails[window.section][0]
-                    elide: Text.ElideRight
-                }
-                Caption {
-                    Layout.fillWidth: true
-                    text: window.sectionDetails[window.section][1]
-                }
+                Layout.minimumWidth: 0
+                text: window.sectionDetails[window.section][1]
             }
             StudioButton {
+                id: refreshPage
+                objectName: "connectedRefreshPage"
+                Layout.row: 0
+                Layout.column: pageHeader.columns - 1
+                Layout.rowSpan: 2
                 text: "Refresh"
                 enabled: !connectedClient.busy
                 onClicked: window.refresh(connectedClient.page)
@@ -360,7 +408,12 @@ ApplicationWindow {
                         connectedClient.signIn(serviceOrigin.text, email.text, signInSecret.text, !legacySignIn)
                         signInSecret.clear()
                     }
-                    Heading { text: "Staff sign-in"; Layout.bottomMargin: 4 }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.bottomMargin: 4
+                        Heading { id: staffHeading; text: "Staff sign-in" }
+                        BrandSignature { visible: parent.width - staffHeading.implicitWidth > 100 }
+                    }
                     Label { text: "Email address"; color: colors.overviewInk }
                     AccessibleTextField {
                         id: email

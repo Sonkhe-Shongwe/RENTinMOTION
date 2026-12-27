@@ -116,6 +116,8 @@ qt_add_resources(rental_studio_qtquick_spike "rim_brand"
     FILES
         "${RIM_BRAND_ASSETS}/stacked-sidebar.svg"
         "${RIM_BRAND_ASSETS}/lockup-sidebar.svg"
+        "${RIM_BRAND_ASSETS}/header-signature.svg"
+        "${RIM_BRAND_ASSETS}/sidebar-signature.svg"
         "${RIM_BRAND_ASSETS}/symbol-dark.svg"
         "${RIM_BRAND_ASSETS}/app-icon-dark.svg")
 # R0 portfolio: embedded fingerprint-guarded demo and optional local CC0 photos.
@@ -195,7 +197,7 @@ qt_policy(SET QTP0001 NEW)
 qt_add_qml_module(rental_studio_qtquick_spike
     URI RentalStudioSpike
     VERSION 1.0
-    QML_FILES Main.qml ConnectedWorkspace.qml AccountAccess.qml PasswordSettings.qml SecretEntry.qml AdministratorInsights.qml InsightLinePlot.qml OperationsOverview.qml DashboardMetric.qml FleetAvailabilityCard.qml WorkspaceSidebar.qml WorkspaceHeader.qml DesignTokens.qml PrecisionPrimaryButton.qml OverviewAvailabilityPanel.qml FleetStatusPill.qml FocusFrame.qml DangerButton.qml VehicleSilhouette.qml WorkspaceNavButton.qml SidebarGlyph.qml R2LucideIcon.qml FleetAddDialog.qml FleetRemoveDialog.qml P6ArchivedDeleteDialog.qml
+    QML_FILES Main.qml ConnectedWorkspace.qml AccountAccess.qml PasswordSettings.qml SecretEntry.qml AdministratorInsights.qml InsightLinePlot.qml OperationsOverview.qml DashboardMetric.qml FleetAvailabilityCard.qml WorkspaceSidebar.qml WorkspaceHeader.qml WorkspaceClock.qml BrandSignature.qml DesignTokens.qml PrecisionPrimaryButton.qml OverviewAvailabilityPanel.qml FleetStatusPill.qml FocusFrame.qml DangerButton.qml VehicleSilhouette.qml WorkspaceNavButton.qml SidebarGlyph.qml R2LucideIcon.qml FleetAddDialog.qml FleetRemoveDialog.qml P6ArchivedDeleteDialog.qml
               AccessibleTextField.qml DomainMessage.qml RentalStatusLabel.qml
               ConfirmActionDialog.qml StudioDialog.qml StudioButton.qml StudioComboBox.qml StudioSpinBox.qml OverviewMetricCard.qml EditorialVehiclePreview.qml P7FictionalSqlLab.qml P7LabSnapshotCard.qml)
 include("${CMAKE_CURRENT_SOURCE_DIR}/NativeTests.cmake")

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import type { FleetVehicle, InsightPeriod, Session, StaffInsights } from "../shared/api";
 import { canReadInsights } from "../shared/api";
 import { api, dateLabel, errorText, today } from "./client";
-import { Icon } from "./Design";
+import { BrandSignature, Icon, PageHeading } from "./Design";
+import { WorkspaceClock } from "./WorkspaceClock";
 import { BookingRegister } from "./BookingRegister";
 import { FleetRegister } from "./FleetRegister";
 import { DeskInsights, InsightPeriodSelect } from "./DeskInsights";
@@ -97,6 +98,7 @@ export function Desk({ session, onIssued, passwords, onNameSaved, onCredentialsS
 
   return <main id="main" className="desk-shell" tabIndex={-1}>
     <aside className="desk-rail">
+      <div className="desk-rail-content">
       <nav className="desk-nav" aria-label="Rental desk sections">
         {[{ label: "Operations", items: operations }, { label: "Account & access", items: access }].filter(group => group.items.length).map(group =>
           <div className="desk-nav-group" role="group" aria-label={group.label} key={group.label}>
@@ -106,13 +108,17 @@ export function Desk({ session, onIssued, passwords, onNameSaved, onCredentialsS
             </button>)}
           </div>)}
       </nav>
-      <div className="rail-profile"><span className="profile-icon"><Icon name="profile" /></span>
-        <div><strong>{session.displayName}</strong><p>{role}</p></div></div>
+      <div className="desk-rail-signature"><BrandSignature sidebar /></div>
+      <div className="desk-rail-utility">
+        <WorkspaceClock />
+        <div className="rail-profile"><span className="profile-icon"><Icon name="profile" /></span>
+          <div><strong>{session.displayName}</strong><p>{role}</p></div></div>
+      </div>
+      </div>
     </aside>
 
     <div className="desk-workspace">
-      <div className="desk-heading">
-        <div><h1 id="desk-title" tabIndex={-1} ref={title}>{header.title}</h1><p>{header.description}</p></div>
+      <PageHeading className="desk-heading" actions={
         <div className="desk-heading-actions">
           {reportSection && data && <p className="report-asof">As of {dateLabel(data.today)} · SAST</p>}
           {session.demo && <span className="mode-label">Read-only access</span>}
@@ -120,7 +126,9 @@ export function Desk({ session, onIssued, passwords, onNameSaved, onCredentialsS
             {reportSection && reportLoading ? "Refreshing…" : "Refresh data"}
           </button>}
         </div>
-      </div>
+      }>
+        <div><h1 id="desk-title" tabIndex={-1} ref={title}>{header.title}</h1><p>{header.description}</p></div>
+      </PageHeading>
       {fleetError && <p className="feedback error" role="alert">{fleetError}</p>}
       {reportSection && <>
         {section === "analytics" && <div className="report-toolbar">

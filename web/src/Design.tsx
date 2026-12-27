@@ -1,6 +1,8 @@
 import { lazy, Suspense } from "react";
-import type { ComponentProps, CSSProperties } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import lockup from "../../spikes/qtquick_p2/assets/brand/lockup-sidebar.svg";
+import headerSignature from "../../spikes/qtquick_p2/assets/brand/header-signature.svg";
+import sidebarSignature from "../../spikes/qtquick_p2/assets/brand/sidebar-signature.svg";
 import car from "../../spikes/qtquick_p2/assets/r2_icons/inverse/car-front.svg?no-inline";
 import clipboard from "../../spikes/qtquick_p2/assets/r2_icons/inverse/clipboard-list.svg?no-inline";
 import key from "../../spikes/qtquick_p2/assets/r2_icons/inverse/key-round.svg?no-inline";
@@ -30,6 +32,18 @@ export function Brand({ href }: { href: string }) {
   return <a href={href} className="brand" aria-label="RENTinMOTION home">
     <img src={lockup} alt="" width="168" height="23" />
   </a>;
+}
+
+export function BrandSignature({ sidebar = false }: { sidebar?: boolean }) {
+  return <img className={`brand-signature ${sidebar ? "brand-signature-rail" : "brand-signature-header"}`}
+    src={sidebar ? sidebarSignature : headerSignature} alt="" aria-hidden="true"
+    width={sidebar ? 190 : 440} height={sidebar ? 110 : 32} />;
+}
+
+export function PageHeading({ children, actions, className = "" }: { children: ReactNode; actions?: ReactNode; className?: string }) {
+  return <div className={`page-heading ${className}`}>
+    {children}<div className="heading-signature"><BrandSignature /></div>{actions}
+  </div>;
 }
 
 export function Icon({ name }: { name: IconName }) {

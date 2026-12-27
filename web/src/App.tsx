@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import type { Session } from "../shared/api";
 import { api, ApiError, errorText, write } from "./client";
 import { Customer } from "./Customer";
-import { Brand, Icon } from "./Design";
+import { Brand, Icon, PageHeading } from "./Design";
 import { IssuedKey } from "./Accounts";
 import type { IssuedCredential } from "./Accounts";
 import { AccountSessions } from "./AccountSessions";
@@ -114,7 +114,7 @@ export function App() {
 
   const access = <section id="access" className={`access panel ${session ? "access-signed-in" : ""}`} aria-labelledby="access-title" aria-busy={busy}>
     <div className="access-intro"><div className="access-symbol"><Icon name="key" /></div>
-      <h2 id="access-title" ref={heading} tabIndex={-1}>{session ? session.displayName : (onDesk ? "Staff sign-in" : "My account")}</h2>
+      <PageHeading><h2 id="access-title" ref={heading} tabIndex={-1}>{session ? session.displayName : (onDesk ? "Staff sign-in" : "My account")}</h2></PageHeading>
       {session ? <>
         <p>{session.role === "customer" ? "Customer" : (session.role === "administrator" ? "Administrator" : "Rental agent")}{session.demo && " · Read-only access"}</p>
         {onDesk && session.role === "customer" && <p><a href="/#bookings">Go to the customer site</a> or sign out to enter the rental desk.</p>}
@@ -168,7 +168,7 @@ export function App() {
           passwords={passwords} onNameSaved={nameSaved} onCredentialsSaved={credentialsSaved} />
       </Suspense>
     </>
-      : onDesk ? <main id="main" className="shell desk-entry" tabIndex={-1}><h1>Rental desk</h1>{access}</main>
+      : onDesk ? <main id="main" className="shell desk-entry" tabIndex={-1}><PageHeading><h1>Rental desk</h1></PageHeading>{access}</main>
       : <Customer session={session} access={access} />}
     <footer className="shell site-footer"><p>Illustrative vehicle photography. Honda CB500F image by <a href="https://commons.wikimedia.org/wiki/File:2021_Honda_CB500F.jpg">Chanokchon</a>, resized and re-encoded under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. <a href="/radix-ui-license.txt">Dialog licence</a> · <a href="/recharts-license.txt">Chart licence</a>.</p></footer>
     {issued && <IssuedKey credential={issued} close={() => setIssued(null)} />}

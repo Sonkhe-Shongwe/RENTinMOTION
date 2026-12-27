@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { api, errorText, write } from "./client";
+import { PageHeading } from "./Design";
 
 export function SecretField({ label, name, autocomplete, minimum, disabled }: {
   label: string; name: string; autocomplete: "current-password" | "new-password";
@@ -126,8 +127,8 @@ export function PasswordRecovery() {
     finally { setBusy(false); }
   }
 
-  return <main className="shell desk-entry">
-    <h1>{saved ? "Password saved" : "Set your password"}</h1>
+  return <main id="main" className="shell desk-entry" tabIndex={-1}>
+    <PageHeading><h1>{saved ? "Password saved" : "Set your password"}</h1></PageHeading>
     <section className="panel account-fields">
       {saved ? <><p>Use your email and new password to sign in.</p><a href="/desk">Rental desk</a>
         <a href="/#access">Customer sign-in</a></>

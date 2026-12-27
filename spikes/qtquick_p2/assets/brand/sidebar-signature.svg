@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 110" width="190" height="110">
+  <defs>
+    <linearGradient id="graphite" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="190" y2="0">
+      <stop stop-color="#64646A" stop-opacity=".06"/>
+      <stop offset=".48" stop-color="#64646A" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#64646A" stop-opacity=".08"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 84.7 C72.2 83.6 104.5 36.3 190 27.5 M0 87.85 C72.2 83.6 104.5 45.3 190 36.5 M0 91.7 C72.2 83.6 104.5 56.3 190 47.5" fill="none" stroke="url(#graphite)" stroke-width=".75"/>
+</svg>

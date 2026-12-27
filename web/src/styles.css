@@ -33,6 +33,11 @@ h1, h2, h3 { line-height: 1.15; font-weight: 650; letter-spacing: -.035em; }
 h1 { font-size: clamp(2rem, 4vw, 3rem); }
 h2 { font-size: clamp(1.3rem, 2vw, 1.6rem); }
 h3 { font-size: 1.12rem; }
+.page-heading { display: flex; align-items: center; gap: 6px clamp(8px, 1.8vw, 24px); min-width: 0; }
+.brand-signature { display: block; min-width: 0; object-fit: contain; pointer-events: none; }
+.heading-signature { flex: 1 1 0; min-width: 0; }
+.brand-signature-header { width: 100%; max-width: 440px; height: 32px; margin-inline: auto; }
+.brand-signature-rail { width: 100%; height: auto; max-width: 190px; max-height: 100%; }
 p, dt { color: var(--rg-muted); }
 button, input, select { font: inherit; }
 button, input, select, .button-link { min-height: var(--rg-target); border: 1px solid var(--rg-input-edge); border-radius: var(--rg-control-radius); }
@@ -109,7 +114,7 @@ section[id] { scroll-margin-top: var(--rg-space-4); }
 .access-signed-in .access-fields { display: grid; align-content: center; justify-items: start; }
 .demo-entry { display: grid; gap: var(--rg-space-2); max-width: 460px; margin-top: var(--rg-space-4); padding-top: var(--rg-space-4); border-top: 1px solid var(--rg-rule); font-size: .86rem; }
 .desk-entry { max-width: 840px; min-height: 72vh; padding-block: clamp(24px, 6vw, 60px); }
-.desk-entry h1 { margin-bottom: var(--rg-space-6); }
+.desk-entry > .page-heading { margin-bottom: var(--rg-space-6); }
 
 .dialog-overlay { position: fixed; inset: 0; z-index: 10; background: rgb(12 12 14 / .58); animation: overlay-in var(--rg-hover-duration) ease-out; }
 .dialog-panel {

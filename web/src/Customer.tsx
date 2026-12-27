@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import type { Booking, Quote, Session, Vehicle } from "../shared/api";
 import { api, currency, dateLabel, errorText, today, write } from "./client";
-import { BookingStatus, ConfirmCancellation, Icon, VehiclePhoto } from "./Design";
+import { BookingStatus, ConfirmCancellation, Icon, PageHeading, VehiclePhoto } from "./Design";
 
 const categories = { all: "All vehicles", car: "Cars", motorcycle: "Motorcycles" };
 type Category = keyof typeof categories;
@@ -120,7 +120,7 @@ export function Customer({ session, access }: { session: Session | null; access:
         <div className="shell hero-grid">
           <div className="hero-copy">
             <p className="context-label"><Icon name="car" /> Car &amp; motorcycle rentals</p>
-            <h1 id="hero-title">Find your<br className="wide-break" /> next rental.</h1>
+            <PageHeading className="hero-heading"><h1 id="hero-title">Find your<br className="wide-break" /> next rental.</h1></PageHeading>
             <p className="hero-description">Choose a vehicle, check your dates, and see your full rental price before you book.</p>
             <a className="hero-link" href="#fleet">Explore the fleet <Icon name="chevron" /></a>
           </div>
@@ -132,7 +132,9 @@ export function Customer({ session, access }: { session: Session | null; access:
 
       <div className="shell customer-content">
       <section id="quote" className="quote-panel panel" aria-labelledby="quote-heading">
-        <div className="quote-heading"><h2 id="quote-heading"><Icon name="contract" /> Plan your rental</h2><span>Rates in ZAR</span></div>
+        <PageHeading className="quote-heading" actions={<span>Rates in ZAR</span>}>
+          <h2 id="quote-heading"><Icon name="contract" /> Plan your rental</h2>
+        </PageHeading>
         <form className="quote-form" onSubmit={getQuote} onChange={resetQuote}>
           <label>Vehicle<select name="vehicleId" disabled={busy} required value={selected} onChange={event => setSelected(event.target.value)}>
             <option value="">Select a vehicle</option>
@@ -157,8 +159,10 @@ export function Customer({ session, access }: { session: Session | null; access:
       </section>
 
       <section id="fleet" aria-labelledby="fleet-heading" className="customer-section">
-        <div className="section-heading"><div><h2 id="fleet-heading">Explore the fleet</h2><p>Find the right vehicle and compare daily rates.</p></div>
-          {!loadingFleet && !fleetError && <p role="status">{matching.length} {matching.length === 1 ? "vehicle" : "vehicles"}</p>}</div>
+        <PageHeading className="section-heading" actions={!loadingFleet && !fleetError &&
+          <p role="status">{matching.length} {matching.length === 1 ? "vehicle" : "vehicles"}</p>}>
+          <div><h2 id="fleet-heading">Explore the fleet</h2><p>Find the right vehicle and compare daily rates.</p></div>
+        </PageHeading>
         <div className="fleet-tools">
           <div className="segmented" role="group" aria-label="Vehicle type">
             {(Object.keys(categories) as Category[]).map(key =>
@@ -195,7 +199,7 @@ export function Customer({ session, access }: { session: Session | null; access:
       </section>
 
       {customer && <section id="bookings" className="customer-section" aria-labelledby="booking-heading">
-        <div className="section-heading"><h2 id="booking-heading" ref={bookingHeading} tabIndex={-1}>My bookings</h2></div>
+        <PageHeading className="section-heading"><h2 id="booking-heading" ref={bookingHeading} tabIndex={-1}>My bookings</h2></PageHeading>
         {bookingError && <p className="feedback error" role="alert">{bookingError}</p>}
         {!bookings && !bookingError && <p role="status">Loading bookings…</p>}
         {bookings?.length === 0 && !bookingError && <div className="empty-state"><p>You have no bookings yet.</p><a className="button-link" href="#fleet">Explore the fleet</a></div>}
