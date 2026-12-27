@@ -28,7 +28,7 @@
 .quote-total strong { display: block; font-size: 1.55rem; line-height: 1.18; font-variant-numeric: tabular-nums; }
 
 .customer-section { padding-top: clamp(32px, 5vw, 60px); }
-.customer-content > .access { margin-top: 44px; }
+.customer-content > :is(.access, .access-account) { margin-top: 44px; }
 .section-heading { margin-bottom: var(--rg-space-4); }
 .section-heading h2 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); }
 .section-heading p { margin-top: 5px; }

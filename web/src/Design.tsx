@@ -20,10 +20,11 @@ import contract from "../../spikes/qtquick_p2/assets/r2_icons/graphite/receipt-t
 import timer from "../../spikes/qtquick_p2/assets/r2_icons/graphite/timer.svg?no-inline";
 import home from "../../spikes/qtquick_p2/assets/r2_icons/graphite/house.svg?no-inline";
 import desk from "../../spikes/qtquick_p2/assets/r2_icons/graphite/briefcase-business.svg?no-inline";
+import signOut from "../../spikes/qtquick_p2/assets/r2_icons/graphite/log-out.svg?no-inline";
 import type { Booking } from "../shared/api";
 import { images } from "./fleet";
 
-const icons = { car, clipboard, key, chevron, grid, check, analytics, accounts, profile, sessions, usage, calendar, missed, contract, timer, home, desk };
+const icons = { car, clipboard, key, chevron, grid, check, analytics, accounts, profile, sessions, usage, calendar, missed, contract, timer, home, desk, signOut };
 export type IconName = keyof typeof icons;
 export const bookingLabels = { reserved: "Reserved", active: "On rent", returned: "Returned", cancelled: "Cancelled" };
 export const bookingStatuses = Object.keys(bookingLabels) as Booking["status"][];
@@ -48,6 +49,11 @@ export function PageHeading({ children, actions, className = "" }: { children: R
 
 export function Icon({ name }: { name: IconName }) {
   return <span aria-hidden="true" className="icon" style={{ "--rg-icon": `url(${icons[name]})` } as CSSProperties} />;
+}
+
+export function ProfileAvatar({ name }: { name: string }) {
+  const initials = name.trim().split(/\s+/u).slice(0, 2).map(word => Array.from(word)[0] ?? "").join("").toUpperCase();
+  return <span className="profile-avatar" aria-hidden="true">{initials || <Icon name="profile" />}</span>;
 }
 
 export function BookingStatus({ status }: { status: Booking["status"] }) {

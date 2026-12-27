@@ -97,7 +97,7 @@ set(RIM_NAV_ICONS chart-no-axes-combined users-round circle-user-round shield-ch
 foreach(RIM_ICON IN LISTS RIM_NAV_ICONS)
     list(APPEND R2_ICON_ASSETS "${CMAKE_CURRENT_SOURCE_DIR}/assets/r2_icons/inverse/${RIM_ICON}.svg")
 endforeach()
-foreach(RIM_ICON IN ITEMS car-front clipboard-list circle-check activity calendar-clock calendar-x-2 receipt-text timer)
+foreach(RIM_ICON IN ITEMS car-front clipboard-list circle-check activity calendar-clock calendar-x-2 receipt-text timer circle-user-round shield-check log-out)
     list(APPEND R2_ICON_ASSETS "${CMAKE_CURRENT_SOURCE_DIR}/assets/r2_icons/graphite/${RIM_ICON}.svg")
 endforeach()
 qt_add_resources(rental_studio_qtquick_spike "r2_lucide_icons"
@@ -197,7 +197,7 @@ qt_policy(SET QTP0001 NEW)
 qt_add_qml_module(rental_studio_qtquick_spike
     URI RentalStudioSpike
     VERSION 1.0
-    QML_FILES Main.qml ConnectedWorkspace.qml AccountAccess.qml PasswordSettings.qml SecretEntry.qml AdministratorInsights.qml InsightLinePlot.qml OperationsOverview.qml DashboardMetric.qml FleetAvailabilityCard.qml WorkspaceSidebar.qml WorkspaceHeader.qml WorkspaceClock.qml BrandSignature.qml DesignTokens.qml PrecisionPrimaryButton.qml OverviewAvailabilityPanel.qml FleetStatusPill.qml FocusFrame.qml DangerButton.qml VehicleSilhouette.qml WorkspaceNavButton.qml SidebarGlyph.qml R2LucideIcon.qml FleetAddDialog.qml FleetRemoveDialog.qml P6ArchivedDeleteDialog.qml
+    QML_FILES Main.qml ConnectedWorkspace.qml ConnectedAccount.qml AccountAccess.qml PasswordSettings.qml ProfileAvatar.qml SecretEntry.qml AdministratorInsights.qml InsightLinePlot.qml OperationsOverview.qml DashboardMetric.qml FleetAvailabilityCard.qml WorkspaceSidebar.qml WorkspaceHeader.qml WorkspaceClock.qml BrandSignature.qml DesignTokens.qml PrecisionPrimaryButton.qml OverviewAvailabilityPanel.qml FleetStatusPill.qml FocusFrame.qml DangerButton.qml VehicleSilhouette.qml WorkspaceNavButton.qml SidebarGlyph.qml R2LucideIcon.qml FleetAddDialog.qml FleetRemoveDialog.qml P6ArchivedDeleteDialog.qml
               AccessibleTextField.qml DomainMessage.qml RentalStatusLabel.qml
               ConfirmActionDialog.qml StudioDialog.qml StudioButton.qml StudioComboBox.qml StudioSpinBox.qml OverviewMetricCard.qml EditorialVehiclePreview.qml P7FictionalSqlLab.qml P7LabSnapshotCard.qml)
 include("${CMAKE_CURRENT_SOURCE_DIR}/NativeTests.cmake")

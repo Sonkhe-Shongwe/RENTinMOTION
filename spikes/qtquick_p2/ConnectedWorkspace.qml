@@ -185,6 +185,7 @@ ApplicationWindow {
         sidebarCollapsed: window.compactRail
         workspaceItems: railOrder
         currentWorkspace: window.section === modelData.toLowerCase()
+            || (window.administrator && window.section === "sessions" && modelData === "My account")
         enabled: !connectedClient.busy
         onClicked: window.navigate(modelData.toLowerCase())
         onEnterContent: pageHeading.forceActiveFocus(Qt.TabFocusReason)
@@ -213,7 +214,7 @@ ApplicationWindow {
             }
             Item { Layout.fillWidth: true }
             Button {
-                visible: connectedClient.signedIn
+                visible: connectedClient.signedIn && window.section !== "my account"
                 enabled: !connectedClient.busy
                 text: "Sign out"
                 implicitHeight: 44
@@ -298,16 +299,12 @@ ApplicationWindow {
                     Layout.fillWidth: true
                     Layout.topMargin: 6
                     Layout.bottomMargin: 7
-                    Rectangle {
-                        Layout.preferredHeight: 34; Layout.preferredWidth: 34
+                    ProfileAvatar {
+                        tokens: colors
+                        size: 34
+                        displayName: connectedClient.displayName
+                        announcesName: window.compactRail
                         Layout.alignment: Qt.AlignHCenter
-                        radius: colors.controlRadius; color: colors.navSelected
-                        Label {
-                            anchors.centerIn: parent
-                            text: connectedClient.displayName.split(/\s+/).slice(0, 2).map(word => word.charAt(0)).join("").toUpperCase()
-                            color: colors.shellText; font.weight: Font.DemiBold
-                            Accessible.name: connectedClient.displayName
-                        }
                     }
                     ColumnLayout {
                         visible: !window.compactRail
@@ -521,13 +518,18 @@ ApplicationWindow {
             Layout.fillWidth: true
             Layout.fillHeight: true
             client: connectedClient
-            administrator: window.administrator
+            administrator: window.administrator && window.section !== "sessions"
         }
-        PasswordSettings {
+        ConnectedAccount {
             visible: connectedClient.signedIn && window.section === "my account"
             Layout.fillWidth: true
             Layout.fillHeight: true
             client: connectedClient
+            administrator: window.administrator
+            onSessionsRequested: {
+                window.navigate("sessions")
+                pageHeading.forceActiveFocus(Qt.TabFocusReason)
+            }
         }
 
         GridLayout {

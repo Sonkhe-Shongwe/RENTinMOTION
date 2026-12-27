@@ -13,3 +13,5 @@ The icons are bundled as offline Qt resources. The Rental Studio brand uses sepa
 ## 2.1.0 reporting and navigation extension
 
 The same pinned Lucide source supplies `chart-no-axes-combined`, `users-round`, `circle-user-round`, `shield-check`, `activity`, `calendar-clock`, `calendar-x-2`, `receipt-text`, `timer`, `house` and `briefcase-business`. The navigation variants use the existing inverse stroke. Dashboard variants use Royal Graphite `#18181B`, including new variants of the existing `car-front`, `clipboard-list` and `circle-check`. Home and briefcase assets are used by the web portal. The original P8 icon inventory above remains the historical record.
+
+The account panel adds graphite variants of the pinned `circle-user-round` and `shield-check` and a repository-authored `log-out` glyph. Web and Qt use the same sign-out SVG.

@@ -4,7 +4,7 @@ Final installer creation, publication, deployment and promotion are on hold unti
 
 ## Open and sign in
 
-Use the email and password you configured to sign in to the web rental desk or Windows Connected. If an account still needs a password, issue a private setup link in **Accounts**. The account holder chooses their password in the browser. Change your display name, email or password under **My account**. Only accounts awaiting migration need **Use existing access key**. [Password pilot and limitations](ACCOUNT_MANAGEMENT.md#password-pilot-for-owner-review)
+Use the email and password you configured to sign in to the web rental desk or Windows Connected. If an account still needs a password, issue a private setup link in **Accounts**. The account holder chooses their password in the browser. Change your display name, email or password under **My account** → **Account settings**. Only accounts awaiting migration need **Use existing access key**. [Password pilot and limitations](ACCOUNT_MANAGEMENT.md#password-pilot-for-owner-review)
 
 | Experience | Entry point | Sign-in |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ Customer and employee names are invented. The review contains no actual personal
 
 The running service passed sign-in for all four local accounts. An administrator saw 90-day analytics, the overdue return and today's eligible pickup. The agent could access the booking register, and the service refused administrator reporting for that role. The two customer histories were disjoint, and customer sessions were refused access to the staff register. Both database files passed SQLite integrity and foreign-key checks. Local Workspace held 131 vehicles and 27 contracts, of which 3 were active, 18 returned and 6 archived. The connected review register held 33 bookings, including the 31 Johannesburg scenarios. The audit checked vehicle and contract identity, representative vehicle configurations, chronology, handover timestamps, rates and terms. Four native E2 checks, web type checking and all 11 web tests passed.
 
-Both Windows review shortcuts launch `build/owner-acceptance/app/RENTinMOTION-2.1.0-Signature.exe` with SHA-256 `3911fd61d6ea121c497abe2a8b75d8cf5c28b6b32f7ebfad2ca4ab56a0294439`. Each shortcut uses its existing owner review store. Earlier candidate executables remain in the review runtime.
+The Connected Workspace review shortcut launches `build/owner-acceptance/app/RENTinMOTION-2.1.0-Account.exe` with SHA-256 `7879e30b1cd97364b837fa916d32d9c5a140cee69f3966e621a1cc2af4234197`. The Local Workspace review shortcut continues to launch `build/owner-acceptance/app/RENTinMOTION-2.1.0-Signature.exe` with SHA-256 `3911fd61d6ea121c497abe2a8b75d8cf5c28b6b32f7ebfad2ca4ab56a0294439`. Each shortcut uses its existing owner review store. Earlier candidate executables remain in the review runtime.
 
 The connected sign-in review removed the version banner, the extra rental desk heading and the local storage reminder. **Sign-in options** now groups the existing access-key and service-address controls. The default password view was reviewed in maximised and compact Windows layouts, and the expanded controls were reviewed in the compact layout. `web/scripts/test-native-connected.mjs` passed with Windows, Qt 6.10.2 and disposable D1. Logs are in `build/owner-acceptance/sign-in-review`.
 
@@ -69,6 +69,8 @@ The business intelligence review passed web type checking and all 12 tests, a lo
 The dashboard communication review checked navigation groups, queue timing and prior values in the authenticated local rental desk. Windows 11 with Qt 6.10.2 passed `web/scripts/test-native-connected.mjs`, `--offline-parity-smoke` and six focused CTest regressions, including keyboard and live resizing with the Windows platform plugin. The connected smoke also checked arrow-key focus across the operations and account groups. Web type checking and all 12 integration tests passed. Windows renders and logs are under `build/owner-acceptance/visual-communication-review`. Visual acceptance remains pending.
 
 The Royal Graphite signature review checked loaded artwork, heading geometry and the current South African time in the authenticated Rental Desk. Chrome rendered both local portals in wide and 390 px layouts. Windows Qt 6.10.2 rendering and workflow evidence is in `build/owner-acceptance/signature-review`. The native coverage includes the signed-in clock and artwork bounds, a stale clock recovering on the next tick, standard, maximised and compact captures, and six shell and overview regressions. Web type checking, the production asset build and 12 local integration tests passed.
+
+The account panel review checked equal-width actions at desktop and 390 px, initials and role display, opening account settings and personal sessions, and the staff-only Rental Desk shortcut. A separate read-only customer session showed only sign-out in the panel and returned to sign-in afterwards. Web type checking and 12 integration tests passed. The Windows Connected smoke checked the personal session route, display-name editing, password enrolment and sign-out from the panel. Four native shell regressions passed. Windows renders and logs are under `build/owner-acceptance/account-panel-review`.
 
 The visual pass checked uniform catalogue cards, aligned register columns, right-aligned monetary values and the placement of photo disclosures. Both web portals were checked at 1440 × 900, 1920 × 1050 and 390 × 844. On Windows with Qt 6.10.2, Local Workspace was checked at 1280 × 820 and 1024 × 700, and Connected Workspace at 1280 × 840 and 650 × 720. Windows maximised to 1366 × 697 during the final captures. Compact web tables scroll horizontally within their panels. Compact Windows Connected registers stack their details below the list, with scrollable content in both panels. Captures and Windows smoke logs are in the local directory `build/owner-acceptance/visual-review-final`. The connected regression used an isolated database to verify analytics, booking drill-down, check-out, return, rate editing and role access. Final installer creation and publication are paused pending owner acceptance.
 
@@ -83,7 +85,7 @@ Record each result as **Pass**, **Issue** or **Deferred**. Include the experienc
 ### Authentication and owner control
 
 1. If your administrator account is awaiting setup, open its private link in a browser and choose a password of at least 15 characters. Sign in to the local rental desk with your administrator email and password.
-2. Go to **My account**, enter your preferred email and the current password, and leave the two new-password fields blank to keep the password you just set. Select **Save sign-in details**. Your existing sessions end. Use your new email and password from then on.
+2. Go to **My account** → **Account settings**, enter your preferred email and the current password, and leave the two new-password fields blank to keep the password you just set. Select **Save sign-in details**. Your existing sessions end. Use your new email and password from then on.
 
 Use a separate review account to test recovery and deactivation. Keep your administrator session for managing that account.
 
@@ -92,12 +94,14 @@ Local display-name verification passed with `npm run typecheck`, `npm test` (12 
 | Check | Steps and expected result |
 | --- | --- |
 | Password sign-in | Sign in to both the local rental desk and Windows Connected with your updated details. Check **Show** and **Hide** on either client. |
-| Change your display name | In Windows Connected or the web rental desk, open **My account**, edit **Display name** under **Profile**, and select **Save display name**. Confirm the sidebar updates and you stay signed in. Refresh the web portal or reopen **My account** in Windows to confirm the same name appears. |
+| Change your display name | In Windows Connected or the web rental desk, open **My account** → **Account settings**, edit **Display name** under **Profile**, and select **Save display name**. Confirm the sidebar and avatar update and you stay signed in. Refresh the web portal or reopen **My account** in Windows to confirm the same name appears. |
 | Account creation and roles | In **Accounts**, select **New account** and create a rental agent. Copy the setup link, open it in a separate browser session, and choose that account's password. Sign in as the agent and confirm the rental desk is available and **Accounts** is absent. Assign the Customer role and sign back in at the customer portal. Confirm staff features are restricted. |
-| Change your password | In one client, open **My account**, enter the current and new passwords, and save. Refresh the other client and confirm it requires sign-in. Verify both clients accept the new password and reject the old one. |
+| Change your password | In one client, open **My account** → **Account settings**, enter the current and new passwords, and save. Refresh the other client and confirm it requires sign-in. Verify both clients accept the new password and reject the old one. |
 | Reset a user's password | In **Accounts**, select the review account and choose **Reset password**. Redeem the link in a separate browser session. Confirm the previous password, existing sessions and reuse of the link are refused. |
 | Deactivate and reactivate | Set the review account to inactive and save. Check that its session ends on the next protected request and sign-in is refused. Set it active, save and confirm its current password works again. |
 | Revoke one session | Sign in as the administrator on web and Windows. In the web rental desk, open **Accounts**, select your account, and choose **End session** beside the Windows session. In Windows choose **Refresh**. Confirm Windows returns to sign-in and the web session stays active. |
+
+- [ ] Compare the signed-in customer portal with **My account** in the web and Windows Rental Desk. Verify the initials, assigned role, and ordered and aligned actions, including **Sign out** last. Open **Manage sessions** and check that the list shows your sessions. Confirm that **Open rental desk** appears in the customer account panel for staff and is absent for a customer.
 
 For a forgotten password, another administrator issues a private reset link. If every administrator loses access, a trusted operator is still required. The pilot uses administrator-assisted recovery and has no automatic email delivery.
 

@@ -213,9 +213,29 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
     if (!keyDialog || !keyDialog->property("visible").toBool() || !QMetaObject::invokeMethod(keyDialog, "close")) return 17;
     auto *settingsNavigation = visibleControl(connectedWindow->contentItem(), "connectedNavMy account");
     if (!settingsNavigation || !QMetaObject::invokeMethod(settingsNavigation, "clicked")) return 19;
-    if (!expect("the administrator opens sign-in settings", [&] {
-        return !client.busy() && !client.failed() && !client.accountSettings().value("email").toString().isEmpty();
+    if (!expect("the personal account panel shows the signed-in identity and one session action", [&] {
+        auto *identity = visibleControl(connectedWindow->contentItem(), "connectedAccountIdentity");
+        return !client.busy() && identity && identity->property("text").toString() == client.displayName()
+            && !visibleControl(connectedWindow->contentItem(), "connectedDisplayName")
+            && visibleControl(connectedWindow->contentItem(), "connectedManageSessions")
+            && visibleControl(connectedWindow->contentItem(), "connectedAccountSignOut");
     })) return 19;
+    if (!capture.isEmpty() && !captureRegisterSizes(*connectedWindow, captureStem + "-my-account", QSize(650, 720))) return 9;
+    auto *manageSessions = visibleControl(connectedWindow->contentItem(), "connectedManageSessions");
+    if (!manageSessions || !QMetaObject::invokeMethod(manageSessions, "clicked")) return 19;
+    if (!expect("Manage sessions opens the administrator's personal sessions", [&] {
+        const auto sessions = client.accountSessions();
+        return window.property("section").toString() == "sessions" && !client.busy() && !client.failed()
+            && std::any_of(sessions.cbegin(), sessions.cend(), [](const QVariant &value) {
+                return value.toMap().value("current").toBool();
+            });
+    })) return 19;
+    if (!QMetaObject::invokeMethod(settingsNavigation, "clicked")) return 19;
+    auto *settingsAction = visibleControl(connectedWindow->contentItem(), "connectedOpenAccountSettings");
+    if (!expect("the administrator opens sign-in settings", [&] {
+        return settingsAction && settingsAction->isEnabled() && !client.failed()
+            && !client.accountSettings().value("email").toString().isEmpty();
+    }) || !QMetaObject::invokeMethod(settingsAction, "clicked")) return 19;
     const auto newName = qEnvironmentVariable("RIM_SMOKE_DISPLAY_NAME");
     auto *nameField = visibleControl(connectedWindow->contentItem(), "connectedDisplayName");
     auto *saveName = visibleControl(connectedWindow->contentItem(), "connectedSaveDisplayName");
@@ -236,7 +256,12 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
         return client.signedIn() && !client.busy() && !client.failed() && client.role() == "administrator"
             && client.displayName() == newName;
     })) return 20;
-    client.signOut();
+    settingsNavigation = visibleControl(connectedWindow->contentItem(), "connectedNavMy account");
+    if (!settingsNavigation || !QMetaObject::invokeMethod(settingsNavigation, "clicked")) return 8;
+    auto *signOutAction = visibleControl(connectedWindow->contentItem(), "connectedAccountSignOut");
+    if (!expect("the personal sign-out action is available", [&] {
+        return signOutAction && signOutAction->isEnabled();
+    }) || !QMetaObject::invokeMethod(signOutAction, "clicked")) return 8;
     if (!expect("sign-out clears the native workspace", [&] {
         return !client.signedIn() && !client.busy() && !client.failed() && client.bookings().isEmpty();
     })) return 8;

@@ -16,6 +16,11 @@ Flickable {
     property string pendingSession: ""
     readonly property string accountId: administrator ? selectedId : ""
     readonly property bool hasOtherSessions: client.accountSessions.some(session => !session.current)
+    onAdministratorChanged: {
+        selectedId = ""
+        creating = false
+        page = 1
+    }
 
     clip: true
     contentWidth: width

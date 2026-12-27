@@ -113,3 +113,7 @@ The web and Windows dashboards use distinct navigation and metric icons, context
 ## 255 | Royal Graphite signatures and workspace clock
 
 Both Windows workspaces and the web use vectors derived from the original Local Workspace header and sidebar drawing code at `fe565d3`. The header and sidebar SHA-256 digests are `024ec93f9bc3966483405f6381562c794f83fe059c13bcc447037ee8cf5c37e2` and `853898b4c1819ca7519b2d91f55d51bf07451212e4b107de721dcb7865dd6757`. Staff layouts show a live South African clock and date, and customer layouts use the header treatment. The refinement is implemented for owner review. Acceptance delta is 0 points. [Design system](../design/RENTINMOTION_DESIGN_SYSTEM.md) · [Verification](../connected-platform/OWNER_ACCEPTANCE.md#readiness-evidence)
+
+## 256 | Signed-in account panel
+
+The customer portal, web Rental Desk and Windows Connected use an initials avatar, assigned role, a graphite identity area and distinct account action rows. The web and native clients route personal session actions through the existing self-service endpoints. The shared sign-out glyph is repository-authored and stored with the graphite icons, with SHA-256 `838f64254183b9bd92a104e81071f0b30fa5f42ec37a05bbf9423723bc9afc5c`. Acceptance delta is 0 points. [Owner review](../connected-platform/OWNER_ACCEPTANCE.md#readiness-evidence)

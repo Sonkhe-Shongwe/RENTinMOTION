@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FleetVehicle, InsightPeriod, Session, StaffInsights } from "../shared/api";
 import { canReadInsights } from "../shared/api";
 import { api, dateLabel, errorText, today } from "./client";
-import { BrandSignature, Icon, PageHeading } from "./Design";
+import { BrandSignature, Icon, PageHeading, ProfileAvatar } from "./Design";
 import { WorkspaceClock } from "./WorkspaceClock";
 import { BookingRegister } from "./BookingRegister";
 import { FleetRegister } from "./FleetRegister";
@@ -13,7 +13,7 @@ import { vehicleName } from "./desk-model";
 import { Accounts } from "./Accounts";
 import type { IssuedCredential } from "./Accounts";
 import { AccountSessions } from "./AccountSessions";
-import { AccountSettings } from "./PasswordSettings";
+import { AccountPanel, roleNames } from "./AccountPanel";
 
 const sections = {
   overview: { label: "Overview", icon: "grid", title: "Fleet overview", description: "Manage availability, handovers and rentals that need attention." },
@@ -25,8 +25,8 @@ const sections = {
   settings: { label: "My account", icon: "profile", title: "My account", description: "Manage your display name, email and password." },
 } as const;
 
-export function Desk({ session, onIssued, passwords, onNameSaved, onCredentialsSaved }: {
-  session: Session; onIssued: (value: IssuedCredential) => void; passwords: boolean;
+export function Desk({ session, busy, onIssued, onSignOut, passwords, onNameSaved, onCredentialsSaved }: {
+  session: Session; busy: boolean; onIssued: (value: IssuedCredential) => void; onSignOut: () => void; passwords: boolean;
   onNameSaved: (name: string) => void; onCredentialsSaved: () => void;
 }) {
   const canReport = canReadInsights(session.role, session.demo);
@@ -49,7 +49,6 @@ export function Desk({ session, onIssued, passwords, onNameSaved, onCredentialsS
   const reportSection = section === "overview" || section === "analytics";
   const reportLoading = canReport && !data && !insightFailure;
   const header = sections[section];
-  const role = session.role === "administrator" ? "Administrator" : "Rental agent";
   const operations: DeskSection[] = canReport ? ["overview", "analytics", "fleet", "bookings"] : ["fleet", "bookings"];
   const access: DeskSection[] = session.demo ? [] : [session.role === "administrator" ? "accounts" : "sessions"];
   if (!session.demo && passwords) access.push("settings");
@@ -111,8 +110,8 @@ export function Desk({ session, onIssued, passwords, onNameSaved, onCredentialsS
       <div className="desk-rail-signature"><BrandSignature sidebar /></div>
       <div className="desk-rail-utility">
         <WorkspaceClock />
-        <div className="rail-profile"><span className="profile-icon"><Icon name="profile" /></span>
-          <div><strong>{session.displayName}</strong><p>{role}</p></div></div>
+        <div className="rail-profile"><ProfileAvatar name={session.displayName} />
+          <div><strong>{session.displayName}</strong><p>{roleNames[session.role]}</p></div></div>
       </div>
       </div>
     </aside>
@@ -156,8 +155,8 @@ export function Desk({ session, onIssued, passwords, onNameSaved, onCredentialsS
       </>}
       {section === "accounts" && session.role === "administrator" && !session.demo && <Accounts onIssued={onIssued} passwords={passwords} />}
       {section === "sessions" && !session.demo && <div className="panel account-fields"><AccountSessions path="/auth/sessions" /></div>}
-      {section === "settings" && !session.demo && passwords && <AccountSettings displayName={session.displayName}
-        onNameSaved={onNameSaved} onCredentialsSaved={onCredentialsSaved} />}
+      {section === "settings" && !session.demo && passwords && <AccountPanel session={session} passwords={passwords}
+        busy={busy} onSignOut={onSignOut} onNameSaved={onNameSaved} onCredentialsSaved={onCredentialsSaved} />}
     </div>
   </main>;
 }

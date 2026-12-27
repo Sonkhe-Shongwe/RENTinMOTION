@@ -1,5 +1,6 @@
 .desk-shell { display: grid; grid-template-columns: 204px minmax(0, 1fr); min-height: calc(100vh - 130px); }
 .desk-page:has(.desk-shell) .site-header .shell { width: calc(100% - 48px); max-width: 1620px; }
+.desk-page:has(.desk-workspace .signed-in-account) .site-header .site-signout { display: none; }
 .desk-rail { min-width: 0; color: var(--rg-shell-text); background: var(--rg-shell-material); border-right: 1px solid var(--rg-shell-border); }
 .desk-rail-content { position: sticky; top: 0; display: flex; flex-direction: column; gap: 12px; min-height: max(505px, calc(100dvh - 66px)); padding: var(--rg-space-6) var(--rg-space-3) var(--rg-space-4); }
 .rail-title { margin-bottom: 3px; padding-inline: var(--rg-space-3); color: var(--rg-shell-muted); font-size: .73rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
@@ -17,7 +18,7 @@
 .clock-date { font-size: .73rem; }
 .rail-profile { display: flex; align-items: center; gap: var(--rg-space-2); padding: var(--rg-space-2) 2px 0; border-top: 1px solid var(--rg-shell-border); font-size: .82rem; overflow-wrap: anywhere; }
 .rail-profile p { color: var(--rg-shell-muted); }
-.profile-icon { display: grid; place-items: center; flex: 0 0 32px; height: 32px; background: var(--rg-shell-selected); border-radius: var(--rg-shell-radius); }
+.rail-profile .profile-avatar { width: 32px; font-size: .77rem; }
 .desk-workspace { width: 100%; max-width: 1480px; margin-inline: auto; padding: var(--rg-space-6) clamp(16px, 2.6vw, 38px) var(--rg-space-8); }
 .desk-heading { justify-content: space-between; margin-bottom: var(--rg-space-4); }
 .desk-heading h1 { width: fit-content; font-size: clamp(1.9rem, 3vw, 2.6rem); }

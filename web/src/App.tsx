@@ -6,8 +6,8 @@ import { Customer } from "./Customer";
 import { Brand, Icon, PageHeading } from "./Design";
 import { IssuedKey } from "./Accounts";
 import type { IssuedCredential } from "./Accounts";
-import { AccountSessions } from "./AccountSessions";
-import { AccountSettings, PasswordRecovery, SecretField } from "./PasswordSettings";
+import { AccountPanel } from "./AccountPanel";
+import { PasswordRecovery, SecretField } from "./PasswordSettings";
 
 const onDesk = window.location.pathname === "/desk" || window.location.pathname === "/desk/";
 const onRecovery = window.location.pathname.replace(/\/$/, "") === "/password";
@@ -20,8 +20,6 @@ export function App() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [issued, setIssued] = useState<IssuedCredential | null>(null);
-  const [showSessions, setShowSessions] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
   const [passwords, setPasswords] = useState(false);
   const [legacy, setLegacy] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -92,7 +90,6 @@ export function App() {
   function credentialsSaved() {
     authVersion.current += 1;
     setSession(null);
-    setShowSettings(false);
     setLegacy(false);
     setNotice("Sign in again with your updated details.");
   }
@@ -112,24 +109,20 @@ export function App() {
     }
   }
 
-  const access = <section id="access" className={`access panel ${session ? "access-signed-in" : ""}`} aria-labelledby="access-title" aria-busy={busy}>
+  const signOut = () => void authenticate("/auth/logout", {});
+  const access = session ? <div id="access" className="access-account">
+    <AccountPanel key={`${session.role}-${session.expiresAt}`} session={session} passwords={passwords} busy={busy}
+      workspaceLink={!onDesk && session.role !== "customer" ? { href: "/desk", label: "Open rental desk", icon: "desk" }
+        : onDesk && session.role === "customer" ? { href: "/#bookings", label: "Go to my bookings", icon: "home" } : undefined}
+      headingRef={heading} notice={notice} error={error} onSignOut={signOut}
+      onNameSaved={nameSaved} onCredentialsSaved={credentialsSaved} />
+  </div> : <section id="access" className="access panel" aria-labelledby="access-title" aria-busy={busy}>
     <div className="access-intro"><div className="access-symbol"><Icon name="key" /></div>
-      <PageHeading><h2 id="access-title" ref={heading} tabIndex={-1}>{session ? session.displayName : (onDesk ? "Staff sign-in" : "My account")}</h2></PageHeading>
-      {session ? <>
-        <p>{session.role === "customer" ? "Customer" : (session.role === "administrator" ? "Administrator" : "Rental agent")}{session.demo && " · Read-only access"}</p>
-        {onDesk && session.role === "customer" && <p><a href="/#bookings">Go to the customer site</a> or sign out to enter the rental desk.</p>}
-        {!onDesk && session.role !== "customer" && <p><a href="/desk">Open the rental desk</a></p>}
-      </> : <p>{onDesk ? "Access the booking register, fleet and rental workflows." : "Sign in to reserve a vehicle and manage your bookings."}</p>}
+      <PageHeading><h2 id="access-title" ref={heading} tabIndex={-1}>{onDesk ? "Staff sign-in" : "My account"}</h2></PageHeading>
+      <p>{onDesk ? "Access the booking register, fleet and rental workflows." : "Sign in to reserve a vehicle and manage your bookings."}</p>
       {notice && <p className="feedback notice" role="status">{notice}</p>}
     </div>
-    {session ? <div className="access-fields"><button disabled={busy} onClick={() => { setShowSessions(false); void authenticate("/auth/logout", {}); }}>Sign out</button>
-      {!session.demo && <><button type="button" aria-expanded={showSessions} onClick={() => setShowSessions(!showSessions)}>Manage sessions</button>
-        {showSessions && <AccountSessions path="/auth/sessions" key={session.expiresAt} />}</>}
-      {!session.demo && passwords && <><button type="button" aria-expanded={showSettings}
-        onClick={() => setShowSettings(!showSettings)}>Account settings</button>
-        {showSettings && <AccountSettings displayName={session.displayName}
-          onNameSaved={nameSaved} onCredentialsSaved={credentialsSaved} />}</>}
-      {error && <p className="feedback error" role="alert">{error}</p>}</div> : <div className="access-fields">
+    <div className="access-fields">
       <form onSubmit={signIn}>
         <label>Email address<input name="email" type="email" autoComplete="username" maxLength={254} required disabled={busy} /></label>
         <SecretField key={legacy ? "legacy" : "default"} label={passwords && !legacy ? "Password" : "Access key"}
@@ -146,7 +139,7 @@ export function App() {
       <div className="demo-entry"><p>Public access is read-only. Rental records shown here are for illustration.</p><button className="demo-button" disabled={busy} onClick={() => void authenticate("/auth/demo", { experience: onDesk ? "operations" : "customer" })}>
         {onDesk ? "Explore rental desk" : "Explore customer account"}
       </button></div>
-    </div>}
+    </div>
   </section>;
 
   const viewingDesk = onDesk && !!session && session.role !== "customer";
@@ -157,14 +150,14 @@ export function App() {
       <nav aria-label="Main navigation">
         {onDesk ? <a href="/"><Icon name="home" /> Customer site</a> : <><a href="#fleet"><Icon name="car" /> Fleet</a><a href="#quote" className="header-quote"><Icon name="contract" /> Get a quote</a>
           {session?.role === "customer" && <a href="#bookings"><Icon name="clipboard" /> My bookings</a>}<a href="/desk"><Icon name="desk" /> Rental desk</a></>}
-        {viewingDesk ? <button disabled={busy} onClick={() => void authenticate("/auth/logout", {})}>Sign out</button>
+        {viewingDesk ? <button className="site-signout" disabled={busy} onClick={signOut}>Sign out</button>
           : !onDesk && <a className="account-link" href="#access"><Icon name={session ? "profile" : "key"} /> {session ? "Account" : "Sign in"}</a>}
       </nav>
     </div></header>
     {onRecovery ? <PasswordRecovery /> : viewingDesk ? <>
       {error && <p className="shell feedback error" role="alert">{error}</p>}
       <Suspense fallback={<p className="shell report-state" role="status">Loading the rental desk…</p>}>
-        <Desk key={`${session.role}-${session.expiresAt}`} session={session} onIssued={showKey}
+        <Desk key={`${session.role}-${session.expiresAt}`} session={session} busy={busy} onIssued={showKey} onSignOut={signOut}
           passwords={passwords} onNameSaved={nameSaved} onCredentialsSaved={credentialsSaved} />
       </Suspense>
     </>
