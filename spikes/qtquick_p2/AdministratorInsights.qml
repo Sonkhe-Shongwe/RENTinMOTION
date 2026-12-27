@@ -64,12 +64,17 @@ Flickable {
         return value >= 100000 ? "R " + (value / 100000).toFixed(1) + "k" : "R " + Math.round(value / 100)
     }
     function signed(value) { return value < 0 ? "−" : value > 0 ? "+" : "" }
-    function delta(value, earlier, rate) {
-        if (earlier === undefined) return "No prior benchmark"
+    function compare(value, earlier, formatter, rate, cancellation) {
+        if (earlier === undefined) return {detail: "No prior benchmark"}
+        const baseline = "Prior " + formatter(earlier)
         const change = value - earlier
-        if (rate) return signed(change) + Number(Math.abs(change).toFixed(1)) + " pp vs prior"
-        if (earlier === 0) return value === 0 ? "No change vs prior" : "Started from zero"
-        return signed(change) + percent(Math.abs(change) * 100 / earlier) + " vs prior"
+        if (change === 0) return {detail: "No change vs prior", baseline}
+        if (!rate && earlier === 0) return {detail: "Percentage change unavailable", baseline}
+        const direction = change > 0 ? 1 : -1
+        const magnitude = rate ? Math.abs(change) : Math.abs(change) * 100 / earlier
+        const amount = magnitude < 0.05 ? "<0.1" : Number(magnitude.toFixed(1))
+        return {detail: amount + (rate ? " pp" : "%") + " vs prior", baseline, direction,
+            tone: cancellation ? (direction > 0 ? "warning" : "success") : "active"}
     }
     function rankVehicles() {
         const field = ["bookedValueCents", "occupiedDays", "starts"][rank]
@@ -94,30 +99,13 @@ Flickable {
         border.color: colors.overviewRule
         radius: colors.panelRadius
     }
-    component Metric: ItemDelegate {
-        id: metric
-        property string value: ""
-        property string detail: ""
-        Layout.fillWidth: true
-        Layout.preferredHeight: 101
-        Layout.minimumWidth: 0
+    component Metric: DashboardMetric {
+        property var benchmark: ({})
         enabled: !insights.busy
-        Accessible.name: text + ", " + value + ", " + detail
-        background: Rectangle {
-            radius: colors.panelRadius
-            color: metric.hovered || metric.visualFocus ? colors.overviewHover : colors.surface
-            border.color: metric.visualFocus ? colors.overviewInk : colors.overviewRule
-        }
-        contentItem: ColumnLayout {
-            spacing: 4
-            RowLayout {
-                Layout.fillWidth: true
-                TextLabel { Layout.fillWidth: true; text: metric.text; elide: Text.ElideRight; font.weight: Font.DemiBold }
-                Muted { text: "›" }
-            }
-            TextLabel { Layout.fillWidth: true; elide: Text.ElideRight; font.pixelSize: 26; font.weight: Font.DemiBold; font.features: colors.numericFeatures; text: metric.value }
-            Muted { Layout.fillWidth: true; text: metric.detail }
-        }
+        detail: benchmark.detail || ""
+        priorLabel: benchmark.baseline || ""
+        direction: benchmark.direction || 0
+        tone: benchmark.tone || "neutral"
     }
 
     ColumnLayout {
@@ -152,7 +140,8 @@ Flickable {
             Layout.fillWidth: true
             text: !insights.totals ? (insights.busy ? "Loading performance…" : "Refresh to load performance.")
                 : insights.prior ? insights.range(insights.report.start, insights.report.today) + " · Prior "
-                    + insights.range(insights.prior.start, insights.prior.through)
+                    + insights.range(insights.prior.start, insights.prior.through) + " · "
+                    + insights.prior.summary.bookingCount + (insights.offline ? " prior rental starts" : " prior scheduled pickups")
                 : "No recorded activity in the previous equivalent period."
         }
         GridLayout {
@@ -160,32 +149,39 @@ Flickable {
             Layout.fillWidth: true
             columns: insights.width >= 780 ? 4 : 2
             uniformCellWidths: true
+            uniformCellHeights: true
             columnSpacing: 8
             rowSpacing: 8
             Metric {
                 text: "Booked value"
+                glyph: "receipt-text"
                 value: insights.money(insights.totals?.bookedValueCents || 0)
-                detail: insights.delta(insights.totals?.bookedValueCents || 0, insights.prior?.summary.bookedValueCents, false)
+                benchmark: insights.compare(insights.totals?.bookedValueCents || 0, insights.prior?.summary.bookedValueCents, insights.money, false, false)
                 onClicked: insights.drill(insights.offline ? "all" : "booked", insights.report.start, insights.report.today, insights.vehicleFilter)
             }
             Metric {
                 text: "Recorded utilisation"
+                glyph: "activity"
                 value: insights.percent(insights.totals?.utilisationPercent || 0)
-                detail: insights.delta(insights.totals?.utilisationPercent || 0, insights.prior?.summary.utilisationPercent, true)
+                benchmark: insights.compare(insights.totals?.utilisationPercent || 0, insights.prior?.summary.utilisationPercent, insights.percent, true, false)
                 onClicked: insights.drill("usage", insights.report.start, insights.report.today, insights.vehicleFilter)
             }
             Metric {
                 text: insights.offline ? "Rental starts" : "Scheduled pickups"
+                glyph: "calendar-clock"
                 value: String(insights.totals?.bookingCount || 0)
-                detail: insights.delta(insights.totals?.bookingCount || 0, insights.prior?.summary.bookingCount, false)
+                benchmark: insights.compare(insights.totals?.bookingCount || 0, insights.prior?.summary.bookingCount, value => String(value), false, false)
                 onClicked: insights.drill("all", insights.report.start, insights.report.today, insights.vehicleFilter)
             }
             Metric {
                 text: insights.offline ? "Contract length" : "Cancellation share"
+                glyph: insights.offline ? "timer" : "calendar-x-2"
                 value: insights.offline ? (insights.contracts?.averageDays != null ? Number(insights.contracts.averageDays).toFixed(1) + " days" : "—")
                     : insights.totals?.bookingCount ? insights.percent(insights.totals.cancellationPercent) : "—"
-                detail: insights.offline ? "Average scheduled term"
-                    : insights.totals?.bookingCount ? insights.delta(insights.totals.cancellationPercent, insights.prior?.summary.bookingCount ? insights.prior.summary.cancellationPercent : undefined, true) : "No scheduled pickups"
+                benchmark: insights.offline ? {detail: "Average scheduled term"}
+                    : insights.totals?.bookingCount ? insights.compare(insights.totals.cancellationPercent,
+                        insights.prior?.summary.bookingCount ? insights.prior.summary.cancellationPercent : undefined, insights.percent, true, true)
+                    : {detail: "No scheduled pickups"}
                 onClicked: insights.drill(insights.offline ? "all" : "cancelled", insights.report.start, insights.report.today, insights.vehicleFilter)
             }
         }
@@ -201,7 +197,16 @@ Flickable {
                 RowLayout {
                     Layout.fillWidth: true
                     Title { Layout.fillWidth: true; text: "Performance over time" }
-                    Muted { text: insights.prior ? "Solid · Selected      Dashed · Prior" : "Selected period"; color: colors.activeInk }
+                    Rectangle { width: 16; height: 3; radius: 1; color: colors.activeInk; Accessible.ignored: true }
+                    Muted { text: "Selected" }
+                    RowLayout {
+                        visible: !!insights.prior
+                        Layout.leftMargin: 8
+                        spacing: 3
+                        Accessible.ignored: true
+                        Repeater { model: 3; Rectangle { width: 4; height: 2; color: colors.overviewMuted } }
+                    }
+                    Muted { visible: !!insights.prior; text: "Prior" }
                 }
                 RowLayout {
                     visible: insights.wide

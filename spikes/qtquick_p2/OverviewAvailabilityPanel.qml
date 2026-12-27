@@ -53,11 +53,10 @@ ColumnLayout {
                 Layout.minimumWidth: 0
                 spacing: 3
 
-                Label {
-                    text: "Available vehicles"
-                    color: colors.inverseMuted
-                    font.pixelSize: 12
-                    font.weight: Font.DemiBold
+                RowLayout {
+                    spacing: 6
+                    R2LucideIcon { iconName: "car-front"; tone: "inverse"; Layout.preferredWidth: 15; Layout.preferredHeight: 15 }
+                    Label { text: "Available vehicles"; color: colors.inverseMuted; font.pixelSize: 12; font.weight: Font.DemiBold }
                 }
                 Label {
                     objectName: "overviewMetricValue"
@@ -184,6 +183,7 @@ ColumnLayout {
         OverviewMetricCard {
             objectName: "overviewActiveCard"
             metricLabel: "Active rentals"
+            glyph: "car-front"
             value: panel.rentalSnapshotAvailable ? String(panel.activeRentals) : "Unavailable"
             note: "Confirmed contracts"
             compact: panel.compact
@@ -191,6 +191,7 @@ ColumnLayout {
         OverviewMetricCard {
             objectName: "overviewValueCard"
             metricLabel: "Active booked value"
+            glyph: "receipt-text"
             value: panel.rentalSnapshotAvailable && panel.bookedValue !== "Unavailable"
                 ? "R " + panel.bookedValue : "Unavailable"
             compact: panel.compact
@@ -203,11 +204,12 @@ ColumnLayout {
         Layout.rightMargin: 5
         spacing: 8
 
+        R2LucideIcon { iconName: "calendar-clock"; tone: "graphite"; Layout.preferredWidth: 14; Layout.preferredHeight: 14; visible: panel.rentalSnapshotAvailable }
         Label {
             objectName: "overviewDueTodayText"
             Layout.fillWidth: true
             text: panel.rentalSnapshotAvailable ? "Due today: " + panel.dueToday : "Due data unavailable"
-            color: colors.overviewInk
+            color: panel.rentalSnapshotAvailable && panel.dueToday > 0 ? colors.warningInk : colors.overviewInk
             font.features: colors.numericFeatures
             font.pixelSize: 12
             font.weight: Font.DemiBold

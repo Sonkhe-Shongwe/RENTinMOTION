@@ -16,12 +16,12 @@ import { AccountSettings } from "./PasswordSettings";
 
 const sections = {
   overview: { label: "Overview", icon: "grid", title: "Fleet overview", description: "Manage availability, handovers and rentals that need attention." },
-  analytics: { label: "Analytics", icon: "layers", title: "Rental analytics", description: "Compare performance across periods and see which vehicles drove it." },
+  analytics: { label: "Analytics", icon: "analytics", title: "Rental analytics", description: "Compare performance across periods and see which vehicles drove it." },
   bookings: { label: "Bookings", icon: "clipboard", title: "Bookings", description: "Manage reservations, check-outs and returns." },
   fleet: { label: "Fleet", icon: "car", title: "Fleet", description: "Review availability and manage listing and daily rates." },
-  accounts: { label: "Accounts", icon: "key", title: "Accounts", description: "Manage account access, roles and active sessions." },
-  sessions: { label: "Sessions", icon: "key", title: "Sessions", description: "Review where your account is signed in." },
-  settings: { label: "My account", icon: "key", title: "My account", description: "Manage your display name, email and password." },
+  accounts: { label: "Accounts", icon: "accounts", title: "Accounts", description: "Manage account access, roles and active sessions." },
+  sessions: { label: "Sessions", icon: "sessions", title: "Sessions", description: "Review where your account is signed in." },
+  settings: { label: "My account", icon: "profile", title: "My account", description: "Manage your display name, email and password." },
 } as const;
 
 export function Desk({ session, onIssued, passwords, onNameSaved, onCredentialsSaved }: {
@@ -49,9 +49,9 @@ export function Desk({ session, onIssued, passwords, onNameSaved, onCredentialsS
   const reportLoading = canReport && !data && !insightFailure;
   const header = sections[section];
   const role = session.role === "administrator" ? "Administrator" : "Rental agent";
-  const availableSections: DeskSection[] = canReport ? ["overview", "analytics", "bookings", "fleet"] : ["bookings", "fleet"];
-  if (!session.demo) availableSections.push(session.role === "administrator" ? "accounts" : "sessions");
-  if (!session.demo && passwords) availableSections.push("settings");
+  const operations: DeskSection[] = canReport ? ["overview", "analytics", "fleet", "bookings"] : ["fleet", "bookings"];
+  const access: DeskSection[] = session.demo ? [] : [session.role === "administrator" ? "accounts" : "sessions"];
+  if (!session.demo && passwords) access.push("settings");
   const accessSection = section === "accounts" || section === "sessions" || section === "settings";
 
   useEffect(() => {
@@ -97,13 +97,16 @@ export function Desk({ session, onIssued, passwords, onNameSaved, onCredentialsS
 
   return <main id="main" className="desk-shell" tabIndex={-1}>
     <aside className="desk-rail">
-      <div className="rail-title"><Icon name="grid" /> Operations</div>
       <nav className="desk-nav" aria-label="Rental desk sections">
-        {availableSections.map(key => <button key={key} aria-pressed={section === key} onClick={() => navigate(key)}>
-          <Icon name={sections[key].icon} /> {sections[key].label}
-        </button>)}
+        {[{ label: "Operations", items: operations }, { label: "Account & access", items: access }].filter(group => group.items.length).map(group =>
+          <div className="desk-nav-group" role="group" aria-label={group.label} key={group.label}>
+            <div className="rail-title" aria-hidden="true">{group.label}</div>
+            {group.items.map(key => <button key={key} aria-pressed={section === key} onClick={() => navigate(key)}>
+              <Icon name={sections[key].icon} /> {sections[key].label}
+            </button>)}
+          </div>)}
       </nav>
-      <div className="rail-profile"><span className="profile-icon"><Icon name="key" /></span>
+      <div className="rail-profile"><span className="profile-icon"><Icon name="profile" /></span>
         <div><strong>{session.displayName}</strong><p>{role}</p></div></div>
     </aside>
 

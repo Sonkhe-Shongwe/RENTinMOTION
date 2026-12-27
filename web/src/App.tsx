@@ -155,10 +155,10 @@ export function App() {
     <header className="site-header"><div className="shell">
       <Brand href={onDesk ? "/desk" : "/"} />
       <nav aria-label="Main navigation">
-        {onDesk ? <a href="/"><Icon name="car" /> Customer site</a> : <><a href="#fleet"><Icon name="car" /> Fleet</a><a href="#quote" className="header-quote">Get a quote</a>
-          {session?.role === "customer" && <a href="#bookings"><Icon name="clipboard" /> My bookings</a>}<a href="/desk"><Icon name="clipboard" /> Rental desk</a></>}
+        {onDesk ? <a href="/"><Icon name="home" /> Customer site</a> : <><a href="#fleet"><Icon name="car" /> Fleet</a><a href="#quote" className="header-quote"><Icon name="contract" /> Get a quote</a>
+          {session?.role === "customer" && <a href="#bookings"><Icon name="clipboard" /> My bookings</a>}<a href="/desk"><Icon name="desk" /> Rental desk</a></>}
         {viewingDesk ? <button disabled={busy} onClick={() => void authenticate("/auth/logout", {})}>Sign out</button>
-          : !onDesk && <a className="account-link" href="#access"><Icon name="key" /> {session ? "Account" : "Sign in"}</a>}
+          : !onDesk && <a className="account-link" href="#access"><Icon name={session ? "profile" : "key"} /> {session ? "Account" : "Sign in"}</a>}
       </nav>
     </div></header>
     {onRecovery ? <PasswordRecovery /> : viewingDesk ? <>

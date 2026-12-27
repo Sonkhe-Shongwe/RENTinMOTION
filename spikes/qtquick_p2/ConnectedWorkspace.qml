@@ -168,6 +168,34 @@ ApplicationWindow {
         Accessible.role: Accessible.Heading
         background: Rectangle { radius: colors.controlRadius; color: colors.shell }
     }
+    component RailHeading: Label {
+        visible: !window.compactRail
+        Layout.fillWidth: true
+        Layout.leftMargin: 12
+        color: colors.shellMuted
+        font.pixelSize: 11
+        font.weight: Font.DemiBold
+        font.letterSpacing: 1.1
+        Accessible.role: Accessible.Heading
+    }
+    component ConnectedNavButton: WorkspaceNavButton {
+        objectName: "connectedNav" + modelData
+        workspaceLabel: modelData
+        sidebarCollapsed: window.compactRail
+        workspaceItems: railOrder
+        currentWorkspace: window.section === modelData.toLowerCase()
+        enabled: !connectedClient.busy
+        onClicked: window.navigate(modelData.toLowerCase())
+        onEnterContent: pageHeading.forceActiveFocus(Qt.TabFocusReason)
+    }
+    QtObject {
+        id: railOrder
+        readonly property int count: operationalNavigation.count + accessNavigation.count
+        function itemAt(index) {
+            return index < operationalNavigation.count ? operationalNavigation.itemAt(index)
+                : accessNavigation.itemAt(index - operationalNavigation.count)
+        }
+    }
 
     header: Rectangle {
         implicitHeight: 56
@@ -213,31 +241,28 @@ ApplicationWindow {
                 anchors.fill: parent
                 anchors.margins: window.compactRail ? 8 : 14
                 spacing: 5
-                Label {
-                    visible: !window.compactRail
+                RailHeading {
                     text: "OPERATIONS"
-                    color: colors.shellMuted
-                    font.pixelSize: 11
-                    font.weight: Font.DemiBold
-                    font.letterSpacing: 1.35
-                    Layout.leftMargin: 12
                     Layout.topMargin: 14
-                    Layout.bottomMargin: 10
+                    Layout.bottomMargin: 6
                 }
                 Repeater {
-                    id: connectedNavigation
-                    model: window.administrator ? ["Overview", "Analytics", "Fleet", "Bookings", "Accounts", "My account"]
-                        : ["Fleet", "Bookings", "Sessions", "My account"]
-                    WorkspaceNavButton {
-                        objectName: "connectedNav" + modelData
-                        workspaceLabel: modelData
-                        sidebarCollapsed: window.compactRail
-                        workspaceItems: connectedNavigation
-                        currentWorkspace: window.section === modelData.toLowerCase()
-                        enabled: !connectedClient.busy
-                        onClicked: window.navigate(modelData.toLowerCase())
-                        onEnterContent: pageHeading.forceActiveFocus(Qt.TabFocusReason)
-                    }
+                    id: operationalNavigation
+                    model: window.administrator ? ["Overview", "Analytics", "Fleet", "Bookings"] : ["Fleet", "Bookings"]
+                    ConnectedNavButton {}
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 8
+                    Layout.bottomMargin: 4
+                    implicitHeight: 1
+                    color: colors.shellBorder
+                }
+                RailHeading { text: "ACCOUNT & ACCESS"; Layout.bottomMargin: 4 }
+                Repeater {
+                    id: accessNavigation
+                    model: [window.administrator ? "Accounts" : "Sessions", "My account"]
+                    ConnectedNavButton { navigationIndex: operationalNavigation.count + index }
                 }
                 Item { Layout.fillHeight: true }
                 Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: colors.shellBorder }

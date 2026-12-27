@@ -8,6 +8,7 @@ Button {
     id: nav
     required property string modelData
     required property int index
+    property int navigationIndex: index
     property bool currentWorkspace: false
     property bool sidebarCollapsed: false
     property bool horizontalNavigation: false
@@ -56,18 +57,18 @@ Button {
         }
         let target = -1
         if ((event.key === Qt.Key_Up ||
-                (nav.horizontalNavigation && event.key === Qt.Key_Left)) && nav.index > 0)
-            target = nav.index - 1
+                (nav.horizontalNavigation && event.key === Qt.Key_Left)) && nav.navigationIndex > 0)
+            target = nav.navigationIndex - 1
         else if (event.key === Qt.Key_Down &&
-                 nav.index < (nav.workspaceItems ? nav.workspaceItems.count - 1 : 2))
-            target = nav.index + 1
+                 nav.navigationIndex < (nav.workspaceItems ? nav.workspaceItems.count - 1 : 2))
+            target = nav.navigationIndex + 1
         else if (event.key === Qt.Key_Right && nav.currentWorkspace) {
             nav.enterContent()
             event.accepted = true
             return
         } else if (nav.horizontalNavigation && event.key === Qt.Key_Right &&
-                   nav.index < (nav.workspaceItems ? nav.workspaceItems.count - 1 : 2))
-            target = nav.index + 1
+                   nav.navigationIndex < (nav.workspaceItems ? nav.workspaceItems.count - 1 : 2))
+            target = nav.navigationIndex + 1
         else
             return
         if (nav.workspaceItems && target >= 0) {
@@ -109,8 +110,8 @@ Button {
             objectName: "workspaceIcon" + nav.modelData
             visible: nav.modelData !== "SQLite Lab"
             iconName: ({Fleet: "car-front", Rentals: "clipboard-list", Bookings: "clipboard-list",
-                        Analytics: "layers", Accounts: "key-round", Sessions: "key-round",
-                        "My account": "key-round"})[nav.modelData] || "layout-grid"
+                        Analytics: "chart-no-axes-combined", Accounts: "users-round", Sessions: "shield-check",
+                        "My account": "circle-user-round"})[nav.modelData] || "layout-grid"
             tone: "inverse"
             width: 18
             height: 18

@@ -4644,23 +4644,24 @@ ApplicationWindow {
                         rowSpacing: 4
                         Repeater {
                             model: [
-                                { id: "rentalMetricActive", label: "Active contracts", count: rentalsModel.activeCount },
-                                { id: "rentalMetricOverdue", label: "Overdue returns", count: rentalsModel.overdueCount,
+                                { id: "rentalMetricActive", label: "Active contracts", icon: "car-front", count: rentalsModel.activeCount },
+                                { id: "rentalMetricOverdue", label: "Overdue returns", icon: "timer", count: rentalsModel.overdueCount,
                                   urgent: rentalsModel.overdueCount > 0 },
-                                { id: "rentalMetricHistory", label: "Returned or archived", count: rentalsModel.historyCount },
-                                { id: "rentalMetricBookedValue", label: "Active booked value", count: rentalsModel.activeBookedValue, money: true }
+                                { id: "rentalMetricHistory", label: "Returned or archived", icon: "circle-check", count: rentalsModel.historyCount },
+                                { id: "rentalMetricBookedValue", label: "Active booked value", icon: "receipt-text", count: rentalsModel.activeBookedValue, money: true }
                             ]
                             delegate: OverviewMetricCard {
                                 required property var modelData
                                 objectName: modelData.id
                                 readonly property double metricValue: modelData.count
                                 metricLabel: modelData.label
+                                glyph: modelData.icon
                                 value: !rentalsModel.snapshotAvailable ? "Unavailable"
                                     : modelData.money
                                       ? (rentalsModel.activeBookedValueText === "Unavailable"
                                          ? "Unavailable" : "R " + rentalsModel.activeBookedValueText)
                                       : String(modelData.count)
-                                accent: modelData.urgent ? designTokens.cobaltWarning : designTokens.overviewInk
+                                accent: modelData.urgent ? designTokens.cobaltDanger : designTokens.overviewInk
                                 compact: window.height < 800
                             }
                         }

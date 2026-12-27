@@ -9,3 +9,7 @@ Embedded icon names (CMake order): layout-grid car-front clipboard-list plus lay
 The ten locally bundled names each have `active`, `inverse` and `emerald` SVG variants, for 30 files. Tone replacements: active `#0B4B3D`, inverse `#F7FAF9`, emerald `#0F766E`. The [source-pinned official licence](https://github.com/lucide-icons/lucide/blob/53fab88ff9d1b48f4704b5b5b560d6b4d560bf4c/LICENSE) is ISC; the bundled [LICENSE-LUCIDE.txt](LICENSE-LUCIDE.txt) retains ISC and the inherited Feather MIT notices.
 
 The icons are bundled as offline Qt resources. The Rental Studio brand uses separate original artwork.
+
+## 2.1.0 reporting and navigation extension
+
+The same pinned Lucide source supplies `chart-no-axes-combined`, `users-round`, `circle-user-round`, `shield-check`, `activity`, `calendar-clock`, `calendar-x-2`, `receipt-text`, `timer`, `house` and `briefcase-business`. The navigation variants use the existing inverse stroke. Dashboard variants use Royal Graphite `#18181B`, including new variants of the existing `car-front`, `clipboard-list` and `circle-check`. Home and briefcase assets are used by the web portal. The original P8 icon inventory above remains the historical record.

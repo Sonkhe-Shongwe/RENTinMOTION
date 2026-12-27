@@ -3,6 +3,7 @@ import type { FleetAvailability, InsightInterval, InsightPeriod, OperationsQueue
 import { contractLengths, insightPeriods } from "../shared/api";
 import { currency, dateLabel } from "./client";
 import { Icon } from "./Design";
+import type { IconName } from "./Design";
 import { availabilityLabels, availabilityStyles, queueLabels } from "./desk-model";
 import type { BookingView, FleetView } from "./desk-model";
 
@@ -22,6 +23,18 @@ const compactRand = new Intl.NumberFormat("en-GB", { notation: "compact", maximu
 const compactValue = (value: number) => `R ${compactRand.format(value / 100)}`;
 const countFormat = new Intl.NumberFormat("en-ZA");
 const describeRange = (from: string, through: string) => from === through ? dateLabel(from) : `${formatShort(from)} – ${dateLabel(through)}`;
+const queueOrder = ["overdue", "pastPickup", "upcoming"] as const;
+const queueIcons = { overdue: "timer", pastPickup: "missed", upcoming: "calendar" } satisfies Record<OperationsQueue, IconName>;
+const queueTones = { overdue: "danger", pastPickup: "warning", upcoming: "active" } as const;
+type MetricTone = "neutral" | "active" | "warning" | "danger" | "success";
+
+function timing(date: string, today: string) {
+  const days = Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000);
+  if (!Number.isFinite(days)) return "";
+  if (!days) return "Today";
+  const length = `${Math.abs(days)} ${Math.abs(days) === 1 ? "day" : "days"}`;
+  return days < 0 ? `${length} late` : `In ${length}`;
+}
 
 function measureValue(bucket: InsightInterval, measure: TrendMeasure) {
   switch (measure) {
@@ -89,7 +102,7 @@ function Trends({ data, openBookings, measure, setMeasure }: {
 }
 
 function OperationsQueuePanel({ data, openBookings }: { data: StaffInsights; openBookings: (view: BookingView) => void }) {
-  const [queue, setQueue] = useState<OperationsQueue>(data.queues.overdue.total ? "overdue" : "upcoming");
+  const [queue, setQueue] = useState<OperationsQueue>(queueOrder.find(key => data.queues[key].total > 0) ?? "overdue");
   const active = data.queues[queue];
   const reasons: Record<OperationsQueue, string> = {
     overdue: "Confirm the vehicle’s location and record the return after handover.",
@@ -102,17 +115,22 @@ function OperationsQueuePanel({ data, openBookings }: { data: StaffInsights; ope
   return <section className="panel queue-panel" aria-labelledby="action-title">
     <div className="insights-panel-head"><div><h2 id="action-title">Operations queue</h2><p>Prioritise handovers and follow-ups</p></div></div>
     <div className="queue-tabs" role="group" aria-label="Operational alerts">
-      {(Object.keys(queueLabels) as OperationsQueue[]).map(key => <button key={key} aria-pressed={queue === key}
-        onClick={() => setQueue(key)}><span>{queueLabels[key]}</span><strong>{data.queues[key].total}</strong></button>)}
+      {queueOrder.map(key => <button key={key} aria-pressed={queue === key}
+        data-tone={data.queues[key].total ? queueTones[key] : "neutral"} onClick={() => setQueue(key)}>
+        <span>{queueLabels[key]}</span><strong>{data.queues[key].total}</strong></button>)}
     </div>
     {active.total ? <>
       <p className="queue-reason">{reasons[queue]}</p>
-      <ul className="queue-list">{active.bookings.map(booking => <li key={booking.id}>
-        <button onClick={() => openBookings({ bookingId: booking.id })}>
-          <span><strong>{booking.vehicleName ?? booking.vehicleId}</strong><small>{booking.id} · {queue === "overdue" ? "Due" : "Pickup"} {formatShort(queue === "overdue" ? booking.returnDue : booking.pickup)}</small></span>
-          <Icon name="chevron" />
-        </button>
-      </li>)}</ul>
+      <ul className="queue-list">{active.bookings.map(booking => {
+        const date = queue === "overdue" ? booking.returnDue : booking.pickup;
+        return <li key={booking.id}>
+          <button onClick={() => openBookings({ bookingId: booking.id })}>
+            <span className="queue-record"><Icon name={queueIcons[queue]} /><span><strong>{booking.vehicleName ?? booking.vehicleId}</strong>
+              <small>{booking.id} · {queue === "overdue" ? "Due" : "Pickup"} {formatShort(date)}</small></span></span>
+            <span className="queue-record-meta"><span className="timing-chip" data-tone={queueTones[queue]}>{timing(date, data.today)}</span><Icon name="chevron" /></span>
+          </button>
+        </li>;
+      })}</ul>
       <button className="queue-open" onClick={() => openBookings({ status: queue })}>Open {queueLabels[queue].toLowerCase()} <Icon name="chevron" /></button>
     </> : <p className="queue-reason"><Icon name="check" /> {empty[queue]}</p>}
   </section>;
@@ -156,11 +174,34 @@ function signedChange(value: number, format: (value: number) => string) {
   return `${value > 0 ? "+" : value < 0 ? "−" : ""}${format(Math.abs(value))}`;
 }
 
-function compareMetric(current: number, previous: number | undefined, rate = false) {
-  if (previous === undefined) return "No prior benchmark";
-  if (rate) return `${signedChange(current - previous, value => `${Number(value.toFixed(1))} pp`)} vs prior`;
-  if (previous === 0) return current === 0 ? "No change vs prior" : "Started from zero";
-  return `${signedChange((current - previous) * 100 / previous, percent)} vs prior`;
+type Benchmark = { detail: string; baseline?: string; direction?: "up" | "down"; tone?: MetricTone };
+
+function compareMetric(current: number, previous: number | undefined, format: (value: number) => string,
+                       rate = false, cancellation = false): Benchmark {
+  if (previous === undefined) return { detail: "No prior benchmark" };
+  const baseline = `Prior ${format(previous)}`;
+  const change = current - previous;
+  if (!change) return { detail: "No change vs prior", baseline };
+  if (!rate && !previous) return { detail: "Percentage change unavailable", baseline };
+  const direction = change > 0 ? "up" : "down";
+  const magnitude = rate ? Math.abs(change) : Math.abs(change) * 100 / previous;
+  const amount = magnitude < 0.05 ? "<0.1" : Number(magnitude.toFixed(1));
+  return { detail: `${amount}${rate ? " pp" : "%"} vs prior`, baseline, direction,
+    tone: cancellation ? (direction === "up" ? "warning" : "success") : "active" };
+}
+
+function KpiCard({ icon, title, value, action, benchmark }: {
+  icon: IconName; title: string; value: string; action: () => void; benchmark: Benchmark;
+}) {
+  return <button className="insight-metric panel" data-tone={benchmark.tone ?? "neutral"} onClick={action}>
+    <span className="metric-label"><span className="metric-glyph"><Icon name={icon} /></span>{title}<Icon name="chevron" /></span>
+    <strong>{value}</strong>
+    <small className={benchmark.direction ? "metric-delta" : ""}>{benchmark.direction && <>
+      <span aria-hidden="true">{benchmark.direction === "up" ? "↑" : "↓"} </span>
+      <span className="visually-hidden">{benchmark.direction === "up" ? "Up " : "Down "}</span>
+    </>}{benchmark.detail}</small>
+    {benchmark.baseline && <small className="metric-baseline">{benchmark.baseline}</small>}
+  </button>;
 }
 
 function AvailabilityPanel({ data, openFleet }: { data: StaffInsights; openFleet: (view: FleetView) => void }) {
@@ -169,7 +210,7 @@ function AvailabilityPanel({ data, openFleet }: { data: StaffInsights; openFleet
     status, total: fleet.filter(vehicle => vehicle.availability === status).length,
   }));
   return <section className="panel fleet-snapshot" aria-labelledby="fleet-snapshot-title">
-    <h2 id="fleet-snapshot-title">Fleet availability</h2>
+    <h2 id="fleet-snapshot-title"><Icon name="car" /> Fleet availability</h2>
     <div className="snapshot-total"><strong>{data.summary.available}</strong><span>of {fleet.length} available now</span></div>
     <div className="fleet-stack" aria-hidden="true">
       {availability.filter(item => item.total > 0).map(({ status, total }) => <span key={status} className={`fleet-${status}`} style={{ flexGrow: total }} />)}
@@ -184,7 +225,7 @@ function ContractProfile({ data, openBookings }: { data: StaffInsights; openBook
   const contracts = data.contracts;
   if (!contracts) return <section className="panel insight-side"><h2>Contract length</h2><p>Length analysis is unavailable on this service.</p></section>;
   return <section className="panel insight-side" aria-labelledby="contract-profile-title">
-    <h2 id="contract-profile-title">Contract length</h2>
+    <h2 id="contract-profile-title"><Icon name="timer" /> Contract length</h2>
     <p>{contracts.averageDays === null ? "No non-cancelled pickups in this period." : <><strong>{contracts.averageDays} days</strong> on average · {data.summary.starts} pickups</>}</p>
     <div className="duration-list">{(Object.keys(contractLengths) as (keyof typeof contractLengths)[]).map(length => {
       const count = contracts.lengths[length];
@@ -208,14 +249,11 @@ export function DeskInsights({ data, openBookings, openFleet, full, measure, set
   const capacity = data.period * total.registered;
   if (!full) return <div className="intelligence operations-overview">
     <section className="insight-metrics" aria-label="Today's operations">
-      <button className="insight-metric panel" onClick={() => openBookings({ status: "active" })}>
-        <span className="metric-label">Active rentals <Icon name="chevron" /></span>
-        <strong>{data.vehicles.filter(vehicle => vehicle.availability === "onRent").length}</strong><small>Vehicles currently on rent</small>
-      </button>
-      {(["overdue", "pastPickup", "upcoming"] as const).map(queue => <button className={`insight-metric panel operations-${queue}`} key={queue} onClick={() => openBookings({ status: queue })}>
-        <span className="metric-label">{queueLabels[queue]} <Icon name="chevron" /></span>
-        <strong>{data.queues[queue].total}</strong><small>{queue === "overdue" ? "Follow up on returns" : queue === "pastPickup" ? "Confirm or release reservations" : "Scheduled in the next seven days"}</small>
-      </button>)}
+      <KpiCard icon="car" title="Active rentals" value={String(data.vehicles.filter(vehicle => vehicle.availability === "onRent").length)}
+        benchmark={{ detail: "Vehicles currently on rent", tone: data.vehicles.some(vehicle => vehicle.availability === "onRent") ? "active" : "neutral" }} action={() => openBookings({ status: "active" })} />
+      {queueOrder.map(queue => <KpiCard icon={queueIcons[queue]} title={queueLabels[queue]} value={String(data.queues[queue].total)} key={queue}
+        benchmark={{ detail: queue === "overdue" ? "Follow up on returns" : queue === "pastPickup" ? "Confirm or release reservations" : "Next seven days",
+          tone: data.queues[queue].total ? queueTones[queue] : "neutral" }} action={() => openBookings({ status: queue })} />)}
     </section>
     <div className="insights-columns">
       <OperationsQueuePanel data={data} openBookings={openBookings} />
@@ -224,19 +262,16 @@ export function DeskInsights({ data, openBookings, openFleet, full, measure, set
   </div>;
 
   const metrics = [
-    { icon: "clipboard", title: "Booked value", value: currency(total.bookedValueCents), delta: compareMetric(total.bookedValueCents, prior?.summary.bookedValueCents), action: () => openBookings({ ...range, status: "booked" }) },
-    { icon: "layers", title: "Recorded utilisation", value: percent(total.utilisationPercent), delta: compareMetric(total.utilisationPercent, prior?.summary.utilisationPercent, true), action: () => openBookings({ ...range, status: "usage" }) },
-    { icon: "car", title: "Scheduled pickups", value: String(total.bookingCount), delta: compareMetric(total.bookingCount, prior?.summary.bookingCount), action: () => openBookings({ ...range, status: "all" }) },
-    { icon: "clipboard", title: "Cancellation share", value: total.bookingCount ? percent(total.cancellationPercent) : "—", delta: total.bookingCount ? compareMetric(total.cancellationPercent, prior?.summary.bookingCount ? prior.summary.cancellationPercent : undefined, true) : "No scheduled pickups", action: () => openBookings({ ...range, status: "cancelled" }) },
+    { icon: "contract", title: "Booked value", value: currency(total.bookedValueCents), benchmark: compareMetric(total.bookedValueCents, prior?.summary.bookedValueCents, currency), action: () => openBookings({ ...range, status: "booked" }) },
+    { icon: "usage", title: "Recorded utilisation", value: percent(total.utilisationPercent), benchmark: compareMetric(total.utilisationPercent, prior?.summary.utilisationPercent, percent, true), action: () => openBookings({ ...range, status: "usage" }) },
+    { icon: "calendar", title: "Scheduled pickups", value: String(total.bookingCount), benchmark: compareMetric(total.bookingCount, prior?.summary.bookingCount, String), action: () => openBookings({ ...range, status: "all" }) },
+    { icon: "missed", title: "Cancellation share", value: total.bookingCount ? percent(total.cancellationPercent) : "—", benchmark: total.bookingCount ? compareMetric(total.cancellationPercent, prior?.summary.bookingCount ? prior.summary.cancellationPercent : undefined, percent, true, true) : { detail: "No scheduled pickups" }, action: () => openBookings({ ...range, status: "cancelled" }) },
   ] as const;
 
   return <div className="intelligence analytics-report">
-    <p className="comparison-range">{prior ? `Compared with ${describeRange(prior.start, prior.through)} · ${data.period} days` : "No recorded activity in the previous equivalent period."}</p>
+    <p className="comparison-range">{prior ? `${describeRange(data.start, data.today)} · Prior ${describeRange(prior.start, prior.through)} · ${prior.summary.bookingCount} prior scheduled ${prior.summary.bookingCount === 1 ? "pickup" : "pickups"}` : "No recorded activity in the previous equivalent period."}</p>
     <section className="insight-metrics" aria-label="Key performance indicators">
-      {metrics.map(({ icon, title, value, delta, action }) => <button className="insight-metric panel" key={title} onClick={action}>
-        <span className="metric-label"><Icon name={icon} /> {title} <Icon name="chevron" /></span>
-        <strong>{value}</strong><small className="metric-delta">{delta}</small>
-      </button>)}
+      {metrics.map(metric => <KpiCard key={metric.title} {...metric} />)}
     </section>
     <Trends data={data} openBookings={openBookings} measure={measure} setMeasure={setMeasure} />
     <div className="analysis-pair">

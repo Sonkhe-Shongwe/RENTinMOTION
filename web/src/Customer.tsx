@@ -132,7 +132,7 @@ export function Customer({ session, access }: { session: Session | null; access:
 
       <div className="shell customer-content">
       <section id="quote" className="quote-panel panel" aria-labelledby="quote-heading">
-        <div className="quote-heading"><h2 id="quote-heading"><Icon name="key" /> Plan your rental</h2><span>Rates in ZAR</span></div>
+        <div className="quote-heading"><h2 id="quote-heading"><Icon name="contract" /> Plan your rental</h2><span>Rates in ZAR</span></div>
         <form className="quote-form" onSubmit={getQuote} onChange={resetQuote}>
           <label>Vehicle<select name="vehicleId" disabled={busy} required value={selected} onChange={event => setSelected(event.target.value)}>
             <option value="">Select a vehicle</option>

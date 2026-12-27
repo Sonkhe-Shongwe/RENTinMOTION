@@ -157,7 +157,14 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
         });
     })) return 12;
     auto *accountsNavigation = visibleControl(connectedWindow->contentItem(), "connectedNavAccounts");
-    if (!accountsNavigation || !QMetaObject::invokeMethod(accountsNavigation, "clicked")) return 15;
+    auto *bookingsNavigation = visibleControl(connectedWindow->contentItem(), "connectedNavBookings");
+    if (!accountsNavigation || !bookingsNavigation) return 15;
+    bookingsNavigation->forceActiveFocus(Qt::TabFocusReason);
+    QTest::keyClick(connectedWindow, Qt::Key_Down);
+    if (!expect("keyboard focus moves across the Operations and Account groups", [&] { return accountsNavigation->hasActiveFocus(); })) return 15;
+    QTest::keyClick(connectedWindow, Qt::Key_Up);
+    if (!expect("keyboard focus returns to the last Operations item", [&] { return bookingsNavigation->hasActiveFocus(); })) return 15;
+    if (!QMetaObject::invokeMethod(accountsNavigation, "clicked")) return 15;
     QQuickItem *ownAccount = nullptr;
     if (!expect("administrator opens the native account register", [&] {
         ownAccount = visibleControl(connectedWindow->contentItem(), "connectedAccountRow_review-admin");

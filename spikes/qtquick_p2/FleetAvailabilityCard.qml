@@ -22,12 +22,10 @@ Rectangle {
         anchors.fill: parent
         anchors.margins: 16
         spacing: 8
-        Label {
-            text: "Fleet availability"
-            color: colors.overviewInk
-            font.pixelSize: 19
-            font.weight: Font.DemiBold
-            Accessible.role: Accessible.Heading
+        RowLayout {
+            spacing: 7
+            R2LucideIcon { iconName: "car-front"; tone: "graphite"; Layout.preferredWidth: 17; Layout.preferredHeight: 17 }
+            Label { text: "Fleet availability"; color: colors.overviewInk; font.pixelSize: 19; font.weight: Font.DemiBold; Accessible.role: Accessible.Heading }
         }
         RowLayout {
             spacing: 8

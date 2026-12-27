@@ -7,6 +7,7 @@ ColumnLayout {
     property string metricLabel: ""
     property string value: ""
     property string note: ""
+    property string glyph: ""
     property bool compact: false
     property color accent: colors.overviewInk
     readonly property string displayValue: value.startsWith("R ")
@@ -23,14 +24,19 @@ ColumnLayout {
     Accessible.name: metricLabel + " " + displayValue + (note ? ". " + note : "")
 
     Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: colors.overviewRule }
-    Label {
+    RowLayout {
         Layout.fillWidth: true
         Layout.topMargin: 4
-        text: metric.metricLabel
-        color: colors.overviewMuted
-        font.pixelSize: 12
-        font.weight: Font.DemiBold
-        elide: Text.ElideRight
+        spacing: 6
+        R2LucideIcon { visible: metric.glyph !== ""; iconName: metric.glyph || "clipboard-list"; tone: "graphite"; Layout.preferredWidth: 14; Layout.preferredHeight: 14 }
+        Label {
+            Layout.fillWidth: true
+            text: metric.metricLabel
+            color: colors.overviewMuted
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
+            elide: Text.ElideRight
+        }
     }
     Label {
         objectName: "overviewMetricValue"

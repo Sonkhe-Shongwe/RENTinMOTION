@@ -6,12 +6,23 @@ import clipboard from "../../spikes/qtquick_p2/assets/r2_icons/inverse/clipboard
 import key from "../../spikes/qtquick_p2/assets/r2_icons/inverse/key-round.svg?no-inline";
 import chevron from "../../spikes/qtquick_p2/assets/r2_icons/inverse/chevron-right.svg?no-inline";
 import grid from "../../spikes/qtquick_p2/assets/r2_icons/inverse/layout-grid.svg?no-inline";
-import layers from "../../spikes/qtquick_p2/assets/r2_icons/inverse/layers.svg?no-inline";
 import check from "../../spikes/qtquick_p2/assets/r2_icons/inverse/circle-check.svg?no-inline";
+import analytics from "../../spikes/qtquick_p2/assets/r2_icons/inverse/chart-no-axes-combined.svg?no-inline";
+import accounts from "../../spikes/qtquick_p2/assets/r2_icons/inverse/users-round.svg?no-inline";
+import profile from "../../spikes/qtquick_p2/assets/r2_icons/inverse/circle-user-round.svg?no-inline";
+import sessions from "../../spikes/qtquick_p2/assets/r2_icons/inverse/shield-check.svg?no-inline";
+import usage from "../../spikes/qtquick_p2/assets/r2_icons/graphite/activity.svg?no-inline";
+import calendar from "../../spikes/qtquick_p2/assets/r2_icons/graphite/calendar-clock.svg?no-inline";
+import missed from "../../spikes/qtquick_p2/assets/r2_icons/graphite/calendar-x-2.svg?no-inline";
+import contract from "../../spikes/qtquick_p2/assets/r2_icons/graphite/receipt-text.svg?no-inline";
+import timer from "../../spikes/qtquick_p2/assets/r2_icons/graphite/timer.svg?no-inline";
+import home from "../../spikes/qtquick_p2/assets/r2_icons/graphite/house.svg?no-inline";
+import desk from "../../spikes/qtquick_p2/assets/r2_icons/graphite/briefcase-business.svg?no-inline";
 import type { Booking } from "../shared/api";
 import { images } from "./fleet";
 
-const icons = { car, clipboard, key, chevron, grid, layers, check };
+const icons = { car, clipboard, key, chevron, grid, check, analytics, accounts, profile, sessions, usage, calendar, missed, contract, timer, home, desk };
+export type IconName = keyof typeof icons;
 export const bookingLabels = { reserved: "Reserved", active: "On rent", returned: "Returned", cancelled: "Cancelled" };
 export const bookingStatuses = Object.keys(bookingLabels) as Booking["status"][];
 
@@ -21,7 +32,7 @@ export function Brand({ href }: { href: string }) {
   </a>;
 }
 
-export function Icon({ name }: { name: keyof typeof icons }) {
+export function Icon({ name }: { name: IconName }) {
   return <span aria-hidden="true" className="icon" style={{ "--rg-icon": `url(${icons[name]})` } as CSSProperties} />;
 }
 

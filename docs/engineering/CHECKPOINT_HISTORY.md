@@ -105,3 +105,7 @@ The candidate opens Connected Workspace automatically and preserves explicit Loc
 ## 253 | Operations and performance review
 
 Fleet Overview prioritises fleet availability and handover queues. Analytics compares equivalent reporting periods, ranks vehicle contributions, and opens the records behind utilisation, activity and contract length. The web and Windows Connected use the same reporting source. Local Workspace calculates its applicable measures from its independent ledger. Acceptance delta is 0 points. [Owner review and verification](../connected-platform/OWNER_ACCEPTANCE.md#rental-desk-on-web-and-windows-connected)
+
+## 254 | Dashboard signals and navigation
+
+The web and Windows dashboards use distinct navigation and metric icons, contextual queue timing and prior values where comparisons have a usable baseline. Connected navigation groups operations separately from account controls. Local Workspace uses applicable signals from its own ledger. Acceptance delta is 0 points. [Owner review and verification](../connected-platform/OWNER_ACCEPTANCE.md#readiness-evidence)

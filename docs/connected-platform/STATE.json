@@ -82,7 +82,7 @@
   "commercial_refinement": "COMMERCIAL_RELEASE_2_1.md",
   "owner_acceptance": "OWNER_ACCEPTANCE.md",
   "account_management": "ACCOUNT_MANAGEMENT.md",
-  "next_action": "Review the separated Fleet Overview and Analytics experiences in the consolidated 2.1.0 candidate using the owner acceptance workbook. Final MSI creation, promotion, deployment and distribution remain gated. Existing accepted releases remain in service.",
+  "next_action": "Review the dashboard signals, prior-period context and navigation groups in the local 2.1.0 candidate using the owner acceptance workbook. Final MSI creation, promotion, deployment and distribution remain gated. Existing accepted releases remain in service.",
   "current_macro": 4,
   "macro_targets": [
     {
