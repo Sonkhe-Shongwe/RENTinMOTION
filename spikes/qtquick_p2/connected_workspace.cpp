@@ -29,6 +29,14 @@ QQuickItem *visibleControl(QQuickItem *item, const QString &name) {
     return nullptr;
 }
 
+bool clickReviewControl(QQuickWindow &window, QQuickItem *control) {
+    if (!control || !control->isEnabled() || control->width() <= 0 || control->height() <= 0) return false;
+    const auto point = control->mapToScene(QPointF(control->width() / 2, control->height() / 2)).toPoint();
+    if (!QRect(QPoint(), window.size()).contains(point)) return false;
+    QTest::mouseClick(&window, Qt::LeftButton, Qt::NoModifier, point);
+    return true;
+}
+
 bool captureReview(QQuickWindow &window, const QString &path) {
     if (!QTest::qWaitFor([&] { return window.isExposed(); }, 10000)) {
         qCritical() << "Review window was not exposed for capture:" << path;
@@ -160,32 +168,34 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
         if (!quickWindow || !captureRegisterSizes(*quickWindow, captureStem + "-bookings", QSize(650, 720),
                                                   "connectedBookingInspector")) return 9;
     }
-    client.loadBookings(id, "all", 1);
+    auto *bookingSearch = visibleControl(quickWindow->contentItem(), "connectedBookingSearch");
+    if (!bookingSearch || !bookingSearch->setProperty("text", id)) return 11;
+    bookingSearch->forceActiveFocus(Qt::TabFocusReason);
+    QTest::keyClick(quickWindow, Qt::Key_Return);
     if (!expect("native reference search", [&] { return visible("reserved"); })) return 11;
     const auto clickControl = [&](const QString &name) {
         QQuickItem *control = nullptr;
-        if (!expect("booking action available: " + name, [&] {
+        if (!expect("control available: " + name, [&] {
             control = visibleControl(quickWindow->contentItem(), name);
             return control && control->isEnabled() && control->width() > 0;
         })) return false;
-        const auto center = control->mapToScene(QPointF(control->width() / 2, control->height() / 2));
-        QTest::mouseClick(quickWindow, Qt::LeftButton, Qt::NoModifier, center.toPoint());
-        return true;
+        return clickReviewControl(*quickWindow, control);
     };
     if (!clickControl("connectedCheckOutBooking") || !clickControl("connectedConfirmBookingAction")) return 5;
     if (!expect("native check-out refreshes the register", [&] { return visible("active"); })) return 5;
     if (!clickControl("connectedReturnBooking") || !clickControl("connectedConfirmBookingAction")) return 6;
     if (!expect("native return refreshes the register", [&] { return visible("returned"); })) return 6;
     auto *connectedWindow = qobject_cast<QQuickWindow *>(&window);
-    auto *fleetNavigation = connectedWindow ? visibleControl(connectedWindow->contentItem(), "connectedNavFleet") : nullptr;
-    if (!fleetNavigation || !QMetaObject::invokeMethod(fleetNavigation, "clicked")) return 7;
+    if (!clickControl("connectedNavFleet")) return 7;
     if (!expect("fleet uses the shared online catalogue", [&] {
         return window.property("section").toString() == "fleet"
             && !client.busy() && !client.failed() && client.vehicles().size() == 6;
     })) return 7;
     if (!capture.isEmpty() && !captureRegisterSizes(*connectedWindow, captureStem + "-fleet", QSize(650, 720),
                                                     "connectedFleetInspector")) return 9;
-    client.saveVehicle("C005", 32000, true);
+    if (!clickControl("connectedFleetRow_C005")) return 12;
+    auto *rate = visibleControl(quickWindow->contentItem(), "connectedDailyRate");
+    if (!rate || !rate->setProperty("text", QStringLiteral("320.00")) || !clickControl("connectedSaveVehicle")) return 12;
     if (!expect("administrator daily rate update appears in refreshed fleet", [&] {
         const auto items = client.vehicles();
         return !client.busy() && !client.failed() && std::any_of(items.cbegin(), items.cend(), [](const QVariant &value) {
@@ -318,7 +328,17 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
     if (!expect("Windows password enrollment revokes the existing session", [&] {
         return !client.signedIn() && !client.busy() && !client.failed();
     })) return 20;
-    client.signIn(origin, qEnvironmentVariable("RIM_SMOKE_EMAIL"), password, true);
+    const auto submitPassword = [&](const QString &email, const QString &secret) {
+        auto *emailField = visibleControl(quickWindow->contentItem(), "connectedSignInEmail");
+        auto *secretField = visibleControl(quickWindow->contentItem(), "connectedSignInSecret");
+        return emailField && secretField && emailField->setProperty("text", email)
+            && secretField->setProperty("text", secret) && clickControl("connectedSubmitSignIn");
+    };
+    const auto adminEmail = qEnvironmentVariable("RIM_SMOKE_EMAIL");
+    if (!submitPassword(adminEmail, "Incorrect review password") || !expect("Windows rejects an incorrect password", [&] {
+        return !client.signedIn() && !client.busy() && client.failed() && client.message().contains("incorrect");
+    })) return 20;
+    if (!submitPassword(adminEmail, password)) return 20;
     if (!expect("Windows accepts the administrator password", [&] {
         return client.signedIn() && !client.busy() && !client.failed() && client.role() == "administrator"
             && client.displayName() == newName;
@@ -332,7 +352,7 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
     if (!expect("sign-out clears the native workspace", [&] {
         return !client.signedIn() && !client.busy() && !client.failed() && client.bookings().isEmpty();
     })) return 8;
-    client.signIn(origin, qEnvironmentVariable("RIM_SMOKE_AGENT_EMAIL"), qEnvironmentVariable("RIM_SMOKE_AGENT_PASSWORD"), true);
+    if (!submitPassword(qEnvironmentVariable("RIM_SMOKE_AGENT_EMAIL"), qEnvironmentVariable("RIM_SMOKE_AGENT_PASSWORD"))) return 13;
     if (!expect("rental agent has operational access without administrator reports", [&] {
         return !client.busy() && client.role() == "rental_agent" && client.report().isEmpty()
             && window.property("showingRegister").toBool() && !window.property("showingIntelligence").toBool();
@@ -352,8 +372,7 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
 
 int verifyOfflineParity(QQuickWindow &window, RentalListModel &rentals) {
     const auto navigate = [&](const char *name) {
-        auto *control = visibleControl(window.contentItem(), QString::fromLatin1(name));
-        return control && QMetaObject::invokeMethod(control, "clicked");
+        return clickReviewControl(window, visibleControl(window.contentItem(), QString::fromLatin1(name)));
     };
     const auto workspace = [&] { return window.property("workspace").toInt(); };
     auto *analytics = window.findChild<QObject *>("offlineAnalytics");

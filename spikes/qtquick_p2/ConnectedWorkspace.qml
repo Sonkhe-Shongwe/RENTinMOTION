@@ -414,6 +414,7 @@ ApplicationWindow {
                     Label { text: "Email address"; color: colors.overviewInk }
                     AccessibleTextField {
                         id: email
+                        objectName: "connectedSignInEmail"
                         Layout.fillWidth: true
                         fieldPurpose: "Email address"
                         enabled: !connectedClient.busy
@@ -423,6 +424,7 @@ ApplicationWindow {
                     Label { text: signInSecret.purpose; color: colors.overviewInk }
                     SecretEntry {
                         id: signInSecret
+                        objectName: "connectedSignInSecret"
                         Layout.fillWidth: true
                         purpose: signInForm.legacySignIn ? "Access key" : "Password"
                         maxLength: signInForm.legacySignIn ? 43 : 256
@@ -431,6 +433,7 @@ ApplicationWindow {
                     }
                     StudioButton {
                         id: submitButton
+                        objectName: "connectedSubmitSignIn"
                         text: "Sign in"
                         Layout.fillWidth: true
                         primaryCommand: true
@@ -538,6 +541,7 @@ ApplicationWindow {
             columns: window.width > 980 ? 4 : 2
             AccessibleTextField {
                 id: search
+                objectName: "connectedBookingSearch"
                 Layout.fillWidth: true
                 fieldPurpose: "Search online bookings"
                 placeholderText: window.compactRail ? "Search bookings" : "Vehicle, customer or booking ID"
@@ -715,6 +719,7 @@ ApplicationWindow {
                         ScrollBar.vertical: ScrollBar {}
                         delegate: ItemDelegate {
                             required property var modelData
+                            objectName: window.fleetMode ? "connectedFleetRow_" + modelData.id : ""
                             width: register.width
                             height: 54
                             leftPadding: 10
@@ -908,6 +913,7 @@ ApplicationWindow {
                             ColumnLayout {
                                 AccessibleTextField {
                                     id: rate
+                                    objectName: "connectedDailyRate"
                                     Layout.fillWidth: true
                                     fieldPurpose: "Daily rate in ZAR"
                                     placeholderText: "Daily rate (ZAR)"
@@ -917,6 +923,7 @@ ApplicationWindow {
                                 CheckBox { id: listed; text: "List for reservations"; checked: !!window.selectedVehicle?.listed }
                                 StudioButton {
                                     text: "Save vehicle"
+                                    objectName: "connectedSaveVehicle"
                                     Layout.fillWidth: true
                                     primaryCommand: true
                                     enabled: rate.acceptableInput && !connectedClient.busy

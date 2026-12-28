@@ -19,11 +19,15 @@ async function signIn(page, origin, path, account, password) {
   await button(page, "Sign in").click();
 }
 
-async function quote(page, vehicle, pickup, due, total) {
+async function enterQuote(page, vehicle, pickup, due) {
   await select(page, "Vehicle").selectOption(vehicle);
   await field(page, "Pick-up").fill(day(pickup));
   await field(page, "Return").fill(day(due));
   await button(page.getByRole("region", { name: "Plan your rental" }), "Get a quote").click();
+}
+
+async function quote(page, vehicle, pickup, due, total) {
+  await enterQuote(page, vehicle, pickup, due);
   await expect(page.locator(".quote-total")).toContainText(money(total));
 }
 
@@ -52,8 +56,15 @@ test("Customer catalogue, quotes, reservations, ownership and cancellation", asy
     await expect(heading(page, "Kia Picanto")).toHaveCount(0);
     await select(page, "Sort fleet").selectOption("rate-desc");
     await quote(page, "C005", 3, 6, 930); // Three days at the seeded R310.
+    await expect(page.getByRole("link", { name: "Sign in to reserve" })).toBeVisible();
+    await expect(button(page, "Reserve vehicle")).toHaveCount(0);
     await field(page, "Return").fill(day(7));
     await expect(page.locator(".quote-total")).toHaveCount(0);
+    await field(page, "Pick-up").fill(day(-1));
+    expect(await field(page, "Pick-up").evaluate(input => input.validity.rangeUnderflow)).toBe(true);
+    await field(page, "Pick-up").fill(day(3));
+    await field(page, "Return").fill(day(3));
+    expect(await field(page, "Return").evaluate(input => input.validity.rangeUnderflow)).toBe(true);
 
     await signIn(page, origin, "/#access", ari);
     await expect(heading(page, "My bookings")).toBeVisible();
@@ -68,6 +79,9 @@ test("Customer catalogue, quotes, reservations, ownership and cancellation", asy
       await expect(bookingCard(leoPage, "R-1002")).toBeVisible();
       await expect(bookingCard(leoPage, id)).toHaveCount(0);
       await expect(leoPage.getByRole("link", { name: "Open rental desk" })).toHaveCount(0);
+      await enterQuote(leoPage, "C005", 4, 7);
+      await expect(leoPage.getByRole("alert")).toContainText("This vehicle is unavailable for the selected dates.");
+      await expect(button(leoPage, "Reserve vehicle")).toHaveCount(0);
     } finally {
       await other.close();
     }
@@ -77,6 +91,14 @@ test("Customer catalogue, quotes, reservations, ownership and cancellation", asy
     await quote(page, "C005", 3, 6, 930);
     await page.goto((await restart()) + "/#access");
     await expect(bookingCard(page, id)).toContainText("Cancelled");
+    await button(page.getByRole("group", { name: "Account actions" }), "Sign out").click();
+    await button(page, "Explore customer account").click();
+    await expect(page.getByText(/Customer · Read-only access/)).toBeVisible();
+    await expect(bookingCard(page, id)).toHaveCount(0);
+    await expect(button(page, "Cancel booking")).toHaveCount(0);
+    await quote(page, "C005", 15, 16, 310);
+    await expect(page.getByText(/Public access includes quotes and booking history/)).toBeVisible();
+    await expect(button(page, "Reserve vehicle")).toHaveCount(0);
   });
 });
 
@@ -92,6 +114,9 @@ test("Rental Desk lifecycle, rate snapshots and independently calculated analyti
 
       await signIn(page, origin, "/desk", admin);
       await expect(heading(page, "Fleet overview")).toBeVisible();
+      const availability = page.getByRole("region", { name: "Fleet availability" });
+      await expect(availability.getByRole("button", { name: /^Available/ }).locator("strong")).toHaveText("5");
+      await expect(availability.getByRole("button", { name: /^Reserved/ }).locator("strong")).toHaveText("1");
       await button(page, "Analytics").click();
       await select(page, "Reporting period").selectOption("7");
       await select(page, "Vehicle").selectOption("C005");
@@ -100,11 +125,43 @@ test("Rental Desk lifecycle, rate snapshots and independently calculated analyti
       await expect(booked).toContainText(money(310));
       await expect(booked).toContainText(money(200));
       await expect(booked).toContainText("55% vs prior");
+      const utilisation = kpis.getByRole("button", { name: /Recorded utilisation/ });
+      await expect(utilisation.locator("strong")).toHaveText("0%");
+      // The prior checkout and return touched two civil days out of seven.
+      await expect(utilisation.locator(".metric-baseline")).toContainText("28.6%");
+      await expect(kpis.getByRole("button", { name: /Scheduled pickups/ }).locator("strong")).toHaveText("2");
+      await expect(kpis.getByRole("button", { name: /Cancellation share/ }).locator("strong")).toHaveText("50%");
+
+      const trend = page.getByRole("region", { name: "Performance over time" });
+      await button(trend, "Cancellations").click();
+      await select(trend, "Chart interval").selectOption(day(-2));
+      await expect(trend.locator(".drill-value strong")).toHaveText("1");
+      await button(trend, "View bookings").click();
+      await expect(select(page, "Booking status")).toHaveValue("cancelled");
+      await expect(select(page, "Vehicle")).toHaveValue("C005");
+      await expect(field(page, "Pickup from")).toHaveValue(day(-2));
+      await expect(field(page, "Pickup through")).toHaveValue(day(-2));
+      await expect(page.getByRole("complementary", { name: "Booking details" })).toContainText("R-QA-CANCELLED");
+
+      await button(page, "Analytics").click();
+      await select(page, "Vehicle").selectOption("M001");
+      await expect(page.getByText("No recorded activity in the previous equivalent period.")).toBeVisible();
+      await expect(booked.locator("strong")).toHaveText(money(0));
+      await select(page, "Vehicle").selectOption("C005");
+      await expect(booked).toContainText(money(310));
       await booked.click();
       await expect(page.getByRole("table").getByRole("row")).toHaveCount(2);
       await field(page, "Search bookings").fill(id);
       const details = page.getByRole("complementary", { name: "Booking details" });
       await expect(details).toContainText(id);
+      await button(page, "Fleet").click();
+      await field(page, "Search fleet register").fill("C005");
+      await page.getByRole("button", { name: /Kia Picanto C005/ }).click();
+      await field(page, "List for reservations").uncheck();
+      await button(page, "Save vehicle").click();
+      await expect(page.getByRole("alert")).toContainText(/Complete or cancel this vehicle/);
+      await button(page, "Bookings").click();
+      await field(page, "Search bookings").fill(id);
       await button(details, "Check out vehicle").click();
       await expect(details.getByText("On rent", { exact: true })).toBeVisible();
       await button(details, "Record return").click();
@@ -114,10 +171,18 @@ test("Rental Desk lifecycle, rate snapshots and independently calculated analyti
       await field(page, "Search fleet register").fill("C005");
       await page.getByRole("button", { name: /Kia Picanto C005/ }).click();
       await field(page, "Daily rate (ZAR)").fill("325");
+      await field(page, "List for reservations").uncheck();
       await button(page, "Save vehicle").click();
       await expect(page.getByRole("table")).toContainText(money(325));
       await portal.reload();
       await expect(bookingCard(portal, id)).toContainText("Returned");
+      const catalogue = portal.getByRole("region", { name: "Explore the fleet" });
+      await expect(heading(catalogue, "Ford Ranger")).toBeVisible();
+      await expect(heading(catalogue, "Kia Picanto")).toHaveCount(0);
+      await field(page, "List for reservations").check();
+      await button(page, "Save vehicle").click();
+      await expect(page.getByText("Vehicle settings saved.")).toBeVisible();
+      await portal.reload();
       await quote(portal, "C005", 4, 6, 650);
       await button(page, "Bookings").click();
       await field(page, "Search bookings").fill(id);
@@ -127,11 +192,92 @@ test("Rental Desk lifecycle, rate snapshots and independently calculated analyti
     }
   }, { seed: async db => {
     // One R200 day in the previous window. The new R310 rental is 55% higher.
-    await db.prepare(`INSERT INTO bookings (id, workspace, owner_id, vehicle_id, pickup, return_due, status,
-      daily_rate_cents, checked_out_at, returned_at)
-      VALUES ('R-QA-PRIOR', 'review', 'review-ari', 'C005', ?, ?, 'returned', 20000, ?, ?)`)
-      .bind(day(-8), day(-7), day(-8) + "T08:00:00Z", day(-7) + "T08:00:00Z").run();
+    const insert = `INSERT INTO bookings (id, workspace, owner_id, vehicle_id, pickup, return_due, status,
+      daily_rate_cents, checked_out_at, returned_at) VALUES (?, 'review', 'review-ari', 'C005', ?, ?, ?, ?, ?, ?)`;
+    await db.batch([
+      db.prepare(insert).bind("R-QA-PRIOR", day(-8), day(-7), "returned", 20000, day(-8) + "T08:00:00Z", day(-7) + "T08:00:00Z"),
+      db.prepare(insert).bind("R-QA-CANCELLED", day(-2), day(-1), "cancelled", 42000, null, null),
+    ]);
   } });
+});
+
+test("Read-only Rental Desk queues, sorting and pagination", async ({ page }) => {
+  await withIsolatedReview(async ({ origin }) => {
+    await page.goto(origin + "/desk");
+    await button(page, "Explore rental desk").click();
+    await expect(heading(page, "Fleet overview")).toBeVisible();
+    await expect(page.getByText("Read-only access", { exact: true })).toBeVisible();
+    await expect(button(page, "Accounts")).toHaveCount(0);
+    const queue = page.getByRole("region", { name: "Operations queue" });
+    await queue.getByRole("button", { name: /Overdue returns/ }).click();
+    await queue.getByRole("button", { name: /D-A011/ }).click();
+    const details = page.getByRole("complementary", { name: "Booking details" });
+    await expect(details).toContainText("D-A011");
+    await expect(button(details, "Record return")).toHaveCount(0);
+
+    await button(page, "Clear filters").click();
+    await select(page, "Sort bookings").selectOption("value:desc");
+    const table = page.getByRole("table");
+    const register = page.locator("section.register");
+    const readRows = async () => {
+      await expect(register).toHaveAttribute("aria-busy", "false");
+      const rows = await table.locator("tbody tr").all();
+      return Promise.all(rows.map(async row => ({
+        reference: await row.locator("th small").innerText(),
+        value: Number((await row.getByRole("cell").last().innerText()).replaceAll(/[^0-9.]/g, "")),
+      })));
+    };
+    const first = await readRows();
+    const pages = page.getByRole("navigation", { name: "Booking pages" });
+    await button(pages, "Next").click();
+    await expect(pages).toContainText("Page 2");
+    const second = await readRows();
+    expect(first.length).toBeGreaterThan(0);
+    expect(second.length).toBeGreaterThan(0);
+    const references = [...first, ...second].map(row => row.reference);
+    expect(new Set(references).size).toBe(references.length);
+    const values = [...first, ...second].map(row => row.value);
+    expect(values).toEqual([...values].sort((left, right) => right - left));
+
+    await select(page, "Booking status").selectOption("overdue");
+    await select(page, "Vehicle").selectOption("C004");
+    await expect(table.locator("tbody tr")).toHaveCount(1);
+    await expect(table).toContainText("D-A011");
+    await field(page, "Pickup from").fill(day(5));
+    await field(page, "Pickup through").fill(day(4));
+    await expect(page.getByRole("alert")).toContainText("The end date must be on or after the start date.");
+    await button(page, "Fleet").click();
+    await expect(heading(page, "Vehicle details")).toBeVisible();
+    await expect(button(page, "Save vehicle")).toHaveCount(0);
+  });
+});
+
+test("Local D1 snapshot restores the earlier rental state in a separate store", async ({ page, browser }) => {
+  await withIsolatedReview(async ({ origin, accounts, snapshotD1, openRestoredD1 }) => {
+    const customer = accounts[2];
+    await signIn(page, origin, "/#access", customer);
+    await expect(heading(page, "My bookings")).toBeVisible();
+    const { id } = await reserve(page, "C005", 3, 5, 620);
+
+    const source = await snapshotD1();
+    await page.goto(source + "/#access");
+    await button(bookingCard(page, id), "Cancel booking").click();
+    await confirm(page, "Confirm cancellation");
+    await expect(bookingCard(page, id)).toContainText("Cancelled");
+    await quote(page, "C005", 3, 5, 620);
+
+    const restored = await openRestoredD1();
+    const fresh = await browser.newContext();
+    try {
+      const portal = await fresh.newPage();
+      await signIn(portal, restored, "/#access", customer);
+      await expect(bookingCard(portal, id)).toContainText("Reserved");
+      await enterQuote(portal, "C005", 3, 5);
+      await expect(portal.getByRole("alert")).toContainText("This vehicle is unavailable for the selected dates.");
+    } finally {
+      await fresh.close();
+    }
+  });
 });
 
 async function setupLink(page, origin) {
@@ -152,8 +298,12 @@ async function setupLink(page, origin) {
 async function choosePassword(page, link, password) {
   await page.goto(link);
   const input = field(page, "New password");
-  await input.fill("short");
+  await input.pressSequentially("short");
   await expect.poll(() => page.locator(".password-strength").getAttribute("data-strength")).toBe("1");
+  await field(page, "Confirm password").fill("short");
+  expect(await input.evaluate(element => element.validity.tooShort)).toBe(true);
+  await button(page, "Save password").click();
+  await expect(heading(page, "Set your password")).toBeVisible();
   await button(page, "Show new password").click();
   await expect(input).toHaveAttribute("type", "text");
   await button(page, "Hide new password").click();
@@ -186,6 +336,8 @@ test("Account onboarding, role restrictions, session revocation, reset and delet
     try {
       const staff = await isolated.newPage();
       await choosePassword(staff, link, password);
+      await signIn(staff, origin, "/desk", agent, randomUUID());
+      await expect(staff.getByRole("alert")).toContainText("The email address or password is incorrect.");
       await signIn(staff, origin, "/desk", agent, password);
       await expect(heading(staff, "Bookings")).toBeVisible();
       await expect(button(staff, "Accounts")).toHaveCount(0);

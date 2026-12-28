@@ -128,7 +128,7 @@ const gaps = [
   ["native-input", "Full Windows input coverage", "Qt tests exercise rendered controls and some controller calls. OS-level UI Automation for remaining Local and Connected owner gestures is unverified."],
   ["visual-baselines", "Reviewed pixel baselines and subjective design", "Geometry, keyboard checks and captures are automated. Approved per-platform pixel baselines, visual quality and usability judgment remain unverified."],
   ["hosted", "Hosted backend and public production connectivity", "This suite runs a real local Worker and D1. Hosted credentials, Free-plan CPU, deployed data and public URLs are outside the paused review run."],
-  ["storage", "Hosted D1 disaster recovery", "Native SQLite backup/restore tests do not verify hosted backup or an operational restore of D1."],
+  ["storage", "Hosted D1 and password verifier recovery", "The local snapshot covers the emulated D1 SQLite file. Hosted D1 and its separate password verifier storage require separate recovery evidence."],
   ["installer-interactive", "Interactive installer wizard and OS prompts", "MSI automation runs a quiet lifecycle in a clean VM. Wizard styling, elevation and unsigned distribution prompts require separate review."],
   ["owner", "Owner decisions and approval", "Product scope decisions, final visual acceptance and release approval require the owner."],
 ];
