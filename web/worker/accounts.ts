@@ -4,14 +4,16 @@ import { digest, requireSession, requireWriteSession } from "./auth";
 import type { ActiveSession, Env } from "./auth";
 import { HttpError, json, notFound, readObject } from "./http";
 
-type AccountRow = Omit<ManagedAccount, "enabled" | "provisioned" | "currentAccount"> & {
+type AccountRow = Omit<ManagedAccount, "enabled" | "provisioned" | "currentAccount" | "hasBookings"> & {
   enabled: number;
   provisioned: number;
+  hasBookings: number;
 };
 
 const roles = new Set<Role>(["administrator", "rental_agent", "customer"]);
 const publicFields = `id, email, display_name AS displayName, role, enabled,
-  (access_key_hash IS NOT NULL OR password_verifier IS NOT NULL) AS provisioned`;
+  (access_key_hash IS NOT NULL OR password_verifier IS NOT NULL) AS provisioned,
+  EXISTS (SELECT 1 FROM bookings WHERE workspace = accounts.workspace AND owner_id = accounts.id) AS hasBookings`;
 const setupSeconds = 30 * 60;
 const pageSize = 30;
 const liveAdmin = `EXISTS (
@@ -21,7 +23,8 @@ const liveAdmin = `EXISTS (
 )`;
 
 function accountView(row: AccountRow, actor: ActiveSession): ManagedAccount {
-  return { ...row, enabled: !!row.enabled, provisioned: !!row.provisioned, currentAccount: row.id === actor.id };
+  return { ...row, enabled: !!row.enabled, provisioned: !!row.provisioned,
+    hasBookings: !!row.hasBookings, currentAccount: row.id === actor.id };
 }
 
 function assignment(role: unknown, enabled: unknown): asserts role is Role {
@@ -124,18 +127,25 @@ export async function updateAccount(request: Request, env: Env, id: string, acti
     if (!saved.meta.changes) throw new HttpError(401, "sign_in_required", "Sign in to continue.");
     return json({ accessKey, signInAgain: id === actor.id });
   }
-  const { role, enabled } = await readObject(request);
+  const data = await readObject(request);
+  const name = data.displayName === undefined ? null : displayName(data.displayName);
+  if (data.displayName !== undefined && !name) {
+    throw new HttpError(400, "invalid_display_name", "Enter a display name between 2 and 100 characters.");
+  }
+  const role = data.role === undefined ? account.role : data.role;
+  const enabled = data.enabled === undefined ? !!account.enabled : data.enabled;
   assignment(role, enabled);
   if (account.id === actor.id && (role !== account.role || !enabled)) {
     throw new HttpError(409, "own_account", "Ask another administrator to change your own role or account status.");
   }
-  if (enabled && !account.provisioned && !env.PASSWORDS) {
+  if ((data.role !== undefined || data.enabled !== undefined) && enabled && !account.provisioned && !env.PASSWORDS) {
     throw new HttpError(409, "key_required", "Issue an access key before activating this account.");
   }
   try {
-    const saved = await db.prepare(`UPDATE accounts SET role = ?, enabled = ?
+    const saved = await db.prepare(`UPDATE accounts SET display_name = COALESCE(?, display_name),
+      role = COALESCE(?, role), enabled = COALESCE(?, enabled)
       WHERE id = ? AND workspace = 'review' AND ${liveAdmin}`)
-      .bind(role, Number(enabled), id, actor.sessionId, actor.id).run();
+      .bind(name, data.role === undefined ? null : role, data.enabled === undefined ? null : Number(enabled), id, actor.sessionId, actor.id).run();
     if (!saved.meta.changes) throw new HttpError(401, "sign_in_required", "Sign in to continue.");
   } catch (error) {
     if (error instanceof Error && error.message.includes("last_administrator")) {
@@ -144,6 +154,27 @@ export async function updateAccount(request: Request, env: Env, id: string, acti
     throw error;
   }
   return json({ account: accountView(await accountById(db, id), actor) });
+}
+
+export async function deleteAccount(request: Request, env: Env, id: string) {
+  const actor = await administrator(request, env, true);
+  if (id === actor.id) throw new HttpError(409, "own_account", "Ask another administrator to manage your account.");
+
+  // Both statements use the same eligibility rule and commit in one D1 transaction.
+  const eligibleAccount = `SELECT target.id FROM accounts AS target
+    WHERE target.id = ? AND target.workspace = 'review' AND target.id <> ? AND ${liveAdmin}
+      AND NOT EXISTS (SELECT 1 FROM bookings WHERE workspace = target.workspace AND owner_id = target.id)`;
+  const parameters = [id, actor.id, actor.sessionId, actor.id];
+  const [, deleted] = await env.DB.batch([
+    env.DB.prepare(`DELETE FROM sessions WHERE workspace = 'review' AND account_id IN (${eligibleAccount})`).bind(...parameters),
+    env.DB.prepare(`DELETE FROM accounts WHERE id IN (${eligibleAccount})`).bind(...parameters),
+  ]);
+  if (!deleted.meta.changes) {
+    await administrator(request, env, true);
+    await accountById(env.DB, id);
+    throw new HttpError(409, "account_has_bookings", "This account has rental records. Set it to Inactive to remove access and keep its history.");
+  }
+  return json({ deleted: true });
 }
 
 export async function accountSessions(request: Request, env: Env, accountId?: string) {

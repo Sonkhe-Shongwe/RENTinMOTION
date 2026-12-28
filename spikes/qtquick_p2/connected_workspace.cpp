@@ -211,6 +211,37 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
     QObject::disconnect(issuance);
     auto *keyDialog = window.findChild<QObject *>("connectedIssuedKeyDialog");
     if (!keyDialog || !keyDialog->property("visible").toBool() || !QMetaObject::invokeMethod(keyDialog, "close")) return 17;
+    QString newAccountId;
+    for (const auto &item : client.accounts()) {
+        const auto account = item.toMap();
+        if (account.value("email").toString() == "merle@rentinmotion.invalid") newAccountId = account.value("id").toString();
+    }
+    auto *newAccountRow = visibleControl(connectedWindow->contentItem(), "connectedAccountRow_" + newAccountId);
+    if (newAccountId.isEmpty() || !newAccountRow || !QMetaObject::invokeMethod(newAccountRow, "clicked")) return 24;
+    auto *editName = visibleControl(connectedWindow->contentItem(), "connectedEditAccountName");
+    auto *saveAccount = visibleControl(connectedWindow->contentItem(), "connectedSaveManagedAccount");
+    if (!editName || !saveAccount || !expect("the created account is ready to edit", [&] { return !client.busy(); })
+        || !editName->setProperty("text", QStringLiteral("Merle Maseko")) || !saveAccount->isEnabled()
+        || !QMetaObject::invokeMethod(saveAccount, "clicked")) return 24;
+    if (!expect("the administrator saves the account name", [&] {
+        const auto accounts = client.accounts();
+        return !client.busy() && !client.failed() && std::any_of(accounts.cbegin(), accounts.cend(), [&](const QVariant &item) {
+            const auto row = item.toMap();
+            return row.value("id").toString() == newAccountId && row.value("displayName").toString() == "Merle Maseko";
+        });
+    })) return 24;
+    if (!capture.isEmpty() && !captureRegisterSizes(*connectedWindow, captureStem + "-managed-account", QSize(650, 720))) return 9;
+    auto *deleteAccount = visibleControl(connectedWindow->contentItem(), "connectedDeleteAccount");
+    if (!deleteAccount || !QMetaObject::invokeMethod(deleteAccount, "clicked")) return 25;
+    auto *confirmDelete = visibleControl(connectedWindow->contentItem(), "connectedConfirmDeleteAccount");
+    if (!confirmDelete || !confirmDelete->isEnabled() || !QMetaObject::invokeMethod(confirmDelete, "clicked")) return 25;
+    if (!expect("the administrator deletes the confirmed account", [&] {
+        const auto accounts = client.accounts();
+        return !client.busy() && !client.failed() && accounts.size() == 4
+            && std::none_of(accounts.cbegin(), accounts.cend(), [&](const QVariant &item) {
+                return item.toMap().value("id").toString() == newAccountId;
+            });
+    })) return 25;
     auto *settingsNavigation = visibleControl(connectedWindow->contentItem(), "connectedNavMy account");
     if (!settingsNavigation || !QMetaObject::invokeMethod(settingsNavigation, "clicked")) return 19;
     if (!expect("the personal account panel shows the signed-in identity and one session action", [&] {

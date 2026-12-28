@@ -22,6 +22,7 @@ export interface ManagedAccount {
   enabled: boolean;
   provisioned: boolean;
   currentAccount: boolean;
+  hasBookings: boolean;
 }
 
 export interface AccountSession {

@@ -65,6 +65,8 @@ void ConnectedClient::request(QUrl endpoint, const QByteArray &method, const QJs
         request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
         const auto payload = QJsonDocument(body).toJson(QJsonDocument::Compact);
         reply = method == "POST" ? network_.post(request, payload) : network_.sendCustomRequest(request, method, payload);
+    } else if (method == "DELETE") {
+        reply = network_.deleteResource(request);
     } else {
         reply = network_.get(request);
     }
@@ -305,15 +307,41 @@ void ConnectedClient::createAccount(const QString &name, const QString &email, c
         });
 }
 
-void ConnectedClient::changeAccount(const QString &id, const QString &role, bool enabled) {
+void ConnectedClient::changeAccount(const QString &id, const QString &name, const QString &role, bool enabled) {
     if (busy_ || role_ != "administrator" || !bookingId.match(id).hasMatch()) return;
-    request(url("/api/admin/accounts/" + id), "PATCH", {{"role", role}, {"enabled", enabled}}, true,
-        [this, id](int status, const QJsonObject &body) {
+    const auto found = std::find_if(accounts_.cbegin(), accounts_.cend(), [&](const QVariant &item) {
+        return item.toMap().value("id").toString() == id;
+    });
+    if (found == accounts_.cend()) return;
+    const auto previous = found->toMap();
+    QJsonObject changes;
+    if (name.trimmed() != previous.value("displayName").toString()) changes.insert("displayName", name.trimmed());
+    if (role != previous.value("role").toString()) changes.insert("role", role);
+    if (enabled != previous.value("enabled").toBool()) changes.insert("enabled", enabled);
+    if (changes.isEmpty()) return;
+    const bool renamed = changes.contains("displayName");
+    const bool accessChanged = changes.contains("role") || changes.contains("enabled");
+    request(url("/api/admin/accounts/" + id), "PATCH", changes, true,
+        [this, id, renamed, accessChanged](int status, const QJsonObject &body) {
             if (!accept(status, body)) return;
-            accountSessions_.clear();
+            if (accessChanged) accountSessions_.clear();
+            if (renamed) {
+                fetchAccounts(tr("Account updated."));
+                return;
+            }
             const auto account = body.value("account").toObject().toVariantMap();
             for (auto &item : accounts_) if (item.toMap().value("id").toString() == id) item = account;
             fetchAccountSessions(id, tr("Account updated."));
+        });
+}
+
+void ConnectedClient::deleteAccount(const QString &id) {
+    if (busy_ || role_ != "administrator" || !bookingId.match(id).hasMatch()) return;
+    request(url("/api/admin/accounts/" + id), "DELETE", {}, true,
+        [this](int status, const QJsonObject &body) {
+            if (!accept(status, body)) return;
+            accountSessions_.clear();
+            fetchAccounts(tr("Account deleted."));
         });
 }
 

@@ -129,3 +129,7 @@ The owner chose a 10-character minimum for the local review candidate. The share
 ## 259 | Setup-link dialog centering
 
 Owner review exposed a clipped web setup-link dialog after account creation. The dialog now inherits the shared fixed viewport centering. The web build passed, and Chrome confirmed the dialog fits at desktop and compact widths using an empty preview. Acceptance delta is 0 points.
+
+## 260 | Administrator account names and deletion
+
+The web Rental Desk and Windows Connected Workspace support editing another account's full name and confirmed deletion of accounts with no rental records. The shared service removes sessions and the account in one transaction and protects the signed-in administrator and rental history. Acceptance delta is 0 points. [Owner account checklist](../connected-platform/OWNER_ACCEPTANCE.md#authentication-and-owner-control)

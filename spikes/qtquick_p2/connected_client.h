@@ -62,7 +62,8 @@ public:
     Q_INVOKABLE QUrl referencePhoto(const QString &name) const;
     Q_INVOKABLE void loadAccounts(const QString &search, int page);
     Q_INVOKABLE void createAccount(const QString &name, const QString &email, const QString &role);
-    Q_INVOKABLE void changeAccount(const QString &id, const QString &role, bool enabled);
+    Q_INVOKABLE void changeAccount(const QString &id, const QString &name, const QString &role, bool enabled);
+    Q_INVOKABLE void deleteAccount(const QString &id);
     Q_INVOKABLE void resetAccountKey(const QString &id, const QString &email);
     Q_INVOKABLE void loadAccountSessions(const QString &id);
     Q_INVOKABLE void endAccountSessions(const QString &id, const QString &sessionId);

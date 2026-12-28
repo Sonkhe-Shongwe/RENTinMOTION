@@ -14,6 +14,9 @@ Flickable {
     readonly property var roleLabels: ["Customer", "Rental agent", "Administrator"]
     property string pendingAction: ""
     property string pendingSession: ""
+    property string pendingAccount: ""
+    readonly property string selectedName: selected?.displayName || ""
+    readonly property bool canDelete: administrator && !!selected && !selected.currentAccount && selected.hasBookings === false
     readonly property string accountId: administrator ? selectedId : ""
     readonly property bool hasOtherSessions: client.accountSessions.some(session => !session.current)
     onAdministratorChanged: {
@@ -21,6 +24,7 @@ Flickable {
         creating = false
         page = 1
     }
+    onSelectedNameChanged: editName.text = selectedName
 
     clip: true
     contentWidth: width
@@ -37,6 +41,7 @@ Flickable {
     function select(row) {
         creating = false
         selectedId = row.id
+        editName.text = row.displayName
         role.currentIndex = roles.indexOf(row.role)
         enabledAccount.checked = row.enabled
         client.loadAccountSessions(row.id)
@@ -45,6 +50,7 @@ Flickable {
     function confirmAction(action, sessionId) {
         pendingAction = action
         pendingSession = sessionId
+        pendingAccount = accountId
         confirmation.open()
     }
 
@@ -202,6 +208,16 @@ Flickable {
                 spacing: 8
                 Heading { visible: access.administrator; text: access.selected?.displayName || "" }
                 Caption { visible: access.administrator; text: (access.selected?.email || "") + (access.selected?.currentAccount ? " · Your account" : "") }
+                Caption { visible: access.administrator && !access.selected?.currentAccount; text: "Full name" }
+                AccessibleTextField {
+                    id: editName
+                    objectName: "connectedEditAccountName"
+                    Layout.fillWidth: true
+                    visible: access.administrator && !access.selected?.currentAccount
+                    enabled: !access.client.busy
+                    fieldPurpose: "Full name"
+                    maximumLength: 100
+                }
                 StudioComboBox {
                     id: role
                     Layout.fillWidth: true
@@ -217,11 +233,13 @@ Flickable {
                     text: "Account active"
                 }
                 StudioButton {
+                    objectName: "connectedSaveManagedAccount"
                     visible: access.administrator && !access.selected?.currentAccount
                     enabled: !access.client.busy && !!access.selected && !access.selected.currentAccount
-                        && (access.roles[role.currentIndex] !== access.selected.role || enabledAccount.checked !== access.selected.enabled)
+                        && editName.text.trim().length >= 2 && (editName.text.trim() !== access.selectedName
+                            || access.roles[role.currentIndex] !== access.selected.role || enabledAccount.checked !== access.selected.enabled)
                     text: "Save account"
-                    onClicked: access.client.changeAccount(access.selectedId, access.roles[role.currentIndex], enabledAccount.checked)
+                    onClicked: access.client.changeAccount(access.selectedId, editName.text, access.roles[role.currentIndex], enabledAccount.checked)
                 }
                 Caption { visible: access.administrator && !!access.selected?.currentAccount; text: "Administrator · Active" }
                 StudioButton {
@@ -255,6 +273,19 @@ Flickable {
                     text: access.client.accountSessions.some(session => session.current) ? "End other sessions" : "End all sessions"
                     onClicked: access.confirmAction("end", "")
                 }
+                Caption {
+                    Layout.fillWidth: true
+                    visible: access.administrator && !access.selected?.currentAccount && !!access.selected?.hasBookings
+                    text: "This account has rental records. Set it to Inactive to remove access and keep its history."
+                }
+                DangerButton {
+                    objectName: "connectedDeleteAccount"
+                    quiet: true
+                    visible: access.canDelete
+                    enabled: !access.client.busy
+                    text: "Delete account"
+                    onClicked: access.confirmAction("delete", "")
+                }
             }
         }
     }
@@ -282,13 +313,19 @@ Flickable {
         parent: Overlay.overlay
         anchors.centerIn: parent
         cobaltStyle: true
-        title: access.pendingAction === "reset" ? "Issue a password link" : "End access"
+        acceptName: access.pendingAction === "delete" ? "connectedConfirmDeleteAccount" : ""
+        acceptText: access.pendingAction === "delete" ? "Delete account" : "Confirm"
+        title: access.pendingAction === "reset" ? "Issue a password link"
+            : access.pendingAction === "delete" ? "Delete " + access.selectedName + "?" : "End access"
         question: access.pendingAction === "reset" ? "The link expires in 30 minutes. Sessions end when the account holder saves the new password."
+            : access.pendingAction === "delete" ? "This permanently removes the account and ends its active sessions."
             : "Affected devices will need to sign in again."
         canAccept: !access.client.busy && access.client.signedIn
+            && (access.pendingAction !== "delete" || (access.canDelete && access.accountId === access.pendingAccount))
         fallbackFocusTo: search
         onConfirmed: {
             if (access.pendingAction === "reset" && access.selected) access.client.resetAccountKey(access.selectedId, access.selected.email)
+            else if (access.pendingAction === "delete") access.client.deleteAccount(access.pendingAccount)
             else access.client.endAccountSessions(access.accountId, access.pendingSession)
         }
     }

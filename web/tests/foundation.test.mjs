@@ -421,6 +421,12 @@ test("administrators manage accounts and revoke sessions without changing record
   const renamedAccounts = await (await request(`${route}?q=${registration.email}`, 200, { headers: admin })).json();
   assert.deepEqual(renamedAccounts.accounts, [{ ...account, displayName: renamed, provisioned: true }]);
   const detail = `${route}/${account.id}`;
+  const managedName = "Merle Maseko";
+  await request(detail, 403, patch({ displayName: managedName }, { ...webSession, Origin: origin }));
+  await request(detail, 400, patch({ displayName: " " }, adminOrigin));
+  const updated = await (await request(detail, 200, patch({ displayName: ` ${managedName} ` }, adminOrigin))).json();
+  assert.deepEqual(updated.account, { ...account, displayName: managedName, provisioned: true });
+  assert.equal((await (await request("/api/auth/session", 200, { headers: webSession })).json()).session.displayName, managedName);
   const { sessions } = await (await request(`${detail}/sessions`, 200, { headers: admin })).json();
   assert.deepEqual(sessions.map(item => item.channel).sort(), ["browser", "desktop"]);
   assert.ok(sessions.every(item => /^[0-9a-f]{32}$/.test(item.id)));
@@ -449,7 +455,7 @@ test("administrators manage accounts and revoke sessions without changing record
   const afterReset = await login({ ...contact, password: replacement }, "customer", laterOrigin);
   const userOrigin = { ...afterReset, ...laterOrigin };
   assert.deepEqual(await (await request(settingsRoute, 200, { headers: afterReset })).json(), {
-    email: contact.email, hasPassword: true, displayName: renamed,
+    email: contact.email, hasPassword: true, displayName: managedName,
   });
   const newEmail = "merle.updated@rentinmotion.invalid";
   const finalPassword = "Mint?5Skye";
@@ -468,7 +474,25 @@ test("administrators manage accounts and revoke sessions without changing record
   await request("/api/auth/login", 429, post({ email: newEmail, password: finalPassword },
     { Origin: origin, "CF-Connecting-IP": "192.0.2.110" }));
   await request(`${route}/review-admin`, 409, patch({ enabled: false, role: "administrator" }, adminOrigin));
+  const remove = headers => ({ method: "DELETE", headers });
+  await request(`${route}/review-admin`, 409, remove(adminOrigin));
+  await request(`${route}/review-ari`, 409, remove(adminOrigin));
   assert.deepEqual(await bookings(reportHeaders[2]), before);
+  const disposable = { email: "lerato.4@rentinmotion.invalid", displayName: "Lerato Mokoena", role: "rental_agent" };
+  const created = await (await request(route, 201, post(disposable, adminOrigin))).json();
+  const disposableRoute = `${route}/${created.account.id}`;
+  const disposalOrigin = { Origin: origin, "CF-Connecting-IP": "192.0.2.48" };
+  await request("/api/auth/recover", 200, post({ code: created.recoveryCode, password }, disposalOrigin));
+  const active = await login({ email: disposable.email, password }, "rental_agent", disposalOrigin);
+  const pendingReset = await (await request(`${disposableRoute}/reset`, 200, post({}, adminOrigin))).json();
+  await request(disposableRoute, 403, remove({ ...active, Origin: origin }));
+  await request(disposableRoute, 403, remove({ ...admin, Origin: "https://elsewhere.invalid" }));
+  assert.deepEqual(await (await request(disposableRoute, 200, remove(adminOrigin))).json(), { deleted: true });
+  await request(disposableRoute, 404, remove(adminOrigin));
+  await request("/api/auth/session", 401, { headers: active });
+  await request("/api/auth/recover", 400, post({ code: pendingReset.recoveryCode, password }, disposalOrigin));
+  const remaining = await (await request(`${route}?q=${disposable.email}`, 200, { headers: admin })).json();
+  assert.deepEqual(remaining.accounts, []);
   await request("/api/auth/logout", 200, post({}, adminOrigin));
 });
 

@@ -4,7 +4,7 @@ import type { Env } from "./auth";
 import { HttpError, json, notFound } from "./http";
 import { changeBooking, quote, readBookings, reserve, staffFleet, updateFleet, vehicleFields } from "./operations";
 import { staffBookings, staffInsights } from "./reporting";
-import { accountRegister, accountSessions, renameOwnAccount, updateAccount } from "./accounts";
+import { accountRegister, accountSessions, deleteAccount, renameOwnAccount, updateAccount } from "./accounts";
 import { recoverPassword, settings } from "./passwords";
 import { timingSafeEqual } from "node:crypto";
 import { Buffer } from "node:buffer";
@@ -25,6 +25,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     if (action === "sessions" && (method === "GET" || method === "POST")) return accountSessions(request, env, id);
     if (method === "POST" && action === "reset") return updateAccount(request, env, id, "reset");
     if (method === "PATCH" && !action) return updateAccount(request, env, id, "update");
+    if (method === "DELETE" && !action) return deleteAccount(request, env, id);
   }
   if (method === "POST") {
     switch (pathname) {

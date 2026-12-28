@@ -46,10 +46,11 @@ function RoleSelect({ value, onChange, disabled }: { value: Role; onChange: (rol
   </select></label>;
 }
 
-function AccountDetails({ account, onSaved, onIssued, passwords }: {
+function AccountDetails({ account, onSaved, onIssued, onDeleted, passwords }: {
   account: ManagedAccount; onSaved: (account: ManagedAccount) => void; onIssued: (credential: IssuedCredential) => void;
-  passwords: boolean;
+  onDeleted: () => void; passwords: boolean;
 }) {
+  const [name, setName] = useState(account.displayName);
   const [role, setRole] = useState(account.role);
   const [enabled, setEnabled] = useState(account.enabled);
   const [busy, setBusy] = useState(false);
@@ -58,6 +59,7 @@ function AccountDetails({ account, onSaved, onIssued, passwords }: {
   const [revision, setRevision] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const path = `/admin/accounts/${account.id}`;
+  const trimmedName = name.trim();
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -65,7 +67,12 @@ function AccountDetails({ account, onSaved, onIssued, passwords }: {
     setFailure("");
     setMessage("");
     try {
-      const result = await write<{ account: ManagedAccount }>(path, { role, enabled }, "PATCH");
+      const result = await write<{ account: ManagedAccount }>(path, {
+        displayName: trimmedName === account.displayName ? undefined : trimmedName,
+        role: role === account.role ? undefined : role,
+        enabled: enabled === account.enabled ? undefined : enabled,
+      }, "PATCH");
+      setName(result.account.displayName);
       onSaved(result.account);
       setMessage("Account updated.");
       setRevision(value => value + 1);
@@ -78,11 +85,14 @@ function AccountDetails({ account, onSaved, onIssued, passwords }: {
     <div className="account-fields">
       <p>{account.email}{account.currentAccount && " · Your account"}</p>
       <form onSubmit={save}>
+        <label>Full name<input value={name} minLength={2} maxLength={100} required disabled={busy || account.currentAccount}
+          onChange={event => setName(event.target.value)} /></label>
         <RoleSelect value={role} onChange={setRole} disabled={busy || account.currentAccount} />
         <label>Status<select value={enabled ? "active" : "inactive"} disabled={busy || account.currentAccount}
           onChange={event => setEnabled(event.target.value === "active")}><option value="active">Active</option>
           <option value="inactive">Inactive</option></select></label>
-        <button type="submit" disabled={busy || account.currentAccount || (role === account.role && enabled === account.enabled)}>Save account</button>
+        <button type="submit" disabled={busy || account.currentAccount || trimmedName.length < 2
+          || (trimmedName === account.displayName && role === account.role && enabled === account.enabled)}>Save account</button>
       </form>
       {message && <p className="feedback notice" role="status">{message}</p>}
       {failure && <p className="feedback error" role="alert">{failure}</p>}
@@ -100,6 +110,13 @@ function AccountDetails({ account, onSaved, onIssued, passwords }: {
           onIssued({ ...result, email: account.email });
         }} focusAfter={() => heading.current?.focus()} />
       <AccountSessions path={`${path}/sessions`} refresh={revision} />
+      {!account.currentAccount && <div className="account-deletion">
+        {account.hasBookings ? <p className="form-hint">This account has rental records. Set it to Inactive to remove access and keep its history.</p>
+          : account.hasBookings === false && <ConfirmCancellation label="Delete account" title={`Delete ${account.displayName}?`}
+              description="This permanently removes the account and ends its active sessions."
+              dismissLabel="Keep account" confirmLabel="Delete account" pendingLabel="Deleting…" disabled={busy}
+              onConfirm={async () => { await api(path, { method: "DELETE" }); onDeleted(); }} focusAfter={() => {}} />}
+      </div>}
     </div>
   </section>;
 }
@@ -117,6 +134,8 @@ export function Accounts({ onIssued, passwords }: { onIssued: (credential: Issue
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [createError, setCreateError] = useState("");
+  const [notice, setNotice] = useState("");
+  const registerHeading = useRef<HTMLHeadingElement>(null);
   const selected = data?.accounts.find(account => account.id === selection) ?? data?.accounts[0];
 
   useEffect(() => {
@@ -132,6 +151,7 @@ export function Accounts({ onIssued, passwords }: { onIssued: (credential: Issue
     const { email, displayName } = Object.fromEntries(new FormData(event.currentTarget));
     setBusy(true);
     setCreateError("");
+    setNotice("");
     try {
       const result = await write<{ account: ManagedAccount; accessKey?: string; recoveryCode?: string }>("/admin/accounts", { email, displayName, role });
       setCreating(false);
@@ -146,12 +166,13 @@ export function Accounts({ onIssued, passwords }: { onIssued: (credential: Issue
 
   return <div className="desk-grid account-register">
     <section className="panel" aria-labelledby="account-register-title">
-      <div className="register-heading"><h2 id="account-register-title">Account register</h2>
+      <div className="register-heading"><h2 id="account-register-title" ref={registerHeading} tabIndex={-1}>Account register</h2>
         <button type="button" className="primary" onClick={() => {
           setCreateError(""); setRole("customer"); setCreating(!creating);
         }} disabled={busy}>{creating ? "Return to account details" : "New account"}</button></div>
       <div className="account-search"><label>Search accounts<input type="search" maxLength={120} value={search}
         placeholder="Name or email" onChange={event => { setSearch(event.target.value); setPage(1); }} /></label></div>
+      {notice && <div className="register-feedback"><p className="feedback notice" role="status">{notice}</p></div>}
       {error ? <div className="register-feedback"><p className="feedback error" role="alert">{error}</p>
         <button type="button" onClick={() => setRevision(value => value + 1)}>Retry</button></div>
         : !data ? <p className="empty-state" role="status">Loading accounts…</p>
@@ -179,6 +200,16 @@ export function Accounts({ onIssued, passwords }: { onIssued: (credential: Issue
         <button type="submit" className="primary" disabled={busy}>Create account</button>
       </form></div>
     </section> : selected && <AccountDetails key={selected.id} account={selected} onIssued={onIssued} passwords={passwords}
-      onSaved={saved => setData(current => current && { ...current, accounts: current.accounts.map(row => row.id === saved.id ? saved : row) })} />}
+      onSaved={saved => {
+        setData(current => current && { ...current, accounts: current.accounts.map(row => row.id === saved.id ? saved : row) });
+        if (saved.displayName !== selected.displayName) setRevision(value => value + 1);
+      }} onDeleted={() => {
+        setNotice(`${selected.displayName} was deleted.`);
+        setData(current => current && { ...current, accounts: current.accounts.filter(row => row.id !== selected.id) });
+        if (page > 1 && data?.accounts.length === 1) setPage(page - 1);
+        setSelection("");
+        setRevision(value => value + 1);
+        requestAnimationFrame(() => registerHeading.current?.focus());
+      }} />}
   </div>;
 }
