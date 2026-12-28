@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 import { southAfricanDay as date, withIsolatedReview } from "./isolated-review.mjs";
 
 const run = promisify(execFile);
-async function seedNativeHistory(db, accounts) {
+export async function seedReportingHistory(db, accounts) {
   // Keep the two dated migration fixtures outside the 30-day report on every run.
   await db.prepare("UPDATE bookings SET pickup = ?, return_due = ? WHERE workspace = 'review' AND id IN ('R-1001', 'R-1002')")
     .bind(date(45), date(49)).run();
@@ -83,7 +83,7 @@ async function verifyNativeJourney({ origin, accounts, application, capture, res
 export function runNativeConnected(application, capture, { reserve, verify } = {}) {
   assert.ok(application, "Pass the Windows Qt application executable.");
   return withIsolatedReview(review => verifyNativeJourney({ ...review, application, capture, reserve, verify }), {
-    seed: seedNativeHistory,
+    seed: seedReportingHistory,
   });
 }
 

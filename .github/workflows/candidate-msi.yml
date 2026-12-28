@@ -1,0 +1,41 @@
+name: Isolated Windows installer rehearsal
+
+on:
+  push:
+    branches: [codex/commercial-release-refinement]
+    paths:
+      - '.github/workflows/candidate-msi.yml'
+      - 'tools/connected-windows/**'
+      - 'spikes/qtquick_p2/**'
+      - 'src/**'
+      - 'web/shared/password-policy.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  windows-msi:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    env:
+      QT_QUICK_BACKEND: software
+      QT_QPA_PLATFORM: windows
+      DOTNET_ROLL_FORWARD: Major
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.10.2'
+          host: windows
+          target: desktop
+          arch: win64_mingw
+          tools: tools_mingw1310
+          cache: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and test on the disposable hosted VM
+        shell: pwsh
+        run: ./tools/connected-windows/Invoke-CandidateMsiRehearsal.ps1

@@ -4,10 +4,12 @@
 #include "connected_version.h"
 #include "motion_policy.h"
 #include "src/application/rental_list_model.h"
+#include <QAccessible>
 #include <QDateTime>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QJSValue>
+#include <QKeyEvent>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickItem>
@@ -90,6 +92,12 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
         qCritical() << "Connected smoke requires an isolated loopback Worker and a booking.";
         return 2;
     }
+    if (!expect("rendered sign-in email field has an accessible name", [&] {
+        auto *field = visibleControl(quickWindow->contentItem(), "connectedSignInEmail");
+        auto *accessible = field ? QAccessible::queryAccessibleInterface(field) : nullptr;
+        return accessible && accessible->text(QAccessible::Name) == QStringLiteral("Email address");
+    })) return 2;
+    if (!capture.isEmpty() && !captureRegisterSizes(*quickWindow, captureStem + "-sign-in", QSize(650, 720))) return 9;
     client.signIn(origin, qEnvironmentVariable("RIM_SMOKE_EMAIL"), qEnvironmentVariable("RIM_SMOKE_ACCESS_KEY"));
     if (!expect("administrator sees the operational overview", [&] {
         const auto summary = client.report().value("summary").toMap();
@@ -288,6 +296,7 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
                 return value.toMap().value("current").toBool();
             });
     })) return 19;
+    if (!capture.isEmpty() && !captureRegisterSizes(*quickWindow, captureStem + "-sessions", QSize(650, 720))) return 9;
     if (!QMetaObject::invokeMethod(settingsNavigation, "clicked")) return 19;
     auto *settingsAction = visibleControl(connectedWindow->contentItem(), "connectedOpenAccountSettings");
     if (!expect("the administrator opens sign-in settings", [&] {
@@ -331,8 +340,14 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
     const auto submitPassword = [&](const QString &email, const QString &secret) {
         auto *emailField = visibleControl(quickWindow->contentItem(), "connectedSignInEmail");
         auto *secretField = visibleControl(quickWindow->contentItem(), "connectedSignInSecret");
-        return emailField && secretField && emailField->setProperty("text", email)
-            && secretField->setProperty("text", secret) && clickControl("connectedSubmitSignIn");
+        if (!emailField || !secretField || !secretField->setProperty("text", secret)) return false;
+        emailField->forceActiveFocus(Qt::TabFocusReason);
+        QTest::keyClick(quickWindow, Qt::Key_A, Qt::ControlModifier);
+        for (const auto character : email) {
+            QKeyEvent input(QEvent::KeyPress, 0, Qt::NoModifier, QString(character));
+            QCoreApplication::sendEvent(quickWindow, &input);
+        }
+        return emailField->property("text").toString() == email && clickControl("connectedSubmitSignIn");
     };
     const auto adminEmail = qEnvironmentVariable("RIM_SMOKE_EMAIL");
     if (!submitPassword(adminEmail, "Incorrect review password") || !expect("Windows rejects an incorrect password", [&] {
@@ -358,6 +373,7 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
             && window.property("showingRegister").toBool() && !window.property("showingIntelligence").toBool();
     })) return 13;
     if (visibleControl(connectedWindow->contentItem(), "connectedNavAccounts")) return 18;
+    if (!capture.isEmpty() && !captureRegisterSizes(*quickWindow, captureStem + "-agent-bookings", QSize(650, 720))) return 9;
     auto *sessionsNavigation = visibleControl(connectedWindow->contentItem(), "connectedNavSessions");
     if (!sessionsNavigation || !QMetaObject::invokeMethod(sessionsNavigation, "clicked")) return 18;
     if (!expect("rental agent manages their own sessions", [&] {

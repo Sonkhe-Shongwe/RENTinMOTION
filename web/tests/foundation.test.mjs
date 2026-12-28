@@ -7,7 +7,7 @@ import { basename, dirname, join } from "node:path";
 import { after, before, test } from "node:test";
 import { getPlatformProxy, unstable_dev } from "wrangler";
 import { generateReviewAccounts, provisionReviewAccounts } from "../scripts/accounts.mjs";
-import { bootstrapAdministrator } from "../scripts/bootstrap-admin.mjs";
+import { bootstrapAdministrator, issueAdministratorRecovery } from "../scripts/bootstrap-admin.mjs";
 
 let directory;
 let temporaryRoot;
@@ -40,6 +40,13 @@ before(async () => {
     await DB.prepare("UPDATE accounts SET recovery_hash = NULL, recovery_expires = NULL WHERE id = 'review-admin'").run();
     await provisionReviewAccounts(DB, review);
     assert.equal((await bootstrapAdministrator(DB, bootstrapHash)).meta.changes, 0);
+    const recoveryHash = digest(randomBytes(32).toString("base64url"));
+    assert.equal((await issueAdministratorRecovery(DB, recoveryHash, review[2].email)).meta.changes, 0);
+    assert.equal((await issueAdministratorRecovery(DB, recoveryHash, review[0].email)).meta.changes, 1);
+    assert.equal((await issueAdministratorRecovery(DB, digest(randomBytes(32).toString("base64url")), review[0].email)).meta.changes, 0);
+    const recovered = await DB.prepare("SELECT id, access_key_hash, recovery_hash FROM accounts WHERE email = ?").bind(review[0].email).first();
+    assert.deepEqual(recovered, { id: "review-admin", access_key_hash: digest(review[0].accessKey), recovery_hash: recoveryHash });
+    await DB.prepare("UPDATE accounts SET recovery_hash = NULL, recovery_expires = NULL WHERE id = 'review-admin'").run();
     await DB.prepare("UPDATE accounts SET recovery_hash = ?, recovery_expires = 1 WHERE id = 'review-leo'")
       .bind(digest("x".repeat(43))).run();
     await DB.prepare(`INSERT INTO sessions (token_hash, account_id, workspace, channel, expires_at)
