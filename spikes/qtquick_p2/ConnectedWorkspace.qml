@@ -831,6 +831,7 @@ ApplicationWindow {
                     Caption { Layout.fillWidth: true; text: window.selected ? window.displayDate(window.selected.pickup) + " – " + window.displayDate(window.selected.returnDue) : "" }
                     Caption { text: window.selected ? window.money(window.selected.bookedValueCents) + " contracted value" : "" }
                     StudioButton {
+                        objectName: "connectedCheckOutBooking"
                         text: "Check out"
                         Layout.fillWidth: true
                         primaryCommand: true
@@ -840,6 +841,7 @@ ApplicationWindow {
                         onClicked: window.confirm("check-out")
                     }
                     StudioButton {
+                        objectName: "connectedReturnBooking"
                         text: "Record return"
                         Layout.fillWidth: true
                         primaryCommand: true
@@ -1025,6 +1027,7 @@ ApplicationWindow {
     }
     ConfirmActionDialog {
         id: confirmation
+        acceptName: "connectedConfirmBookingAction"
         anchors.centerIn: parent
         cobaltStyle: true
         title: window.pendingAction === "check-out" ? "Check out vehicle" : window.pendingAction === "return" ? "Record return" : "Cancel reservation"

@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "db:local": "wrangler d1 migrations apply DB --local",
     "db:accounts": "node scripts/accounts.mjs",
-    "test": "npm run build && node --test tests/*.test.mjs"
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "acceptance": "node scripts/acceptance.mjs"
   },
   "dependencies": {
     "@radix-ui/react-alert-dialog": "1.2.5",
@@ -21,6 +22,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261214.1",
+    "@playwright/test": "1.66.1",
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

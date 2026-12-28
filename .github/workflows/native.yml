@@ -2,7 +2,7 @@ name: Rental Studio native verification
 
 on:
   push:
-    branches: [main, docs/portfolio-source-handoff]
+    branches: [main, docs/portfolio-source-handoff, codex/commercial-release-refinement]
     paths-ignore: ['**.md', 'docs/screenshots/**', 'docs/media/**']
   pull_request:
     branches: [main]
@@ -102,6 +102,30 @@ jobs:
         run: python tests/verify_ctest_inventory.py build/ci --config Release
       - name: Run native CTests
         run: ctest --test-dir build/ci -C Release --output-on-failure
+      - uses: actions/setup-node@v4
+        if: runner.os == 'Windows'
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Verify Windows and web share a rental lifecycle
+        if: runner.os == 'Windows'
+        working-directory: web
+        shell: pwsh
+        run: |
+          npm ci --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx --no-install playwright install chromium
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:RIM_ACCEPTANCE_NATIVE = (Resolve-Path '../build/ci/spikes/qtquick_p2/Release/rental_studio_qtquick_spike.exe').Path
+          npx --no-install playwright test --grep 'Windows and browser exchange'
+          $testExit = $LASTEXITCODE
+          if (Test-Path '../build/playwright-ci.json') {
+            (Get-Content '../build/playwright-ci.json' -Raw | ConvertFrom-Json).stats | Format-List
+          }
+          exit $testExit
       - name: Report production reference test evidence
         if: always()
         shell: bash

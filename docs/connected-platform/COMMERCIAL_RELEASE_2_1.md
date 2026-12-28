@@ -2,7 +2,7 @@
 
 The commercial refinement introduces a graphical Windows installer, makes Local Workspace persistent by default, and refines product terminology and vehicle photography disclosures across Windows and web. Production remains on the [accepted web release](RELEASE.md) and the [public Windows 2.0.4 release](WINDOWS_RELEASE_2_0_4.md). The connected-platform and original desktop acceptance registers remain at 100/100. This candidate earns 0 additional points.
 
-The [owner acceptance workbook](OWNER_ACCEPTANCE.md) identifies the executable and services for manual review. The MSI from the [product language checkpoint](#product-language-checkpoint) predates the current candidate and is retained as installer evidence.
+The [automated acceptance suite](AUTOMATED_ACCEPTANCE.md) is the routine candidate regression command. The [owner acceptance workbook](OWNER_ACCEPTANCE.md) retains previous evidence, owner-only decisions and the routes for targeted manual review. The MSI from the [product language checkpoint](#product-language-checkpoint) predates the current candidate and is retained as installer evidence.
 
 ## Consolidated candidate
 

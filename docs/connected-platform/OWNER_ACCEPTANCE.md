@@ -2,6 +2,8 @@
 
 Final installer creation, publication, deployment and promotion are on hold until the owner completes this review and explicitly approves the product. Earlier release evidence remains available in the [2.1.0 candidate record](COMMERCIAL_RELEASE_2_1.md). This review uses the working application and a loopback service with authenticated, writable accounts. Existing public releases are outside this review.
 
+Run the [automated acceptance suite](AUTOMATED_ACCEPTANCE.md) for routine verification of the candidate. Its coverage matrix identifies which checklist items have automated evidence and which still need targeted verification or owner judgment. Keep previous manual evidence and final approval separate from test-run results.
+
 ## Open and sign in
 
 Use the email and password you configured to sign in to the web rental desk or Windows Connected. If an account still needs a password, issue a private setup link in **Accounts**. The account holder chooses their password in the browser. Change your display name, email or password under **My account** → **Account settings**. Only accounts awaiting migration need **Use existing access key**. [Password pilot and limitations](ACCOUNT_MANAGEMENT.md#password-pilot-for-owner-review)

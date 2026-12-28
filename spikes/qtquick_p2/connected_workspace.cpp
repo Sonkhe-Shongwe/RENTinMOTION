@@ -30,9 +30,14 @@ QQuickItem *visibleControl(QQuickItem *item, const QString &name) {
 }
 
 bool captureReview(QQuickWindow &window, const QString &path) {
-    if (!QTest::qWaitFor([&] { return window.isExposed(); }, 10000)) return false;
+    if (!QTest::qWaitFor([&] { return window.isExposed(); }, 10000)) {
+        qCritical() << "Review window was not exposed for capture:" << path;
+        return false;
+    }
     QTest::qWait(180); // Let Qt Quick polish the layout after a native resize.
-    return window.grabWindow().save(path, "PNG");
+    if (window.grabWindow().save(path, "PNG")) return true;
+    qCritical() << "Review window screenshot could not be saved:" << path;
+    return false;
 }
 
 bool captureRegisterSizes(QQuickWindow &window, const QString &stem, const QSize &compact,
@@ -58,9 +63,15 @@ bool captureRegisterSizes(QQuickWindow &window, const QString &stem, const QSize
 }
 
 int connectedSmoke(ConnectedClient &client, QObject &window, const QString &origin) {
-    const auto expect = [](const QString &label, const auto &condition) {
+    const QString capture = qEnvironmentVariable("RIM_SMOKE_CAPTURE");
+    auto *quickWindow = qobject_cast<QQuickWindow *>(&window);
+    if (!quickWindow) return 10;
+    const QString captureStem = QFileInfo(capture).absolutePath() + '/' + QFileInfo(capture).completeBaseName();
+    const auto expect = [&](const QString &label, const auto &condition) {
         if (QTest::qWaitFor(condition, 15000)) return true;
         qCritical().noquote() << "Connected smoke failed:" << label;
+        if (!capture.isEmpty() && quickWindow->isExposed())
+            quickWindow->grabWindow().save(captureStem + "-failure.png", "PNG");
         return false;
     };
     const QString id = qEnvironmentVariable("RIM_SMOKE_BOOKING_ID");
@@ -79,12 +90,8 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
             && summary.value("bookedValueCents").toInt() == 1648000 && summary.value("returnedValueCents").toInt() == 1210000
             && client.report().value("queues").toMap().value("overdue").toMap().value("total").toInt() == 1;
     })) return 3;
-    const QString capture = qEnvironmentVariable("RIM_SMOKE_CAPTURE");
-    const QString captureStem = QFileInfo(capture).absolutePath() + '/' + QFileInfo(capture).completeBaseName();
     auto dashboard = window.findChild<QObject *>("administratorInsights");
     if (!dashboard) return 10;
-    auto *quickWindow = qobject_cast<QQuickWindow *>(&window);
-    if (!quickWindow) return 10;
     if (!expect("workspace signatures and the South African clock fit the overview", [&] {
         auto *content = quickWindow->contentItem();
         auto *header = visibleControl(content, "connectedHeaderSignature");
@@ -155,9 +162,19 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
     }
     client.loadBookings(id, "all", 1);
     if (!expect("native reference search", [&] { return visible("reserved"); })) return 11;
-    client.changeBooking(id, "check-out");
+    const auto clickControl = [&](const QString &name) {
+        QQuickItem *control = nullptr;
+        if (!expect("booking action available: " + name, [&] {
+            control = visibleControl(quickWindow->contentItem(), name);
+            return control && control->isEnabled() && control->width() > 0;
+        })) return false;
+        const auto center = control->mapToScene(QPointF(control->width() / 2, control->height() / 2));
+        QTest::mouseClick(quickWindow, Qt::LeftButton, Qt::NoModifier, center.toPoint());
+        return true;
+    };
+    if (!clickControl("connectedCheckOutBooking") || !clickControl("connectedConfirmBookingAction")) return 5;
     if (!expect("native check-out refreshes the register", [&] { return visible("active"); })) return 5;
-    client.changeBooking(id, "return");
+    if (!clickControl("connectedReturnBooking") || !clickControl("connectedConfirmBookingAction")) return 6;
     if (!expect("native return refreshes the register", [&] { return visible("returned"); })) return 6;
     auto *connectedWindow = qobject_cast<QQuickWindow *>(&window);
     auto *fleetNavigation = connectedWindow ? visibleControl(connectedWindow->contentItem(), "connectedNavFleet") : nullptr;
