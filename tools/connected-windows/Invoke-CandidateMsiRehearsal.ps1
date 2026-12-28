@@ -14,7 +14,7 @@ $compiler = Join-Path $qtHome 'Tools/mingw1310_64/bin'
 if (!(Test-Path (Join-Path $compiler 'g++.exe'))) { throw 'The matching Qt MinGW 13.1 toolchain is missing.' }
 $env:Path = "$compiler;" + $env:Path
 $build = Join-Path $output 'build'
-cmake -S $root -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR" -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DBUILD_QTQUICK_P2_SPIKE=ON -DBUILD_P7_SQLITE_SANDBOX=ON -DBUILD_TESTING=OFF
+cmake -S $root -B $build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR" -DCMAKE_CXX_COMPILER=g++ -DBUILD_QTQUICK_P2_SPIKE=ON -DBUILD_P7_SQLITE_SANDBOX=ON -DBUILD_TESTING=ON
 cmake --build $build --target rental_studio_qtquick_spike --parallel 3
 
 $runtime = Join-Path $output 'RENTinMOTION-2.0.4-Windows-x64.zip'
@@ -41,7 +41,16 @@ $ui = Join-Path $toolPath '.wix/extensions/WixToolset.UI.wixext/5.0.2/wixext5/Wi
 # The lower-version MSI is an upgrade fixture built with the same payload.
 $profile = Join-Path $env:LOCALAPPDATA 'RentalStudioP2Spike'
 if (Test-Path -LiteralPath $profile) { throw 'Use an empty runner profile.' }
-$process = Start-Process (Join-Path $payload 'RENTinMOTION.exe') -ArgumentList '--local' -WorkingDirectory $payload -WindowStyle Hidden -PassThru
+$launch = [System.Diagnostics.ProcessStartInfo]::new((Join-Path $payload 'RENTinMOTION.exe'))
+$launch.UseShellExecute = $false
+$launch.WorkingDirectory = $payload
+$launch.ArgumentList.Add('--local')
+foreach ($variable in @('QT_PLUGIN_PATH', 'QML_IMPORT_PATH', 'QML2_IMPORT_PATH')) {
+    $null = $launch.Environment.Remove($variable)
+}
+$launch.Environment['PATH'] = (($env:Path -split ';') |
+    Where-Object { $_ -and !$_.StartsWith($qtHome, [StringComparison]::OrdinalIgnoreCase) }) -join ';'
+$process = [Diagnostics.Process]::Start($launch)
 try {
     $db = $null
     for ($attempt = 0; $attempt -lt 60 -and !$db; $attempt++) {
