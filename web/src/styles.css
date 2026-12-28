@@ -165,7 +165,7 @@ section[id] { scroll-margin-top: var(--rg-space-4); }
 .password-strength-track span { height: 4px; border-radius: 2px; background: var(--rg-rule); }
 .password-strength-track span[data-filled="true"] { background: var(--strength-colour); }
 .password-strength p { margin-top: 3px; color: var(--strength-colour); font-size: .82rem; }
-.issued-key { position: static; inset: auto; margin: auto; transform: none; max-height: 90vh; overflow: auto; overflow-wrap: anywhere; }
+.issued-key { margin: 0; border: 1px solid var(--rg-rule); overflow-wrap: anywhere; }
 .issued-key::backdrop { background: rgb(12 12 14 / .58); }
 .issued-key label { display: grid; gap: var(--rg-space-1); margin-top: var(--rg-space-3); }
 .issued-key input { width: 100%; font-family: monospace; }

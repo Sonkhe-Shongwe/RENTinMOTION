@@ -125,3 +125,7 @@ The owner flagged the visible photography and licence copy beneath the customer 
 ## 258 | New-password length and strength feedback
 
 The owner chose a 10-character minimum for the local review candidate. The shared policy and advisory strength meter cover web setup, reset and settings and Windows Connected settings. The hosted pilot retains its original evidence. Acceptance delta is 0 points. [Authentication policy](../connected-platform/ACCOUNT_MANAGEMENT.md#password-pilot-for-owner-review)
+
+## 259 | Setup-link dialog centering
+
+Owner review exposed a clipped web setup-link dialog after account creation. The dialog now inherits the shared fixed viewport centering. The web build passed, and Chrome confirmed the dialog fits at desktop and compact widths using an empty preview. Acceptance delta is 0 points.
