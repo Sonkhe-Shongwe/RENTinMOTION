@@ -247,7 +247,26 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
     })) return 21;
     if (!capture.isEmpty() && !captureRegisterSizes(*connectedWindow, captureStem + "-settings", QSize(650, 720))) return 9;
     const auto password = qEnvironmentVariable("RIM_SMOKE_ADMIN_PASSWORD");
-    client.saveAccountSettings(qEnvironmentVariable("RIM_SMOKE_EMAIL"), qEnvironmentVariable("RIM_SMOKE_ACCESS_KEY"), password);
+    auto *newPassword = visibleControl(connectedWindow->contentItem(), "connectedNewPassword");
+    auto *current = visibleControl(connectedWindow->contentItem(), "connectedCurrentCredential");
+    auto *confirmation = visibleControl(connectedWindow->contentItem(), "connectedConfirmPassword");
+    auto *strength = visibleControl(connectedWindow->contentItem(), "connectedPasswordStrength");
+    auto *saveCredentials = visibleControl(connectedWindow->contentItem(), "connectedSaveCredentials");
+    if (!newPassword || !current || !confirmation || !strength || !saveCredentials) return 20;
+    const auto entersPassword = [&](const QString &value) {
+        return newPassword->setProperty("text", value) && confirmation->setProperty("text", value);
+    };
+    if (!current->setProperty("text", qEnvironmentVariable("RIM_SMOKE_ACCESS_KEY"))
+        || !entersPassword("Mint?5Sky") || saveCredentials->isEnabled()
+        || strength->property("text").toString() != "Password strength: Weak"
+        || !entersPassword("Lavender under five copper roofs")
+        || strength->property("text").toString() != "Password strength: Strong"
+        || !entersPassword(password) || !saveCredentials->isEnabled()
+        || strength->property("text").toString() != "Password strength: Medium"
+        || !QMetaObject::invokeMethod(saveCredentials, "clicked")) {
+        qCritical() << "Windows password minimum, meter, or save action failed.";
+        return 20;
+    }
     if (!expect("Windows password enrollment revokes the existing session", [&] {
         return !client.signedIn() && !client.busy() && !client.failed();
     })) return 20;

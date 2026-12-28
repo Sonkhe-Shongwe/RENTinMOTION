@@ -3,15 +3,9 @@ import { timingSafeEqual } from "node:crypto";
 import { allowChannel, digest, rateLimit, requireSession, requireWriteSession } from "./auth";
 import type { Env } from "./auth";
 import { HttpError, json, readObject } from "./http";
+import { maximumPasswordLength, minimumPasswordLength, passwordLength, predictablePassword } from "../shared/password-policy.mjs";
 
 const legacyPattern = /^[A-Za-z0-9_-]{43}$/;
-const common = new Set([
-  "123456789012345", "1234567890123456", "12345678901234567890", "123456789123456",
-  "passwordpassword", "password1234567", "qwertyuiop12345", "qwertyuiopasdfgh",
-  "qwertyuiopasdfghjkl", "abcdefghijklmnopqrstuvwxyz", "iloveyouiloveyou",
-  "letmeinletmeinletmein", "correcthorsebatterystaple", "rentinmotion123",
-  "rentinmotionpassword", "rentinmotionadministrator",
-]);
 
 export function passwordService(env: Env, key: string) {
   if (!env.PASSWORDS) throw new HttpError(503, "password_unavailable", "Password sign-in is unavailable on this service.");
@@ -21,7 +15,7 @@ export function passwordService(env: Env, key: string) {
 function normalized(value: unknown) {
   if (typeof value !== "string" || value.length > 256) return null;
   const text = value.normalize("NFC");
-  return [...text].length <= 128 ? text : null;
+  return Array.from(text).length <= maximumPasswordLength ? text : null;
 }
 
 export function verifyLoginPassword(service: ReturnType<typeof passwordService>, candidate: unknown, verifier: string | null,
@@ -33,11 +27,10 @@ export function verifyLoginPassword(service: ReturnType<typeof passwordService>,
 
 function newPassword(value: unknown, email: string) {
   const text = normalized(value);
-  if (!text || [...text].length < 15) {
-    throw new HttpError(400, "password_length", "Choose a password between 15 and 128 characters.");
+  if (!text || passwordLength(text) < minimumPasswordLength) {
+    throw new HttpError(400, "password_length", `Choose a password between ${minimumPasswordLength} and ${maximumPasswordLength} characters.`);
   }
-  const simple = text.toLowerCase().replace(/[^a-z0-9]/g, "");
-  if (common.has(simple) || /^(.)\1+$/.test(text) || simple === email.replace(/[^a-z0-9]/g, "")) {
+  if (predictablePassword(text, email)) {
     throw new HttpError(400, "common_password", "Choose a less predictable passphrase.");
   }
   return text;

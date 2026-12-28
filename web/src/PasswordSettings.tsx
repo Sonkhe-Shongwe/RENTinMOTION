@@ -1,25 +1,41 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { FormEvent } from "react";
 import { api, errorText, write } from "./client";
 import { PageHeading } from "./Design";
+import { maximumPasswordLength, minimumPasswordLength, passwordLength, passwordStrength } from "../shared/password-policy.mjs";
 
-export function SecretField({ label, name, autocomplete, minimum, disabled }: {
+export function SecretField({ label, name, autocomplete, minimum, disabled, showStrength = false }: {
   label: string; name: string; autocomplete: "current-password" | "new-password";
-  minimum?: number; disabled: boolean;
+  minimum?: number; disabled: boolean; showStrength?: boolean;
 }) {
   const [revealed, setRevealed] = useState(false);
+  const [strength, setStrength] = useState<ReturnType<typeof passwordStrength>>(0);
+  const meter = useId();
   return <div className="secret-field">
     <label>{label}<input name={name} type={revealed ? "text" : "password"} autoComplete={autocomplete}
+      aria-describedby={showStrength ? meter : undefined}
+      onChange={showStrength ? event => setStrength(passwordStrength(event.currentTarget.value)) : undefined}
       minLength={minimum} maxLength={256} required={minimum !== undefined} disabled={disabled} /></label>
     <button type="button" aria-pressed={revealed} disabled={disabled} onClick={() => setRevealed(!revealed)}>
       {revealed ? "Hide" : "Show"}<span className="visually-hidden"> {label.toLowerCase()}</span>
     </button>
+    {showStrength && <div className="password-strength" data-strength={strength}>
+      <div className="password-strength-track" aria-hidden="true">{[1, 2, 3].map(level => <span key={level} data-filled={level <= strength} />)}</div>
+      <p id={meter} role="status">{strength ? `Password strength: ${["", "Weak", "Medium", "Strong"][strength]}`
+        : `Use at least ${minimumPasswordLength} characters.`}</p>
+    </div>}
   </div>;
 }
 
 function confirmed(form: HTMLFormElement) {
   const values = Object.fromEntries(new FormData(form));
   if (values.newPassword !== values.confirmPassword) throw new Error("The two passwords must match.");
+  if (typeof values.newPassword === "string" && values.newPassword) {
+    const length = passwordLength(values.newPassword);
+    if (length < minimumPasswordLength || length > maximumPasswordLength) {
+      throw new Error(`Choose a password between ${minimumPasswordLength} and ${maximumPasswordLength} characters.`);
+    }
+  }
   return values;
 }
 
@@ -95,11 +111,11 @@ function PasswordSettings({ onSaved }: { onSaved: () => void }) {
       <SecretField label={profile.hasPassword ? "Current password" : "Existing access key"} name="currentCredential"
         autocomplete="current-password" minimum={1} disabled={busy} />
       <SecretField label="New password" name="newPassword" autocomplete="new-password"
-        minimum={profile.hasPassword ? undefined : 15} disabled={busy} />
+        minimum={profile.hasPassword ? undefined : minimumPasswordLength} disabled={busy} showStrength />
       <SecretField label="Confirm new password" name="confirmPassword" autocomplete="new-password"
-        minimum={profile.hasPassword ? undefined : 15} disabled={busy} />
+        minimum={profile.hasPassword ? undefined : minimumPasswordLength} disabled={busy} />
       <p className="form-hint">{profile.hasPassword ? "Leave both new password fields blank to change only your email. " : ""}
-        Use at least 15 characters. Saving a change ends your existing sessions.</p>
+        Saving a change ends your existing sessions.</p>
       <button className="primary" disabled={busy}>Save sign-in details</button>
     </form>}
   </section>;
@@ -134,9 +150,9 @@ export function PasswordRecovery() {
         <a href="/#access">Customer sign-in</a></>
         : !code ? <p>Ask an administrator for a new password setup link.</p>
         : <form onSubmit={save}>
-          <SecretField label="New password" name="newPassword" autocomplete="new-password" minimum={15} disabled={busy} />
-          <SecretField label="Confirm password" name="confirmPassword" autocomplete="new-password" minimum={15} disabled={busy} />
-          <p className="form-hint">Use at least 15 characters. This link can be used once.</p>
+          <SecretField label="New password" name="newPassword" autocomplete="new-password" minimum={minimumPasswordLength} disabled={busy} showStrength />
+          <SecretField label="Confirm password" name="confirmPassword" autocomplete="new-password" minimum={minimumPasswordLength} disabled={busy} />
+          <p className="form-hint">This link can be used once.</p>
           {failure && <p className="feedback error" role="alert">{failure}</p>}
           <button className="primary" disabled={busy}>Save password</button>
         </form>}

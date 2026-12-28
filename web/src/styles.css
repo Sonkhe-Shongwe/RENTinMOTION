@@ -157,6 +157,14 @@ section[id] { scroll-margin-top: var(--rg-space-4); }
 .form-hint { color: var(--rg-muted); font-size: .82rem; }
 .secret-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--rg-space-2); }
 .secret-field input { width: 100%; }
+.password-strength { grid-column: 1 / -1; --strength-colour: var(--rg-muted); }
+.password-strength[data-strength="1"] { --strength-colour: var(--rg-danger); }
+.password-strength[data-strength="2"] { --strength-colour: var(--rg-warning); }
+.password-strength[data-strength="3"] { --strength-colour: var(--rg-success); }
+.password-strength-track { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; max-width: 15rem; }
+.password-strength-track span { height: 4px; border-radius: 2px; background: var(--rg-rule); }
+.password-strength-track span[data-filled="true"] { background: var(--strength-colour); }
+.password-strength p { margin-top: 3px; color: var(--strength-colour); font-size: .82rem; }
 .issued-key { position: static; inset: auto; margin: auto; transform: none; max-height: 90vh; overflow: auto; overflow-wrap: anywhere; }
 .issued-key::backdrop { background: rgb(12 12 14 / .58); }
 .issued-key label { display: grid; gap: var(--rg-space-1); margin-top: var(--rg-space-3); }

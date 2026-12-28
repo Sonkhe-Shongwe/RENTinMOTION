@@ -121,3 +121,7 @@ The customer portal, web Rental Desk and Windows Connected use an initials avata
 ## 257 | Compact web credits
 
 The owner flagged the visible photography and licence copy beneath the customer account panel. Both web routes now place the photo disclosure, attribution and licence links in a collapsed **Credits & licences** control. Acceptance delta is 0 points.
+
+## 258 | New-password length and strength feedback
+
+The owner chose a 10-character minimum for the local review candidate. The shared policy and advisory strength meter cover web setup, reset and settings and Windows Connected settings. The hosted pilot retains its original evidence. Acceptance delta is 0 points. [Authentication policy](../connected-platform/ACCOUNT_MANAGEMENT.md#password-pilot-for-owner-review)

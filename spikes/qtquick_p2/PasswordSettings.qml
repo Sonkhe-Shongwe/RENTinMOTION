@@ -1,11 +1,15 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import "password-policy.mjs" as PasswordPolicy
 
 ScrollView {
     id: settings
     required property var client
     readonly property string savedDisplayName: client.displayName
+    readonly property int newPasswordLength: PasswordPolicy.passwordLength(password.text)
+    readonly property int strength: PasswordPolicy.passwordStrength(password.text)
+    readonly property color strengthColor: [colors.overviewMuted, colors.cobaltDanger, colors.warningInk, colors.cobaltSuccess][strength]
     clip: true
     contentWidth: availableWidth
     DesignTokens { id: colors }
@@ -55,6 +59,7 @@ ScrollView {
         Label { text: current.purpose; color: colors.overviewInk }
         SecretEntry {
             id: current
+            objectName: "connectedCurrentCredential"
             Layout.fillWidth: true
             purpose: settings.client.accountSettings.hasPassword ? "Current password" : "Existing access key"
             enabled: !settings.client.busy
@@ -62,13 +67,37 @@ ScrollView {
         Label { text: "New password"; color: colors.overviewInk }
         SecretEntry {
             id: password
+            objectName: "connectedNewPassword"
             Layout.fillWidth: true
             purpose: "New password"
             enabled: !settings.client.busy
         }
+        RowLayout {
+            Layout.preferredWidth: 240
+            spacing: 4
+            Repeater {
+                model: 3
+                Rectangle {
+                    required property int index
+                    Layout.fillWidth: true
+                    implicitHeight: 4
+                    radius: 2
+                    color: index < settings.strength ? settings.strengthColor : colors.overviewRule
+                    Accessible.ignored: true
+                }
+            }
+        }
+        Label {
+            objectName: "connectedPasswordStrength"
+            Layout.fillWidth: true
+            color: settings.strengthColor
+            text: settings.strength ? "Password strength: " + ["", "Weak", "Medium", "Strong"][settings.strength]
+                : "Use at least " + PasswordPolicy.minimumPasswordLength + " characters."
+        }
         Label { text: "Confirm new password"; color: colors.overviewInk }
         SecretEntry {
             id: confirmation
+            objectName: "connectedConfirmPassword"
             Layout.fillWidth: true
             purpose: "Confirm new password"
             enabled: !settings.client.busy
@@ -78,7 +107,7 @@ ScrollView {
             wrapMode: Text.WordWrap
             color: colors.overviewMuted
             text: (settings.client.accountSettings.hasPassword ? "Leave both new password fields blank to change only your email. " : "")
-                + "Use at least 15 characters. Saving a change ends your existing sessions."
+                + "Saving a change ends your existing sessions."
         }
         Label {
             visible: password.text !== confirmation.text && confirmation.text.length > 0
@@ -91,7 +120,9 @@ ScrollView {
             text: "Save sign-in details"
             enabled: !settings.client.busy && !!settings.client.accountSettings.email && email.text.includes("@")
                 && current.text.length > 0 && password.text === confirmation.text
-                && (password.text.length >= 15 || (settings.client.accountSettings.hasPassword && password.text.length === 0))
+                && ((settings.newPasswordLength >= PasswordPolicy.minimumPasswordLength
+                    && settings.newPasswordLength <= PasswordPolicy.maximumPasswordLength)
+                    || (settings.client.accountSettings.hasPassword && settings.newPasswordLength === 0))
             onClicked: {
                 settings.client.saveAccountSettings(email.text, current.text, password.text)
                 current.clear()

@@ -47,7 +47,7 @@ try {
   }
   const [admin, agent, customer] = accounts;
   const agentPassword = randomUUID() + " rental agent";
-  const adminPassword = randomUUID() + " administrator";
+  const adminPassword = "Qx8!g" + randomUUID().slice(0, 5);
   const adminDisplayName = "Nandi Maseko";
   const agentSignIn = await request("/api/auth/login", 200, post(agent));
   const agentCookie = agentSignIn.headers.getSetCookie()[0].split(";")[0];

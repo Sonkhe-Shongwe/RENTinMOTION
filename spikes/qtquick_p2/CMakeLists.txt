@@ -194,10 +194,13 @@ target_sources(rental_studio_qtquick_spike PRIVATE
     "${PROJECT_SOURCE_DIR}/rentalsystem.cpp")
 # Opt in to the standard qrc:/qt/qml prefix for engine.loadFromModule.
 qt_policy(SET QTP0001 NEW)
+set(RIM_PASSWORD_POLICY "${PROJECT_SOURCE_DIR}/web/shared/password-policy.mjs")
+set_source_files_properties("${RIM_PASSWORD_POLICY}" PROPERTIES QT_RESOURCE_ALIAS "password-policy.mjs")
 qt_add_qml_module(rental_studio_qtquick_spike
     URI RentalStudioSpike
     VERSION 1.0
     QML_FILES Main.qml ConnectedWorkspace.qml ConnectedAccount.qml AccountAccess.qml PasswordSettings.qml ProfileAvatar.qml SecretEntry.qml AdministratorInsights.qml InsightLinePlot.qml OperationsOverview.qml DashboardMetric.qml FleetAvailabilityCard.qml WorkspaceSidebar.qml WorkspaceHeader.qml WorkspaceClock.qml BrandSignature.qml DesignTokens.qml PrecisionPrimaryButton.qml OverviewAvailabilityPanel.qml FleetStatusPill.qml FocusFrame.qml DangerButton.qml VehicleSilhouette.qml WorkspaceNavButton.qml SidebarGlyph.qml R2LucideIcon.qml FleetAddDialog.qml FleetRemoveDialog.qml P6ArchivedDeleteDialog.qml
               AccessibleTextField.qml DomainMessage.qml RentalStatusLabel.qml
-              ConfirmActionDialog.qml StudioDialog.qml StudioButton.qml StudioComboBox.qml StudioSpinBox.qml OverviewMetricCard.qml EditorialVehiclePreview.qml P7FictionalSqlLab.qml P7LabSnapshotCard.qml)
+              ConfirmActionDialog.qml StudioDialog.qml StudioButton.qml StudioComboBox.qml StudioSpinBox.qml OverviewMetricCard.qml EditorialVehiclePreview.qml P7FictionalSqlLab.qml P7LabSnapshotCard.qml
+              "${RIM_PASSWORD_POLICY}")
 include("${CMAKE_CURRENT_SOURCE_DIR}/NativeTests.cmake")

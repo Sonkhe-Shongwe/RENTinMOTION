@@ -395,10 +395,10 @@ test("administrators manage accounts and revoke sessions without changing record
   assert.equal(Object.hasOwn(accounts[0], "accessKey"), false);
   assert.equal(Object.hasOwn(accounts[0], "recoveryCode"), false);
 
-  const password = "Orchard fixture across nine hills";
+  const password = "Meadow7?Hx";
   await request("/api/auth/recover", 400, post({ code: "x".repeat(43), password }, browserOrigin));
   await request("/api/auth/recover", 400, post({ code: recoveryCode, password: "too short" }, browserOrigin));
-  await request("/api/auth/recover", 400, post({ code: recoveryCode, password: "passwordpassword" }, browserOrigin));
+  await request("/api/auth/recover", 400, post({ code: recoveryCode, password: "password123" }, browserOrigin));
   await request("/api/auth/recover", 200, post({ code: recoveryCode, password }, browserOrigin));
   await request("/api/auth/recover", 400, post({ code: recoveryCode, password }, browserOrigin));
   const contact = { email: registration.email, password };
@@ -452,7 +452,8 @@ test("administrators manage accounts and revoke sessions without changing record
     email: contact.email, hasPassword: true, displayName: renamed,
   });
   const newEmail = "merle.updated@rentinmotion.invalid";
-  const finalPassword = "Tamarind fixture and the autumn moon";
+  const finalPassword = "Mint?5Skye";
+  await request(settingsRoute, 400, post({ email: newEmail, currentCredential: replacement, newPassword: "Mint?5Sky" }, userOrigin));
   await request(settingsRoute, 403, post({ email: newEmail, currentCredential: password, newPassword: finalPassword }, userOrigin));
   await request(settingsRoute, 200, post({ email: newEmail, currentCredential: replacement, newPassword: finalPassword }, userOrigin));
   await request("/api/auth/session", 401, { headers: afterReset });
