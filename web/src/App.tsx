@@ -163,7 +163,13 @@ export function App() {
     </>
       : onDesk ? <main id="main" className="shell desk-entry" tabIndex={-1}><PageHeading><h1>Rental desk</h1></PageHeading>{access}</main>
       : <Customer session={session} access={access} />}
-    <footer className="shell site-footer"><p>Illustrative vehicle photography. Honda CB500F image by <a href="https://commons.wikimedia.org/wiki/File:2021_Honda_CB500F.jpg">Chanokchon</a>, resized and re-encoded under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. <a href="/radix-ui-license.txt">Dialog licence</a> · <a href="/recharts-license.txt">Chart licence</a>.</p></footer>
+    <footer className="shell site-footer">
+      <details>
+        <summary>Credits &amp; licences</summary>
+        <p>Vehicle photos are representative of each model. The Honda CB500F photo by <a href="https://commons.wikimedia.org/wiki/File:2021_Honda_CB500F.jpg">Chanokchon</a> was resized and re-encoded under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+        <p><a href="/radix-ui-license.txt">Radix UI licence</a> · <a href="/recharts-license.txt">Recharts licence</a></p>
+      </details>
+    </footer>
     {issued && <IssuedKey credential={issued} close={() => setIssued(null)} />}
   </div>;
 }

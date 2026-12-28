@@ -89,7 +89,10 @@ form { display: grid; gap: var(--rg-space-3); }
 .site-header nav a:hover, .site-header nav button:not(:disabled):hover { color: var(--rg-shell-text); background: var(--rg-shell-hover); }
 .site-header nav .account-link, .site-header nav button { border: 1px solid var(--rg-shell-selected-edge); background: var(--rg-shell-selected); color: var(--rg-shell-text); }
 .site-header nav button:disabled { color: var(--rg-shell-muted); background: var(--rg-shell-hover); }
-.site-footer { font-size: .82rem; padding-block: 20px 26px; border-top: 1px solid var(--rg-rule); }
+.site-footer { font-size: .82rem; color: var(--rg-muted); padding-block: 6px 12px; border-top: 1px solid var(--rg-rule); }
+.site-footer summary { width: fit-content; min-height: var(--rg-target); padding-block: 12px; cursor: pointer; }
+.site-footer summary:hover { color: var(--rg-ink); }
+.site-footer p { max-width: 72ch; margin-bottom: var(--rg-space-2); }
 section[id] { scroll-margin-top: var(--rg-space-4); }
 
 .model-photo { position: relative; margin: 0; overflow: hidden; background: var(--rg-photo-matte); border-radius: var(--rg-photo-radius); }

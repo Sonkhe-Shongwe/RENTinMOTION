@@ -117,3 +117,7 @@ Both Windows workspaces and the web use vectors derived from the original Local 
 ## 256 | Signed-in account panel
 
 The customer portal, web Rental Desk and Windows Connected use an initials avatar, assigned role, a graphite identity area and distinct account action rows. The web and native clients route personal session actions through the existing self-service endpoints. The shared sign-out glyph is repository-authored and stored with the graphite icons, with SHA-256 `838f64254183b9bd92a104e81071f0b30fa5f42ec37a05bbf9423723bc9afc5c`. Acceptance delta is 0 points. [Owner review](../connected-platform/OWNER_ACCEPTANCE.md#readiness-evidence)
+
+## 257 | Compact web credits
+
+The owner flagged the visible photography and licence copy beneath the customer account panel. Both web routes now place the photo disclosure, attribution and licence links in a collapsed **Credits & licences** control. Acceptance delta is 0 points.
