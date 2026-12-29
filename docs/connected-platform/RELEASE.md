@@ -2,6 +2,8 @@
 
 ## Active web release
 
+**RENTinMOTION 2.1.1 is complete.** The hosted application and public Windows MSI are based on checkpoint `49f28f2`. The connected-platform acceptance baseline remains 100/100, with no additional points awarded in this release. The rollout ran at R0.
+
 The owner authorised the RENTinMOTION 2.1.0 production rollout from [checkpoint 2b0ac2b](https://github.com/Sonkhe-Shongwe/RENTinMOTION/commit/2b0ac2becd3157cffc8ef1fe042c99f0e9b87763) on 2026-12-29. The connected platform retains 100/100 accepted points, including 5/5 for P7. The release adds no additional weighted points.
 
 | Item | Verified value |
@@ -19,19 +21,23 @@ During the original 2.1.0 rollout the private pre-migration SQL export was resto
 
 Production smoke checks passed password onboarding, browser sign-in, Windows bearer sign-in, account administration and session revocation. A customer reservation appeared in the staff register and passed check-out, return and contract-value reporting. Public writes and out-of-role access were refused. After cleanup, the account, fleet and booking values matched the pre-smoke export exactly.
 
-The existing owner administrator provisioned a password through the private one-time setup flow. The verified account retained its identity and role, consumed its setup link and retired the legacy access key. The rollback anchor retains the previous experience and existing D1 data. Password access would resume when a compatible 2.1.0 Worker is active. [Account recovery](ACCOUNT_MANAGEMENT.md#administrator-lockout-and-recovery-for-210)
+The existing owner administrator provisioned a password through the private one-time setup flow. The owner previously signed in through Windows and web. The 2.1.1 closeout confirmed that the same hosted administrator remains enabled with a password configured and that the isolated sync test left zero accounts, sessions or bookings. The previous 2.1.0 rollback version retains password support and uses the same D1 data. [Account recovery](ACCOUNT_MANAGEMENT.md#administrator-lockout-and-recovery-for-210)
 
 ## Active Windows release
 
-The owner authorised Windows MSI redistribution after post-deployment verification. GitHub Releases published **RENTinMOTION 2.1.0** on 2026-12-29 from checkpoint `2b0ac2b`. The public installer is unsigned and contains the accepted executable and the **RENTinMOTION** and **RENTinMOTION - Local Workspace** Start shortcuts.
+GitHub Releases distributes **RENTinMOTION 2.1.1** for Windows 11 x64 from checkpoint `49f28f2`. The public download was fetched without authentication and matched the published SHA-256 `cf92a72a18374665ef40cd02ee2163985eca7f06dd55c7669a6639532b89cda2`. The installer is unsigned. It includes distribution notices and links to the corresponding source for the unchanged Qt and MinGW runtime.
 
-[Windows x64 installer](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.0/RENTinMOTION-2.1.0-Windows-x64.msi) · [Checksums](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.0/SHA256SUMS.txt) · [Release notes](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/tag/v2.1.0)
+[Windows x64 installer](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.1/RENTinMOTION-2.1.1-Windows-x64.msi) · [Checksums](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.1/SHA256SUMS.txt) · [Release notes](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/tag/v2.1.1) · [Windows setup](WINDOWS.md)
+
+The same MSI upgraded the owner PC from 2.1.0 to 2.1.1. Verification confirmed the installed binary, both Start shortcuts, the desktop shortcut preference and all 594 files in the Local Workspace backup. Web and native CI passed for the sync checkpoint as integrated into `main`. [Web CI](https://github.com/Sonkhe-Shongwe/RENTinMOTION/actions/runs/52494573080) · [Native CI](https://github.com/Sonkhe-Shongwe/RENTinMOTION/actions/runs/52494572912)
+
+### Previous Windows 2.1.0 release
+
+The owner authorised Windows MSI redistribution after post-deployment verification. GitHub Releases published **RENTinMOTION 2.1.0** on 2026-12-29 from checkpoint `2b0ac2b`. The unsigned installer provided the **RENTinMOTION** and **RENTinMOTION - Local Workspace** Start shortcuts. [2.1.0 release notes and downloads](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/tag/v2.1.0)
 
 The unauthenticated public download matched the published SHA-256 `56363ce514805f49b5dc420215ab935bef65baad4175e31caaaca07917f920b1`. The executable matches the accepted `6df1a9b` payload. The exact installer-source checkpoint passed isolated Windows install, update, repair and uninstall, shortcut verification and profile preservation. The corresponding native CI passed on Windows and Linux. The MSI retains applicable licences and notices and links to the corresponding source for its unchanged Qt and MinGW runtime. [Windows MSI CI](https://github.com/Sonkhe-Shongwe/RENTinMOTION/actions/runs/52485276322) · [Native CI](https://github.com/Sonkhe-Shongwe/RENTinMOTION/actions/runs/52485276379) · [Windows setup](WINDOWS.md)
 
 The owner PC replaced the earlier private 2.1.0 MSI with the published build. Verification confirmed machine-wide registration, the executable in Program Files, both renamed Start shortcuts, preservation of the desktop shortcut choice and unchanged SHA-256 for all 594 backed-up Local Workspace profile files.
-
-The owner PC subsequently upgraded from 2.1.0 to a private Windows 2.1.1 MSI built from `49f28f2` for display-name synchronisation. The upgrade verified the installed binary, both Start shortcuts, the existing desktop shortcut setting and all 594 files in the after-close Local Workspace backup. The MSI SHA-256 is `cf92a72a18374665ef40cd02ee2163985eca7f06dd55c7669a6639532b89cda2`. The public Windows download remains 2.1.0.
 
 ## Historical 2.0 web release
 

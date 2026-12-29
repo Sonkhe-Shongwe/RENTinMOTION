@@ -4,13 +4,13 @@
 
 RENTinMOTION brings the customer booking journey and the rental desk together. Customers compare vehicles, obtain date-based quotes and manage reservations. Rental teams track availability, manage handovers and returns, and investigate performance from the same booking records. Windows also offers a Local Workspace with a fleet catalogue, rental register and analytics.
 
-[Download Windows 2.1.0](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.0/RENTinMOTION-2.1.0-Windows-x64.msi) · [Customer portal](https://rentinmotion-connected.sonkheshongwe.workers.dev/) · [Rental desk](https://rentinmotion-connected.sonkheshongwe.workers.dev/desk) · [Windows setup](docs/connected-platform/WINDOWS.md) · [Architecture](docs/ARCHITECTURE.md)
+[Download Windows 2.1.1](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.1/RENTinMOTION-2.1.1-Windows-x64.msi) · [Customer portal](https://rentinmotion-connected.sonkheshongwe.workers.dev/) · [Rental desk](https://rentinmotion-connected.sonkheshongwe.workers.dev/desk) · [Windows setup](docs/connected-platform/WINDOWS.md) · [Architecture](docs/ARCHITECTURE.md)
 
 The public portals offer read-only access to rental records provided for illustration. Vehicle photographs show the models. Booked and returned contract values reflect rental agreements. The product has no payment processing.
 
-![RENTinMOTION 2.1.0 Windows Connected Workspace fleet overview](docs/connected-platform/media/product-windows-connected-overview-2.1.0.png)
+![RENTinMOTION Windows Connected Workspace fleet overview](docs/connected-platform/media/product-windows-connected-overview-2.1.0.png)
 
-Windows fleet overview in [RENTinMOTION 2.1.0](docs/connected-platform/RELEASE.md).
+Windows Connected Workspace fleet overview.
 
 ## Capabilities
 
@@ -31,7 +31,7 @@ Windows fleet overview in [RENTinMOTION 2.1.0](docs/connected-platform/RELEASE.m
 
 ## Installation and deployment
 
-For Windows 11 x64, download the MSI above, verify the [SHA-256 checksum](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.0/SHA256SUMS.txt) and follow the [setup guide](docs/connected-platform/WINDOWS.md). The graphical installer registers RENTinMOTION in Installed Apps and supports updates and repair. The installer is unsigned. See the [Windows release notes and source links](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/tag/v2.1.0).
+For Windows 11 x64, download the MSI above, verify the [SHA-256 checksum](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.1/SHA256SUMS.txt) and follow the [setup guide](docs/connected-platform/WINDOWS.md). The graphical installer registers RENTinMOTION in Installed Apps and supports updates and repair. The installer is unsigned. See the [Windows release notes and source links](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/tag/v2.1.1).
 
 For the web application, use Node.js 24 and the [local development guide](web/README.md#local-development). Public access runs on Cloudflare Workers Free with a dedicated D1 database. [Production release and verification](docs/connected-platform/RELEASE.md)
 

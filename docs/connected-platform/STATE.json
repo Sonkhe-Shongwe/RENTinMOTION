@@ -68,7 +68,7 @@
     "account": "Owner-confirmed Workers Free. The 2.1.0 rollout uses the existing synthetic D1 database and a SQLite Durable Object class at R0.",
     "local_first": true,
     "auth_gate": "The 2.1.0 production deployment passed password enrollment, browser and Windows bearer sign-in, role isolation, read-only public access and session revocation in scoped tests.",
-    "deployment": "RENTinMOTION 2.1.0 serves the existing public URLs at 100% traffic. Cloudflare preview routing is disabled.",
+    "deployment": "RENTinMOTION 2.1.1 serves the existing public URLs at 100% traffic. Cloudflare preview routing is disabled.",
     "worker_version": "c243068b-b36c-4f39-a342-96b93ea096b0",
     "deployed_source": "49f28f21ae1709259e0729fc797e6b5f02164b7e",
     "public_urls": {
@@ -82,7 +82,7 @@
   "commercial_refinement": "COMMERCIAL_RELEASE_2_1.md",
   "owner_acceptance": "OWNER_ACCEPTANCE.md",
   "account_management": "ACCOUNT_MANAGEMENT.md",
-  "next_action": "Automatic display-name synchronisation is live. The owner workstation uses privately installed Windows 2.1.1 and the public Windows download is 2.1.0. Use the production release record for operation and recovery.",
+  "next_action": "RENTinMOTION 2.1.1 is complete. The hosted web application and public Windows MSI are verified. Use the production release record for downloads, operation and recovery.",
   "current_macro": 4,
   "macro_targets": [
     {

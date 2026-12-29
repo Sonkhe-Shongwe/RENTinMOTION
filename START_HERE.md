@@ -4,7 +4,7 @@
 
 Verify live `main`, then use the [connected platform state](docs/connected-platform/STATE.json), [implementation contract](docs/connected-platform/IMPLEMENTATION.md) and [production release record](docs/connected-platform/RELEASE.md). The [product presentation checkpoint](docs/connected-platform/PRODUCT_PRESENTATION.md) records local Windows verification and the evidence reviewed before promotion. The original desktop acceptance register below retains the v1 baseline.
 
-For the 2.1.0 development candidate, use the [candidate record](docs/connected-platform/COMMERCIAL_RELEASE_2_1.md) and [owner acceptance workbook](docs/connected-platform/OWNER_ACCEPTANCE.md). Packaging and production approvals are tracked there.
+The [2.1.0 candidate record](docs/connected-platform/COMMERCIAL_RELEASE_2_1.md) and [owner acceptance workbook](docs/connected-platform/OWNER_ACCEPTANCE.md) retain the earlier verification and approvals.
 
 ## Recovery order
 

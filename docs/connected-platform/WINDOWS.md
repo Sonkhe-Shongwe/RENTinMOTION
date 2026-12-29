@@ -2,9 +2,9 @@
 
 RENTinMOTION for Windows offers Connected Workspace and Local Workspace. Included rental records are for illustration. Local Workspace keeps records and settings on the current device.
 
-## Windows 2.1.0
+## Windows 2.1.1
 
-Download the [Windows x64 MSI](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.0/RENTinMOTION-2.1.0-Windows-x64.msi) and [SHA-256 checksums](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.0/SHA256SUMS.txt), then open the verified MSI and follow the setup wizard. The installer registers the program for all users and Windows may ask for administrator approval. The default program folder is `C:\Program Files\RENTinMOTION`. The features page lets you add an optional desktop shortcut.
+Download the [Windows x64 MSI](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.1/RENTinMOTION-2.1.1-Windows-x64.msi) and [SHA-256 checksums](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.1/SHA256SUMS.txt), then open the verified MSI and follow the setup wizard. The installer registers the program for all users and Windows may ask for administrator approval. The default program folder is `C:\Program Files\RENTinMOTION`. The features page lets you add an optional desktop shortcut.
 
 In Start, open **RENTinMOTION** for Connected Workspace or **RENTinMOTION - Local Workspace** for the local ledger. The optional desktop shortcut opens Connected Workspace. Each Windows user has a separate local profile. Windows Installer maintains the program files.
 
@@ -43,7 +43,7 @@ The manager verifies SHA-256 for the archive and every packaged file before acti
 
 ## Build and verify
 
-Use the Windows Qt 6.10.2 MinGW kit with Widgets, Quick, Quick Controls, Quick Dialogs, SQL, Test and SVG, plus CMake and Ninja. Add the Qt and matching compiler `bin` directories to `PATH`. Configure the `rental-studio-local` preset and build the Qt Quick desktop target. The default version is `2.1.0`. Override it with `RIM_DESKTOP_VERSION` for other local releases.
+Use the Windows Qt 6.10.2 MinGW kit with Widgets, Quick, Quick Controls, Quick Dialogs, SQL, Test and SVG, plus CMake and Ninja. Add the Qt and matching compiler `bin` directories to `PATH`. To reproduce the released application version, check out `v2.1.1`, configure the `rental-studio-local` preset with `-DRIM_DESKTOP_VERSION=2.1.1` and build the Qt Quick desktop target.
 
 Use WiX 5.0.2 and the matching UI extension to run [New-RENTinMOTION-Msi.ps1](../../tools/connected-windows/New-RENTinMOTION-Msi.ps1). Supply the built executable, its version and source commit, the verified public 2.0.4 ZIP as the runtime source, the WiX and MinGW objdump paths, and a fresh output directory. The builder emits the MSI and its SHA-256. The legacy `--persistent-sqlite-demo` argument remains compatible with 2.0.4 shortcuts. The standard arguments are `--local` and `--connected`.
 
