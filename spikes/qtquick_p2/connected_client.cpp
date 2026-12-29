@@ -50,11 +50,14 @@ QUrl ConnectedClient::url(const QString &path) const {
     return endpoint;
 }
 
-void ConnectedClient::request(QUrl endpoint, const QByteArray &method, const QJsonObject &body, bool authorised, Response complete) {
-    busy_ = true;
-    failed_ = false;
-    message_.clear();
-    emit changed();
+void ConnectedClient::request(QUrl endpoint, const QByteArray &method, const QJsonObject &body, bool authorised, Response complete,
+                              bool background) {
+    if (!background) {
+        busy_ = true;
+        failed_ = false;
+        message_.clear();
+        emit changed();
+    }
     QNetworkRequest request(endpoint);
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
     request.setTransferTimeout(12000);
@@ -70,11 +73,11 @@ void ConnectedClient::request(QUrl endpoint, const QByteArray &method, const QJs
     } else {
         reply = network_.get(request);
     }
-    connect(reply, &QNetworkReply::finished, this, [this, reply, authorised, complete = std::move(complete)] {
+    connect(reply, &QNetworkReply::finished, this, [this, reply, authorised, background, complete = std::move(complete)] {
         const int status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         const auto document = QJsonDocument::fromJson(reply->readAll());
         reply->deleteLater();
-        if (authorised && token_.isEmpty()) {
+        if (!background && authorised && token_.isEmpty()) {
             finish(tr("The session expired. Sign in again."), true);
             return;
         }
@@ -417,13 +420,29 @@ void ConnectedClient::loadAccountSettings() {
     request(url("/api/auth/settings"), "GET", {}, true, [this](int status, const QJsonObject &body) {
         if (!accept(status, body)) return;
         accountSettings_ = body.toVariantMap();
+        ++identityRevision_;
         displayName_ = body.value("displayName").toString(displayName_);
         finish();
     });
 }
 
+void ConnectedClient::refreshIdentity() {
+    if (!signedIn() || busy_ || identityPending_) return;
+    identityPending_ = true;
+    request(url("/api/auth/session"), "GET", {}, true,
+        [this, token = token_, revision = identityRevision_](int status, const QJsonObject &body) {
+            identityPending_ = false;
+            if (status != 200 || token_ != token || revision != identityRevision_) return;
+            const auto name = body.value("session").toObject().value("displayName").toString();
+            if (name.isEmpty() || name == displayName_) return;
+            displayName_ = name;
+            emit changed();
+        }, true);
+}
+
 void ConnectedClient::saveDisplayName(const QString &name) {
     if (!signedIn() || busy_) return;
+    ++identityRevision_;
     request(url("/api/auth/settings"), "PATCH", {{"displayName", name}}, true,
         [this](int status, const QJsonObject &body) {
             if (!accept(status, body)) return;

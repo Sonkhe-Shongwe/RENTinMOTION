@@ -396,6 +396,35 @@ test("Account onboarding, role restrictions, session revocation, reset and delet
   });
 });
 
+test("Rental Desk automatically updates the signed-in display name and preserves an open draft", async ({ page }) => {
+  await withIsolatedReview(async ({ origin, accounts }) => {
+    await page.clock.install();
+    await signIn(page, origin, "/desk", accounts[0]);
+    await expect(heading(page, "Fleet overview")).toBeVisible();
+    await button(page, "My account").click();
+    await button(page, "Account settings").click();
+    const name = field(page, "Display name");
+    await name.fill("Unsubmitted profile edit");
+
+    const headers = { Origin: origin, "Content-Type": "application/json" };
+    const start = await fetch(origin + "/api/auth/login", {
+      method: "POST", headers, body: JSON.stringify(accounts[0]),
+    });
+    expect(start.ok).toBe(true);
+    const cookie = start.headers.getSetCookie()[0].split(";")[0];
+    const change = await fetch(origin + "/api/auth/settings", {
+      method: "PATCH", headers: { ...headers, Cookie: cookie },
+      body: JSON.stringify({ displayName: "Nandi Maseko" }),
+    });
+    expect(change.ok).toBe(true);
+    await expect(page.getByText("Nandi Maseko", { exact: true }).first()).toHaveCount(0);
+    await page.clock.fastForward(30_000);
+    await expect(page.getByText("Nandi Maseko", { exact: true }).first()).toBeVisible();
+    await expect(heading(page, "My account")).toBeVisible();
+    await expect(name).toHaveValue("Unsubmitted profile edit");
+  });
+});
+
 test("Customer and Rental Desk responsive layout and keyboard navigation", async ({ page }, info) => {
   await withIsolatedReview(async ({ origin, accounts }) => {
     for (const width of [390, 1024, 1366]) {

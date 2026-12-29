@@ -24,29 +24,55 @@ export function App() {
   const [legacy, setLegacy] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const authVersion = useRef(0);
+  const authenticating = useRef(false);
+  const pollIdentity = useRef(false);
+  const signedInForReview = !!session && !session.demo;
+
+  useEffect(() => {
+    pollIdentity.current = signedInForReview;
+  }, [signedInForReview]);
 
   useEffect(() => {
     const controller = new AbortController();
-    const refreshSession = async () => {
+    let pending = false;
+    const refreshSession = async (quiet = false) => {
+      if (pending || authenticating.current) return;
+      pending = true;
       const version = authVersion.current;
       try {
-        const data = await api<{ session: Session }>("/auth/session", { signal: controller.signal });
-        if (!controller.signal.aborted && authVersion.current === version) setSession(data.session);
+        const data = await api<{ session: Session }>("/auth/session", {
+          cache: "no-store", signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12_000)]),
+        });
+        if (!controller.signal.aborted && authVersion.current === version) {
+          setSession(current => current && current.displayName === data.session.displayName
+            && current.role === data.session.role && current.demo === data.session.demo
+            && current.expiresAt === data.session.expiresAt ? current : data.session);
+        }
       } catch (failure) {
         if (controller.signal.aborted || authVersion.current !== version) return;
         if (failure instanceof ApiError && failure.status === 401) setSession(null);
-        else setError(errorText(failure));
+        else if (!quiet) setError(errorText(failure));
       } finally {
+        pending = false;
         if (!controller.signal.aborted && authVersion.current === version) setBusy(false);
       }
     };
     void refreshSession();
     void api<{ passwords: boolean }>("/auth/options", { signal: controller.signal })
       .then(data => { if (!controller.signal.aborted) setPasswords(data.passwords); }, () => undefined);
-    window.addEventListener("focus", refreshSession);
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void refreshSession(true);
+    };
+    const interval = window.setInterval(() => {
+      if (pollIdentity.current) refreshWhenVisible();
+    }, 30_000);
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
     return () => {
       controller.abort();
-      window.removeEventListener("focus", refreshSession);
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
     };
   }, []);
 
@@ -61,6 +87,7 @@ export function App() {
 
   async function authenticate(path: string, body: unknown) {
     authVersion.current += 1;
+    authenticating.current = true;
     setBusy(true);
     setError("");
     setNotice("");
@@ -77,6 +104,7 @@ export function App() {
       setError(errorText(failure));
     } finally {
       authVersion.current += 1;
+      authenticating.current = false;
       setBusy(false);
     }
   }

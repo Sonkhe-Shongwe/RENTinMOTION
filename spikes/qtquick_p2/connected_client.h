@@ -71,6 +71,7 @@ public:
     Q_INVOKABLE QString recoveryLink(const QString &code) const;
     Q_INVOKABLE void copyRecoveryLink(const QString &code) const;
     Q_INVOKABLE void loadAccountSettings();
+    Q_INVOKABLE void refreshIdentity();
     Q_INVOKABLE void saveDisplayName(const QString &name);
     Q_INVOKABLE void saveAccountSettings(const QString &email, const QString &current, const QString &password);
 
@@ -80,7 +81,8 @@ signals:
 
 private:
     using Response = std::function<void(int, const QJsonObject &)>;
-    void request(QUrl endpoint, const QByteArray &method, const QJsonObject &body, bool authorised, Response complete);
+    void request(QUrl endpoint, const QByteArray &method, const QJsonObject &body, bool authorised, Response complete,
+                 bool background = false);
     QUrl url(const QString &path) const;
     void finish(const QString &message = {}, bool failed = false);
     void clearSession();
@@ -114,4 +116,6 @@ private:
     int reportPeriod_ = 30;
     bool busy_ = false;
     bool failed_ = false;
+    bool identityPending_ = false;
+    int identityRevision_ = 0;
 };

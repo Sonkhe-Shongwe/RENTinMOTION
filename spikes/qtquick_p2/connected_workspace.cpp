@@ -306,6 +306,26 @@ int connectedSmoke(ConnectedClient &client, QObject &window, const QString &orig
     const auto newName = qEnvironmentVariable("RIM_SMOKE_DISPLAY_NAME");
     auto *nameField = visibleControl(connectedWindow->contentItem(), "connectedDisplayName");
     auto *saveName = visibleControl(connectedWindow->contentItem(), "connectedSaveDisplayName");
+    {
+        ConnectedClient peer;
+        peer.signIn(origin, qEnvironmentVariable("RIM_SMOKE_EMAIL"), qEnvironmentVariable("RIM_SMOKE_ACCESS_KEY"));
+        if (!expect("a second session signs in for the identity check", [&] {
+            return peer.signedIn() && !peer.busy();
+        })) return 21;
+        const QString remoteName = QStringLiteral("Lindiwe Maseko");
+        peer.saveDisplayName(remoteName);
+        auto *identityName = visibleControl(connectedWindow->contentItem(), "connectedAccountIdentity");
+        if (!QTest::qWaitFor([&] {
+            return client.signedIn() && client.displayName() == remoteName && identityName && nameField
+                && identityName->property("text").toString() == remoteName
+                && nameField->property("text").toString() == remoteName;
+        }, 35000)) {
+            qCritical() << "The signed-in Windows identity did not update after a remote name change.";
+            return 21;
+        }
+        peer.signOut();
+        if (!expect("the second session signs out", [&] { return !peer.signedIn() && !peer.busy(); })) return 21;
+    }
     if (newName.isEmpty() || !nameField || !saveName || nameField->property("text").toString() != client.displayName()
         || !nameField->setProperty("text", newName) || !saveName->isEnabled()
         || !QMetaObject::invokeMethod(saveName, "clicked")) return 21;

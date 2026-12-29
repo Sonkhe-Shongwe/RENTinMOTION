@@ -2,6 +2,10 @@
 
 The authorised 2.1.0 production rollout and its live verification are recorded in the [production release record](RELEASE.md#active-web-release). The sections below retain the local and hosted pilot evidence, account permissions and recovery procedure.
 
+## Display-name synchronisation
+
+The follow-up development build checks the existing signed-in session every 30 seconds while the Rental Desk tab or Windows Connected Workspace is visible. Returning to either client also checks for changes. Saving a display name updates the client used to make the edit immediately. A name updated in another session appears without reloading the page or interrupting an unsaved name edit. Verification uses isolated accounts and checks that both clients update an already open account view.
+
 ## Password pilot for owner review
 
 The local 2.1.0 candidate supports email and a user-chosen password in the web customer portal, web rental desk and Windows Connected Workspace. The owner selects the initial password through a private setup link and can then change their own email and password under **My account** or **Account settings**. Saving an email or password change requires the current credential and ends existing sessions. The email is a sign-in identifier. The pilot does not send email or claim to verify a mailbox. Once an account sets a password, its previous access key is retired. The existing key path remains available during migration for other accounts.

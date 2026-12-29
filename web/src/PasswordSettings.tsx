@@ -43,6 +43,7 @@ export function AccountSettings({ displayName, onNameSaved, onCredentialsSaved }
   displayName: string; onNameSaved: (name: string) => void; onCredentialsSaved: () => void;
 }) {
   const [saving, setSaving] = useState(false);
+  const [draftName, setDraftName] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [failure, setFailure] = useState("");
 
@@ -55,6 +56,7 @@ export function AccountSettings({ displayName, onNameSaved, onCredentialsSaved }
     try {
       const result = await write<{ displayName: string }>("/auth/settings", { displayName: name }, "PATCH");
       onNameSaved(result.displayName);
+      setDraftName(null);
       setSaved(true);
     } catch (error) { setFailure(errorText(error)); }
     finally { setSaving(false); }
@@ -64,8 +66,12 @@ export function AccountSettings({ displayName, onNameSaved, onCredentialsSaved }
     <section className="panel account-fields" aria-label="Profile">
       <h2>Profile</h2>
       <form onSubmit={saveName}>
-        <label>Display name<input key={displayName} name="displayName" autoComplete="name" defaultValue={displayName}
-          minLength={2} maxLength={100} disabled={saving} required onChange={() => { setSaved(false); setFailure(""); }} /></label>
+        <label>Display name<input name="displayName" autoComplete="name" value={draftName ?? displayName}
+          minLength={2} maxLength={100} disabled={saving} required onChange={event => {
+            setDraftName(event.currentTarget.value === displayName ? null : event.currentTarget.value);
+            setSaved(false);
+            setFailure("");
+          }} /></label>
         <button className="primary" disabled={saving}>Save display name</button>
         {saved && <p className="feedback notice" role="status">Display name saved.</p>}
         {failure && <p className="feedback error" role="alert">{failure}</p>}

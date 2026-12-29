@@ -7,6 +7,11 @@ ScrollView {
     id: settings
     required property var client
     readonly property string savedDisplayName: client.displayName
+    property var displayNameDraft
+    onSavedDisplayNameChanged: {
+        if (!client.signedIn || displayNameDraft?.trim() === savedDisplayName)
+            displayNameDraft = undefined
+    }
     readonly property int newPasswordLength: PasswordPolicy.passwordLength(password.text)
     readonly property int strength: PasswordPolicy.passwordStrength(password.text)
     readonly property color strengthColor: [colors.overviewMuted, colors.cobaltDanger, colors.warningInk, colors.cobaltSuccess][strength]
@@ -34,7 +39,8 @@ ScrollView {
             fieldPurpose: "Display name"
             maximumLength: 100
             enabled: !settings.client.busy
-            text: settings.savedDisplayName
+            text: settings.displayNameDraft ?? settings.savedDisplayName
+            onTextEdited: settings.displayNameDraft = text === settings.savedDisplayName ? undefined : text
             onAccepted: if (saveName.enabled) saveName.clicked()
         }
         StudioButton {

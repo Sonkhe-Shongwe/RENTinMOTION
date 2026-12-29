@@ -14,6 +14,14 @@ ApplicationWindow {
     font.family: colors.shellFontFamily
     DesignTokens { id: colors }
 
+    onActiveChanged: if (active) connectedClient.refreshIdentity()
+    Timer {
+        interval: 30000
+        repeat: true
+        running: connectedClient.signedIn && window.visible && window.visibility !== Window.Minimized
+        onTriggered: connectedClient.refreshIdentity()
+    }
+
     property string section: "bookings"
     property bool openedSession: false
     property int reportPeriod: 30
