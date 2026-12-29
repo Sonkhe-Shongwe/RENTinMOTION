@@ -82,4 +82,4 @@ The 16 targeted Windows tests passed. The packaged executable opened Local Works
 
 ## Approval
 
-Review the 2.1.0 candidate before approving source promotion and deployment. Public Windows redistribution requires its separate owner approval, including the matching source and verified checksum.
+The owner authorised production rollout and post-verification Windows redistribution from checkpoint `2b0ac2b`. See the [production release record](RELEASE.md) for the active version, download and verified rollback path.

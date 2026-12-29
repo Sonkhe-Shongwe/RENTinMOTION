@@ -2,9 +2,9 @@
 
 RENTinMOTION for Windows offers Connected Workspace and Local Workspace. Included rental records are for illustration. Local Workspace keeps records and settings on the current device.
 
-## Windows 2.1 release candidate
+## Windows 2.1.0
 
-Once the Windows x64 MSI is approved, open it and follow the RENTinMOTION setup wizard. The installer registers the program for all users and Windows may ask for administrator approval. The default program folder is `C:\Program Files\RENTinMOTION`. The features page lets you add an optional desktop shortcut.
+Download the [Windows x64 MSI](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.0/RENTinMOTION-2.1.0-Windows-x64.msi) and [SHA-256 checksums](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.0/SHA256SUMS.txt), then open the verified MSI and follow the setup wizard. The installer registers the program for all users and Windows may ask for administrator approval. The default program folder is `C:\Program Files\RENTinMOTION`. The features page lets you add an optional desktop shortcut.
 
 In Start, open **RENTinMOTION** for Connected Workspace or **RENTinMOTION - Local Workspace** for the local ledger. The optional desktop shortcut opens Connected Workspace. Each Windows user has a separate local profile. Windows Installer maintains the program files.
 
@@ -16,7 +16,7 @@ Windows 2.1 opens the existing 2.0.4 local SQLite profile directly under the cur
 
 Verify the MSI SHA-256 supplied with the release before opening it. The installer and application are unsigned. Windows can show a publisher warning depending on its security policy and how the file was obtained. The [commercial refinement record](COMMERCIAL_RELEASE_2_1.md) tracks verification and publication. [Windows Installer and User Account Control](https://learn.microsoft.com/en-us/windows/win32/msi/using-windows-installer-with-uac)
 
-## Current public Windows 2.0.4 download
+## Previous Windows 2.0.4 download
 
 1. Download the [Windows 2.0.4 installer ZIP](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.0.4/RENTinMOTION-2.0.4-Windows-x64.zip) and [SHA-256 checksums](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.0.4/SHA256SUMS.txt).
 2. From the download folder, run `Get-FileHash .\RENTinMOTION-2.0.4-Windows-x64.zip -Algorithm SHA256` in PowerShell and compare it with the installer entry in `SHA256SUMS.txt`.

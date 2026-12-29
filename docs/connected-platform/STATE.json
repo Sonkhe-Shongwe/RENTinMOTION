@@ -78,11 +78,11 @@
   },
   "presentation_checkpoint": "PRODUCT_PRESENTATION.md",
   "release_record": "RELEASE.md",
-  "windows_release_record": "WINDOWS_RELEASE_2_0_4.md",
+  "windows_release_record": "RELEASE.md#active-windows-release",
   "commercial_refinement": "COMMERCIAL_RELEASE_2_1.md",
   "owner_acceptance": "OWNER_ACCEPTANCE.md",
   "account_management": "ACCOUNT_MANAGEMENT.md",
-  "next_action": "Complete the privately opened hosted administrator setup and confirm the existing Windows installation update. Keep the 2.1.0 Windows MSI in draft until the release gates are closed.",
+  "next_action": "RENTinMOTION 2.1.0 web and Windows are published, with the owner workstation update verified. Use the production release record for operation and recovery.",
   "current_macro": 4,
   "macro_targets": [
     {

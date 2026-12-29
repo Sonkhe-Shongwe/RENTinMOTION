@@ -17,7 +17,17 @@ The private pre-migration SQL export was restored in memory and passed integrity
 
 Production smoke checks passed password onboarding, browser sign-in, Windows bearer sign-in, account administration and session revocation. A customer reservation appeared in the staff register and passed check-out, return and contract-value reporting. Public writes and out-of-role access were refused. After cleanup, the account, fleet and booking values matched the pre-smoke export exactly.
 
-The hosted owner setup was opened privately for the existing administrator. Its completion and the Windows installer publication are tracked separately. [Windows and acceptance evidence](RELEASE_CLOSURE_2_1.md)
+The existing owner administrator provisioned a password through the private one-time setup flow. The verified account retained its identity and role, consumed its setup link and retired the legacy access key. The rollback anchor retains the previous experience and existing D1 data. Password access would resume when a compatible 2.1.0 Worker is active. [Account recovery](ACCOUNT_MANAGEMENT.md#administrator-lockout-and-recovery-for-210)
+
+## Active Windows release
+
+The owner authorised Windows MSI redistribution after post-deployment verification. GitHub Releases published **RENTinMOTION 2.1.0** on 2026-12-29 from checkpoint `2b0ac2b`. The public installer is unsigned and contains the accepted executable and the **RENTinMOTION** and **RENTinMOTION - Local Workspace** Start shortcuts.
+
+[Windows x64 installer](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.0/RENTinMOTION-2.1.0-Windows-x64.msi) · [Checksums](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.0/SHA256SUMS.txt) · [Release notes](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/tag/v2.1.0)
+
+The unauthenticated public download matched the published SHA-256 `56363ce514805f49b5dc420215ab935bef65baad4175e31caaaca07917f920b1`. The executable matches the accepted `6df1a9b` payload. The exact installer-source checkpoint passed isolated Windows install, update, repair and uninstall, shortcut verification and profile preservation. The corresponding native CI passed on Windows and Linux. The MSI retains applicable licences and notices and links to the corresponding source for its unchanged Qt and MinGW runtime. [Windows MSI CI](https://github.com/Sonkhe-Shongwe/RENTinMOTION/actions/runs/52485276322) · [Native CI](https://github.com/Sonkhe-Shongwe/RENTinMOTION/actions/runs/52485276379) · [Windows setup](WINDOWS.md)
+
+The owner PC replaced the earlier private 2.1.0 MSI with the published build. Verification confirmed machine-wide registration, the executable in Program Files, both renamed Start shortcuts, preservation of the desktop shortcut choice and unchanged SHA-256 for all 594 backed-up Local Workspace profile files.
 
 ## Historical 2.0 web release
 
