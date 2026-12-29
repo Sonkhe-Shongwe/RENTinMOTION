@@ -12,3 +12,16 @@ The private report is generated under `build/release-closure`. Its HTML groups t
 - The hosted MSI rehearsal builds and uses a private package on a standard disposable Windows VM. It verifies machine-wide registration, Program Files, the two Start menu shortcuts, the optional desktop shortcut, repair, upgrade from the versioned 2.0.99 MSI fixture, downgrade refusal, uninstall and SQLite profile preservation. The local candidate MSI also has administrative extraction and executable-hash evidence. The quiet rehearsal leaves welcome wizard presentation and Windows trust prompts for separate visual review.
 
 Use the report for aesthetic approval of hierarchy, legibility, density and consistency. The test evidence covers the exercised accessibility and interaction paths. Formal screen-reader conformance and every possible input sequence are outside this verification.
+
+## Verified candidate
+
+The tested source is `6df1a9b037347d94eb0bb929d0534da1c6b1c9e0`. The consolidated gallery contains 100 screenshots across customer web, the web Rental Desk, Windows Connected and Windows Local. The final Connected capture was refreshed after the password label changed. The unchanged Local screens reuse the rendered SQLite workflow evidence.
+
+| Check | Outcome |
+| --- | --- |
+| Windows input and accessibility | Qt input, cross-client booking and Windows UI Automation passed. The latter also passed against the exact extracted private MSI payload. |
+| Hosted recovery | Restored the earlier reservation in a new disposable Cloudflare D1 database and verified its removal. |
+| Private MSI | Clean Windows VM lifecycle and SQLite profile preservation passed. Runner MSI SHA-256 `38208c7d99be706ea667c4c4f20ff525800277579d5576bec9fbc0484820cf76`. Local MSI SHA-256 `96a29a796c24bc136da85f2742946aac4587a8df70a3dc98fcaff93ceb751f84`. Both packages are unsigned and stayed within their test environments. [Installer rehearsal](https://github.com/Sonkhe-Shongwe/RENTinMOTION/actions/runs/52414214890) |
+| Remote CI | Web verification, native Windows and Linux CTests, and the Windows-to-browser lifecycle passed. [Connected CI](https://github.com/Sonkhe-Shongwe/RENTinMOTION/actions/runs/52414214733) · [Native CI](https://github.com/Sonkhe-Shongwe/RENTinMOTION/actions/runs/52414214747) |
+
+The gallery is in `build/release-closure/index.html`. The portable visual archive is `build/RENTinMOTION-2.1.0-visual-review-6df1a9b.zip`. This engineering verification awarded zero additional acceptance points. Final aesthetic approval and release authorisation remain pending.
