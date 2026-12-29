@@ -1,56 +1,39 @@
 # RENTinMOTION
 
-**Fleet and rental management for web and Windows**
+RENTinMOTION is a vehicle rental and fleet management application for Windows and the web. Customers can check availability and get a quote for their dates. Rental teams use the same booking records to manage reservations, handovers, returns and fleet availability.
 
-RENTinMOTION brings the customer booking journey and the rental desk together. Customers compare vehicles, obtain date-based quotes and manage reservations. Rental teams track availability, manage handovers and returns, and investigate performance from the same booking records. Windows also offers a Local Workspace with a fleet catalogue, rental register and analytics.
+[Try the customer portal](https://rentinmotion-connected.sonkheshongwe.workers.dev/) · [Explore the Rental Desk](https://rentinmotion-connected.sonkheshongwe.workers.dev/desk) · [Download Windows 2.1.1](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.1/RENTinMOTION-2.1.1-Windows-x64.msi)
 
-[Download Windows 2.1.1](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.1/RENTinMOTION-2.1.1-Windows-x64.msi) · [Customer portal](https://rentinmotion-connected.sonkheshongwe.workers.dev/) · [Rental desk](https://rentinmotion-connected.sonkheshongwe.workers.dev/desk) · [Windows setup](docs/connected-platform/WINDOWS.md) · [Architecture](docs/ARCHITECTURE.md)
+![Windows Connected Workspace showing fleet availability, overdue returns and upcoming pickups](docs/connected-platform/media/product-windows-connected-overview-2.1.0.png)
 
-The public portals offer read-only access to rental records provided for illustration. Vehicle photographs show the models. Booked and returned contract values reflect rental agreements. The product has no payment processing.
-
-![RENTinMOTION Windows Connected Workspace fleet overview](docs/connected-platform/media/product-windows-connected-overview-2.1.0.png)
-
-Windows Connected Workspace fleet overview.
+Windows fleet overview · [See the web analytics screen](docs/connected-platform/media/product-web-rental-analytics.png)
 
 ## Capabilities
 
-| Workspace | Capabilities |
+- **Customer portal** — Browse vehicles, request date-based quotes, and reserve or cancel with an authorised account.
+- **Rental Desk** — Track pickups and overdue returns, check vehicles out and back in, manage rates and listings, and drill from reporting into bookings. Staff can use the desk in the browser or Windows Connected Workspace.
+- **Windows Local Workspace** — Manage a separate fleet and rental ledger with inspections, maintenance, reports, CSV export and backups.
+
+## Architecture
+
+| Client or service | Technology and responsibility |
 | --- | --- |
-| Customer portal | Browse and filter vehicles, compare daily rates, calculate quotes for specific dates, and manage personal reservations with an authorised account. |
-| Rental desk | Monitor booked value, recorded utilisation, upcoming pickups and overdue returns. Drill down from a reporting period or vehicle to the relevant bookings. Search, sort and filter the fleet and booking registers. Staff can check out, return and cancel bookings. Administrators can also manage daily rates and listings. |
-| Connected Workspace | Run the rental desk in the Windows Royal Graphite workspace. Booking operations and reporting use the same service as the web desk. |
-| Local Workspace | Manage a 131-vehicle catalogue, customer records, reservations, inspections, extensions, maintenance, returns, reports, CSV exports and backups on the current device. |
+| Web | React, TypeScript and Vite for the customer portal and Rental Desk. |
+| Connected service | Cloudflare Workers and D1. One HTTPS API owns booking transitions, account roles and reporting for both connected clients. |
+| Windows | C++17, Qt Quick/QML and CMake. Connected Workspace uses the shared API. Local Workspace uses a separate per-user SQLite database. |
 
-## Architecture and technology
+Booking confirmation validates current availability and rates. Storage constraints prevent overlapping reservations, and saved contracts retain their original daily rate. [Architecture and source map](docs/ARCHITECTURE.md)
 
-- **Web** uses React, TypeScript and Vite. Cloudflare Workers serves the web application and same-origin API. Cloudflare D1 stores connected rental records, with versioned SQL migrations.
-- **Windows** uses C++17, Qt Quick/QML and CMake. Connected Workspace uses the Worker API. Local Workspace uses SQLite and runs independently of the web service.
-- **Interface** follows the shared [Royal Graphite design system](docs/design/RENTINMOTION_DESIGN_SYSTEM.md). Web and Windows use the same connected reporting definitions and booking filters.
+## Install and verify
 
-[Architecture](docs/ARCHITECTURE.md) · [Web and API](web/README.md)
+On Windows 11 x64, verify the [MSI checksum](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.1/SHA256SUMS.txt) and follow the [Windows setup guide](docs/connected-platform/WINDOWS.md). Open **RENTinMOTION** for Connected Workspace or **RENTinMOTION - Local Workspace** for the device's own records.
 
-## Installation and deployment
+CTest covers native domain rules, SQLite persistence and Qt workflows. Worker integration tests use an isolated D1 database. Playwright covers the customer journey, staff workflow and account permissions. Release verification exercised MSI installation and upgrades, profile preservation and a booking shared between web and Windows. [Testing guide](docs/TESTING.md) · [2.1.1 release and evidence](docs/connected-platform/RELEASE.md)
 
-For Windows 11 x64, download the MSI above, verify the [SHA-256 checksum](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/download/v2.1.1/SHA256SUMS.txt) and follow the [setup guide](docs/connected-platform/WINDOWS.md). The graphical installer registers RENTinMOTION in Installed Apps and supports updates and repair. The installer is unsigned. See the [Windows release notes and source links](https://github.com/Sonkhe-Shongwe/RENTinMOTION/releases/tag/v2.1.1).
+## Limitations
 
-For the web application, use Node.js 24 and the [local development guide](web/README.md#local-development). Public access runs on Cloudflare Workers Free with a dedicated D1 database. [Production release and verification](docs/connected-platform/RELEASE.md)
+The public portals use fictional rental records and are read-only. Reporting shows contract values. Payment processing is outside the application's scope. Local Workspace records stay on the device, and Connected Workspace requires the hosted service. The Windows installer is unsigned.
 
-### Build from source
-
-Open the root `CMakeLists.txt` in Qt Creator, select a compatible Qt 6 desktop kit, and build the Windows desktop application with the `rental-studio-local` preset. [Windows prerequisites and build verification](docs/connected-platform/WINDOWS.md#build-and-verify)
-
-## Security and data integrity
-
-The server enforces account roles and booking ownership. Public sessions are read-only and expire. Browser sessions use secure cookies, and Windows Connected uses a revocable token. Booking confirmation checks current rates and date availability. Recorded reservations retain their contracted rates, and the SQLite workspace stores monetary values in integer cents.
-
-[Session and API details](web/README.md#security-and-data-integrity) · [Windows update integrity](docs/connected-platform/WINDOWS.md#historical-20x-installer-workflow)
-
-## Engineering quality
-
-Automated tests cover pricing, booking conflicts, role isolation, reporting, desktop persistence, and recovery. The verified Windows update workflow checks installation, profile retention and rollback. The [testing guide](docs/TESTING.md) separates current verification from historical baselines.
-
-[Windows and web verification](docs/connected-platform/PRODUCT_PRESENTATION.md) · [Desktop release history](docs/showcase/RELEASE_NOTES.md) · [Engineering records](START_HERE.md)
-
-Original owner-controlled code is MIT-licensed. [Licence](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Asset credits](docs/ASSET_CREDITS.md)
+[Documentation](docs/README.md) · [Licence](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Asset credits](docs/ASSET_CREDITS.md)
 
 Created by Sonkhe Phumelelo Shongwe.

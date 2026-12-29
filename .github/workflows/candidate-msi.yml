@@ -1,8 +1,8 @@
 name: Isolated Windows installer rehearsal
 
 on:
-  push:
-    branches: [codex/commercial-release-refinement]
+  pull_request:
+    branches: [main]
     paths:
       - '.github/workflows/candidate-msi.yml'
       - 'tools/connected-windows/**'

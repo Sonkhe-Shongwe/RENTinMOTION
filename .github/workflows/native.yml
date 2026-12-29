@@ -1,8 +1,8 @@
-name: Rental Studio native verification
+name: RENTinMOTION native verification
 
 on:
   push:
-    branches: [main, docs/portfolio-source-handoff, codex/commercial-release-refinement]
+    branches: [main]
     paths-ignore: ['**.md', 'docs/screenshots/**', 'docs/media/**']
   pull_request:
     branches: [main]

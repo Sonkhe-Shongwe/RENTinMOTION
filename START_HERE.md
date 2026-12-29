@@ -1,4 +1,4 @@
-# RENTinMOTION | Start here
+# RENTinMOTION | Engineering records
 
 ## RENTinMOTION connected platform
 
@@ -26,6 +26,6 @@ The [2.1.0 candidate record](docs/connected-platform/COMMERCIAL_RELEASE_2_1.md) 
 | Verification discipline | [QA register](docs/qa/ACCEPTANCE_REGISTER.md) |
 | Documentation ownership and audit | [Documentation map](docs/engineering/DOCUMENTATION_MAP.md) · [Audit navigation](docs/engineering/CONTINUATION_HEALTH_AUDIT.md) |
 | Provisional frontend methodology | [FEF proposal](docs/design/fef/README.md) · [Pilot recovery record](docs/engineering/FEF_PILOT_CONTINUITY_192.md) |
-| History and launch prompt | [History](docs/engineering/CHECKPOINT_HISTORY.md) · [Master continuation](docs/engineering/MASTER_CONTINUATION_PROMPT.md) |
+| Project history | [Checkpoint history](docs/engineering/CHECKPOINT_HISTORY.md) · [Repository archive](docs/engineering/archive/REPOSITORY_HISTORY.md) |
 
-This is a navigation page, not another status register. Current percentages, CI results, approval grants and phase status are read from their owners. Historical evidence is retrieved only when relevant.
+The [documentation index](docs/README.md) links setup, architecture, testing and release information.

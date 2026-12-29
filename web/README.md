@@ -28,8 +28,8 @@ Open the [local customer portal](http://127.0.0.1:8787) or the [local rental des
 | Method and path | Access |
 | --- | --- |
 | `GET /api/health`, `GET /api/catalogue` | Anonymous |
-| `POST /api/auth/login` | Same-origin JSON `{ email, accessKey }`. Returns a browser session cookie. |
-| `POST /api/auth/token` | Native-client JSON `{ email, accessKey }` over HTTPS. Returns an opaque bearer token. |
+| `POST /api/auth/login` | Same-origin JSON `{ email, password }`. Accounts awaiting password enrolment can use `accessKey`. Returns a browser session cookie. |
+| `POST /api/auth/token` | Native-client sign-in over HTTPS with the same credential fields. Returns an opaque bearer token. |
 | `POST /api/auth/demo` | Same-origin JSON `{ experience }` with `customer` or `operations`. Returns a public read-only session. |
 | `GET /api/auth/session`, `POST /api/auth/logout` | Browser cookie or native bearer token. A successful logout revokes the session in D1. |
 | `GET /api/bookings`, `GET /api/bookings/:id` | Staff see their workspace. Customers see their own records within it. |
@@ -44,13 +44,13 @@ Open the [local customer portal](http://127.0.0.1:8787) or the [local rental des
 
 ## Security and data integrity
 
-Authorised fictional accounts use generated 256-bit access keys and server-assigned roles. D1 stores digests of the randomly generated keys and session tokens. Browser sessions use secure, HTTP-only cookies with strict same-site handling. Authorised sessions last two hours. Public sessions last 15 minutes and are independently revocable. The public workspace is read-only.
+The service assigns roles and checks access on every protected route. Passwords are verified by a SQLite-backed Durable Object using salted scrypt verifiers stored in D1. Legacy access keys and session tokens are stored as digests. Browser sessions use secure, HTTP-only, same-site cookies. The Windows app uses revocable bearer sessions. Public sessions are read-only and expire after 15 minutes. [Account management and recovery](../docs/connected-platform/ACCOUNT_MANAGEMENT.md)
 
 Rates are stored in ZAR minor units and locked into each reservation when it is created. Dates are interpreted as South African civil dates. Booking windows include pickup and exclude the return date, so adjacent reservations can coexist. SQLite guards overlapping writes within each workspace and prevents simultaneous check-outs of the same vehicle. A listed vehicle with active or outstanding reservations cannot be taken out of service until they are completed or cancelled.
 
 ## Verification
 
-Run `npm run typecheck` and `npm test`. Tests create and migrate a temporary D1 database, verify session and role isolation, exercise bookings and reporting, and compare web design tokens and vehicle image references against the desktop sources.
+Run `npm run typecheck` and `npm test`. The integration tests use temporary D1 storage for permissions, bookings and reporting. Run `npm run acceptance -- --web-only` for the Playwright workflows, including a customer booking and the related staff handover and return. [Testing guide](../docs/TESTING.md)
 
 ## Deployment
 

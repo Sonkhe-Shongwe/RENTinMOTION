@@ -6,14 +6,14 @@ The canonical repository is Sonkhe-Shongwe/RENTinMOTION. The accepted extension 
 
 ## Product and architecture
 
-Rental teams use the installed Windows application or the web rental desk. Customers browse a sample fleet, obtain quotes and use authorized accounts to reserve vehicles and view their bookings. Staff manage the fleet, reservations, check-out and returns. Windows Connected and the web desk use the same committed online reservations. Windows Offline retains independent local SQLite data. Automatic offline-to-cloud sync is out of scope. Validate desktop version detection, updates and rollback through the local feed. Both public web experiences offer read-only access to fictional records without installation.
+Rental teams use the installed Windows application or the web rental desk. Customers browse the fleet, obtain quotes and use authorised accounts to reserve vehicles and view their bookings. Staff manage the fleet, reservations, check-out and returns. Windows Connected and the web desk use the same booking service. Windows Local Workspace keeps an independent SQLite ledger. The public web experiences offer read-only access to fictional records.
 
 - Existing C++17/Qt Quick/QML/CMake desktop retained.
 - One React/TypeScript/Vite web application under web/. The [unified RENTinMOTION design system](../design/RENTINMOTION_DESIGN_SYSTEM.md) applies to the customer experience, rental desk and authentication. Adapt navigation, density and layout to each role and viewport.
 - Cloudflare Workers serves static assets and same-origin API; Cloudflare D1 (SQLite-compatible) is the authoritative connected-mode database. Wrangler local development/emulation first. Use native bindings, not externally hosted database credentials. Use versioned SQL migrations and synthetic seed data. One provider, one app deployment, one repository, free workers.dev address and HTTPS. No Neon, Vercel, paid domain, separate backend hosting or mandatory extra services.
-- Authentication is a P0 feasibility gate, not assumed built-in. Evaluate a maintained, Workers-compatible auth/session approach (including safe demo entry if useful); do not implement custom password cryptography, weaken password hashing, or use client-side role selection as authorization. If password auth cannot meet Free CPU constraints, use a maintained compatible alternative that preserves actual authentication, server-authorized roles and desktop login, subject to owner scope approval if material. No paid identity provider or email service. Verify actual hosted behavior before accepting the gate. Distinguish local emulation from real hosted CPU and platform limits.
+- Authentication uses password verification compatible with Workers Free, server-assigned roles and revocable sessions. Preserve the approved role checks and credential handling. Changes must be verified against hosted resource limits as well as local emulation. [Account management](ACCOUNT_MANAGEMENT.md)
 - Server-side role and ownership enforcement for administrator, rental agent and customer. Safe scoped synthetic demo sessions, bounded writes, expiry/reset, no real privileged accounts or data. Preserve transactional availability/booking conflict prevention. No direct cloud DB access from desktop. Use HTTPS API and appropriate session/token storage. Real payments and enterprise multi-tenancy and compliance remain outside the portfolio scope.
-- Strict R0 additional expenditure: no paid plans, automatic paid trials/upgrades, billing-required resources, purchased Codex credits or paid APIs. Verify actual account tier, resource limits, terms, and applicable free authentication/runtime behavior before provisioning or public deployment. Stop any cost-bearing action. User authorizes free Cloudflare login when needed; do not request or expose credentials in chat/logs/source. Use ignored local environment files, placeholders and provider secret management. The [production release record](RELEASE.md) records the verified plan and deployment. Local work must not wait for cloud sign-in unless essential.
+- R0 applies to hosting, tooling and APIs. Verify the account tier, resource limits and applicable terms before provisioning or deployment. Use local ignored configuration and provider-managed secrets. The [production release record](RELEASE.md) records the verified plan and deployment.
 
 ## Acceptance roadmap (extension only)
 
@@ -43,8 +43,8 @@ Visual consistency is required for acceptance of every changed UI surface. Revie
 
 ### Windows connected mode and maintenance
 
-- The default desktop keeps the accepted offline behaviour. The explicit `--connected` launch opens the staff rental desk and uses the same workspace-scoped Worker operations as the website. It has separate session state and does not open local SQLite. Connected service origins use HTTPS. Plain HTTP is restricted to `127.0.0.1` for local review. Generated access keys are used for sign-in and bearer sessions stay in memory.
-- Local Windows release folders contain an installer, a version manifest and a Qt payload. Installation and updates validate the archive and its files before atomically switching a per-user version pointer. The prior payload stays available for rollback. The supported offline SQLite schema for this release channel is v3. Changes to that schema require a separately verified migration and rollback plan.
+- The desktop opens Connected Workspace by default. The `--local` option and Local Workspace Start shortcut open the independent SQLite ledger. Connected Workspace uses workspace-scoped HTTPS requests and keeps its bearer session in memory. Plain HTTP is restricted to `127.0.0.1` for local review.
+- The Windows MSI manages program files, shortcuts and Installed Apps registration. Local records and preferences remain in the per-user application-data directory. The earlier per-user updater and the current MSI are documented in the [Windows setup guide](WINDOWS.md).
 - Verify installation, version detection, a rejected corrupted update, a successful update, and rollback with separate compiled versions and an isolated existing SQLite workspace. Keep the verification builds and installers local under the existing redistribution boundary.
 
 ## Four macro implementation packages
@@ -58,16 +58,7 @@ This section records the original feature-branch execution plan. All four packag
 | 3 | P5, P6 | 95% | Connected Windows administrator parity and maintainable local installation |
 | 4 | P7 | 100% | Integrated, published portfolio demo |
 
-Codex is primary local implementer, ChatGPT architect/reviewer; Antigravity optional for visual review only. No parallel agents writing same files. Use existing RIM-LDW checkout and Git synchronization. Avoid manual downloads, unnecessary setup, repeated full native builds and duplicate audits. Reuse catalogue, assets, business rules, tests and design. Implement coherent vertical slices, run focused tests and required regressions; no weakening acceptance. Respect RAPID, LDW and existing approval boundaries. No manual CI dispatch or paid resources. Feature branch only, non-force commits/pushes. One concise evidence record per macro or real blocker; update STATE.json, record exact command/environment/outcome, accepted weights, limitations and next action. No extra docs merely for ceremony. Owner visual approval and release gates remain binding.
-
-## First authorized macro: P0 + P1 + P2
-
-1. Verify current main and feature branch, local work and the separate extension state; inspect only relevant native domain/quote/availability, catalogue, assets, schema and approved design.
-2. Reuse installed Node/npm if compatible; otherwise choose supported free prerequisites with minimal downloads. Set up React/Vite/TypeScript and Worker static assets/API with local Wrangler/D1; create migrations, seed, health/catalogue routes. Verify local behavior, typecheck, build, focused tests.
-3. Test a secure maintained authentication/session approach early against Worker constraints, implement role and ownership checks, demo isolation and negative tests. Use local emulation first; do not infer real hosted CPU behavior from it.
-4. When local software is demonstrable, verify free account tier, limits and terms. If authorized sign-in is missing, request only the specific browser authorization/account action; continue unblocked local implementation. After verified R0 access and permitted bounded preview, run real D1 and hosted auth checks. No final public publication in Macro 1.
-5. Report evidence and actual accepted points; target 35%, not guaranteed. If hosted proof is missing, retain pending phases as appropriate and report local progress separately. Do not substitute Neon/Vercel or weaken auth to finish. If free limits prevent safe authentication, stop affected work and propose bounded R0 alternatives with tradeoffs.
-6. Do not alter native source prematurely, implement later macros ahead of their gates, merge main, or distribute binaries. Continue within Macro 1 without unnecessary pauses.
+The [original execution plan](https://github.com/Sonkhe-Shongwe/RENTinMOTION/blob/8bbba6dc75ece806aa3c0217b635708e7f9ab2ec/docs/connected-platform/IMPLEMENTATION.md) and [phase evidence](STATE.json) preserve the sequence and acceptance decisions.
 
 ## Continuation
 

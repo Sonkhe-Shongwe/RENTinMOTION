@@ -1,23 +1,19 @@
 # RENTinMOTION | Engineering verification
 
-## Current development verification
+## Release verification
 
-For connected web and Windows evidence, see the [connected platform register](connected-platform/STATE.json), [web test guide](../web/README.md#verification) and [Windows test guide](connected-platform/WINDOWS.md#build-and-verify). The [desktop baseline state](../CONTINUATION_STATE.json) links the original release evidence. The [QA register](qa/ACCEPTANCE_REGISTER.md) defines verification discipline, including physical offline acceptance.
+The 2.1.1 release evidence covers live two-way profile synchronisation, a Windows upgrade from 2.1.0 and preservation of the Local Workspace profile. The earlier MSI rehearsal covered clean installation, upgrades, repair and removal. [Release evidence](connected-platform/RELEASE.md) · [Web CI](https://github.com/Sonkhe-Shongwe/RENTinMOTION/actions/runs/52494573080) · [Native CI](https://github.com/Sonkhe-Shongwe/RENTinMOTION/actions/runs/52494572912)
 
-Documentation validation (complete Git checkout): `python docs/engineering/validate_documentation.py`. For an immutable revision, use `python docs/engineering/validate_documentation.py --ref <commit>`. No Qt build or network needed. Read [audit navigation](engineering/CONTINUATION_HEALTH_AUDIT.md) for the latest health record. Documentation-only CI does not supersede application-source evidence.
-
-## Historical upstream CI results
-
-Source [`536aede8e976`](https://github.com/Sonkhe-Shongwe/VehicleRentalSystem/commit/536aede8e9767ecb8679079d333beaf776b7c8d7) passed [GitHub Actions run 43415843061](https://github.com/Sonkhe-Shongwe/VehicleRentalSystem/actions/runs/43415843061).
-
-| Environment | CTests | Additional checks |
-| --- | --- | --- |
-| Ubuntu 24.04, GCC 13.3.0, Qt 6.8.3 | 150 passed | 8 screenshots checked |
-| Windows Server 2022, MSVC 19.44.35229.0, Qt 6.8.3 | 150 passed | 8 screenshots checked and 8 functional checks passed on the relocated app |
-
-That upstream run recorded clean-machine offline testing as pending. Later baseline results are linked from the desktop baseline state above.
+Use `python docs/engineering/validate_documentation.py --ref HEAD` from a complete Git checkout to verify links and release records against the committed source. The [QA register](qa/ACCEPTANCE_REGISTER.md) describes the acceptance criteria and baseline evidence.
 
 ## Run locally
+
+The web suite runs from `web/` with Node.js 24. It uses isolated D1 storage and Playwright browser sessions. Follow the [web prerequisites](../web/README.md#local-development) and the [automated acceptance guide](connected-platform/AUTOMATED_ACCEPTANCE.md).
+
+```sh
+npm test
+npm run acceptance -- --web-only
+```
 
 Configure the `rental-studio-local` preset with a Qt 6 desktop kit. From a terminal configured for that kit:
 
@@ -27,7 +23,7 @@ cmake --build --preset rental-studio-local-all --config Debug
 ctest --preset rental-studio-local-all -C Debug
 ```
 
-The test suite covers quote calculation, booking conflicts, stale quotes, cancellations, returns, archive, fleet changes, failed writes, saving records across restarts, keyboard navigation and the SQLite Lab's constraints and rollback. The primary SQLite regression also covers guarded v1/v2/v3 activation, backup/recovery, fleet editing and retirement, fictional reservations/conversion, extensions, inspected checkout/return, maintenance, filtered exact-cent reports, actual CSV chooser/export, overwrite refusal, preferences and independent restarts. Current native results are owned by the evidence linked from continuation state, not the historical table above.
+CTest covers stale quotes, booking conflicts, failed writes, SQLite persistence and recovery, pricing and reports. Qt tests exercise keyboard navigation and native booking, checkout, return, CSV export and profile restart workflows.
 
 For focused primary-workspace regression after building:
 
@@ -52,3 +48,7 @@ Use a Windows display area large enough for the wide capture. CI checks the PNG 
 The [walkthrough](media/rental-walkthrough.mp4?raw=true) uses frames captured on Windows from [`536aede8e976`](https://github.com/Sonkhe-Shongwe/VehicleRentalSystem/commit/536aede8e9767ecb8679079d333beaf776b7c8d7) in [run 43415843061](https://github.com/Sonkhe-Shongwe/VehicleRentalSystem/actions/runs/43415843061). The 67-second edit adds captions and pauses.
 
 In a fresh working directory, run the built Qt Quick app with `--portfolio-demo-capture` as its sole argument. It uses a temporary session and writes 54 frames to `portfolio-demo-frames`. The Windows job checks the booking and return and uploads the frames.
+
+## Historical upstream CI
+
+Source [`536aede8e976`](https://github.com/Sonkhe-Shongwe/VehicleRentalSystem/commit/536aede8e9767ecb8679079d333beaf776b7c8d7) passed 150 CTests on Ubuntu GCC and 150 on Windows MSVC with Qt 6.8.3. Both jobs checked eight screenshots, and Windows passed eight relocated-app checks. That run left clean-machine offline testing pending. Later results are linked from the [native baseline record](../CONTINUATION_STATE.json). [Upstream CI run](https://github.com/Sonkhe-Shongwe/VehicleRentalSystem/actions/runs/43415843061)

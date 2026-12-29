@@ -4,6 +4,9 @@ RENTinMOTION has two data boundaries. The connected service uses Cloudflare Work
 
 | Area | Entry point |
 | --- | --- |
+| Customer and staff interfaces | [React application](../web/src) |
+| Connected API, access rules and reporting | [Worker](../web/worker/index.ts) · [D1 migrations](../web/migrations) |
+| Desktop HTTPS client | [ConnectedClient](../spikes/qtquick_p2/connected_client.cpp) |
 | Navigation, workspaces and dialogs | [Main.qml](../spikes/qtquick_p2/Main.qml) |
 | Fleet and rental services | [Application layer](../src/application) |
 | Rental rules and local storage | [rentalsystem.cpp](../rentalsystem.cpp) |
@@ -12,6 +15,8 @@ RENTinMOTION has two data boundaries. The connected service uses Cloudflare Work
 | Reporting and workspace preferences | [operations_report.h](../src/application/e2/operations_report.h) · [report_controller.h](../spikes/qtquick_p2/report_controller.h) |
 
 ## Booking and return
+
+The connected Worker validates the quote and records the agreed rate at reservation time. D1 checks overlapping reservations and checkout state when writes commit. The web and Windows clients read from the same booking and reporting endpoints. [Connected booking operations](../web/worker/operations.ts)
 
 The booking service recalculates the quote when the user confirms it. For example, a three-day quote at R 450 per day totals R 1,350. If the rate changes to R 500 before confirmation, the old quote is rejected. A fresh preview shows R 1,500. The regression test checks that the rejected quote leaves the vehicle available and creates no rental record. [Confirmation service](../src/application/rental_confirm_service.cpp) · [Regression test](../tests/p3_rental_confirm_tests.cpp)
 
@@ -31,7 +36,7 @@ Local Workspace uses fictional data. Program files and per-user records have sep
 
 Local Workspace offers fleet editing and retirement, fictional customer profiles, reservations, extensions, checkout and return inspections, maintenance, filtered operations reports, local CSV export, and saved reporting and Fleet preferences. Booked commitments are distinct from payments and revenue. The SQLite ledger uses integer cents and operates independently of the connected service.
 
-Detailed contracts: [primary persistence](engineering/E2_PRIMARY_PERSISTENCE_PROPOSAL.md), [approved expanded operations](engineering/E3_EXPANDED_OPERATIONS_PROPOSAL.md), [reservations](engineering/E3_RESERVATION_CONTRACT.md), [extensions and maintenance](engineering/E3_OPERATIONS_CONTRACT.md), [reports and preferences](engineering/E3_REPORTING_CONTRACT.md). See [continuation state](../CONTINUATION_STATE.json) for current verification and remaining acceptance gates.
+The engineering records cover [persistence](engineering/E2_PRIMARY_PERSISTENCE_PROPOSAL.md), [reservations](engineering/E3_RESERVATION_CONTRACT.md), [extensions and maintenance](engineering/E3_OPERATIONS_CONTRACT.md), and [reports and preferences](engineering/E3_REPORTING_CONTRACT.md). [Current release verification](connected-platform/RELEASE.md)
 
 ## Interface
 
