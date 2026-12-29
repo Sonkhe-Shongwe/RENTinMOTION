@@ -4,7 +4,7 @@ The authorised 2.1.0 production rollout and its live verification are recorded i
 
 ## Display-name synchronisation
 
-The follow-up development build checks the existing signed-in session every 30 seconds while the Rental Desk tab or Windows Connected Workspace is visible. Returning to either client also checks for changes. Saving a display name updates the client used to make the edit immediately. A name updated in another session appears without reloading the page or interrupting an unsaved name edit. Verification uses isolated accounts and checks that both clients update an already open account view.
+The hosted Rental Desk and Windows 2.1.1 check the existing signed-in session every 30 seconds while visible. Returning to either client also checks for changes. Saving a display name updates the client used to make the edit immediately. A name updated in another session appears without reloading the page or interrupting an unsaved name edit.
 
 ## Password pilot for owner review
 

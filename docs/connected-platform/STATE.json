@@ -69,8 +69,8 @@
     "local_first": true,
     "auth_gate": "The 2.1.0 production deployment passed password enrollment, browser and Windows bearer sign-in, role isolation, read-only public access and session revocation in scoped tests.",
     "deployment": "RENTinMOTION 2.1.0 serves the existing public URLs at 100% traffic. Cloudflare preview routing is disabled.",
-    "worker_version": "d78a2882-8cdf-44eb-a8c2-06242c15e7f0",
-    "deployed_source": "2b0ac2becd3157cffc8ef1fe042c99f0e9b87763",
+    "worker_version": "c243068b-b36c-4f39-a342-96b93ea096b0",
+    "deployed_source": "49f28f21ae1709259e0729fc797e6b5f02164b7e",
     "public_urls": {
       "customer": "https://rentinmotion-connected.sonkheshongwe.workers.dev/",
       "rental_desk": "https://rentinmotion-connected.sonkheshongwe.workers.dev/desk"
@@ -82,7 +82,7 @@
   "commercial_refinement": "COMMERCIAL_RELEASE_2_1.md",
   "owner_acceptance": "OWNER_ACCEPTANCE.md",
   "account_management": "ACCOUNT_MANAGEMENT.md",
-  "next_action": "RENTinMOTION 2.1.0 web and Windows are published, with the owner workstation update verified. Use the production release record for operation and recovery.",
+  "next_action": "Automatic display-name synchronisation is live. The owner workstation uses privately installed Windows 2.1.1 and the public Windows download is 2.1.0. Use the production release record for operation and recovery.",
   "current_macro": 4,
   "macro_targets": [
     {
