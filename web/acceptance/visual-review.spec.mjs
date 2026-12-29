@@ -25,6 +25,18 @@ test("Rendered candidate review across customer and staff pages", async ({ brows
       });
       const shot = async (page, name, target) => {
         if (target) await expect(target).toBeVisible();
+        if (name === "desk-analytics") {
+          await expect(page.locator(".trend-plot svg").first()).toBeVisible();
+        }
+        if (["customer-catalogue", "customer-quote", "desk-fleet", "desk-bookings"].includes(name)) {
+          for (const photo of await page.locator("main img").all()) {
+            if (await photo.isVisible()) {
+              await photo.scrollIntoViewIfNeeded();
+              await expect.poll(() => photo.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
+            }
+          }
+          await page.evaluate(() => window.scrollTo(0, 0));
+        }
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
         const layout = await page.evaluate(() => ({
           width: document.documentElement.clientWidth,

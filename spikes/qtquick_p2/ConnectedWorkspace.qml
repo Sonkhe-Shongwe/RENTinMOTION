@@ -421,11 +421,12 @@ ApplicationWindow {
                         maximumLength: 254
                         inputMethodHints: Qt.ImhEmailCharactersOnly
                     }
-                    Label { text: signInSecret.purpose; color: colors.overviewInk }
+                    Label { id: signInSecretLabel; text: signInSecret.purpose; color: colors.overviewInk }
                     SecretEntry {
                         id: signInSecret
                         objectName: "connectedSignInSecret"
                         Layout.fillWidth: true
+                        visibleLabel: signInSecretLabel
                         purpose: signInForm.legacySignIn ? "Access key" : "Password"
                         maxLength: signInForm.legacySignIn ? 43 : 256
                         enabled: !connectedClient.busy
