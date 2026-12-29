@@ -49,7 +49,7 @@ function Assert-Installation([string]$Version, [bool]$HasDesktop) {
     if ($registration.Count -ne 1 -or $registration[0].DisplayVersion -ne $Version -or !(Test-Path -LiteralPath $target)) {
         throw "Expected exactly one Installed Apps entry and program files for $Version."
     }
-    $shortcuts = [ordered]@{'Local Workspace' = '--local'; 'Connected Workspace' = '--connected'}
+    $shortcuts = [ordered]@{'RENTinMOTION' = '--connected'; 'RENTinMOTION - Local Workspace' = '--local'}
     if ($Version -eq '2.1.0' -and @(Get-ChildItem -LiteralPath $startMenu -Filter '*.lnk' -File).Count -ne $shortcuts.Count) {
         throw 'The Start menu should contain exactly two workspace shortcuts.'
     }

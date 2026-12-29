@@ -8,7 +8,9 @@ RENTinMOTION brings the customer booking journey and the rental desk together. C
 
 The public portals offer read-only access to rental records provided for illustration. Vehicle photographs show the models. Booked and returned contract values reflect rental agreements. The product has no payment processing.
 
-![RENTinMOTION Windows fleet overview](docs/connected-platform/media/product-windows-connected-overview.png)
+![RENTinMOTION 2.1.0 Windows Connected Workspace fleet overview](docs/connected-platform/media/product-windows-connected-overview-2.1.0.png)
+
+Windows fleet overview from the [2.1.0 release candidate](docs/connected-platform/COMMERCIAL_RELEASE_2_1.md). The current public Windows download is 2.0.4.
 
 ## Capabilities
 

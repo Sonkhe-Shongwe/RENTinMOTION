@@ -41,10 +41,10 @@
       <Files Include="$(PayloadDirectory)/**/*" />
     </ComponentGroup>
     <Component Id="WorkspaceShortcuts" Directory="WorkspaceMenu"
-               Guid="A8519789-6F78-4E82-925A-8E8883E372DC" Bitness="always64">
-      <Shortcut Id="LocalShortcut" Name="Local Workspace" Target="[INSTALLFOLDER]RENTinMOTION.exe"
+               Guid="475E639A-C0E2-42DE-A082-45DFEB405C51" Bitness="always64">
+      <Shortcut Id="LocalShortcut" Name="RENTinMOTION - Local Workspace" Target="[INSTALLFOLDER]RENTinMOTION.exe"
                 Arguments="--local" WorkingDirectory="INSTALLFOLDER" Icon="ProductIcon" />
-      <Shortcut Id="ConnectedShortcut" Name="Connected Workspace" Target="[INSTALLFOLDER]RENTinMOTION.exe"
+      <Shortcut Id="ConnectedShortcut" Name="RENTinMOTION" Target="[INSTALLFOLDER]RENTinMOTION.exe"
                 Arguments="--connected" WorkingDirectory="INSTALLFOLDER" Icon="ProductIcon" />
       <RemoveFolder Id="RemoveWorkspaceMenu" On="uninstall" />
       <RegistryValue Root="HKLM" Key="Software\RENTinMOTION\Installer" Name="StartMenu" Type="integer"

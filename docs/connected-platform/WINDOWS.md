@@ -4,9 +4,9 @@ RENTinMOTION for Windows offers Connected Workspace and Local Workspace. Include
 
 ## Windows 2.1 release candidate
 
-Once the Windows x64 MSI is approved, open it and follow the RENTinMOTION setup wizard. Windows asks for administrator approval because the installer registers the program for all users. The default program folder is `C:\Program Files\RENTinMOTION`. The features page lets you add an optional desktop shortcut.
+Once the Windows x64 MSI is approved, open it and follow the RENTinMOTION setup wizard. The installer registers the program for all users and Windows may ask for administrator approval. The default program folder is `C:\Program Files\RENTinMOTION`. The features page lets you add an optional desktop shortcut.
 
-From **Start → RENTinMOTION**, choose **Connected Workspace** or **Local Workspace**. The desktop shortcut opens Connected Workspace. Each Windows user has a separate local profile. Windows Installer maintains the program files.
+In Start, open **RENTinMOTION** for Connected Workspace or **RENTinMOTION - Local Workspace** for the local ledger. The optional desktop shortcut opens Connected Workspace. Each Windows user has a separate local profile. Windows Installer maintains the program files.
 
 - **Update** by opening the MSI for a newer release. Windows Installer replaces the program files and keeps the selected shortcuts.
 - **Repair** by reopening the MSI for the installed version and selecting **Repair**. Keep the original installer available as a repair source.
@@ -14,7 +14,7 @@ From **Start → RENTinMOTION**, choose **Connected Workspace** or **Local Works
 
 Windows 2.1 opens the existing 2.0.4 local SQLite profile directly under the current user's application-data folder. Existing preferences and images travel with that profile. If the profile needs an older schema upgraded, the application runs its existing backup-first migration under a workspace lock. Earlier per-user program copies can coexist with the MSI. Close the old Local Workspace before opening the new one.
 
-Verify the MSI SHA-256 supplied with the release before opening it. The installer and application are unsigned. Follow your organisation's Windows security policy. The [commercial refinement record](COMMERCIAL_RELEASE_2_1.md) tracks verification and publication.
+Verify the MSI SHA-256 supplied with the release before opening it. The installer and application are unsigned. Windows can show a publisher warning depending on its security policy and how the file was obtained. The [commercial refinement record](COMMERCIAL_RELEASE_2_1.md) tracks verification and publication. [Windows Installer and User Account Control](https://learn.microsoft.com/en-us/windows/win32/msi/using-windows-installer-with-uac)
 
 ## Current public Windows 2.0.4 download
 
