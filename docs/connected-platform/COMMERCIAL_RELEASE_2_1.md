@@ -27,7 +27,7 @@ The connected analytics report uses scheduled pickup cohorts for booking counts,
 
 ### Release gates
 
-1. Review the consolidated visual evidence for both Windows workspaces and both web experiences and explicitly accept the candidate. Administrator-assisted password recovery and the operator recovery procedure are documented for this release.
+1. The owner approved the consolidated visual evidence for both Windows workspaces and both web experiences. Final candidate approval remains pending. Administrator-assisted password recovery and the operator recovery procedure are documented for this release. [Visual approval and installer preview](RELEASE_CLOSURE_2_1.md#owner-visual-approval-and-installer-preview)
 2. Retain private MSI lifecycle and integrity evidence. Interactive wizard presentation and Windows trust prompts are separate from the quiet lifecycle rehearsal. Confirm the final distribution package and checksum under the separate redistribution approval.
 3. Obtain approval for source promotion and production deployment. Confirm the named Cloudflare target, Free plan, production D1 backup and the pending 0007/0008 migrations before any write. After the approved deployment, smoke test the established HTTPS address from both Windows and web, public read-only access and authorized roles before calling 2.1.0 active.
 4. Obtain separate approval to redistribute the verified unsigned installer. Keep public links pointing to the previously approved releases until their replacements are verified.
