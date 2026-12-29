@@ -9,7 +9,7 @@
   "updated": "2026-12-21",
   "next_task": {
     "id": "COMPLETE",
-    "action": "Connected platform and Windows 2.0.4 releases complete. Use the release records for active downloads and deployment. Future Windows installer redistribution requires separate owner approval.",
+    "action": "The connected platform acceptance baseline is complete. Use the production release record for the active web version, Windows download and rollout status.",
     "owner_action_required": false
   },
   "blockers": [],

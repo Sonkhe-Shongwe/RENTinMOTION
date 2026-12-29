@@ -65,12 +65,12 @@
   },
   "hosting": {
     "provider": "Cloudflare Free only",
-    "account": "Workers Free verified in the dashboard on 2026-12-21; one dedicated synthetic D1 database",
+    "account": "Owner-confirmed Workers Free. The 2.1.0 rollout uses the existing synthetic D1 database and a SQLite Durable Object class at R0.",
     "local_first": true,
-    "auth_gate": "Accepted for owner-approved generated access keys. Macro 1 Preview logs showed 0–3 ms across 35 sampled API invocations against the Free plan's 10 ms limit. The public release verified role isolation, read-only demo access and session revocation.",
-    "deployment": "The refined customer and rental desk experiences are live at 100% traffic. Cloudflare preview routing is disabled.",
-    "worker_version": "02c1764c-9964-4579-a517-20da2c51a310",
-    "deployed_source": "dce45e024c799ba241f1cfe4613a37ce594c5904",
+    "auth_gate": "The 2.1.0 production deployment passed password enrollment, browser and Windows bearer sign-in, role isolation, read-only public access and session revocation in scoped tests.",
+    "deployment": "RENTinMOTION 2.1.0 serves the existing public URLs at 100% traffic. Cloudflare preview routing is disabled.",
+    "worker_version": "d78a2882-8cdf-44eb-a8c2-06242c15e7f0",
+    "deployed_source": "2b0ac2becd3157cffc8ef1fe042c99f0e9b87763",
     "public_urls": {
       "customer": "https://rentinmotion-connected.sonkheshongwe.workers.dev/",
       "rental_desk": "https://rentinmotion-connected.sonkheshongwe.workers.dev/desk"
@@ -82,7 +82,7 @@
   "commercial_refinement": "COMMERCIAL_RELEASE_2_1.md",
   "owner_acceptance": "OWNER_ACCEPTANCE.md",
   "account_management": "ACCOUNT_MANAGEMENT.md",
-  "next_action": "Continue owner acceptance of administrator account management and the rental lifecycle in the local 2.1.0 candidate. Final MSI creation, promotion, deployment and distribution remain gated. Existing accepted releases remain in service.",
+  "next_action": "Complete the privately opened hosted administrator setup and confirm the existing Windows installation update. Keep the 2.1.0 Windows MSI in draft until the release gates are closed.",
   "current_macro": 4,
   "macro_targets": [
     {

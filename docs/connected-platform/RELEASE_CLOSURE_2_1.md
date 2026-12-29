@@ -32,6 +32,8 @@ The owner approved the 2.1.0 application visual review for both web experiences 
 
 ## Installer and production readiness
 
+This records the local preview before the controlled rollout. The [production release record](RELEASE.md) tracks subsequent deployment and verification.
+
 | Check | Verified outcome |
 | --- | --- |
 | Interactive setup | On Windows 11 Pro build 26300, the owner installed the original private MSI. The private `build/release-closure/installer-review/wizard.log` records Welcome, Licence Agreement, Custom Setup, Ready to Install and the completion dialog. Windows Installer logged that elevation was required, consent was provided and installation succeeded. The log establishes the elevation event. The prompt wording and Internet-origin publisher warning remain unverified visually. [Windows Installer and UAC](https://learn.microsoft.com/en-us/windows/win32/msi/using-windows-installer-with-uac) |

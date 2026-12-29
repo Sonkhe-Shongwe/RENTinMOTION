@@ -1,6 +1,6 @@
 # RENTinMOTION | 2.1.0 release candidate
 
-The commercial refinement introduces a graphical Windows installer, makes Local Workspace persistent by default, and refines product terminology and vehicle photography disclosures across Windows and web. Production remains on the [accepted web release](RELEASE.md) and the [public Windows 2.0.4 release](WINDOWS_RELEASE_2_0_4.md). The connected-platform and original desktop acceptance registers remain at 100/100. This candidate earns 0 additional points.
+The commercial refinement introduces a graphical Windows installer, makes Local Workspace persistent by default, and refines product terminology and vehicle photography disclosures across Windows and web. The [production release record](RELEASE.md) tracks the active web and Windows versions. The connected-platform and original desktop acceptance registers remain at 100/100. This candidate earns 0 additional points.
 
 The [automated acceptance suite](AUTOMATED_ACCEPTANCE.md) is the routine candidate regression command. The [release verification record](RELEASE_CLOSURE_2_1.md) identifies the consolidated visual review, private installer rehearsal and remote verification. The [owner acceptance workbook](OWNER_ACCEPTANCE.md) retains previous evidence and routes for targeted manual review.
 
@@ -14,7 +14,7 @@ The [automated acceptance suite](AUTOMATED_ACCEPTANCE.md) is the routine candida
 | Records | The owner review uses named South African rental scenarios. Fresh Local Workspace ledgers receive the richer rental history. Existing ledgers and user-created records retain their identities and history. Public access and photograph disclosures remain visible at the relevant entry points. |
 | Windows distribution | The WiX source targets Program Files and registers through Windows Installer. The optional desktop shortcut opens Connected Workspace, and an explicit Start shortcut opens Local Workspace. The owner authorised private test-only MSI builds and isolated testing. Redistribution requires separate final approval. |
 
-The production [Wrangler configuration](../../web/wrangler.production.jsonc) reuses the approved Worker and D1 IDs, rate limits and public URLs. The configured Durable Object uses SQLite under Workers Free, matching the private hosted pilot. `wrangler deploy --dry-run --config wrangler.production.jsonc` resolves the bundle and bindings locally. The hosted pilot established password feasibility, and full 2.1.0 production migration and deployment still require approval. [Cloudflare Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)
+The production [Wrangler configuration](../../web/wrangler.production.jsonc) reuses the approved Worker and D1 IDs, rate limits and public URLs. The configured Durable Object uses SQLite under Workers Free, matching the private hosted pilot. `wrangler deploy --dry-run --config wrangler.production.jsonc` resolves the bundle and bindings locally. The owner authorised the migration and rollout from checkpoint `2b0ac2b`. [Cloudflare Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)
 
 ### Candidate verification
 
@@ -27,10 +27,10 @@ The connected analytics report uses scheduled pickup cohorts for booking counts,
 
 ### Release gates
 
-1. The owner approved the consolidated visual evidence for both Windows workspaces and both web experiences. Final candidate approval remains pending. Administrator-assisted password recovery and the operator recovery procedure are documented for this release. [Visual approval and installer preview](RELEASE_CLOSURE_2_1.md#owner-visual-approval-and-installer-preview)
-2. The owner PC verified interactive setup through completion and Windows Installer logged elevation consent. The revised private MSI includes the final shortcut labels and retains the verified executable and wizard. Confirm the final distribution package and checksum under the separate redistribution approval. [Installer evidence](RELEASE_CLOSURE_2_1.md#installer-and-production-readiness)
-3. Obtain approval for source promotion and production deployment. Confirm the named Cloudflare target, Free plan, production D1 backup and the pending 0007/0008 migrations before any write. After the approved deployment, smoke test the established HTTPS address from both Windows and web, public read-only access and authorized roles before calling 2.1.0 active.
-4. Obtain separate approval to redistribute the verified unsigned installer. Keep public links pointing to the previously approved releases until their replacements are verified.
+1. The owner approved the consolidated visual evidence for both Windows workspaces and both web experiences. Administrator-assisted password recovery and the operator recovery procedure apply to this release. [Visual approval and installer preview](RELEASE_CLOSURE_2_1.md#owner-visual-approval-and-installer-preview)
+2. The original MSI completed interactive setup on the owner’s PC and Windows Installer logged elevation consent. The revised MSI includes the final shortcut labels and retains the verified executable and wizard. Exact-checkpoint Windows CI passed install, update, repair, uninstall and profile preservation. [Installer evidence](RELEASE_CLOSURE_2_1.md#installer-and-production-readiness) · [Windows MSI CI](https://github.com/Sonkhe-Shongwe/RENTinMOTION/actions/runs/52485276322)
+3. The owner authorised the production rollout. The production D1 backup, record preservation, the 0007/0008 migrations, rollback and the post-deployment web and bearer workflows passed. [Production verification](RELEASE.md#active-web-release)
+4. The owner authorised unsigned installer redistribution after post-deployment verification. The active Windows download and owner workstation outcome are recorded in the [production release record](RELEASE.md).
 
 ## Windows distribution
 
